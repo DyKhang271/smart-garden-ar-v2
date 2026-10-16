@@ -1,0 +1,1 @@
+PASS: 6 synthetic native payloads schema+semantic validated (NOT device data)

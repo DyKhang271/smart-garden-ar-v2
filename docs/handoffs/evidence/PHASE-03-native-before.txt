@@ -1,0 +1,101 @@
+********************************************************************************
+Obsolete PIO Core v6.1.19 is used (previous was 6.2.0)
+Please remove multiple PIO Cores from a system:
+https://docs.platformio.org/en/latest/core/installation/troubleshooting.html
+********************************************************************************
+Collected 3 tests (test_payload, test_pump, test_soil)
+Platform Manager: Installing native @ 1.2.1
+Downloading 0% 10%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Platform Manager: native@1.2.1 has been installed!
+
+Processing test_payload in native environment
+--------------------------------------------------------------------------------
+Building...
+Library Manager: Installing bblanchon/ArduinoJson @ 7.4.2
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ArduinoJson@7.4.2 has been installed!
+Library Manager: Installing throwtheswitch/Unity @ ^2.6.1
+Downloading 0% 10% 20% 30% 40% 50% 60% 70% 80% 90%
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Unity@2.6.1 has been installed!
+In file included from lib\PumpController\PumpController.cpp:1:0:
+lib\PumpController\PumpController.h:5:20: fatal error: config.h: No such file or directory
+
+****************************************************************
+* Looking for config.h dependency? Check our library registry!
+*
+* CLI  > platformio lib search "header:config.h"
+* Web  > https://registry.platformio.org/search?q=header:config.h
+*
+****************************************************************
+
+compilation terminated.
+*** [.pio\build\native\lib292\PumpController\PumpController.o] Error 1
+In file included from lib\PayloadCodec\PayloadCodec.h:5:0,
+                 from lib\PayloadCodec\PayloadCodec.cpp:1:
+lib\PumpController/PumpController.h:5:20: fatal error: config.h: No such file or directory
+
+****************************************************************
+* Looking for config.h dependency? Check our library registry!
+*
+* CLI  > platformio lib search "header:config.h"
+* Web  > https://registry.platformio.org/search?q=header:config.h
+*
+****************************************************************
+
+compilation terminated.
+*** [.pio\build\native\lib14d\PayloadCodec\PayloadCodec.o] Error 1
+test\test_payload\test_main.cpp: In function 'void telemetry_null_ranges_and_sample_export()':
+test\test_payload\test_main.cpp:37:56: error: narrowing conversion of '+Inf' from 'double' to 'float' inside { }
+     Telemetry t{0, 0, NAN, NAN, 81, -1, INFINITY, false};
+                                                        ^
+*** [.pio\build\native\test\test_payload\test_main.o] Error 1
+Building stage has failed, see errors above. Use `pio test -vvv` option to enable verbose output.
+--------------- native:test_payload [ERRORED] Took 19.71 seconds ---------------
+
+Processing test_pump in native environment
+--------------------------------------------------------------------------------
+Building...
+[WinError 145] The directory is not empty: 'D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\firmware\\.pio\\build\\compile_validation'
+Please manually remove the file `D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\firmware\.pio\build\compile_validation`
+[WinError 145] The directory is not empty: 'D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\firmware\\.pio\\build'
+Please manually remove the file `D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\firmware\.pio\build`
+Can not remove temporary directory `D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\firmware\.pio\build`. Please remove it manually to avoid build issues
+In file included from lib\PumpController\PumpController.cpp:1:0:
+lib\PumpController\PumpController.h:5:20: fatal error: config.h: No such file or directory
+
+****************************************************************
+* Looking for config.h dependency? Check our library registry!
+*
+* CLI  > platformio lib search "header:config.h"
+* Web  > https://registry.platformio.org/search?q=header:config.h
+*
+****************************************************************
+
+compilation terminated.
+*** [.pio\build\native\lib292\PumpController\PumpController.o] Error 1
+Building stage has failed, see errors above. Use `pio test -vvv` option to enable verbose output.
+----------------- native:test_pump [ERRORED] Took 4.57 seconds -----------------
+
+Processing test_soil in native environment
+--------------------------------------------------------------------------------
+Building...
+test\test_soil\test_main.cpp: In function 'void invalid_calibration_and_samples()':
+test\test_soil\test_main.cpp:13:52: error: unable to deduce 'std::initializer_list<auto>&&' from '{+QNaN, +Inf, -1.0e+0f, 4.096e+3f}'
+     for (float raw : {NAN, INFINITY, -1.0f, 4096.0f})
+                                                    ^
+*** [.pio\build\native\test\test_soil\test_main.o] Error 1
+Building stage has failed, see errors above. Use `pio test -vvv` option to enable verbose output.
+----------------- native:test_soil [ERRORED] Took 3.52 seconds -----------------
+
+=================================== SUMMARY ===================================
+Environment    Test          Status    Duration
+-------------  ------------  --------  ------------
+esp32dev       test_payload  SKIPPED
+esp32dev       test_pump     SKIPPED
+esp32dev       test_soil     SKIPPED
+native         test_payload  ERRORED   00:00:19.707
+native         test_pump     ERRORED   00:00:04.568
+native         test_soil     ERRORED   00:00:03.520
+================== 3 test cases: 0 succeeded in 00:00:27.795 ==================

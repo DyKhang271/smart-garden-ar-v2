@@ -1,0 +1,83 @@
+********************************************************************************
+Obsolete PIO Core v6.1.19 is used (previous was 6.2.0)
+Please remove multiple PIO Cores from a system:
+https://docs.platformio.org/en/latest/core/installation/troubleshooting.html
+********************************************************************************
+Collected 3 tests (test_payload, test_pump, test_soil)
+
+Processing test_payload in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_payload\test_main.cpp:61:valid_on_off_and_explicit_length:PASS
+test\test_payload\test_main.cpp:61:invalid_duration_types_and_bounds:PASS
+test\test_payload\test_main.cpp:62:invalid_shape_and_correlation:PASS
+SAMPLE telemetry {"ts":null,"seq":0,"soil_moisture_pct":null,"soil_raw":null,"temp_c":null,"humidity_pct":null,"light_lux":null,"pump_on":false,"fw":"1.0.0"}
+SAMPLE telemetry {"ts":1761900000,"seq":1234,"soil_moisture_pct":41.2,"soil_raw":2310,"temp_c":29.4,"humidity_pct":71,"light_lux":5300,"pump_on":true,"fw":"1.0.0"}
+test\test_payload\test_main.cpp:62:telemetry_null_ranges_and_sample_export:PASS
+SAMPLE pump_ack {"cmd_id":"11111111-2222-4333-8444-555555555555","status":"accepted","ts":1761900000}
+SAMPLE pump_ack {"cmd_id":"11111111-2222-4333-8444-555555555555","status":"rejected","ts":1761900000,"reason":"cooldown","retry_after_s":60}
+SAMPLE pump_ack {"cmd_id":"11111111-2222-4333-8444-555555555555","status":"done","ts":1761900000,"ran_s":3,"stop_reason":"completed"}
+SAMPLE status {"online":true,"ip":"192.168.1.50","rssi":-61,"fw":"1.0.0"}
+test\test_payload\test_main.cpp:63:ack_status_export_and_no_overrun_clamp:PASS
+
+-----------------------
+5 Tests 0 Failures 0 Ignored
+OK
+
+---------------- native:test_payload [PASSED] Took 5.25 seconds ----------------
+
+Processing test_pump in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_pump\test_main.cpp:148:accepted_completion_and_cooldown:PASS
+test\test_pump\test_main.cpp:149:invalid_duration_busy_off:PASS
+test\test_pump\test_main.cpp:150:idle_off_no_cooldown:PASS
+test\test_pump\test_main.cpp:151:dedup_eight_and_case:PASS
+test\test_pump\test_main.cpp:152:duplicate_never_restarts_and_active_id_survives_flood:PASS
+test\test_pump\test_main.cpp:153:disconnect_and_pending_ack:PASS
+test\test_pump\test_main.cpp:154:rollover_deadline_cooldown_and_early_stop:PASS
+test\test_pump\test_main.cpp:155:delayed_tick_reports_actual_physical_stop_and_latches_fault:PASS
+test\test_pump\test_main.cpp:156:bounded_outbox_keeps_terminal_ack_and_off_always_stops:PASS
+test\test_pump\test_main.cpp:157:invalid_and_uncorrelatable_and_boot:PASS
+test\test_pump\test_main.cpp:158:maximum_duration_and_pending_publish_retry:PASS
+test\test_pump\test_main.cpp:159:late_disconnect_is_real_loss_not_virtual_completion:PASS
+test\test_pump\test_main.cpp:160:invalid_off_cannot_stop_and_long_idle_clears_old_cooldown:PASS
+
+-----------------------
+13 Tests 0 Failures 0 Ignored
+OK
+
+----------------- native:test_pump [PASSED] Took 3.29 seconds -----------------
+
+Processing test_soil in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_soil\test_main.cpp:25:endpoints_clamp_and_midpoint:PASS
+test\test_soil\test_main.cpp:25:invalid_calibration_and_samples:PASS
+test\test_soil\test_main.cpp:25:trimmed_sixteen_rejects_extremes:PASS
+
+-----------------------
+3 Tests 0 Failures 0 Ignored
+OK
+
+----------------- native:test_soil [PASSED] Took 3.83 seconds -----------------
+
+=================================== SUMMARY ===================================
+Environment    Test          Status    Duration
+-------------  ------------  --------  ------------
+esp32dev       test_payload  SKIPPED
+esp32dev       test_pump     SKIPPED
+esp32dev       test_soil     SKIPPED
+native         test_payload  PASSED    00:00:05.254
+native         test_pump     PASSED    00:00:03.295
+native         test_soil     PASSED    00:00:03.831
+================= 21 test cases: 21 succeeded in 00:00:12.380 =================
