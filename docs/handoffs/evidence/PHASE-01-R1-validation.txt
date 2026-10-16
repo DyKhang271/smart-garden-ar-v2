@@ -1,0 +1,61 @@
+PASS | accept | fixtures\diagnosis.early_blight.json
+PASS | accept | fixtures\diagnosis.healthy.json
+PASS | accept | fixtures\diagnosis.uncertain.json
+PASS | accept | fixtures\disease_kb_entry.early_blight.json
+PASS | accept | fixtures\error.cooldown.json
+PASS | accept | fixtures\error.device_offline.json
+PASS | reject | fixtures\invalid\diagnosis.uncertainty.json | uncertain differs from confidence < 0.6
+PASS | reject | fixtures\invalid\error.retry_missing.json | 'retry_after_s' is a required property
+PASS | reject | fixtures\invalid\model_info.labels_order.json | model label order differs from labels.json
+PASS | reject | fixtures\invalid\plant_summary.bad_time.json | {'time': '2026-02-30T03:00:00Z', 'seq': 1234, 'soil_moisture_pct': 55, 'temp_c': 25, 'humidity_pct': 71, 'light_lux': 20000, 'pump_on': False} is not valid under any of the given schemas
+PASS | reject | fixtures\invalid\plant_summary.device_id.json | 'ESP32_01' does not match '^[a-z0-9-]{3,32}$'
+PASS | reject | fixtures\invalid\plant_summary.health_math.json | health differs from contract formula: expected {'value': 1.0, 'state': 'healthy', 'components': {'soil': 1.0, 'temp': 1.0, 'light': 1.0}, 'disease_capped': False}
+PASS | reject | fixtures\invalid\predict_response.top_mismatch.json | label/confidence must equal top_k[0]
+PASS | reject | fixtures\invalid\pump_ack.enum.json | {'cmd_id': '7b0c1111-2222-4333-8444-555555555555', 'status': 'bad', 'ts': 1793502000} is not valid under any of the given schemas
+PASS | reject | fixtures\invalid\pump_command.uuid.json | {'cmd_id': 'not-a-uuid', 'action': 'off'} is not valid under any of the given schemas
+PASS | reject | fixtures\invalid\pump_command_status.time_order.json | done precedes request/ack
+PASS | reject | fixtures\invalid\pump_request.duration31.json | {'action': 'on', 'duration_s': 31} is not valid under any of the given schemas
+PASS | reject | fixtures\invalid\pump_request.off_duration.json | {'action': 'off', 'duration_s': 10} is not valid under any of the given schemas
+PASS | reject | fixtures\invalid\status.extra.json | {'online': False, 'extra': True} is not valid under any of the given schemas
+PASS | reject | fixtures\invalid\telemetry.missing_seq.json | 'seq' is a required property
+PASS | reject | fixtures\invalid\telemetry.range.json | 81 is not valid under any of the given schemas
+PASS | accept | fixtures\model_info.v1.json
+PASS | accept | fixtures\plant_list.demo.json
+PASS | accept | fixtures\plant_list.offline_all_null.json
+PASS | accept | fixtures\plant_summary.no_data.json
+PASS | accept | fixtures\plant_summary.offline.json
+PASS | accept | fixtures\plant_summary.offline_all_null.json
+PASS | accept | fixtures\plant_summary.online.json
+PASS | accept | fixtures\predict_response.ok.json
+PASS | accept | fixtures\preprocess.default.json
+PASS | accept | fixtures\pump_accepted.sent.json
+PASS | accept | fixtures\pump_ack.accepted.json
+PASS | accept | fixtures\pump_ack.done_completed.json
+PASS | accept | fixtures\pump_ack.done_mqtt_lost.json
+PASS | accept | fixtures\pump_ack.rejected_cooldown.json
+PASS | accept | fixtures\pump_command.off.json
+PASS | accept | fixtures\pump_command.on.json
+PASS | accept | fixtures\pump_command_status.accepted.json
+PASS | accept | fixtures\pump_command_status.done.json
+PASS | accept | fixtures\pump_command_status.rejected.json
+PASS | accept | fixtures\pump_command_status.sent.json
+PASS | accept | fixtures\pump_command_status.timeout.json
+PASS | accept | fixtures\pump_request.off.json
+PASS | accept | fixtures\pump_request.on.json
+PASS | accept | fixtures\readings.24h_15m.json
+PASS | accept | fixtures\status.lwt.json
+PASS | accept | fixtures\status.online.json
+PASS | accept | fixtures\telemetry.dry.json
+PASS | accept | fixtures\telemetry.no_ntp.json
+PASS | accept | fixtures\telemetry.normal.json
+PASS | accept | fixtures\telemetry.sensor_null.json
+PASS | accept | fixtures\ws_event.alert.json
+PASS | accept | fixtures\ws_event.device_status.json
+PASS | accept | fixtures\ws_event.diagnosis.json
+PASS | accept | fixtures\ws_event.ping.json
+PASS | accept | fixtures\ws_event.pump.json
+PASS | accept | fixtures\ws_event.reading.json
+PASS | accept | fixtures\ws_event.reading_offline_all_null.json
+Schemas: 18; valid fixtures: 43; invalid fixtures: 15; health vectors: 8
+RESULT: PASS (0 failures)
+exit_code=0

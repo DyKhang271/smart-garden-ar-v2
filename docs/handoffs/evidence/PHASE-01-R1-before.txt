@@ -1,0 +1,151 @@
+test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) ...
+  test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) (lwt=True, age=0) ... ERROR
+  test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) (lwt=True, age=45) ... ERROR
+  test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) (lwt=False, age=46) ... ERROR
+  test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) (lwt=False, age=120) ... ERROR
+test_offline_all_null_preserves_disease_context (test_contracts.ContractBoundaryTests.test_offline_all_null_preserves_disease_context) ... ERROR
+test_offline_all_null_rest_list_and_ws (test_contracts.ContractBoundaryTests.test_offline_all_null_rest_list_and_ws) ...
+  test_offline_all_null_rest_list_and_ws (test_contracts.ContractBoundaryTests.test_offline_all_null_rest_list_and_ws) (schema='plant_summary') ... ERROR
+  test_offline_all_null_rest_list_and_ws (test_contracts.ContractBoundaryTests.test_offline_all_null_rest_list_and_ws) (schema='plant_list') ... ERROR
+  test_offline_all_null_rest_list_and_ws (test_contracts.ContractBoundaryTests.test_offline_all_null_rest_list_and_ws) (schema='ws_event') ... ERROR
+
+======================================================================
+ERROR: test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) (lwt=True, age=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 69, in test_offline_all_null_oracle_lwt_and_stale
+    self.oracle(input=inputs, last_seen=seen, lwt_offline=lwt))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 29, in oracle
+    return c.health_oracle({'time': v['now'], **v['input']}, v['now'], v['last_seen'],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 52, in health_oracle
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 34, in require
+    raise ValueError(message)
+ValueError: all health sensors missing: undefined in v1; ADR required
+
+======================================================================
+ERROR: test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) (lwt=True, age=45)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 69, in test_offline_all_null_oracle_lwt_and_stale
+    self.oracle(input=inputs, last_seen=seen, lwt_offline=lwt))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 29, in oracle
+    return c.health_oracle({'time': v['now'], **v['input']}, v['now'], v['last_seen'],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 52, in health_oracle
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 34, in require
+    raise ValueError(message)
+ValueError: all health sensors missing: undefined in v1; ADR required
+
+======================================================================
+ERROR: test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) (lwt=False, age=46)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 69, in test_offline_all_null_oracle_lwt_and_stale
+    self.oracle(input=inputs, last_seen=seen, lwt_offline=lwt))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 29, in oracle
+    return c.health_oracle({'time': v['now'], **v['input']}, v['now'], v['last_seen'],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 52, in health_oracle
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 34, in require
+    raise ValueError(message)
+ValueError: all health sensors missing: undefined in v1; ADR required
+
+======================================================================
+ERROR: test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) (lwt=False, age=120)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 69, in test_offline_all_null_oracle_lwt_and_stale
+    self.oracle(input=inputs, last_seen=seen, lwt_offline=lwt))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 29, in oracle
+    return c.health_oracle({'time': v['now'], **v['input']}, v['now'], v['last_seen'],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 52, in health_oracle
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 34, in require
+    raise ValueError(message)
+ValueError: all health sensors missing: undefined in v1; ADR required
+
+======================================================================
+ERROR: test_offline_all_null_preserves_disease_context (test_contracts.ContractBoundaryTests.test_offline_all_null_preserves_disease_context)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 89, in test_offline_all_null_preserves_disease_context
+    result = self.oracle(input=inputs, last_diagnosis=diagnosis, lwt_offline=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 29, in oracle
+    return c.health_oracle({'time': v['now'], **v['input']}, v['now'], v['last_seen'],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 52, in health_oracle
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 34, in require
+    raise ValueError(message)
+ValueError: all health sensors missing: undefined in v1; ADR required
+
+======================================================================
+ERROR: test_offline_all_null_rest_list_and_ws (test_contracts.ContractBoundaryTests.test_offline_all_null_rest_list_and_ws) (schema='plant_summary')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 84, in test_offline_all_null_rest_list_and_ws
+    c.validate(name, payload, self.checks)
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 156, in validate
+    semantic(name, value)
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 93, in semantic
+    check_plant(value)
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 87, in check_plant
+    expected = health_oracle(value['latest'], at, at, value['last_diagnosis'], not value['device_online'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 52, in health_oracle
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 34, in require
+    raise ValueError(message)
+ValueError: all health sensors missing: undefined in v1; ADR required
+
+======================================================================
+ERROR: test_offline_all_null_rest_list_and_ws (test_contracts.ContractBoundaryTests.test_offline_all_null_rest_list_and_ws) (schema='plant_list')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 84, in test_offline_all_null_rest_list_and_ws
+    c.validate(name, payload, self.checks)
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 156, in validate
+    semantic(name, value)
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 98, in semantic
+    check_plant(plant)
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 87, in check_plant
+    expected = health_oracle(value['latest'], at, at, value['last_diagnosis'], not value['device_online'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 52, in health_oracle
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 34, in require
+    raise ValueError(message)
+ValueError: all health sensors missing: undefined in v1; ADR required
+
+======================================================================
+ERROR: test_offline_all_null_rest_list_and_ws (test_contracts.ContractBoundaryTests.test_offline_all_null_rest_list_and_ws) (schema='ws_event')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\tests\test_contracts.py", line 84, in test_offline_all_null_rest_list_and_ws
+    c.validate(name, payload, self.checks)
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 156, in validate
+    semantic(name, value)
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 128, in semantic
+    expected = health_oracle(value['latest'], at, at, lwt_offline=not value['device_online'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 52, in health_oracle
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\scripts\validate_contracts.py", line 34, in require
+    raise ValueError(message)
+ValueError: all health sensors missing: undefined in v1; ADR required
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.158s
+
+FAILED (errors=8)
+exit_code=1
