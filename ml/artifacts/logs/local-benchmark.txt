@@ -1,0 +1,2 @@
+baseline {'steps': 40, 'batch_size': 24, 'end_to_end_step_s': 0.1538797650000106, 'gpu_step_s': 0.09529989250006565, 'estimated_epoch_12712_images_s': 81.55627545000561}
+robust {'steps': 40, 'batch_size': 24, 'end_to_end_step_s': 0.26572727749999103, 'gpu_step_s': 0.09617835250001008, 'estimated_epoch_12712_images_s': 140.83545707499525}

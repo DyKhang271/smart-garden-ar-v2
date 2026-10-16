@@ -1,0 +1,26 @@
+F401 [*] `shutil` imported but unused
+ --> ml\run_pipeline.py:4:8
+  |
+2 | import json
+3 | import os
+4 | import shutil
+  |        ^^^^^^
+5 | import subprocess
+6 | import sys
+  |
+help: Remove unused import: `shutil`
+
+F401 [*] `pathlib.Path` imported but unused
+  --> ml\run_pipeline.py:9:21
+   |
+ 7 | import time
+ 8 | import zipfile
+ 9 | from pathlib import Path
+   |                     ^^^^
+10 |
+11 | from common import ROOT, save_json, sha256
+   |
+help: Remove unused import: `pathlib.Path`
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.
