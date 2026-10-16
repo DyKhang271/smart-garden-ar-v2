@@ -49,6 +49,7 @@ def notebook():
         import signal
         import subprocess
         import shutil
+        import zipfile
         from IPython.display import FileLink, display
         console = PROJECT / "ml/artifacts/colab-console.log"
         proc = None
@@ -83,8 +84,18 @@ def notebook():
                 files.download(str(result))
                 print("Gửi smart-garden-ml-results.zip về chat Task05 để kiểm tra kết quả và review.")
             else:
-                print("Chưa có ZIP (có thể lỗi cài đặt). Log:", console)
-                display(FileLink(str(console)))
+                diagnostics = PROJECT / "smart-garden-ml-setup-error.zip"
+                with zipfile.ZipFile(diagnostics, "w", zipfile.ZIP_DEFLATED) as archive:
+                    for path in (console, PROJECT / "source_manifest.json"):
+                        if path.exists():
+                            archive.write(path, path.relative_to(PROJECT))
+                print("Chưa train xong. ZIP chẩn đoán cài đặt:", diagnostics)
+                try:
+                    from google.colab import files
+                    files.download(str(diagnostics))
+                except Exception as download_error:
+                    print("Không tự tải ZIP được:", download_error)
+                    display(FileLink(str(console)))
     ''')
     def cell(kind, source, ident):
         item = dict(cell_type=kind, id=ident, metadata={}, source=source.splitlines(keepends=True))

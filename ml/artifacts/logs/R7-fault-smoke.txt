@@ -1,0 +1,9 @@
+Collecting pip==25.0.1
+  Using cached pip-25.0.1-py3-none-any.whl.metadata (3.7 kB)
+Using cached pip-25.0.1-py3-none-any.whl (1.8 MB)
+Installing collected packages: pip
+Successfully installed pip-25.0.1
+pip 25.0.1 from D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\r7-ensurepip-disabled\Lib\site-packages\pip (python 3.12)
+
+Fault injection: every ensurepip setup call raises
+PASS: environment and pip usable while ensurepip setup is broken

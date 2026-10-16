@@ -1,0 +1,9 @@
+Collecting pip==25.0.1
+  Downloading pip-25.0.1-py3-none-any.whl.metadata (3.7 kB)
+Downloading pip-25.0.1-py3-none-any.whl (1.8 MB)
+   ---------------------------------------- 1.8/1.8 MB 20.2 MB/s eta 0:00:00
+Installing collected packages: pip
+Successfully installed pip-25.0.1
+pip 25.0.1 from D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\r7-bootstrap-smoke\Lib\site-packages\pip (python 3.12)
+
+Environment: D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\r7-bootstrap-smoke\Scripts\python.exe

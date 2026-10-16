@@ -6,7 +6,7 @@ export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export TORCH_HOME="$PWD/ml/data/torch-cache"
 mkdir -p ml/artifacts
 python3 -c 'import sys; assert (3, 10) <= sys.version_info[:2] <= (3, 13), "Use a Colab Python 3.10-3.13 runtime for pinned PyTorch 2.7.1"'
-python3 -m venv --system-site-packages ml/.venv
+python3 ml/bootstrap_env.py
 PY=ml/.venv/bin/python
 "$PY" -m pip install --disable-pip-version-check torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu126
 "$PY" -m pip install --disable-pip-version-check -r ml/requirements.txt

@@ -74,3 +74,16 @@ Cần reviewer chạy90-review.md trước nghiệmthu. Đã dừng tests/shared
 Không có. Giữ10nhãn đúngthứtự vàpreprocess256→224RGB/ImageNet/NCHW. Chọnbest theoPlantDoc-test vàthreshold85%trên≥10ảnh theo prompt; cóselectionbias, ghi rõ trongcard. Khôngđạt85% thìfallback0.6 với target_met=false, khôngclaim antoàn/đạt85%. Khôngfieldtựchụp, khôngaccuracyHonor.
 
 Benchmarklaptop cũ trước dedup: A81.56s/B140.84s epoch12712ảnh, batch24workers0,40steps/warmup. Ướctính1.5–2.5giờ lúc trước là trước khi gộpleafđúng; splitmới train6673 nên ítảnhhơn, chưa đo lạithermal hoặcColab và khôngcamkết thời gianGPUđượccấp. Khôngchạybenchmarklại để tiếtkiệm việc khôngcần thiết.
+
+
+## Sửa sau lỗi Colab thật — R7 BLOCKER
+
+- User báo lỗi lần chạyColab đầu: venv gọi ensurepip --upgrade --default-pip exit1, trước train; không có ZIP vì lỗi trước khi vào run_pipeline. Đây là bằng chứng runtimeColab thật, nguyên nhân chi tiết bên trong ensurepip chưa có log đầyđủ.
+- FIXED ở implementation, CHỜ REVIEW R7 và chạy lại trênColab. Không tự đóngfinding hoặc nghiệmthu05. Bản cũ d5caeea có20tests; bản sửaR7 có22tests.
+- Tái hiện cơ chế trước sửa: ép venv.EnvBuilder._setup_pip ném SIMULATED_COLAB_ENSUREPIP_FAILURE thì with_pip=True thấtbại. Regression kiểm cùngfault nhưng create_without_pip tạo interpreter dùngđược; thêm kiểm sửa venv dở không xóa marker.
+- `ml/bootstrap_env.py`: venv with_pip=False/system_site_packages=False, khônggọi ensurepip. Pipruntime (>=22.3) dùng --python vào đúngvenv để càipip25.0.1, sau đó cài dependencies bằngvenvpython. Không pipinstall vào kernelColab, khôngapt/sudo, khôngrestart, khôngxóa dữliệu/checkpoint.
+- Lệnh thật: `python ml/bootstrap_env.py --destination ml/data/r7-bootstrap-smoke` thànhcông; riêngfaultsmoke monkeypatch _setup_pip luônnẻmlỗi rồi bootstrap ml/data/r7-ensurepip-disabled vẫn càipip25.0.1/dùngđược. Hai môi trường thửisolated WindowsPython3.12, không phải LinuxColab. Logs `ml/artifacts/logs/R7-{bootstrap,fault-smoke}.txt`.
+- `ml/.venv/Scripts/python -m pytest ml/tests -q`:22passed/1ONNXdeprecationwarning/7.99s. Ruff PASS; bash -n exit0; generatednotebook/sourceSHA/manifest/embeddedbootstrap khớp. Logs R7-tests.txt/R7-lint.txt; metadata cuối trongcolab_notebook_check.json thaySHA notebook cũ ở mục3.
+- Notebook đã regenerate toàn bộsourceZIP+manifest thật; sourcehash mới tạo thưmục/runtimeDrive khác, khôngváfilecũ/cheidentity. Nếu càiđặt lỗi trước run_pipeline, wrapper giờ đónggói console+manifest vào smart-garden-ml-setup-error.zip để dễ lấylog.
+- Người dùng: giữ phiên GPU hiện tại, upload lại notebook đãsửa rồiRunall; không cần ngắt/xóa runtime. Lỗi xảy ra trướctrain nên không cócheckpoint huấnluyện đểmất. SAVE_TO_DRIVE là tùychọn cần tựchọn/cấpquyền nhưtrước. Không tự chuyển/checkpoint source cũ sangsource mới.
+- Không fulltrainlaptop, không rerun smoke train/eval nặng vì thayđổi chỉbootstrap/wrapper; train/eval/export giữnguyên. Chưa chạy shellinstall/modeltraining trênColab thực saufix; cần người dùng chạy lại vàgửiZIP. DoDaccuracy/releaseparity/metric thật vẫn CHƯA CÓ. Cần90-review độc lập.

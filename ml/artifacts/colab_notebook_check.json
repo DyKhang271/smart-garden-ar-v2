@@ -1,10 +1,11 @@
 {
   "notebook": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\ml\\notebooks\\train_colab.ipynb",
-  "notebook_sha256": "3d90d3b988be737fa1caf8c8ae61b942af7301332d1af56abd47dd6b403bcd35",
-  "embedded_source_sha256": "dcd06dbf8af72c4bd2edaabcb3b980c6aacb841d69bd3312050b3d9b81b536db",
-  "source_files": 25,
+  "notebook_sha256": "83db11c6eed515511edcde2ba3e546bbf09cdd116a9be5244331f2b9fb63fae1",
+  "embedded_source_sha256": "3fb47ddc3c2397c6a66c60fb8c7505987489f37d211fadc88dcceb150fec718a",
+  "source_files": 27,
   "code_cells_compile": true,
   "shell_bash_n": "exit0",
   "colab_runtime_executed": false,
-  "full_training_executed": false
+  "full_training_executed": false,
+  "fix": "R7 ensurepip-free isolated venv, externally bootstrapped pip25.0.1"
 }
