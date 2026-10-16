@@ -1,0 +1,33 @@
+simulator-1  | 2026-10-16 07:31:56,407 INFO esp32-02 connected (drying)
+simulator-1  | 2026-10-16 07:32:41,422 INFO esp32-02 connected (drying)
+simulator-1  | 2026-10-16 07:32:50,631 INFO esp32-02 connected (drying)
+simulator-1  | 2026-10-16 07:32:58,376 INFO esp32-02 connected (drying)
+simulator-1  | 2026-10-16 07:33:00,765 WARNING esp32-02 MQTT unavailable; reconnect in 2 seconds
+simulator-1  | 2026-10-16 07:33:02,767 INFO esp32-02 connected (drying)
+simulator-1  | 2026-10-16 07:33:25,064 ERROR Exception in callback BaseSelectorEventLoop.add_writer(6, <function Cli...x744153f74c20>)
+simulator-1  | handle: <Handle BaseSelectorEventLoop.add_writer(6, <function Cli...x744153f74c20>)>
+simulator-1  | Traceback (most recent call last):
+simulator-1  |   File "/usr/local/lib/python3.12/asyncio/selector_events.py", line 319, in _add_writer
+simulator-1  |     key = self._selector.get_key(fd)
+simulator-1  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+simulator-1  |   File "/usr/local/lib/python3.12/selectors.py", line 192, in get_key
+simulator-1  |     raise KeyError("{!r} is not registered".format(fileobj)) from None
+simulator-1  | KeyError: '6 is not registered'
+simulator-1  | 
+simulator-1  | During handling of the above exception, another exception occurred:
+simulator-1  | 
+simulator-1  | Traceback (most recent call last):
+simulator-1  |   File "/usr/local/lib/python3.12/asyncio/events.py", line 88, in _run
+simulator-1  |     self._context.run(self._callback, *self._args)
+simulator-1  |   File "/usr/local/lib/python3.12/asyncio/selector_events.py", line 367, in add_writer
+simulator-1  |     self._add_writer(fd, callback, *args)
+simulator-1  |   File "/usr/local/lib/python3.12/asyncio/selector_events.py", line 321, in _add_writer
+simulator-1  |     self._selector.register(fd, selectors.EVENT_WRITE,
+simulator-1  |   File "/usr/local/lib/python3.12/selectors.py", line 359, in register
+simulator-1  |     self._selector.register(key.fd, poller_events)
+simulator-1  | OSError: [Errno 9] Bad file descriptor
+simulator-1  | 2026-10-16 07:33:25,067 WARNING esp32-02 MQTT unavailable; reconnect in 2 seconds
+simulator-1  | 2026-10-16 07:33:27,071 INFO esp32-02 connected (drying)
+simulator-1  | 2026-10-16 07:33:29,083 INFO esp32-02 connected (drying)
+simulator-1  | 2026-10-16 07:33:32,588 INFO esp32-02 connected (drying)
+simulator-1  | 2026-10-16 07:34:07,650 INFO esp32-02 connected (drying)

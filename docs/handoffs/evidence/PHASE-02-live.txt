@@ -1,0 +1,56 @@
+Compose project=smart-garden-ar-v2; MQTT localhost:1884
+PASS anonymous connection refused
+PASS cross-device QoS0 write blocked; backend received no marker in 2s
+PASS same-device QoS0 write positive control
+PASS cross-device read blocked
+PASS online retained: {"online": true, "ip": "127.0.0.1", "rssi": -45, "fw": "sim-1.0.0"}
+PASS telemetry interval=10.05s seq=3->4; schema valid
+PASS database seed/hypertable/version:
+id    |   name    | device_id | marker_id | map_x | map_y 
+----------+-----------+-----------+-----------+-------+-------
+ plant-01 | Cà chua 1 | esp32-01  | pot-01    |  0.25 |   0.4
+ plant-02 | Cà chua 2 | esp32-02  | pot-02    |   0.7 |  0.55
+(2 rows)
+
+ hypertable_name 
+-----------------
+ readings
+(1 row)
+
+ extversion 
+------------
+ 2.17.2
+(1 row)
+PASS password permissions: mosquitto:mosquitto 600 /mosquitto/config/passwd
+mosquitto_pub backend cmd: {"cmd_id": "2B659887-646F-4176-BECF-6F9234A8C0AA", "action": "on", "duration_s": 2}
+ack: {"cmd_id": "2B659887-646F-4176-BECF-6F9234A8C0AA", "status": "accepted", "ts": 1792135963}
+mosquitto_pub backend cmd: {"cmd_id": "2b659887-646f-4176-becf-6f9234a8c0aa", "action": "on", "duration_s": 2}
+mosquitto_pub backend cmd: {"cmd_id": "bcf572d6-011c-4e19-a288-a6cddfb4d71b", "action": "on", "duration_s": 2}
+ack: {"cmd_id": "bcf572d6-011c-4e19-a288-a6cddfb4d71b", "status": "rejected", "reason": "busy", "ts": 1792135964}
+ack: {"cmd_id": "2B659887-646F-4176-BECF-6F9234A8C0AA", "status": "done", "ran_s": 2, "stop_reason": "completed", "ts": 1792135965}
+PASS QoS1 duplicate produced one accepted ack
+mosquitto_pub backend cmd: {"cmd_id": "c7f89a61-6ad9-4a8c-976b-dda22050c3ca", "action": "on", "duration_s": 2}
+ack: {"cmd_id": "c7f89a61-6ad9-4a8c-976b-dda22050c3ca", "status": "rejected", "reason": "cooldown", "retry_after_s": 60, "ts": 1792135965}
+mosquitto_pub backend cmd: {"cmd_id": "0e9e01df-f2f0-43ae-aa4f-133369ed4e82", "action": "on", "duration_s": 31}
+ack: {"cmd_id": "0e9e01df-f2f0-43ae-aa4f-133369ed4e82", "status": "rejected", "reason": "invalid_duration", "ts": 1792135966}
+mosquitto_pub backend cmd: {"cmd_id": "f391eab8-7d06-42d6-b176-bd1b040b2a40", "action": "off"}
+ack: {"cmd_id": "f391eab8-7d06-42d6-b176-bd1b040b2a40", "status": "done", "ran_s": 0, "stop_reason": "off_cmd", "ts": 1792135966}
+mosquitto_pub backend cmd: {"cmd_id": "d3357093-1c21-40a2-801c-1ba1c2ead694", "action": "on", "duration_s": 30}
+ack: {"cmd_id": "d3357093-1c21-40a2-801c-1ba1c2ead694", "status": "accepted", "ts": 1792135972}
+mosquitto_pub backend cmd: {"cmd_id": "7ddde9b5-ee9d-49dc-8fa9-bbc32ab32c63", "action": "off"}
+ack: {"cmd_id": "d3357093-1c21-40a2-801c-1ba1c2ead694", "status": "done", "ran_s": 1, "stop_reason": "off_cmd", "ts": 1792135974}
+ack: {"cmd_id": "7ddde9b5-ee9d-49dc-8fa9-bbc32ab32c63", "status": "done", "ran_s": 0, "stop_reason": "off_cmd", "ts": 1792135974}
+mosquitto_pub backend cmd: {"cmd_id": "69c1062a-f2a3-45b7-ab8d-7fa5f87632b1", "action": "on", "duration_s": 30}
+ack: {"cmd_id": "69c1062a-f2a3-45b7-ab8d-7fa5f87632b1", "status": "accepted", "ts": 1792135980}
+ack: {"cmd_id": "69c1062a-f2a3-45b7-ab8d-7fa5f87632b1", "status": "done", "ran_s": 0, "stop_reason": "mqtt_lost", "ts": 1792135980}
+PASS disconnect stopped pump and delivered queued done after reconnect (2.06s)
+PASS keepalive LWT after paused process: 21.70s
+PASS docker kill LWT: 0.36s (TCP close may trigger before keepalive)
+PASS offline LWT retained for new subscriber
+PASS two MQTT identities online; hot/night per-device scenarios
+mosquitto_pub backend cmd: {"cmd_id": "145de21a-d832-4dd5-905e-ba1be95e95bc", "action": "on", "duration_s": 25}
+ack: {"cmd_id": "145de21a-d832-4dd5-905e-ba1be95e95bc", "status": "accepted", "ts": 1792136018}
+ack: {"cmd_id": "145de21a-d832-4dd5-905e-ba1be95e95bc", "status": "done", "ran_s": 25, "stop_reason": "completed", "ts": 1792136043}
+PASS irrigation: +19.11% in 10.02s, pump_on=true; capped at 84.9%
+PASS independent hot client temp 25.1->26.16C while night client stayed dark
+RESULT PASS: live probes; no schema-invalid device payloads observed

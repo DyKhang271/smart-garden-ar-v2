@@ -1,0 +1,4 @@
+sg/v1/devices/esp32-02/status {"online": true, "ip": "127.0.0.1", "rssi": -45, "fw": "sim-1.0.0"}
+sg/v1/devices/esp32-01/status {"online": false}
+sg/v1/devices/esp32-02/telemetry {"ts": 1792136117, "seq": 7, "soil_moisture_pct": 53.71, "soil_raw": 2126, "temp_c": 25.38, "humidity_pct": 70.75, "light_lux": 17214, "pump_on": false, "fw": "sim-1.0.0"}
+sg/v1/devices/esp32-02/telemetry {"ts": 1792136127, "seq": 8, "soil_moisture_pct": 53.7, "soil_raw": 2126, "temp_c": 24.99, "humidity_pct": 70.53, "light_lux": 17201, "pump_on": false, "fw": "sim-1.0.0"}

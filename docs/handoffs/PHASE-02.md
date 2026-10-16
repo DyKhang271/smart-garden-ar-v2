@@ -1,0 +1,115 @@
+# Handoff — Phase 02: Docker, broker, database và simulator
+
+- **Agent/phiên:** Codex desktop, Task 02; không có subagent.
+- **Ngày:** 2026-10-16 (Asia/Bangkok).
+- **Branch / implementation:** `task/02-infra-simulator` @ `295802654f3f28977bafcb3d31a05c37db59cdf5`.
+- **Snapshot bàn giao:** commit tiếp theo chỉ thêm handoff và bằng chứng; lấy SHA bằng `git rev-parse HEAD`.
+- **Kết quả:** 🟨 Đã triển khai và chạy đủ DoD; **chờ review độc lập**, chưa tự nghiệm thu PASS hoặc mở Task 03.
+- **Dependency:** Task 01 PASS snapshot `e2bdcd9b2e179b14b09cd16246876bd37e54af1e`, R1 CLOSED theo kết luận hiện tại đầu file review.
+
+## 1. Đã làm
+
+- Compose project `smart-garden-ar-v2`, network/volume riêng; broker Mosquitto 2.0.22 và TimescaleDB 2.17.2-pg16 có healthcheck. API/model-server chỉ là khung profile app, chưa có runtime.
+- `.env.example` đủ biến contract; công cụ init tạo secret ngẫu nhiên trong `.env` được ignore. Script tạo password file idempotent, 3 accounts; runtime copy password vào tmpfs Linux, owner mosquitto/mode 0600, tránh quyền NTFS không đúng trên bind mount Windows.
+- SQL schema giữ nguyên contract §6; DB volume v2 mới có 2 seed đúng ID/tên/vị trí và hypertable readings. Chưa bật retention tự xóa dữ liệu.
+- Simulator Python 3.12 + aiomqtt: client riêng mỗi device, auth theo device_id, 5 scenarios, chu kỳ sáng theo giờ Việt Nam, telemetry 10s/seq/ts, status/LWT retained, keepalive 15s.
+- Pump class thuần làm tham chiếu Phase 03: max 30s, cooldown 60s từ lúc dừng, busy, invalid payload/duration, FIFO 8 UUID (không phân biệt hoa/thường), off cho cả hai correlation, mất MQTT/WiFi dừng và giữ ack trong RAM. Vòng safety 100ms chạy riêng để publish mạng bị chặn không chặn deadline.
+- Makefile và công cụ Python tương đương cho Windows; probes Docker/MQTT thật có thể chạy lại, không log secret.
+
+## 2. File chính
+
+| File | Mục đích |
+|---|---|
+| `infra/docker-compose.yml`, `.env.example` | Service/network/volumes, profiles, biến môi trường |
+| `infra/mosquitto/` | Auth, ACL, password generation, quyền runtime |
+| `infra/db/init/001_schema.sql`, `002_seed.sql` | Contract DB, seed mới |
+| `infra/manage.py`, `Makefile` | Lệnh up/down/sim/psql/mqtt-sub |
+| `infra/verify.py`, `audit.py` | Probe thật, kiểm tra cấu hình không in secrets |
+| `simulator/{pump,scenarios,device,sim}.py` | Logic safety, kịch bản và adapter MQTT |
+| `simulator/tests/`, `requirements*.txt`, `Dockerfile` | 45 tests và môi trường pin version |
+| `infra/README.md`, `simulator/README.md` | Cách chạy, giới hạn và điểm nối phase sau |
+
+## 3. Kiểm chứng DoD
+
+Lệnh chạy tại repo v2. GNU Make không có trong PATH nên dùng Python/Docker trực tiếp tương ứng các target; không tuyên bố đã chạy GNU Make.
+
+```text
+python infra/manage.py init
+Tạo .env ngẫu nhiên; sửa host ports MQTT=1884, DB=5433 vì broker cũ đang dùng 1883.
+python infra/manage.py passwd
+Đã chạy hai lần; đúng 3 accounts, không thêm trùng.
+python infra/manage.py up
+Tạo volume v2 mới; mosquitto/db healthy. Sau chỉnh health DB dùng TCP, chạy lại up đạt.
+python infra/manage.py sim
+Build Python 3.12.11 image; simulator esp32-02/drying chạy.
+python -m pytest simulator/tests -v
+45 passed, 2.26s (host Python 3.12.7).
+python scripts/validate_contracts.py
+18 schemas; 43 valid; 15 invalid; 8 health vectors; RESULT PASS, exit 0.
+python -m unittest discover -s scripts/tests -v
+15 tests OK, exit 0.
+python infra/verify.py --full --multi
+RESULT PASS; broker/DB/simulator thật, không thấy output thiết bị sai schema.
+python infra/audit.py
+RESULT PASS; SQL/ACL khớp contract, compose profiles/network/ports, secrets ignored,
+3 users, versions và DB volume creation timestamp.
+```
+
+| DoD | Kết quả thực thi | Bằng chứng |
+|---|---|---|
+| Stack mới lên healthy | Broker/DB healthy, DB volume tạo `2026-10-16T07:22:18Z`, seed được tạo sau đó. Không lấy test/log stack cũ | `evidence/PHASE-02-audit.txt`, `PHASE-02-db.txt` |
+| Anonymous/ACL | Anonymous bị từ chối; esp32-02 ghi status esp32-01 không đến backend trong 2s; positive control ghi topic mình đến được. Đọc chéo lệnh cũng bị chặn | `PHASE-02-live.txt` |
+| SQL seed/hypertable | `SELECT * FROM plants ORDER BY id; SELECT * FROM timescaledb_information.hypertables;` qua psql trong container: 2 cây, đúng tomato/device/marker/map; public.readings tồn tại, extension 2.17.2 | `PHASE-02-db.txt`, `PHASE-02-live.txt` |
+| Telemetry/status/LWT | CLI mosquitto_sub backend đọc status và telemetry; probe đo interval 10.05s. Pause simulator: LWT sau 21.70s; docker kill: 0.36s vì đóng socket. Subscriber mới nhận offline retained; khởi động lại thấy online | `PHASE-02-mqtt-sub.txt`, `PHASE-02-live.txt` |
+| Pump command | Dùng mosquitto_pub backend qua container: accepted→done ran_s=2; UUID hoa/thường khử lặp; busy; invalid_duration=31; cooldown retry_after_s=60; off đang chạy và idle. Ngắt MQTT bằng client-ID takeover: done/mqtt_lost giữ qua reconnect, gửi sau 2.06s | `PHASE-02-live.txt` |
+| Nhiều device/scenario | Hot esp32-01 và night esp32-02 đồng thời; nhiệt 25.10→26.16°C, night lux=0. Bơm 25s: đất +19.11 điểm %/10.02s, gần cap 85% (mẫu nhiễu 84.9%), done ran_s=25 | `PHASE-02-live.txt`; `PHASE-02-multi.txt` là lượt thăm dò trước bản cuối |
+| Tests/schema | 45 tests: duration 0/31, busy, cooldown ceil/biên, off 2 correlation, 8 IDs, disconnect, outbox retry, publish bị chặn, flaky outage, 2.000 telemetry/schema, CLI, ngày/đêm và tưới | `PHASE-02-simulator-tests.txt` |
+| Regression Task 01 | Validator và 15 tests vẫn đạt, không sửa schema/fixtures/validator | `PHASE-02-contracts.txt`, `PHASE-02-bootstrap-tests.txt` |
+
+Lệnh CLI subscriber thực tế (mật khẩu chỉ mở rộng trong container, không ghi giá trị vào log):
+
+```powershell
+docker compose --env-file infra/.env -f infra/docker-compose.yml exec -T mosquitto sh -c 'exec mosquitto_sub -h localhost -u "$MQTT_BACKEND_USER" -P "$MQTT_BACKEND_PASSWORD" -t "sg/v1/#" -v -C 4 -W 25'
+```
+
+Probe `verify.py` thực thi mosquitto_pub với topic `sg/v1/devices/esp32-02/cmd/pump`, QoS1, payload truyền stdin. Log ghi chính payload/ack và thời gian đo; không in credential.
+
+## 4. Chạy lại
+
+Trên máy này `.env`/password file đã có, không copy đè:
+
+```powershell
+python infra/manage.py up
+python infra/manage.py sim
+python -m pytest simulator/tests -q
+python infra/verify.py --full --multi
+# Chạy audit SAU khi probe đã khôi phục simulator, không chạy đồng thời với --full/--multi.
+python infra/audit.py
+```
+
+Máy mới: `python infra/manage.py init`, chọn cổng trống trong infra/.env, `passwd`, `up`, `sim`.
+Chi tiết và SQL tương tác ở infra/README.md. Cuối phiên để broker/DB/simulator v2 đang chạy phục vụ review; không tắt hay xóa container/volume stack cũ, không merge/push.
+
+## 5. CONTRACT CHANGE
+
+Không có. SQL/ACL lấy từ contract; host port 1884/5433 là cấu hình môi trường tránh xung đột. Giữ EasyAR/Honor và asset V3; không chạm Unity, firmware, backend runtime, bản cũ hoặc ZIP.
+
+## 6. BLOCKED — cần con người
+
+Không có blocker môi trường cho DoD Task 02. GNU Make chưa có nhưng các lệnh tương đương đã chạy thật. Chờ reviewer độc lập; quản lý cập nhật bảng phase và điều kiện mở Task 03.
+
+## 7. Giới hạn và lỗi quan sát
+
+- Trong stress probe pause→hết keepalive→unpause, aiomqtt 2.4.0 có callback asyncio `add_writer` báo `OSError: Bad file descriptor`. Simulator vẫn bắt mất MQTT và tự reconnect sau 2s; probe hoàn tất. Giữ nguyên log tại `PHASE-02-simulator-runtime.txt`, không che lỗi. Đây là rủi ro adapter/dependency để reviewer đánh giá, không phải lỗi SQL/ACL hay bằng chứng phần cứng. Đã đối chiếu source callback đang cài và release notes; không đổi thư viện chỉ vì có bản mới nếu chưa có bằng chứng sửa lỗi này.
+- Lượt audit đầu được gọi trùng lúc live probe tạm dừng simulator nên exec thất bại. Đã chạy lại audit sau khi probe kết thúc và đạt; tài liệu yêu cầu chạy tuần tự. Không lấy lần thất bại làm bằng chứng đạt.
+- Outbox/dedup chỉ trong RAM: reconnect giữ được, process kill/reset thì mất. QoS0 theo contract không bảo đảm broker đã nhận nếu mạng mất đúng lúc publish hoàn thành. Callback/drop phát hiện theo socket/keepalive, không thể biết ngay network blackhole.
+- IP/RSSI là giả lập; outage flaky là publish offline rồi disconnect 30s. Test unit dùng clock kiểm soát nhánh này; LWT thật kiểm bằng pause/kill riêng. Chưa có test phần cứng relay, WiFi, watchdog; thuộc Task 03.
+- Mỗi simulator process bắt đầu relay logic off; loop 100ms không phải real-time hardware. Không dùng simulator để tuyên bố safety firmware đã đạt.
+- Git còn dirty các file quản lý đã có trước: AGENTS.md, TASKS.md, task-threads.json, docs/reviews/PHASE-01-review.md. Không sửa/reset/stage/commit chúng; không tuyên bố toàn repo sạch. Commit implementation chỉ 29 file thuộc Task 02; đã kiểm tra staged scope, secret ngẫu nhiên không có trong blob và shell scripts LF.
+
+## 8. Điểm nối phase sau
+
+- Phase 03 đối chiếu pump.py/tests: monotonic thời lượng, cooldown từ stop, dedup 8, off 2 correlation, done sau reconnect; tự đo boot relay/watchdog 10s/MQTT/WiFi trên ESP32. Simulator không thay firmware.
+- Phase 04 thêm backend/Dockerfile/app.main:app, bỏ profile app của api, giữ uvicorn 1 worker; DB/MQTT health dependencies đã có. `.env` truyền DATABASE_URL, MQTT_HOST/PORT, MQTT_BACKEND_USER/PASSWORD, API_KEY, MODEL_SERVER_URL, CONF_THRESHOLD, các hằng safety/offline, APP_TZ, IMAGE_STORE_DIR, AUTO_WATER_ENABLED. Dùng địa chỉ nội bộ db:5432, mosquitto:1883; chỉ backend ghi DB/tính health. Thêm healthcheck khi có runtime.
+- Phase 06 thêm model-server Dockerfile/start/healthcheck/model volume, bỏ profile khi sẵn sàng, không mở cổng 8001 ra host mặc định. Chưa bật cả profile app lúc Dockerfile chưa tồn tại.
+- Chưa bắt đầu Task 03 hoặc bất kỳ phase sau nào; review độc lập là bước tiếp theo.

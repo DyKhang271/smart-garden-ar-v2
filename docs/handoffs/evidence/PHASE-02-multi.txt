@@ -1,0 +1,31 @@
+Compose project=smart-garden-ar-v2; MQTT localhost:1884
+PASS anonymous connection refused
+PASS cross-device QoS0 write blocked; backend received no marker in 2s
+PASS same-device QoS0 write positive control
+PASS cross-device read blocked
+PASS online retained: {"online": true, "ip": "127.0.0.1", "rssi": -45, "fw": "sim-1.0.0"}
+PASS telemetry interval=10.03s seq=2->3; schema valid
+PASS database seed/hypertable/version:
+id    |   name    | device_id | marker_id | map_x | map_y 
+----------+-----------+-----------+-----------+-------+-------
+ plant-01 | Cà chua 1 | esp32-01  | pot-01    |  0.25 |   0.4
+ plant-02 | Cà chua 2 | esp32-02  | pot-02    |   0.7 |  0.55
+(2 rows)
+
+ hypertable_name 
+-----------------
+ readings
+(1 row)
+
+ extversion 
+------------
+ 2.17.2
+(1 row)
+PASS password permissions: mosquitto:mosquitto 600 /mosquitto/config/passwd
+PASS two MQTT identities online; hot/night per-device scenarios
+mosquitto_pub backend cmd: {"cmd_id": "e79c42d0-0bcf-4fda-b564-65c1fbe81ba9", "action": "on", "duration_s": 25}
+ack: {"cmd_id": "e79c42d0-0bcf-4fda-b564-65c1fbe81ba9", "status": "accepted", "ts": 1792135629}
+ack: {"cmd_id": "e79c42d0-0bcf-4fda-b564-65c1fbe81ba9", "status": "done", "ran_s": 25, "stop_reason": "completed", "ts": 1792135654}
+PASS irrigation: +19.24% in 10.00s, pump_on=true; capped at 85%
+PASS independent hot client temp 24.91->26.13C while night client stayed dark
+RESULT PASS: live probes; no schema-invalid device payloads observed
