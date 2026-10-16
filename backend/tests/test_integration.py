@@ -18,7 +18,7 @@ import aiomqtt
 import httpx
 import pytest
 import websockets
-from conftest import ROOT
+from conftest import ROOT, oracle
 from dotenv import dotenv_values
 from simulator.scenarios import Scenario
 
@@ -86,6 +86,35 @@ async def ws_event(ws, predicate, validate, timeout=15):
                 return event
 
 
+async def validate_live_plant(api, value, validate):
+    """A live summary can be capped by an older diagnosis absent from last_diagnosis."""
+    validate("plant_summary", value, semantic=False)
+    if value["last_diagnosis"]:
+        oracle.check_uncertainty(value["last_diagnosis"])
+    if value["latest"] is None:
+        assert value["health"]["value"] is None and value["health"]["state"] == "unknown"
+        return value
+    response = await api.get(f"/api/v1/plants/{value['id']}/diagnoses?limit=100")
+    assert response.status_code == 200
+    now = datetime.now(timezone.utc)
+    disease = next(
+        (
+            d
+            for d in response.json()
+            if not d["uncertain"]
+            and d["label"] != "tomato_healthy"
+            and 0 <= (now - datetime.fromisoformat(d["created_at"])).total_seconds() <= 86400
+        ),
+        None,
+    )
+    # Online is authoritative; latest telemetry and device.last_seen can have different times.
+    expected = oracle.health_oracle(
+        value["latest"], now.isoformat(), now.isoformat(), disease, not value["device_online"]
+    )
+    assert value["health"] == expected
+    return value
+
+
 def client(cfg):
     return httpx.AsyncClient(
         base_url="http://127.0.0.1:" + cfg.get("API_PUBLISHED_PORT", "8000"),
@@ -123,7 +152,10 @@ async def test_simulator_rest_ws_pump_offline(validate):
         await asyncio.sleep(25)
         plant = validate("plant_summary", await get("/api/v1/plants/plant-02"))
         assert plant["device_online"] and plant["latest"] and plant["health"]["value"] is not None
-        validate("plant_list", await get("/api/v1/plants"))
+        all_plants = validate("plant_list", await get("/api/v1/plants"), semantic=False)
+        assert len({p["id"] for p in all_plants}) == len(all_plants)
+        for value in all_plants:
+            await validate_live_plant(api, value, validate)
         for bucket in ("raw", "1m", "5m", "15m", "1h"):
             validate("readings", await get("/api/v1/plants/plant-02/readings?bucket=" + bucket))
         for path in ("/api/v1/plants/missing", "/api/v1/pump-commands/" + str(uuid4())):

@@ -7,7 +7,18 @@ from datetime import datetime, timezone
 
 import pytest
 import websockets
-from test_integration import EVIDENCE, client, config, mqtt, online, publish, until, ws_event, wsurl
+from test_integration import (
+    EVIDENCE,
+    client,
+    config,
+    mqtt,
+    online,
+    publish,
+    until,
+    validate_live_plant,
+    ws_event,
+    wsurl,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -108,7 +119,7 @@ async def test_null_sensors_off_correlations_and_offline_watcher(validate):
             elapsed_s=round(time.monotonic() - started, 3),
             observed_at=datetime.now(timezone.utc).isoformat(),
         )
-        plant = validate("plant_summary", await get_plant())
+        plant = await validate_live_plant(api, await get_plant(), validate)
         assert not plant["device_online"] and plant["health"]["state"] == "unknown"
         await publish(device, "esp32-01", "status", {"online": False})
     EVIDENCE.mkdir(exist_ok=True)
