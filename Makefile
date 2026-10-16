@@ -9,7 +9,8 @@ init:
 test: validate
 	$(PYTHON) -m unittest discover -s scripts/tests -v
 	$(PYTHON) -m pytest simulator/tests -q
+	$(PYTHON) -m pytest -c backend/pyproject.toml backend/tests -m "not integration" -q
 lint:
-	@echo "TODO (Phase 04)"
+	$(PYTHON) -m ruff check backend
 validate:
 	$(PYTHON) scripts/validate_contracts.py

@@ -27,7 +27,7 @@ def main():
         return
     commands = {
         'passwd': ['--profile', 'tools', 'run', '--rm', 'passwd'],
-        'up': ['up', '-d', '--wait', 'mosquitto', 'db'],
+        'up': ['up', '-d', '--build', '--wait', 'mosquitto', 'db', 'api'],
         'down': ['--profile', 'sim', 'down'],  # preserve volumes
         'logs': ['logs', '-f'], 'ps': ['--profile', 'sim', 'ps'],
         'sim': ['--profile', 'sim', 'up', '-d', '--build', 'simulator'],

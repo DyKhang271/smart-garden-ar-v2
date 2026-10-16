@@ -41,14 +41,18 @@ services:
       timeout: 3s
       retries: 20
     networks: [sg-net]
-  # TODO Phase 04: add backend Dockerfile, remove app profile once ready.
   api:
-    profiles: [app]
     build: ../backend
     env_file: .env
-    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "1", --no-access-log]
     ports: ["${API_PUBLISHED_PORT:-8000}:8000"]
     volumes: ["images:/data/images"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
     depends_on:
       db: {condition: service_healthy}
       mosquitto: {condition: service_healthy}

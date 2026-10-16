@@ -1,6 +1,15 @@
 > Nguồn sự thật — đổi phải có ADR.
 
-# Hợp đồng giao tiếp — Smart Garden AR (v1)
+# Hợp đồng giao tiếp — Smart Garden AR (v1.1)
+
+## Làm rõ v1.1 (ADR-003, Task 04)
+
+- Online mà không có thành phần health khả dụng trả `value: null`, `state: unknown`; không đồng nghĩa offline.
+- ACK `ts=0` hợp lệ khi chưa NTP. Backend dùng **giờ nhận server** cho `acked_at`/`done_at`, không dùng ACK ts cho timeout/cooldown. Duplicate không thay thời gian. Chỉ nhận ACK đúng device/topic và UUID của command; done có thể tới trước accepted hoặc sau timeout. accepted/rejected muộn không hồi quy timeout/terminal.
+- `ran_s` ghi thời lượng thực 0–30, có thể vượt duration yêu cầu nếu firmware xử lý trễ; không clamp. Ngoài0–30 là sai schema và cần điều tra phần cứng; timeout không chứng minh relay đã OFF.
+- ON bị chặn khi có sent/accepted. OFF bỏ busy/cooldown/rate limit, vẫn yêu cầu thiết bị online và MQTT connected. OFF idle không tạo cooldown. Rate limit6 ON đã chấp nhận/phút/cây.
+- Cooldown sau done tính từ giờ nhận done. Timeout chưa accepted dùng bound requested_at+ack_timeout+30s; đã accepted dùng acked_at+duration+10s; thêm cooldown60s. Late done cập nhật bound theo giờ nhận. Không tự retry ON timeout.
+- API health có alias `/health` và `/api/v1/health`; các endpoint dữ liệu cần API key. Alerts GET trả array `{id, plant_id, kind, message, created_at, resolved_at}`; các trường time UTC `Z`.
 
 > Phase 01 chép file này thành `docs/contracts/README.md` và sinh JSON Schema cùng fixtures từ đó.
 > Kể từ Phase 01, `docs/contracts/` là **nguồn sự thật**. Mọi thay đổi phải đi kèm ADR (xem AGENTS.md §5).

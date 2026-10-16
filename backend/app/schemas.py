@@ -1,0 +1,104 @@
+import math
+from ipaddress import IPv4Address
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+class Payload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class Telemetry(Payload):
+    ts: int | None = Field(ge=0)
+    seq: int = Field(ge=0, le=2147483647)
+    soil_moisture_pct: float | None
+    soil_raw: int | None
+    temp_c: float | None
+    humidity_pct: float | None
+    light_lux: float | None
+    pump_on: bool
+    fw: str = Field(min_length=1)
+
+    @field_validator("soil_moisture_pct", "temp_c", "humidity_pct", "light_lux")
+    @classmethod
+    def sanitize(cls, value, info):
+        limits = {
+            "soil_moisture_pct": (0, 100),
+            "temp_c": (-20, 80),
+            "humidity_pct": (0, 100),
+            "light_lux": (0, 200000),
+        }
+        lo, hi = limits[info.field_name]
+        return value if value is None or math.isfinite(value) and lo <= value <= hi else None
+
+
+class Status(Payload):
+    online: bool
+    ip: str | None = None
+    rssi: int | None = None
+    fw: str | None = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def shape(self):
+        if self.online:
+            if self.ip is None or self.rssi is None or self.fw is None:
+                raise ValueError("online requires ip/rssi/fw")
+            IPv4Address(self.ip)
+        elif self.model_fields_set != {"online"}:
+            raise ValueError("offline LWT has only online")
+        return self
+
+
+class PumpRequest(Payload):
+    action: Literal["on", "off"]
+    duration_s: int | None = Field(default=None, ge=1, le=30)
+
+    @model_validator(mode="after")
+    def duration(self):
+        if (self.action == "on") != (self.duration_s is not None):
+            raise ValueError("on requires duration; off forbids duration")
+        if self.action == "off" and "duration_s" in self.model_fields_set:
+            raise ValueError("off forbids duration field")
+        return self
+
+
+class AckBase(Payload):
+    cmd_id: str
+    ts: int = Field(ge=0)
+
+    @field_validator("cmd_id")
+    @classmethod
+    def uuid4(cls, value):
+        parsed = UUID(value)
+        if parsed.version != 4 or str(parsed) != value.lower():
+            raise ValueError("UUID v4 required")
+        return str(parsed)
+
+
+class Accepted(AckBase):
+    status: Literal["accepted"]
+
+
+class Rejected(AckBase):
+    status: Literal["rejected"]
+    reason: Literal["cooldown", "busy", "invalid_duration", "invalid_payload"]
+    retry_after_s: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def cooldown(self):
+        if "retry_after_s" in self.model_fields_set and self.retry_after_s is None:
+            raise ValueError("retry_after_s cannot be null")
+        if self.reason == "cooldown" and self.retry_after_s is None:
+            raise ValueError("cooldown requires retry_after_s")
+        return self
+
+
+class Done(AckBase):
+    status: Literal["done"]
+    ran_s: int = Field(ge=0, le=30)
+    stop_reason: Literal["completed", "off_cmd", "mqtt_lost", "wifi_lost", "max_duration"]
+
+
+PumpAck = Annotated[Accepted | Rejected | Done, Field(discriminator="status")]

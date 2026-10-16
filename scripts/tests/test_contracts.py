@@ -54,8 +54,7 @@ class ContractBoundaryTests(unittest.TestCase):
     def test_missing_sensor_renormalizes(self):
         inputs = {'soil_moisture_pct': None, 'temp_c': 34, 'light_lux': 20000}
         self.assertEqual(.7, self.oracle(input=inputs)['value'])
-        with self.assertRaisesRegex(ValueError, 'undefined in v1'):
-            self.oracle(input=dict.fromkeys(inputs))
+        self.assertIsNone(self.oracle(input=dict.fromkeys(inputs))['value'])
 
     def test_offline_all_null_oracle_lwt_and_stale(self):
         inputs = dict.fromkeys(('soil_moisture_pct', 'temp_c', 'light_lux'))
@@ -67,10 +66,9 @@ class ContractBoundaryTests(unittest.TestCase):
                                   'components': dict.fromkeys(('soil', 'temp', 'light')),
                                   'disease_capped': False},
                                  self.oracle(input=inputs, last_seen=seen, lwt_offline=lwt))
-        # Exactly 45 seconds without LWT is still online: all-null remains undefined.
+        # ADR-003: exactly 45 seconds remains online, but all-null is unknown.
         seen = (at-timedelta(seconds=45)).isoformat().replace('+00:00', 'Z')
-        with self.assertRaisesRegex(ValueError, 'undefined in v1'):
-            self.oracle(input=inputs, last_seen=seen)
+        self.assertIsNone(self.oracle(input=inputs, last_seen=seen)['value'])
 
     def test_offline_all_null_rest_list_and_ws(self):
         plant = c.load(c.CONTRACTS / 'fixtures/plant_summary.offline.json')
@@ -120,9 +118,10 @@ class ContractBoundaryTests(unittest.TestCase):
 
     def test_pump_action_and_status_shapes(self):
         base = c.load(c.CONTRACTS / 'fixtures/pump_command_status.done.json')
-        for changes in [{'action': 'off'}, {'status': 'accepted'}, {'reason': 'busy'}, {'ran_s': 11}]:
+        for changes in [{'action': 'off'}, {'status': 'accepted'}, {'reason': 'busy'}, {'ran_s': 31}]:
             with self.subTest(changes=changes), self.assertRaises(Exception):
                 c.validate('pump_command_status', {**base, **changes}, self.checks)
+        c.validate('pump_command_status', {**base, 'ran_s': 11}, self.checks)
         for seconds in (1, 30):
             c.validate('pump_request', {'action': 'on', 'duration_s': seconds}, self.checks)
 

@@ -53,8 +53,9 @@ def health_oracle(reading, now, last_seen, diagnosis=None, lwt_offline=False):
     # Offline health is defined even when there are no components to normalize.
     if lwt_offline or (instant(now) - instant(last_seen)).total_seconds() > 45:
         return {'value': None, 'state': 'unknown', 'components': components, 'disease_capped': capped}
-    # Only online/all-null behavior is unspecified in v1.
-    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+    # ADR-003/v1.1: online without any usable component is unknown too.
+    if not terms:
+        return {'value': None, 'state': 'unknown', 'components': components, 'disease_capped': capped}
     value = round(sum(s*w for s, w in terms) / sum(w for _, w in terms), 3)
     if capped:
         value = min(value, .6)
@@ -118,8 +119,8 @@ def semantic(name, value):
         require(done is None or done >= (acked or requested), 'done precedes request/ack')
         if value['status'] == 'done' and value['action'] == 'off':
             require(value['ran_s'] == 0, 'off command must finish with ran_s=0')
-        if value['ran_s'] is not None and value['action'] == 'on':
-            require(value['ran_s'] <= value['duration_s'], 'ran_s exceeds requested duration')
+        # ADR-003: ran_s records actual observed runtime, including late task ticks;
+        # schema still enforces the absolute 30s bound. Never clamp to requested.
     elif name == 'ws_event':
         kind = value['type']
         if kind == 'reading':

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/health_response.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "db": {
+      "enum": [
+        "connected",
+        "disconnected"
+      ]
+    },
+    "mqtt": {
+      "enum": [
+        "connected",
+        "disconnected"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "db",
+    "mqtt"
+  ],
+  "additionalProperties": false
+}

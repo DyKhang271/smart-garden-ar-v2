@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/alerts.json",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "plant_id": {
+        "$ref": "common.json#/$defs/plant_id"
+      },
+      "kind": {
+        "enum": [
+          "soil_dry",
+          "heat",
+          "offline"
+        ]
+      },
+      "message": {
+        "type": "string",
+        "minLength": 1
+      },
+      "created_at": {
+        "$ref": "common.json#/$defs/iso_time"
+      },
+      "resolved_at": {
+        "anyOf": [
+          {
+            "$ref": "common.json#/$defs/iso_time"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "plant_id",
+      "kind",
+      "message",
+      "created_at",
+      "resolved_at"
+    ],
+    "additionalProperties": false
+  }
+}

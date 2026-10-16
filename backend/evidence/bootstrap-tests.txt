@@ -1,0 +1,20 @@
+test_all_eight_published_vectors (test_contracts.ContractBoundaryTests.test_all_eight_published_vectors) ... ok
+test_cli_fails_for_malformed_negative_or_missing_reference (test_contracts.ContractBoundaryTests.test_cli_fails_for_malformed_negative_or_missing_reference) ... ok
+test_confidence_threshold (test_contracts.ContractBoundaryTests.test_confidence_threshold) ... ok
+test_day_boundaries (test_contracts.ContractBoundaryTests.test_day_boundaries) ... ok
+test_disease_age_and_uncertainty (test_contracts.ContractBoundaryTests.test_disease_age_and_uncertainty) ... ok
+test_missing_sensor_renormalizes (test_contracts.ContractBoundaryTests.test_missing_sensor_renormalizes) ... ok
+test_nested_ws_plant_identity (test_contracts.ContractBoundaryTests.test_nested_ws_plant_identity) ... ok
+test_offline_all_null_oracle_lwt_and_stale (test_contracts.ContractBoundaryTests.test_offline_all_null_oracle_lwt_and_stale) ... ok
+test_offline_all_null_preserves_disease_context (test_contracts.ContractBoundaryTests.test_offline_all_null_preserves_disease_context) ... ok
+test_offline_all_null_rest_list_and_ws (test_contracts.ContractBoundaryTests.test_offline_all_null_rest_list_and_ws) ... ok
+test_offline_threshold_and_lwt (test_contracts.ContractBoundaryTests.test_offline_threshold_and_lwt) ... ok
+test_pump_action_and_status_shapes (test_contracts.ContractBoundaryTests.test_pump_action_and_status_shapes) ... ok
+test_top_k_duplicate_sort_and_sum (test_contracts.ContractBoundaryTests.test_top_k_duplicate_sort_and_sum) ... ok
+test_utc_z_required (test_contracts.ContractBoundaryTests.test_utc_z_required) ... ok
+test_ws_disease_cap_without_diagnosis_context (test_contracts.ContractBoundaryTests.test_ws_disease_cap_without_diagnosis_context) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.223s
+
+OK

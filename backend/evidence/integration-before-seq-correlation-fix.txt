@@ -1,0 +1,58 @@
+.F.
+================================== FAILURES ===================================
+_________________ test_accelerated_drying_and_ack_boundaries __________________
+
+validate = <function validate.<locals>.check at 0x0000023B92E46D40>
+stopped_simulator = None
+
+    async def test_accelerated_drying_and_ack_boundaries(validate, stopped_simulator):
+        cfg = config()
+        report = {
+            "input": "synthetic esp32-02 using simulator.Scenario(drying), no ESP32",
+            "simulated_step_s": 120,
+            "wall_interval_s": 1.1,
+            "transitions": [],
+        }
+        async with client(cfg) as api, mqtt(cfg, "esp32-02") as device, mqtt(cfg, "esp32-01") as other:
+            assert (await api.get("/openapi.json")).json()["info"]["version"] == "0.4.0"
+            await online(device, "esp32-02")
+            scenario = Scenario("drying", random.Random(4))
+            last_state = None
+            for seq in range(29):
+                body = scenario.sample(time.time(), seq, False)
+                await publish(device, "esp32-02", "telemetry", body)
+
+                async def get_plant():
+                    return (await api.get("/api/v1/plants/plant-02")).json()
+
+                plant = await until(get_plant, lambda p: p.get("latest") and p["latest"]["seq"] == seq)
+                validate("plant_summary", plant)
+                if plant["health"]["state"] != last_state:
+                    last_state = plant["health"]["state"]
+                    report["transitions"].append(
+                        dict(
+                            received_at=datetime.now(timezone.utc).isoformat(),
+                            seq=seq,
+                            soil=body["soil_moisture_pct"],
+                            health=plant["health"],
+                        )
+                    )
+                scenario.advance(120)
+                await asyncio.sleep(1.1)
+            states = [t["health"]["state"] for t in report["transitions"]]
+>           assert states[:2] == ["healthy", "warning"]
+E           AssertionError: assert ['unknown', 'healthy'] == ['healthy', 'warning']
+E
+E             At index 0 diff: 'unknown' != 'healthy'
+E             Use -v to get more diff
+
+backend\tests\test_integration.py:237: AssertionError
+============================== warnings summary ===============================
+backend\.venv\Lib\site-packages\starlette\testclient.py:51
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\backend\.venv\Lib\site-packages\starlette\testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_integration.py::test_accelerated_drying_and_ack_boundaries
+1 failed, 2 passed, 87 deselected, 1 warning in 126.41s (0:02:06)

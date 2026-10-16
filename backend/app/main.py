@@ -1,0 +1,195 @@
+import os
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
+from typing import Annotated, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, FastAPI, Query, Request, WebSocket
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import select, text
+
+from . import errors, logging_config
+from .auth import authenticate, valid
+from .config import Settings
+from .db import iso, utcnow
+from .models import Alert, Plant, PumpCommand
+from .pump_service import serialized
+from .repository import get_plant, summary
+from .responses import (
+    AlertResponse,
+    CommandStatus,
+    ErrorResponse,
+    HealthResponse,
+    PlantSummary,
+    PumpAccepted,
+    ReadingSeries,
+)
+from .runtime import Runtime
+from .schemas import PumpRequest
+
+
+def create_app(settings=None, runtime=None):
+    logging_config.install()
+
+    @asynccontextmanager
+    async def lifespan(app):
+        rt = runtime or Runtime(settings or Settings())
+        app.state.runtime = rt
+        rt.start()
+        try:
+            yield
+        finally:
+            await rt.close()
+
+    app = FastAPI(title="Smart Garden AR API", version="0.4.0", lifespan=lifespan)
+    errors.install(app)
+    if (settings and settings.dev_cors) or (
+        not settings and os.getenv("DEV_CORS", "false").lower() == "true"
+    ):
+        app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+    async def health(request: Request):
+        rt = request.app.state.runtime
+        db_ok = False
+        try:
+            async with rt.db.sessions() as session:
+                await session.execute(text("SELECT 1"))
+            db_ok = True
+        except Exception:
+            pass
+        ok = db_ok and rt.mqtt.connected
+        return JSONResponse(
+            dict(
+                status="ok" if ok else "degraded",
+                db="connected" if db_ok else "disconnected",
+                mqtt="connected" if rt.mqtt.connected else "disconnected",
+            ),
+            status_code=200 if ok else 503,
+        )
+
+    app.add_api_route("/health", health, methods=["GET"], tags=["health"], response_model=HealthResponse)
+    app.add_api_route(
+        "/api/v1/health", health, methods=["GET"], tags=["health"], response_model=HealthResponse
+    )
+    api = APIRouter(
+        prefix="/api/v1",
+        dependencies=[Depends(authenticate)],
+        responses={s: {"model": ErrorResponse} for s in (401, 404, 409, 422, 429, 501, 503)},
+    )
+
+    @api.get("/plants", tags=["plants"], response_model=list[PlantSummary])
+    async def plants(request: Request):
+        rt = request.app.state.runtime
+        async with rt.db.sessions() as session:
+            items = (await session.scalars(select(Plant).order_by(Plant.id))).all()
+            return [await summary(session, plant, rt.settings) for plant in items]
+
+    @api.get("/plants/{plant_id}", tags=["plants"], response_model=PlantSummary)
+    async def plant(plant_id: str, request: Request):
+        rt = request.app.state.runtime
+        async with rt.db.sessions() as session:
+            return await summary(session, await get_plant(session, plant_id), rt.settings)
+
+    @api.get("/plants/{plant_id}/readings", tags=["plants"], response_model=ReadingSeries)
+    async def history(
+        plant_id: str,
+        request: Request,
+        bucket: Literal["raw", "1m", "5m", "15m", "1h"] = "15m",
+        start: Annotated[datetime | None, Query(alias="from")] = None,
+        end: Annotated[datetime | None, Query(alias="to")] = None,
+    ):
+        rt = request.app.state.runtime
+        end = end or utcnow()
+        start = start or end - timedelta(hours=24)
+        if start.tzinfo is None or end.tzinfo is None or start >= end:
+            raise errors.ApiError(422, "VALIDATION", "Khoảng thời gian UTC không hợp lệ.")
+        async with rt.db.sessions() as session:
+            plant = await get_plant(session, plant_id)
+            time_expr = "time" if bucket == "raw" else "time_bucket(CAST(:width AS interval), time)"
+            # raw groups simultaneous readings: deterministic, strictly increasing times.
+            sql = f"""SELECT {time_expr} AS time, avg(soil_moisture_pct) AS soil_moisture_pct,
+                avg(temp_c) AS temp_c, avg(humidity_pct) AS humidity_pct, avg(light_lux) AS light_lux
+                FROM readings WHERE device_id=:device AND time>=:start AND time<:end
+                GROUP BY 1 ORDER BY 1 LIMIT 2000"""
+            widths = {
+                key: timedelta(seconds=seconds)
+                for key, seconds in (("1m", 60), ("5m", 300), ("15m", 900), ("1h", 3600))
+            }
+            rows = (
+                (
+                    await session.execute(
+                        text(sql),
+                        dict(device=plant.device_id, start=start, end=end, width=widths.get(bucket)),
+                    )
+                )
+                .mappings()
+                .all()
+            )
+            return dict(
+                plant_id=plant_id,
+                bucket=bucket,
+                points=[{**dict(row), "time": iso(row["time"])} for row in rows],
+            )
+
+    @api.post("/plants/{plant_id}/pump", status_code=202, tags=["pump"], response_model=PumpAccepted)
+    async def pump(plant_id: str, payload: PumpRequest, request: Request):
+        return await request.app.state.runtime.pump.request(plant_id, payload)
+
+    @api.get("/pump-commands/{cmd_id}", tags=["pump"], response_model=CommandStatus)
+    async def command(cmd_id: UUID, request: Request):
+        async with request.app.state.runtime.db.sessions() as session:
+            value = await session.get(PumpCommand, cmd_id)
+            if not value:
+                raise errors.ApiError(404, "COMMAND_NOT_FOUND", "Không tìm thấy lệnh bơm.")
+            return serialized(value)
+
+    @api.get("/plants/{plant_id}/alerts", tags=["alerts"], response_model=list[AlertResponse])
+    async def alert_list(
+        plant_id: str, request: Request, only_open: Annotated[bool, Query(alias="open")] = True
+    ):
+        async with request.app.state.runtime.db.sessions() as session:
+            await get_plant(session, plant_id)
+            query = select(Alert).where(Alert.plant_id == plant_id).order_by(Alert.created_at.desc())
+            if only_open:
+                query = query.where(Alert.resolved_at.is_(None))
+            rows = (await session.scalars(query)).all()
+            return [
+                dict(
+                    id=row.id,
+                    plant_id=row.plant_id,
+                    kind=row.kind,
+                    message=row.message,
+                    created_at=iso(row.created_at),
+                    resolved_at=iso(row.resolved_at),
+                )
+                for row in rows
+            ]
+
+    # TODO Phase 06: implement these routes, model client and app/kb/diseases.vi.json.
+    async def plant_stub(plant_id: str):
+        raise errors.ApiError(501, "NOT_IMPLEMENTED", "Chức năng chẩn đoán thuộc Phase 06.")
+
+    async def disease_stub(label: str):
+        raise errors.ApiError(501, "NOT_IMPLEMENTED", "Tri thức bệnh thuộc Phase 06.")
+
+    api.add_api_route("/plants/{plant_id}/diagnose", plant_stub, methods=["POST"], tags=["Phase 06"])
+    api.add_api_route("/plants/{plant_id}/diagnoses", plant_stub, methods=["GET"], tags=["Phase 06"])
+    api.add_api_route("/diseases/{label}", disease_stub, methods=["GET"], tags=["Phase 06"])
+    app.include_router(api)
+
+    @app.websocket("/ws")
+    async def websocket(ws: WebSocket):
+        rt = ws.app.state.runtime
+        # Accept then close to transmit a visible 4401 to WebSocket clients.
+        if not valid(ws.query_params.get("api_key"), rt.settings):
+            await ws.accept()
+            await ws.close(code=4401)
+            return
+        await rt.hub.serve(ws)
+
+    return app
+
+
+# Settings resolved at startup, so importing OpenAPI or unit tests needs no secrets.
+app = create_app()

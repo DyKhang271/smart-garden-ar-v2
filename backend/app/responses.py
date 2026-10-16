@@ -1,0 +1,117 @@
+"""Pydantic response DTOs; JSON Schema files remain the source of truth."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Output(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Components(Output):
+    soil: float | None
+    temp: float | None
+    light: float | None
+
+
+class Health(Output):
+    value: float | None
+    state: Literal["unknown", "healthy", "warning", "critical"]
+    components: Components
+    disease_capped: bool
+
+
+class Latest(Output):
+    time: str
+    seq: int | None
+    soil_moisture_pct: float | None
+    temp_c: float | None
+    humidity_pct: float | None
+    light_lux: float | None
+    pump_on: bool
+
+
+class DiagnosisSummary(Output):
+    label: str
+    label_vi: str
+    confidence: float
+    uncertain: bool
+    created_at: str
+
+
+class Position(Output):
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+
+
+class PlantSummary(Output):
+    id: str
+    name: str
+    species: Literal["tomato"]
+    device_id: str
+    marker_id: str
+    map: Position
+    device_online: bool
+    latest: Latest | None
+    health: Health
+    last_diagnosis: DiagnosisSummary | None
+
+
+class Point(Output):
+    time: str
+    soil_moisture_pct: float | None
+    temp_c: float | None
+    humidity_pct: float | None
+    light_lux: float | None
+
+
+class ReadingSeries(Output):
+    plant_id: str
+    bucket: Literal["raw", "1m", "5m", "15m", "1h"]
+    points: list[Point] = Field(max_length=2000)
+
+
+class PumpAccepted(Output):
+    cmd_id: str
+    status: Literal["sent"]
+
+
+class CommandStatus(Output):
+    cmd_id: str
+    plant_id: str
+    action: Literal["on", "off"]
+    duration_s: int | None
+    source: Literal["app", "auto"]
+    status: Literal["sent", "accepted", "done", "rejected", "timeout"]
+    reason: str | None
+    stop_reason: str | None
+    ran_s: int | None
+    requested_at: str
+    acked_at: str | None
+    done_at: str | None
+
+
+class AlertResponse(Output):
+    id: int
+    plant_id: str
+    kind: Literal["soil_dry", "heat", "offline"]
+    message: str
+    created_at: str
+    resolved_at: str | None
+
+
+class HealthResponse(Output):
+    status: Literal["ok", "degraded"]
+    db: Literal["connected", "disconnected"]
+    mqtt: Literal["connected", "disconnected"]
+
+
+class ErrorDetail(Output):
+    code: str
+    message: str
+    retry_after_s: int | None = None
+
+
+class ErrorResponse(Output):
+    error: ErrorDetail
