@@ -1,0 +1,11 @@
+{
+  "path": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\ml\\notebooks\\train_colab_native.ipynb",
+  "sha256": "2ad294d707bbcf7287c42ae8dbae696990696299675cd3f30067899bd84770e3",
+  "native_id": "3e8c8eaa7aad7cc2ae7a806adba4ee0e2edce428dcc8376242d3bd9e1767e1b1",
+  "code_cells": 16,
+  "uses_venv": false,
+  "executes_training_py": false,
+  "pytest_in_train_path": false,
+  "colab_runtime_tested": false,
+  "local_synthetic_cells_tested": true
+}

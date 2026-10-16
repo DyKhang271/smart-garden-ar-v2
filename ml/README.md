@@ -1,6 +1,16 @@
 # Train model trên Colab — Task05
 
-Mở `ml/notebooks/train_colab.ipynb` bằng **Colab → File → Upload notebook**. Chọn **Runtime → Change runtime type → GPU** (T4 hoặc GPU đang có), rồi **Runtime → Run all**. Chỉ upload notebook này; mã nguồn và hợp đồng đã nhúng bên trong, không cần upload repo hay dataset, không cần GitHub/Kaggle token.
+**Bản được dùng từ sau lỗi Matplotlib: `ml/notebooks/train_colab_native.ipynb`.** Mở bằng **Colab → File → Upload notebook**, chọn **GPU → Runtime → Run all**. Các cell chứa trực tiếp mã dữ liệu/trainA/trainB/A-repeat/evaluate/export; không tạo venv, không gọi shell/script `.py`, không chạy pytest trong đường train. Không cần upload repo/dataset hoặc token. Đây là thay đổi theo yêu cầu trực tiếp của người dùng, ưu tiên hơn template notebook chỉ làm wrapper.
+
+Notebook native đặt `MPLBACKEND=Agg` trước import, dùng PyTorch/torchvision/NumPy/Pillow sẵn có của Colab và chỉ cài package còn thiếu; không ép hạ cấp kernel. Phiên bản thực được lưu trong `native_identity.json`, code cell definitions/asset trong ZIP kết quả. Native dùng `num_workers=0` để tránh lỗi pickle/multiprocessing với class định nghĩa trong notebook. Train vẫn ImageNetMobileNetV3-Large, head3epoch rồifine12, AdamW/cosine/smoothing.1/AMP/seed42/earlystop; giữ contracts và kiểm resume.
+
+Có thể upload native notebook và Run all trong phiên đang mở sau lỗi, không cần xóa phiên/dữ liệu cũ. Native nhận cache raw/download ở thư mục notebook cũ trong VM và kiểm lại hash; tạo splits/artifacts/checkpoint riêng theo native-id. Không tự lấy metrics hoặc checkpoint của source khác. Mặc định ZIP tải về máy, SAVE_TO_DRIVE=True là tùy chọn cần cấp quyền, đường `MyDrive/SmartGardenAR/phase05-native/<native-id>/`. Khi chạy lại cùng native notebook, checkpoint cuối epoch được dùng tiếp. Gửi `smart-garden-ml-results.zip` về chat05; còn chờ train/eval thật và review.
+
+Tái tạo bản native: `python ml/build_native_colab.py`. Các cell logic hiển thị được sinh từ cùng nguồn canonical bằng AST, bỏ CLI/import nội bộ và đổi main thành hàm nhận tham số trực tiếp. Các phép đổi ghi rõ trong generator; không chạy nguồn bằng `exec` hoặc subprocess ở notebook. Cài dependency chỉ dùng pip của kernel với các gói chưa có.
+
+## Bản shell cũ (giữ để tham khảo và regression)
+
+`ml/notebooks/train_colab.ipynb` là bản wrapper cũ, đã sửa ensurepip/PROJECT/backend nhưng người dùng đã yêu cầu chuyển sang bản native bên trên. Các ghi chú môi trường riêng bên dưới chỉ áp dụng cho wrapper.
 
 Notebook tự cài môi trường Python riêng, tải dữ liệu pinned, kiểm hash, dedup/split, chạy A/B và A-repeat cùng seed, evaluate PV/PlantDoc, export ONNX17, parity200ảnh, đoCPU100runs và đóng gói `smart-garden-ml-results.zip` để tải về. Log epoch hiện trực tiếp; nếu lỗi thì dừng và vẫn cố đóng gói log/checkpoint có sẵn. Trình duyệt có thể yêu cầu cho phép download.
 

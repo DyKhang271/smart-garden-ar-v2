@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export PYTHONUTF8=1
+export MPLBACKEND=Agg
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 export TORCH_HOME="$PWD/ml/data/torch-cache"
 mkdir -p ml/artifacts

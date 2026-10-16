@@ -1,0 +1,48 @@
+Notebook native: D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\native-smoke-82qv45ej\smart-garden-native-3e8c8eaa7aad7cc2
+GPU: NVIDIA GeForce RTX 3050 Laptop GPU | PyTorch: 2.7.1+cu118 | torchvision: 0.22.1+cu118
+BẮT ĐẦU: train-A
+A {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.7238405999996758}
+A {"epoch": 2, "stage": "head", "loss": 2.302900195121765, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.16284459999997125}
+A {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.1375425000001087}
+A {"epoch": 4, "stage": "fine", "loss": 2.30478298664093, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.0001, "seconds": 0.4193906999998944}
+XONG: train-A
+BẮT ĐẦU: train-B
+B {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.24401990000023943}
+B {"epoch": 2, "stage": "head", "loss": 2.302900195121765, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.23348470000019006}
+B {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.22723529999984748}
+B {"epoch": 4, "stage": "fine", "loss": 2.312380790710449, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.0001, "seconds": 0.34481060000007346}
+XONG: train-B
+BẮT ĐẦU: train-A-repeat
+A-repeat {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.13550960000020495}
+A-repeat {"epoch": 2, "stage": "head", "loss": 2.302900195121765, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.14137310000023717}
+A-repeat {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.14232899999979054}
+A-repeat {"epoch": 4, "stage": "fine", "loss": 2.30478298664093, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.0001, "seconds": 0.2826231999997617}
+XONG: train-A-repeat
+BẮT ĐẦU: reproducibility
+Chênh macro-F1 cùng seed: 0.0
+XONG: reproducibility
+BẮT ĐẦU: train-A
+A already complete
+XONG: train-A
+BẮT ĐẦU: evaluate-A
+A {'pv_test': {'n': 200, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'plantdoc_test': {'n': 20, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'threshold': {}, 'latency_cpu': {}}
+XONG: evaluate-A
+BẮT ĐẦU: evaluate-B
+B {'pv_test': {'n': 200, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'plantdoc_test': {'n': 20, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'threshold': {}, 'latency_cpu': {}}
+XONG: evaluate-B
+BẮT ĐẦU: export
+RELEASE mnv3l-v1-20261016 A 270fa1d80aa7034e40a5c5bd9f22e33d07d86e0acfb092fad5ba35c1ac075014 200 7.450580596923828e-09
+XONG: export
+# Kết quả thật — notebook native
+
+|Config|PV Acc|PV F1|PlantDoc Acc|PlantDoc F1|PT CPU ms|ORT CPU ms|
+|---|---|---|---|---|---|---|
+|A|0.1000|0.0182|0.1000|0.0182|18.732|8.118|
+|B|0.1000|0.0182|0.1000|0.0182|18.374|8.285|
+
+Field chưa có. PlantDoc-test dùng chọn model/ngưỡng nên score có selection bias; không phải đánh giá cuối độc lập sau tune.
+
+COMPLETED_NEEDS_INDEPENDENT_REVIEW ZIP: D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\native-smoke-82qv45ej\smart-garden-native-3e8c8eaa7aad7cc2\smart-garden-ml-results.zip SHA256: a70798f25cdf3350802a116bdb04287caf3a6ea2541134ed021ddf1892a159af
+SYNTHETIC ZIP (do not use as release): D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\native-smoke-82qv45ej\smart-garden-native-3e8c8eaa7aad7cc2\smart-garden-ml-results.zip
+Gửi smart-garden-ml-results.zip về chat Task05 để kiểm tra và review độc lập.
+NATIVE SYNTHETIC SMOKE PASSED (not model release) D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\native-smoke-82qv45ej

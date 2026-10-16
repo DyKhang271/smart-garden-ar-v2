@@ -1,7 +1,11 @@
 """Honest held-out metrics, selective prediction curves and CPU timing."""
 import argparse
+import os
 import time
 
+# Colab exports an inline backend unavailable in isolated Python interpreters.
+# Set this BEFORE importing matplotlib, which reads MPLBACKEND during import.
+os.environ["MPLBACKEND"] = "Agg"
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

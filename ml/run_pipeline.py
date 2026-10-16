@@ -18,7 +18,7 @@ def run(*args):
     with (logdir / (name + ".log")).open("w", encoding="utf-8") as log:
         process = subprocess.Popen([sys.executable, "-u", *args], cwd=ROOT,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-            errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+            errors="replace", env={**os.environ, "PYTHONUTF8": "1", "MPLBACKEND": "Agg"})
         for line in process.stdout:
             print(line, end="", flush=True)
             log.write(line)

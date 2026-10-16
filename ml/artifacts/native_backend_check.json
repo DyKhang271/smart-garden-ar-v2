@@ -1,0 +1,21 @@
+{
+  "note": "Exact user backend tested in fresh process. Local Matplotlib accepts module:// lazily; actual user Colab trace proves import failure there. Invalid sentinel separately reproduces failure before import fix.",
+  "results": [
+    {
+      "inherited": "module://matplotlib_inline.backend_inline",
+      "before_returncode": 0,
+      "before_stderr": "",
+      "after_returncode": 0,
+      "after_stdout": "Agg\n",
+      "after_stderr": ""
+    },
+    {
+      "inherited": "BROKEN_COLAB_BACKEND",
+      "before_returncode": 1,
+      "before_stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\ml\\.venv\\Lib\\site-packages\\matplotlib\\__init__.py\", line 1299, in <module>\n    rcParams['backend'] = os.environ.get('MPLBACKEND')\n    ~~~~~~~~^^^^^^^^^^^\n  File \"D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\ml\\.venv\\Lib\\site-packages\\matplotlib\\__init__.py\", line 774, in __setitem__\n    raise ValueError(f\"Key {key}: {ve}\") from None\nValueError: Key backend: 'BROKEN_COLAB_BACKEND' is not a valid value for backend; supported values are ['gtk3agg', 'gtk3cairo', 'gtk4agg', 'gtk4cairo', 'macosx', 'nbagg', 'notebook', 'qtagg', 'qtcairo', 'qt5agg', 'qt5cairo', 'tkagg', 'tkcairo', 'webagg', 'wx', 'wxagg', 'wxcairo', 'agg', 'cairo', 'pdf', 'pgf', 'ps', 'svg', 'template', 'inline']\n",
+      "after_returncode": 0,
+      "after_stdout": "Agg\n",
+      "after_stderr": ""
+    }
+  ]
+}
