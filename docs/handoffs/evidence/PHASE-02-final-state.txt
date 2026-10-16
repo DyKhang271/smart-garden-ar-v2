@@ -1,0 +1,16 @@
+PASS Compose config: project v2, isolated network/volumes, app stubs, sim profile, model port private, DB loopback, API one worker
+PASS schema SQL and ACL match contract (§6, §10); no contract change
+PASS .env/passwd ignored and untracked
+PASS password file regenerated twice: exactly 3 accounts; no hashes/passwords logged
+Docker client=29.8.2 server=29.8.2
+Docker Compose version v5.5.1
+NAME                             IMAGE                                                                     COMMAND                  SERVICE     CREATED             STATUS                    PORTS
+smart-garden-ar-v2-db-1          timescale/timescaledb:2.17.2-pg16                                         "docker-entrypoint.s…"   db          About an hour ago   Up 15 seconds (healthy)   127.0.0.1:5433->5432/tcp
+smart-garden-ar-v2-mosquitto-1   eclipse-mosquitto:2.0.22                                                  "/bin/sh /bootstrap/…"   mosquitto   About an hour ago   Up 15 seconds (healthy)   0.0.0.0:1884->1883/tcp
+smart-garden-ar-v2-simulator-1   sha256:68bab984972998511a8d289c73f74503eee958f2357b235eef130e1478ea655b   "python -u sim.py --…"   simulator   About an hour ago   Up 1 second
+eclipse-mosquitto:2.0.22: eclipse-mosquitto@sha256:199ea8ef2e35ec2b1b37e59cfd1dbae538ed4dfa4a2251a121a52215a6248a21
+timescale/timescaledb:2.17.2-pg16: timescale/timescaledb@sha256:4e459e217f00cbb09920c34d245501e63427e6767a495de57ce76823ff280f12
+3.12.11 (main, Sep 30 2025, 00:38:52) [GCC 14.2.0]
+aiomqtt=2.4.0 paho-mqtt=2.1.0
+v2 pgdata created=2026-10-16T07:22:18Z
+RESULT PASS: configuration/runtime audit

@@ -3,7 +3,7 @@
 - **Agent/phiên:** Codex desktop, Task 02; không có subagent.
 - **Ngày:** 2026-10-16 (Asia/Bangkok).
 - **Branch / implementation:** `task/02-infra-simulator` @ `295802654f3f28977bafcb3d31a05c37db59cdf5`.
-- **Snapshot bàn giao:** commit tiếp theo chỉ thêm handoff và bằng chứng; lấy SHA bằng `git rev-parse HEAD`.
+- **Snapshot bàn giao:** các commit sau implementation chỉ thêm/chuẩn hóa handoff và bằng chứng; lấy SHA cuối bằng `git rev-parse HEAD`.
 - **Kết quả:** 🟨 Đã triển khai và chạy đủ DoD; **chờ review độc lập**, chưa tự nghiệm thu PASS hoặc mở Task 03.
 - **Dependency:** Task 01 PASS snapshot `e2bdcd9b2e179b14b09cd16246876bd37e54af1e`, R1 CLOSED theo kết luận hiện tại đầu file review.
 
@@ -100,6 +100,7 @@ Không có blocker môi trường cho DoD Task 02. GNU Make chưa có nhưng cá
 
 ## 7. Giới hạn và lỗi quan sát
 
+- Sau khi commit, Docker daemon không còn chạy tại lần kiểm tra cuối (không rõ tác nhân). Đã khởi động lại Docker Desktop, chạy `manage.py up`/`sim` và audit lần cuối đạt: broker/DB healthy, simulator chạy, giữ nguyên volume tạo lúc 07:22:18Z. Bằng chứng mới: `PHASE-02-final-state.txt`; không dùng việc restart này để thay cho các probe chức năng đã chạy trước đó.
 - Trong stress probe pause→hết keepalive→unpause, aiomqtt 2.4.0 có callback asyncio `add_writer` báo `OSError: Bad file descriptor`. Simulator vẫn bắt mất MQTT và tự reconnect sau 2s; probe hoàn tất. Giữ nguyên log tại `PHASE-02-simulator-runtime.txt`, không che lỗi. Đây là rủi ro adapter/dependency để reviewer đánh giá, không phải lỗi SQL/ACL hay bằng chứng phần cứng. Đã đối chiếu source callback đang cài và release notes; không đổi thư viện chỉ vì có bản mới nếu chưa có bằng chứng sửa lỗi này.
 - Lượt audit đầu được gọi trùng lúc live probe tạm dừng simulator nên exec thất bại. Đã chạy lại audit sau khi probe kết thúc và đạt; tài liệu yêu cầu chạy tuần tự. Không lấy lần thất bại làm bằng chứng đạt.
 - Outbox/dedup chỉ trong RAM: reconnect giữ được, process kill/reset thì mất. QoS0 theo contract không bảo đảm broker đã nhận nếu mạng mất đúng lúc publish hoàn thành. Callback/drop phát hiện theo socket/keepalive, không thể biết ngay network blackhole.
