@@ -49,7 +49,19 @@ def safe_plantdoc_path(upstream_path):
     return Path(parts[0]) / parts[1] / filename
 
 
+def verified_blob(url, target, expected):
+    for attempt in range(2):
+        if not target.exists() or attempt:
+            fetch(url, target)
+        data = target.read_bytes()
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+        if blob == expected:
+            return data
+    raise ValueError("PlantDoc Git blob mismatch after redownload")
+
+
 def download_plantdoc(info):
+    print("Checking/downloading pinned PlantDoc tomato blobs (746 images)...", flush=True)
     rev = info["revision"]
     api = f"https://api.github.com/repos/pratikkayal/PlantDoc-Dataset/git/trees/{rev}?recursive=1"
     with urllib.request.urlopen(api, timeout=60) as src:
@@ -61,17 +73,14 @@ def download_plantdoc(info):
     selected = [x for x in tree["tree"] if x["type"] == "blob" and
                 x["path"].lower().startswith(("train/tomato", "test/tomato")) and
                 Path(x["path"]).suffix.lower() in (".jpg", ".jpeg", ".png")]
+    if len(selected) != 746:
+        raise ValueError("Pinned PlantDoc tree must contain exactly 746 tomato images")
 
     def one(entry):
         out = target / safe_plantdoc_path(entry["path"])
-        if not out.exists():
-            fetch(base + urllib.parse.quote(entry["path"]), out)
-        data = out.read_bytes()
-        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
-        if blob != entry["sha"]:
-            raise ValueError(f"PlantDoc blob mismatch: {entry['path']}")
+        data = verified_blob(base + urllib.parse.quote(entry["path"]), out, entry["sha"])
         return dict(upstream=entry["path"], local=out.relative_to(ROOT).as_posix(),
-                    git_blob_sha1=blob, sha256=hashlib.sha256(data).hexdigest())
+                    git_blob_sha1=entry["sha"], sha256=hashlib.sha256(data).hexdigest())
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         files = list(pool.map(one, selected))
@@ -93,13 +102,19 @@ def download(name):
     archive = ROOT / "data" / "downloads" / f"{name}.zip"
     archive.parent.mkdir(parents=True, exist_ok=True)
     if not archive.exists():
+        print("Downloading PlantVillage archive (2.2 GB); extracting tomato color only...", flush=True)
         partial = archive.with_suffix(".partial")
         fetch(info["url"], partial)
         partial.rename(archive)
     with archive.open("rb") as f:
         info["sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
-    if info["sha256"] != "fba30c6a7965e49be94b47a62f8aff6cfb1c35c27f475f22092b56db41745e84":
-        raise ValueError("Pinned PV archive SHA256 mismatch")
+    expected = "fba30c6a7965e49be94b47a62f8aff6cfb1c35c27f475f22092b56db41745e84"
+    if info["sha256"] != expected:
+        fetch(info["url"], archive)
+        with archive.open("rb") as f:
+            info["sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
+        if info["sha256"] != expected:
+            raise ValueError("Pinned PV archive SHA256 mismatch after redownload")
     target = ROOT / "data" / "raw" / name
     count = 0
     with zipfile.ZipFile(archive) as z:
