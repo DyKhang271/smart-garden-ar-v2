@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________________ test_real_model_diagnosis_and_outage _____________________
+backend\tests\test_diagnosis_live.py:86: in test_real_model_diagnosis_and_outage
+    capped = validate("plant_summary", await plant())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend\tests\conftest.py:32: in check
+    oracle.semantic(name, value)
+scripts\validate_contracts.py:95: in semantic
+    check_plant(value)
+scripts\validate_contracts.py:90: in check_plant
+    require(value['health'] == expected, f'health differs from contract formula: expected {expected}')
+scripts\validate_contracts.py:34: in require
+    raise ValueError(message)
+E   ValueError: health differs from contract formula: expected {'value': 1.0, 'state': 'healthy', 'components': {'soil': 1.0, 'temp': 1.0, 'light': None}, 'disease_capped': False}
+=========================== short test summary info ===========================
+FAILED backend\tests\test_diagnosis_live.py::test_real_model_diagnosis_and_outage
+1 failed in 1.04s

@@ -41,23 +41,17 @@ async def test_unauthorized(settings, path, validate):
             validate("error", result.json())
 
 
-@pytest.mark.parametrize(
-    "method,path",
-    [
-        ("POST", "/api/v1/plants/plant-02/diagnose"),
-        ("GET", "/api/v1/plants/plant-02/diagnoses"),
-        ("GET", "/api/v1/diseases/tomato_healthy"),
-    ],
-)
-async def test_stubs(settings, method, path, validate):
+async def test_disease_route(settings, validate):
     app = create_app(settings)
     app.state.runtime = SimpleNamespace(settings=settings)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         result = await client.request(
-            method, path, headers={"X-API-Key": settings.api_key.get_secret_value()}
+            "GET",
+            "/api/v1/diseases/tomato_healthy",
+            headers={"X-API-Key": settings.api_key.get_secret_value()},
         )
-        assert result.status_code == 501
-        validate("error", result.json())
+        assert result.status_code == 200
+        validate("disease_kb_entry", result.json())
 
 
 async def test_request_validation(settings, validate):

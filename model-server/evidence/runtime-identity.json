@@ -1,0 +1,102 @@
+{
+  "api": {
+    "uid": 10001,
+    "python": "3.12.11 (main, Sep 30 2025, 00:38:52) [GCC 14.2.0]",
+    "files": {
+      "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "app/alerts.py": "27b3375c69a3ad853b6720a1c65491b5abd6f9d0dcaea66fa175f1dc7b797574",
+      "app/auth.py": "4c074d950bee5977304d7ee11aaa93935e84f412d47bbfcf22b4a4f4c23bcfc4",
+      "app/config.py": "348e33e90af7dafacd991a078a9e60863eeabefc7ff6500a7c56115881174d8b",
+      "app/db.py": "e65c53f1827c9a3c7e9143334e4ee7f307ea88bfdec65177e39a6cd51979c02f",
+      "app/diagnosis_service.py": "7ad38f51c85ecf5e97516635c1593cbfad406314d092f33b662a548c66a6c925",
+      "app/errors.py": "702b954c5e4287df879bd6fc793b0ab61ed97edaa1951d219ce0beceff1fd18b",
+      "app/health_index.py": "7fdd63443de0bd13ef78429e07afc74adfa533b164a98aab0b65f1f0dc20fb4c",
+      "app/images.py": "1d52925b75fa8e923cf2b97d2803b3170cded332b74f3894bc0ae8baa0a00ac5",
+      "app/kb/diseases.vi.json": "29f330ae9e434ddfca3e0beb9b66961f12d047093db4b323259436b85e1695e5",
+      "app/knowledge.py": "0a4cea19ee2d7a1437a62100098b878aa2364d02755d1cfd9e93149daf3314e8",
+      "app/logging_config.py": "b5d6183696f7486ed57cceb67a863c0b2395e46a681f864c4e29098217727889",
+      "app/main.py": "774b247227aaefb517ee14619b2a49a1f0ad4bda957ef4ff76309fe765345f8a",
+      "app/models.py": "1cf4ac04f26bfca06f44ae1ddb90eece44045f2a2d2ff231d05dcf6411b7c810",
+      "app/mqtt_service.py": "131ffa77d0cc3a07fbd34c34b461787d8b4ceb2004111fbf6a1fa590340c4b05",
+      "app/pump_service.py": "2b66ed2d30dba311aff9e2c5da6494ec260a44c49d95668ee521db3bc45ffcce",
+      "app/repository.py": "5ee72cc2e65c66640742331d9ff512b3cd310766c280ce67dff1fdb6606b4dee",
+      "app/responses.py": "a6e5e4c7c8e1a7e6a58d490f2948722d52bfd203f2dc470b2352696360f7443c",
+      "app/runtime.py": "a6bca12ecc37592555258c970c385d348fef9484feebb2156f9d482c8b3520ad",
+      "app/schemas.py": "ff01e5d9df563c2e90e3337be7108459d8d9b571bd329c8c376682d65250cde9",
+      "app/ws_hub.py": "52b023cf48dfdc50b18b5ceb5eea47e14cfc3487d9881a6b1d7ea1baae0eca91"
+    },
+    "versions": {
+      "fastapi": "0.119.0",
+      "httpx": "0.28.1",
+      "python-multipart": "0.0.20",
+      "Pillow": "11.2.1",
+      "sqlalchemy": "2.0.43"
+    }
+  },
+  "model-server": {
+    "uid": 10002,
+    "python": "3.12.11 (main, Sep 30 2025, 00:38:52) [GCC 14.2.0]",
+    "files": {
+      "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "app/config.py": "850dcd0948a91b3f5d8f7e4e147da224d043ebbce06c0585bd781901b6e3d1f4",
+      "app/inference.py": "9b2dc79d094b902384eeb73cf4ce8705c8f4d3d8c149d19362f55b7a86a97784",
+      "app/main.py": "4f19bb97a02c8b8216e25e6ed751f77ee789b36b40475b350a2b8637d2b30c09"
+    },
+    "versions": {
+      "fastapi": "0.119.0",
+      "python-multipart": "0.0.20",
+      "Pillow": "11.2.1",
+      "numpy": "2.2.6",
+      "onnxruntime": "1.23.1"
+    }
+  },
+  "model": {
+    "sha256": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+    "model_version": "mnv3l-v1-20261016",
+    "threshold": {
+      "threshold": 0.6,
+      "target_met": false,
+      "minimum_n": 10,
+      "reason": "No threshold achieved 85% accepted accuracy on >=10 images; contract fallback .6, not validated"
+    }
+  },
+  "persistence": [
+    {
+      "id": "b1e9dfe6-95a7-4ba3-b482-94b276c5c8a8",
+      "image_path": "/data/images/2026/10/b1e9dfe6-95a7-4ba3-b482-94b276c5c8a8.jpg",
+      "bytes": 26575,
+      "size": [
+        256,
+        256
+      ],
+      "uncertain": false,
+      "model_version": "mnv3l-v1-20261016"
+    },
+    {
+      "id": "b4a8060e-64e1-40df-b4aa-ad4de47128aa",
+      "image_path": "/data/images/2026/10/b4a8060e-64e1-40df-b4aa-ad4de47128aa.jpg",
+      "bytes": 10966,
+      "size": [
+        256,
+        256
+      ],
+      "uncertain": true,
+      "model_version": "mnv3l-v1-20261016"
+    }
+  ],
+  "missing_model": {
+    "health_status": 503,
+    "logs": [
+      "INFO:     Started server process [174]",
+      "INFO:     Waiting for application startup.",
+      "Model unavailable directory=/models-deliberately-missing type=FileNotFoundError",
+      "INFO:     Application startup complete.",
+      "INFO:     Uvicorn running on http://127.0.0.1:8003 (Press CTRL+C to quit)",
+      "INFO:     Shutting down",
+      "INFO:     Waiting for application shutdown.",
+      "INFO:     Application shutdown complete.",
+      "INFO:     Finished server process [174]"
+    ],
+    "method": "real Uvicorn in v2 model container, loopback8003"
+  }
+}

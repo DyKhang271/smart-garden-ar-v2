@@ -1,0 +1,29 @@
+........................................................................ [ 53%]
+...............................................................          [100%]
+============================== warnings summary ===============================
+backend\.venv\Lib\site-packages\starlette\testclient.py:51
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\backend\.venv\Lib\site-packages\starlette\testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[literal]
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\backend\.venv\Lib\site-packages\websockets\legacy\__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+    warnings.warn(  # deprecated in 14.0 - 2024-11-09
+
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[literal]
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\backend\.venv\Lib\site-packages\uvicorn\protocols\websockets\websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+    from websockets.server import WebSocketServerProtocol
+
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[literal]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[encoded-name]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[fully-encoded-name]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[encoded-value]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[duplicate-valid-last]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[duplicate-invalid-last]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[malformed-name]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[wrong-key]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[missing-key]
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\backend\.venv\Lib\site-packages\websockets\legacy\server.py:1178: DeprecationWarning: remove second argument of ws_handler
+    warnings.warn("remove second argument of ws_handler", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+135 passed, 4 deselected, 12 warnings in 4.96s

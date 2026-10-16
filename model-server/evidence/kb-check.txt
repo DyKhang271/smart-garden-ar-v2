@@ -1,0 +1,1 @@
+PASS 12 official KB sources reachable over HTTP GET

@@ -22,14 +22,15 @@ def main():
     for name in ('api', 'model-server'):
         assert 'build' in services[name]
     assert not services['api'].get('profiles')
-    assert services['model-server']['profiles'] == ['app']
+    assert not services['model-server'].get('profiles')
+    assert 'healthcheck' in services['model-server']
     assert 'healthcheck' in services['api']
     assert not services['model-server'].get('ports')
     assert services['db']['ports'][0]['host_ip'] == '127.0.0.1'
     assert services['simulator']['profiles'] == ['sim']
     command = services['api']['command']
     assert command[command.index('--workers') + 1] == '1'
-    print('PASS Compose config: project v2, API default/health/one worker, model stub private, sim profile, DB loopback')
+    print('PASS Compose config: project v2, API/model default+health, one worker, model private, sim profile, DB loopback')
     contract = (ROOT / 'docs/contracts/README.md').read_text(encoding='utf-8')
     expected = contract.split('```sql')[1].split('```')[0].strip()
     assert (INFRA / 'db/init/001_schema.sql').read_text(encoding='utf-8').strip() == expected

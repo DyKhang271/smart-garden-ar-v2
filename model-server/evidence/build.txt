@@ -1,0 +1,130 @@
+ Image smart-garden-ar-v2-api Building
+ Image smart-garden-ar-v2-model-server Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.14kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 642B done
+#2 DONE 0.0s
+
+#3 [model-server internal] load build definition from Dockerfile
+#3 transferring dockerfile: 463B done
+#3 DONE 0.0s
+
+#4 [model-server internal] load metadata for docker.io/library/python:3.12.11-slim
+#4 DONE 2.1s
+
+#5 [model-server internal] load .dockerignore
+#5 transferring context: 106B done
+#5 DONE 0.0s
+
+#6 [api internal] load .dockerignore
+#6 transferring context: 99B done
+#6 DONE 0.0s
+
+#7 [model-server 1/6] FROM docker.io/library/python:3.12.11-slim@sha256:47ae396f09c1303b8653019811a8498470603d7ffefc29cb07c88f1f8cb3d19f
+#7 resolve docker.io/library/python:3.12.11-slim@sha256:47ae396f09c1303b8653019811a8498470603d7ffefc29cb07c88f1f8cb3d19f 0.0s done
+#7 DONE 0.0s
+
+#8 [model-server internal] load build context
+#8 transferring context: 611B done
+#8 DONE 0.0s
+
+#9 [api internal] load build context
+#9 transferring context: 12.93kB done
+#9 DONE 0.0s
+
+#10 [model-server 4/6] RUN python -c "import tomllib,subprocess; subprocess.check_call(['pip','install','--no-cache-dir',*tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']])"
+#10 CACHED
+
+#11 [model-server 5/6] COPY app ./app
+#11 CACHED
+
+#12 [model-server 3/6] COPY pyproject.toml ./
+#12 CACHED
+
+#13 [api 3/6] COPY pyproject.toml ./
+#13 CACHED
+
+#14 [api 2/6] WORKDIR /srv
+#14 CACHED
+
+#15 [model-server 6/6] RUN useradd --create-home --uid 10002 garden-model
+#15 CACHED
+
+#16 [api 4/6] RUN python -c "import tomllib,subprocess; subprocess.check_call(['pip','install','--no-cache-dir',*tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']])"
+#16 CACHED
+
+#17 [api 5/6] COPY app ./app
+#17 DONE 0.0s
+
+#18 [model-server] exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:db3cb7f9c8ef747e8a26a522382a012e21172693477944ef48dd19f06d9889df done
+#18 exporting config sha256:e7853421d25883e602a4045a204daf9a66a89ba7986d58d81420cc740e05bac7 done
+#18 exporting attestation manifest sha256:03fd7d62029fb083aefe59da6358f1956dd5ca58d972a2cf139543d27c1f805c 0.0s done
+#18 exporting manifest list sha256:11d7c511659786b4a7ed17ca44e5561a70362baff7310a0717a2d0466539e3fe 0.0s done
+#18 naming to docker.io/library/smart-garden-ar-v2-model-server:latest
+#18 naming to docker.io/library/smart-garden-ar-v2-model-server:latest done
+#18 unpacking to docker.io/library/smart-garden-ar-v2-model-server:latest done
+#18 DONE 0.1s
+
+#19 [model-server] resolving provenance for metadata file
+#19 DONE 0.0s
+
+#20 [api 6/6] RUN pip install --no-cache-dir --no-deps . && useradd --create-home --uid 10001 garden     && mkdir -p /data/images && chown garden:garden /data/images
+#20 0.572 Processing /srv
+#20 0.575   Installing build dependencies: started
+#20 2.636   Installing build dependencies: finished with status 'done'
+#20 2.637   Getting requirements to build wheel: started
+#20 2.829   Getting requirements to build wheel: finished with status 'done'
+#20 2.831   Preparing metadata (pyproject.toml): started
+#20 2.996   Preparing metadata (pyproject.toml): finished with status 'done'
+#20 3.000 Building wheels for collected packages: smart-garden-backend
+#20 3.004   Building wheel for smart-garden-backend (pyproject.toml): started
+#20 3.216   Building wheel for smart-garden-backend (pyproject.toml): finished with status 'done'
+#20 3.217   Created wheel for smart-garden-backend: filename=smart_garden_backend-0.4.0-py3-none-any.whl size=28296 sha256=e4fe6879b69d829ba21a608b0343100032854a8310cdf58cdb5ff088a98b9f98
+#20 3.217   Stored in directory: /tmp/pip-ephem-wheel-cache-ofajozdq/wheels/6a/79/8d/96fbcd80441b457a24021176110198bf26c1844764981f0664
+#20 3.220 Successfully built smart-garden-backend
+#20 3.220 Installing collected packages: smart-garden-backend
+#20 3.253 Successfully installed smart-garden-backend-0.4.0
+#20 3.254 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#20 3.612
+#20 3.612 [notice] A new release of pip is available: 25.0.1 -> 26.2.1
+#20 3.612 [notice] To update, run: pip install --upgrade pip
+#20 DONE 3.8s
+
+#21 [api] exporting to image
+#21 exporting layers 0.1s done
+#21 exporting manifest sha256:b58d501b440293342514b69d73c218d41ed055c5f9286763013b8624297371cc 0.0s done
+#21 exporting config sha256:a9ae8d3975bd5b60a78921c9f72db8e8b7466127469042e20f4b167a082e9062 0.0s done
+#21 exporting attestation manifest sha256:20dbd92471903d81e1b6c7069421daf6e7e911e4d16147a33b8292d26bdae6af 0.0s done
+#21 exporting manifest list sha256:24e78beb6b93991b0f9d7ed9a255f1428654fa0329c06caafa9b2c8d73456e32 0.0s done
+#21 naming to docker.io/library/smart-garden-ar-v2-api:latest done
+#21 unpacking to docker.io/library/smart-garden-ar-v2-api:latest 0.1s done
+#21 DONE 0.3s
+
+#22 [api] resolving provenance for metadata file
+#22 DONE 0.0s
+ Image smart-garden-ar-v2-model-server Built
+ Image smart-garden-ar-v2-api Built
+ Container smart-garden-ar-v2-model-server-1 Running
+ Container smart-garden-ar-v2-mosquitto-1 Running
+ Container smart-garden-ar-v2-db-1 Running
+ Container smart-garden-ar-v2-api-1 Recreate
+ Container smart-garden-ar-v2-api-1 Recreated
+ Container smart-garden-ar-v2-db-1 Waiting
+ Container smart-garden-ar-v2-mosquitto-1 Waiting
+ Container smart-garden-ar-v2-mosquitto-1 Healthy
+ Container smart-garden-ar-v2-db-1 Healthy
+ Container smart-garden-ar-v2-api-1 Starting
+ Container smart-garden-ar-v2-api-1 Started
+ Container smart-garden-ar-v2-model-server-1 Waiting
+ Container smart-garden-ar-v2-mosquitto-1 Waiting
+ Container smart-garden-ar-v2-db-1 Waiting
+ Container smart-garden-ar-v2-api-1 Waiting
+ Container smart-garden-ar-v2-mosquitto-1 Healthy
+ Container smart-garden-ar-v2-model-server-1 Healthy
+ Container smart-garden-ar-v2-db-1 Healthy
+ Container smart-garden-ar-v2-api-1 Healthy

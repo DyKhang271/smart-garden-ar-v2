@@ -1,0 +1,256 @@
+{
+  "tomato_bacterial_spot": {
+    "label_vi": "Đốm vi khuẩn",
+    "summary": "Đốm vi khuẩn gây tổn thương trên lá và quả, thuận lợi khi ấm và ẩm. Cần đối chiếu thêm triệu chứng trước khi xử lý.",
+    "symptoms": [
+      "Đốm lá nhỏ sẫm màu, có thể có quầng vàng.",
+      "Quả có đốm nổi, sần hoặc hóa bần."
+    ],
+    "actions": [
+      "Hạn chế chạm cây khi lá ướt.",
+      "Tưới vào gốc, tránh bắn nước lên lá.",
+      "Loại bỏ lá bệnh nhẹ và thu gom tàn dư.",
+      "Nếu lan rộng, tham khảo cán bộ khuyến nông hoặc bảo vệ thực vật địa phương."
+    ],
+    "prevention": [
+      "Dùng hạt và cây giống sạch bệnh.",
+      "Vệ sinh dụng cụ và luân canh ngoài họ cà."
+    ],
+    "severity": "medium",
+    "sources": [
+      {
+        "title": "UC IPM — Bacterial Spot of Tomato",
+        "url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/"
+      }
+    ]
+  },
+  "tomato_early_blight": {
+    "label_vi": "Bệnh đốm vòng",
+    "summary": "Đốm vòng thường xuất hiện trên lá già, có thể làm rụng lá. Dấu hiệu có thể giống các bệnh đốm lá khác.",
+    "symptoms": [
+      "Vết nâu có vòng đồng tâm.",
+      "Lá quanh vết bệnh vàng, lá dưới bị trước."
+    ],
+    "actions": [
+      "Ngắt lá bệnh nhẹ, tránh tỉa quá nhiều lá.",
+      "Giữ lá khô bằng cách tưới gốc.",
+      "Chống cây và tạo khoảng thoáng quanh tán."
+    ],
+    "prevention": [
+      "Phủ gốc hạn chế đất bắn lên lá.",
+      "Thu gom tàn dư và luân canh ngoài họ cà."
+    ],
+    "severity": "medium",
+    "sources": [
+      {
+        "title": "University of Maryland Extension — Early Blight of Tomatoes",
+        "url": "https://extension.umd.edu/resource/early-blight-tomatoes"
+      }
+    ]
+  },
+  "tomato_late_blight": {
+    "label_vi": "Bệnh mốc sương",
+    "summary": "Mốc sương có thể lan nhanh khi mát và ẩm, gây hại cả lá, thân và quả. Cần xác minh sớm với cán bộ chuyên môn.",
+    "symptoms": [
+      "Vết lá loang như úng nước rồi nâu.",
+      "Ẩm cao có thể thấy mốc trắng ở rìa vết bệnh.",
+      "Thân hoặc quả xuất hiện vết nâu sẫm."
+    ],
+    "actions": [
+      "Tách cây nghi bệnh khỏi cây khỏe.",
+      "Giữ lá khô và tăng thông thoáng.",
+      "Thu gom bộ phận bệnh, không để lại cạnh cây.",
+      "Liên hệ cán bộ khuyến nông hoặc bảo vệ thực vật địa phương để xác nhận."
+    ],
+    "prevention": [
+      "Dùng cây giống khỏe và kiểm tra thường xuyên khi ẩm kéo dài.",
+      "Loại bỏ cây cà chua tự mọc và tàn dư bệnh."
+    ],
+    "severity": "high",
+    "sources": [
+      {
+        "title": "UC IPM — Late Blight of Tomato",
+        "url": "https://ipm.ucanr.edu/agriculture/tomato/late-blight/"
+      }
+    ]
+  },
+  "tomato_leaf_mold": {
+    "label_vi": "Mốc lá",
+    "summary": "Mốc lá do nấm, thường phát triển trong tán bí và ẩm cao. Hay gặp hơn ở cây trong nhà che.",
+    "symptoms": [
+      "Mặt trên lá có mảng vàng nhạt.",
+      "Mặt dưới có lớp mốc màu ô liu hoặc nâu.",
+      "Lá già khô, có thể còn dính trên cây."
+    ],
+    "actions": [
+      "Mở thông gió nơi trồng.",
+      "Tỉa lá bệnh nhẹ bằng dụng cụ sạch.",
+      "Tưới gốc, tránh giữ lá ướt qua đêm."
+    ],
+    "prevention": [
+      "Giãn khoảng cách và chống cây cho thoáng tán.",
+      "Vệ sinh khu trồng, thu gom lá rụng cuối vụ."
+    ],
+    "severity": "medium",
+    "sources": [
+      {
+        "title": "NC State Extension — Foliar Fungal Diseases on High Tunnel and Greenhouse Tomatoes",
+        "url": "https://content.ces.ncsu.edu/foliar-fungal-diseases-on-high-tunnel-and-greenhouse-tomatoes"
+      }
+    ]
+  },
+  "tomato_septoria_leaf_spot": {
+    "label_vi": "Đốm lá Septoria",
+    "summary": "Septoria gây nhiều đốm nhỏ trên lá, thường bắt đầu ở tầng lá thấp khi ẩm. Nhiễm nặng làm lá vàng và rụng.",
+    "symptoms": [
+      "Đốm tròn tâm xám, viền sẫm.",
+      "Có thể thấy chấm đen nhỏ giữa vết bệnh."
+    ],
+    "actions": [
+      "Thu gom lá bệnh khi cây khô.",
+      "Tưới gốc, tránh làm ướt tán.",
+      "Chống cây và tăng khoảng thoáng."
+    ],
+    "prevention": [
+      "Phủ gốc để giảm bắn đất.",
+      "Kiểm tra cây giống và dọn tàn dư cuối vụ."
+    ],
+    "severity": "medium",
+    "sources": [
+      {
+        "title": "University of Maryland Extension — Septoria Leaf Spot of Tomatoes",
+        "url": "https://www.extension.umd.edu/resource/septoria-leaf-spot-tomatoes"
+      }
+    ]
+  },
+  "tomato_spider_mites": {
+    "label_vi": "Nhện đỏ",
+    "summary": "Nhện gây chấm bạc hoặc vàng li ti do chích hút. Cần soi mặt dưới lá để phân biệt với bệnh nấm.",
+    "symptoms": [
+      "Lá lấm tấm vàng, có thể chuyển màu đồng.",
+      "Mặt dưới có nhện nhỏ và tơ mảnh khi mật độ cao."
+    ],
+    "actions": [
+      "Kiểm tra mặt dưới lá bằng kính lúp.",
+      "Tách cây bị nặng và loại bỏ lá hại nặng.",
+      "Giảm bụi, giữ cây đủ nước, bảo vệ thiên địch.",
+      "Nếu tiếp tục lan, tham khảo cán bộ khuyến nông hoặc bảo vệ thực vật địa phương."
+    ],
+    "prevention": [
+      "Kiểm tra cây mới trước khi đặt cạnh vườn.",
+      "Theo dõi thường xuyên trong thời tiết nóng khô."
+    ],
+    "severity": "medium",
+    "sources": [
+      {
+        "title": "UConn IPM — Tomato: Spider Mites",
+        "url": "https://ipm.cahnr.uconn.edu/tomato-spider-mites/"
+      }
+    ]
+  },
+  "tomato_target_spot": {
+    "label_vi": "Đốm mục tiêu",
+    "summary": "Đốm mục tiêu do nấm, phát triển khi ấm và lá ướt lâu. Có thể gây rụng lá và tổn thương quả.",
+    "symptoms": [
+      "Đốm nâu có vòng, dễ nhầm đốm vòng.",
+      "Vết bệnh có thể xuất hiện sâu trong tán.",
+      "Quả có vết lõm, đôi khi nứt hình sao."
+    ],
+    "actions": [
+      "Kiểm tra cả lá bên trong tán.",
+      "Loại bỏ lá và quả bệnh, thu gom tàn dư.",
+      "Giãn tán và tránh tưới lên lá."
+    ],
+    "prevention": [
+      "Dùng cây giống sạch bệnh.",
+      "Dọn cỏ và cây tự mọc, luân canh ngoài họ cà."
+    ],
+    "severity": "medium",
+    "sources": [
+      {
+        "title": "UF/IFAS Extension — Target Spot of Tomato in Florida (PP351)",
+        "url": "https://ask.ifas.ufl.edu/publication/PP351"
+      }
+    ]
+  },
+  "tomato_yellow_leaf_curl_virus": {
+    "label_vi": "Virus xoăn vàng lá",
+    "summary": "Bệnh virus không chữa được trên cây đã nhiễm. Bọ phấn truyền virus; cần xác nhận vì thiếu dinh dưỡng hoặc stress cũng có thể làm xoăn lá.",
+    "symptoms": [
+      "Lá non nhỏ, mép cuộn lên và vàng.",
+      "Cây lùn, đốt ngắn, rụng hoa hoặc ít quả."
+    ],
+    "actions": [
+      "Cách ly cây nghi bệnh và nhờ xác nhận.",
+      "Nhổ bỏ cây đã xác nhận bệnh, thu gom kín.",
+      "Kiểm tra và kiểm soát bọ phấn quanh vườn theo hướng dẫn địa phương."
+    ],
+    "prevention": [
+      "Dùng giống kháng và cây giống sạch virus, không có bọ phấn.",
+      "Dọn cây tự mọc và cỏ ký chủ, dùng lưới ngăn bọ phấn."
+    ],
+    "severity": "high",
+    "sources": [
+      {
+        "title": "UC IPM — Tomato Yellow Leaf Curl",
+        "url": "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/"
+      },
+      {
+        "title": "NC State Extension — Tomato Yellow Leaf Curl Virus",
+        "url": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus"
+      }
+    ]
+  },
+  "tomato_mosaic_virus": {
+    "label_vi": "Virus khảm",
+    "summary": "Virus khảm không chữa được trên cây đã nhiễm. ToMV chủ yếu lây cơ học qua tay, dụng cụ và vật liệu nhiễm; không coi côn trùng là đường truyền ToMV.",
+    "symptoms": [
+      "Lá loang xanh đậm nhạt như khảm.",
+      "Lá méo, nhỏ hoặc cây sinh trưởng kém."
+    ],
+    "actions": [
+      "Cách ly và nhờ xác nhận trước khi nhổ bỏ cây bệnh.",
+      "Thu gom kín cây đã xác nhận nhiễm, không để tàn dư cạnh vườn.",
+      "Vệ sinh tay và khử trùng dụng cụ trước khi chạm cây khỏe."
+    ],
+    "prevention": [
+      "Dùng hạt và cây giống sạch bệnh, chọn giống kháng.",
+      "Không dùng chung dụng cụ bẩn hoặc chạm cây sau khi tiếp xúc sản phẩm thuốc lá."
+    ],
+    "severity": "high",
+    "sources": [
+      {
+        "title": "UC IPM — Tobacco Mosaic (includes Tomato mosaic virus)",
+        "url": "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/"
+      },
+      {
+        "title": "NC State Extension — Tobamoviruses that affect tomato: no cure; sanitation",
+        "url": "https://content.ces.ncsu.edu/tobamoviruses-that-affect-tomato-tmv-tomv-tobrfv"
+      }
+    ]
+  },
+  "tomato_healthy": {
+    "label_vi": "Lá khỏe",
+    "summary": "Ảnh có đặc điểm gần lớp lá khỏe trong dữ liệu model; kết quả này không loại trừ bệnh chưa có trong bộ nhãn. Tiếp tục quan sát cả cây.",
+    "symptoms": [
+      "Không thấy đốm hoặc mốc rõ trong ảnh.",
+      "Lá có màu tương đối đều, không biến dạng rõ."
+    ],
+    "actions": [
+      "Duy trì tưới gốc phù hợp độ ẩm đất.",
+      "Quan sát cả hai mặt lá và cây lân cận.",
+      "Chụp lại khi có dấu hiệu mới hoặc kết quả không khớp thực tế."
+    ],
+    "prevention": [
+      "Giữ tán thoáng và đủ ánh sáng.",
+      "Vệ sinh dụng cụ, kiểm tra sâu bệnh định kỳ."
+    ],
+    "severity": "none",
+    "sources": [
+      {
+        "title": "University of Maryland Extension — Growing Tomatoes in a Home Garden",
+        "url": "https://extension.umd.edu/resource/growing-tomatoes-home-garden"
+      }
+    ]
+  }
+}

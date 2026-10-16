@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from . import alerts
 from .db import Database, iso, utcnow
+from .diagnosis_service import DiagnosisService
 from .models import Device, Plant
 from .mqtt_service import MqttService
 from .pump_service import PumpService
@@ -23,6 +24,7 @@ class Runtime:
         self.hub = WsHub()
         self.mqtt = MqttService(self)
         self.pump = PumpService(self)
+        self.diagnosis = DiagnosisService(self)
         self.now = utcnow
         self.tasks = []
 
@@ -83,4 +85,5 @@ class Runtime:
             task.cancel()
         await asyncio.gather(*self.tasks, return_exceptions=True)
         await self.hub.close()
+        await self.diagnosis.close()
         await self.db.engine.dispose()

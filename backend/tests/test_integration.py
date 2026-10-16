@@ -6,6 +6,7 @@ sent at 1.1 wall seconds, and explicitly labels this accelerated synthetic input
 
 import asyncio
 import json
+import os
 import random
 import subprocess
 import time
@@ -30,7 +31,7 @@ COMPOSE = [
     "-f",
     str(ROOT / "infra/docker-compose.yml"),
 ]
-EVIDENCE = ROOT / "backend/evidence"
+EVIDENCE = ROOT / os.getenv("INTEGRATION_EVIDENCE_DIR", "backend/evidence")
 
 
 def config():

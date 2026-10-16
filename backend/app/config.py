@@ -18,3 +18,5 @@ class Settings(BaseSettings):
     app_tz: str = "Asia/Ho_Chi_Minh"
     dev_cors: bool = False
     image_store_dir: str = "/data/images"
+    model_server_url: str = "http://model-server:8001"
+    conf_threshold: float = Field(default=0.6, ge=0, le=1)

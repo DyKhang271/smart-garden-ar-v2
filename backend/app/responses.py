@@ -9,6 +9,48 @@ class Output(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class TopItem(Output):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    label: str
+    p: float = Field(ge=0, le=1, allow_inf_nan=False)
+
+
+class Prediction(Output):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    label: str
+    confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
+    top_k: list[TopItem] = Field(min_length=3, max_length=3)
+    model_version: str = Field(pattern=r"^mnv3l-v[1-9][0-9]*-[0-9]{8}$")
+    inference_ms: float = Field(ge=0, allow_inf_nan=False)
+
+
+class Source(Output):
+    title: str
+    url: str
+
+
+class Advice(Output):
+    summary: str
+    actions: list[str]
+    prevention: list[str]
+    severity: Literal["none", "low", "medium", "high"]
+    sources: list[Source]
+
+
+class Disease(Advice):
+    label_vi: str
+    symptoms: list[str]
+
+
+class DiagnosisResponse(Prediction):
+    id: str
+    plant_id: str
+    created_at: str
+    label_vi: str
+    uncertain: bool
+    advice: Advice | None
+
+
 class Components(Output):
     soil: float | None
     temp: float | None

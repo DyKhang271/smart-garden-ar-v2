@@ -1,0 +1,86 @@
+[
+  {
+    "url": "https://ask.ifas.ufl.edu/publication/PP351",
+    "final_url": "https://ask.ifas.ufl.edu/publication/PP351",
+    "status": 200,
+    "bytes": 101006,
+    "checked_at": "2026-10-16T14:00:33.381350+00:00"
+  },
+  {
+    "url": "https://content.ces.ncsu.edu/foliar-fungal-diseases-on-high-tunnel-and-greenhouse-tomatoes",
+    "final_url": "https://content.ces.ncsu.edu/foliar-fungal-diseases-on-high-tunnel-and-greenhouse-tomatoes",
+    "status": 200,
+    "bytes": 116725,
+    "checked_at": "2026-10-16T14:00:34.964737+00:00"
+  },
+  {
+    "url": "https://content.ces.ncsu.edu/tobamoviruses-that-affect-tomato-tmv-tomv-tobrfv",
+    "final_url": "https://content.ces.ncsu.edu/tobamoviruses-that-affect-tomato-tmv-tomv-tobrfv",
+    "status": 200,
+    "bytes": 60425,
+    "checked_at": "2026-10-16T14:00:35.284301+00:00"
+  },
+  {
+    "url": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus",
+    "final_url": "https://content.ces.ncsu.edu/tomato-yellow-leaf-curl-virus",
+    "status": 200,
+    "bytes": 58143,
+    "checked_at": "2026-10-16T14:00:35.598645+00:00"
+  },
+  {
+    "url": "https://extension.umd.edu/resource/early-blight-tomatoes",
+    "final_url": "https://extension.umd.edu/resource/early-blight-tomatoes",
+    "status": 200,
+    "bytes": 36041,
+    "checked_at": "2026-10-16T14:00:36.523922+00:00"
+  },
+  {
+    "url": "https://extension.umd.edu/resource/growing-tomatoes-home-garden",
+    "final_url": "https://extension.umd.edu/resource/growing-tomatoes-home-garden",
+    "status": 200,
+    "bytes": 43724,
+    "checked_at": "2026-10-16T14:00:36.786002+00:00"
+  },
+  {
+    "url": "https://ipm.cahnr.uconn.edu/tomato-spider-mites/",
+    "final_url": "https://ipm.cahnr.uconn.edu/tomato-spider-mites/",
+    "status": 200,
+    "bytes": 113707,
+    "checked_at": "2026-10-16T14:00:38.360531+00:00"
+  },
+  {
+    "url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/",
+    "final_url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/",
+    "status": 200,
+    "bytes": 31954,
+    "checked_at": "2026-10-16T14:00:40.513473+00:00"
+  },
+  {
+    "url": "https://ipm.ucanr.edu/agriculture/tomato/late-blight/",
+    "final_url": "https://ipm.ucanr.edu/agriculture/tomato/late-blight/",
+    "status": 200,
+    "bytes": 32146,
+    "checked_at": "2026-10-16T14:00:41.175768+00:00"
+  },
+  {
+    "url": "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/",
+    "final_url": "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/",
+    "status": 200,
+    "bytes": 25301,
+    "checked_at": "2026-10-16T14:00:41.809279+00:00"
+  },
+  {
+    "url": "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/",
+    "final_url": "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/",
+    "status": 200,
+    "bytes": 30630,
+    "checked_at": "2026-10-16T14:00:42.477233+00:00"
+  },
+  {
+    "url": "https://www.extension.umd.edu/resource/septoria-leaf-spot-tomatoes",
+    "final_url": "https://www.extension.umd.edu/resource/septoria-leaf-spot-tomatoes",
+    "status": 200,
+    "bytes": 34179,
+    "checked_at": "2026-10-16T14:00:43.416497+00:00"
+  }
+]

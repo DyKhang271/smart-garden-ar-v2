@@ -3,40 +3,10 @@ from sqlalchemy import select
 from .db import iso, utcnow
 from .errors import ApiError
 from .health_index import compute
+from .knowledge import LABELS_VI
 from .models import Device, Diagnosis, Plant, readings
 
 LATEST_FIELDS = ("seq", "soil_moisture_pct", "temp_c", "humidity_pct", "light_lux", "pump_on")
-LABELS_VI = dict(
-    zip(
-        (
-            "tomato_" + s
-            for s in (
-                "bacterial_spot",
-                "early_blight",
-                "late_blight",
-                "leaf_mold",
-                "septoria_leaf_spot",
-                "spider_mites",
-                "target_spot",
-                "yellow_leaf_curl_virus",
-                "mosaic_virus",
-                "healthy",
-            )
-        ),
-        (
-            "Đốm vi khuẩn",
-            "Bệnh đốm vòng",
-            "Bệnh mốc sương",
-            "Mốc lá",
-            "Đốm lá Septoria",
-            "Nhện đỏ",
-            "Đốm mục tiêu",
-            "Virus xoăn vàng lá",
-            "Virus khảm",
-            "Lá khỏe",
-        ),
-    )
-)
 
 
 async def get_plant(session, plant_id):

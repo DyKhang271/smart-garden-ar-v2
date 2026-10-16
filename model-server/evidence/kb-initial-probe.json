@@ -1,0 +1,68 @@
+[
+  {
+    "url": "https://ask.ifas.ufl.edu/publication/PP351",
+    "final": "https://ask.ifas.ufl.edu/publication/PP351",
+    "status": 200,
+    "bytes": 101006
+  },
+  {
+    "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold",
+    "final": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold",
+    "status": 403,
+    "bytes": 5771
+  },
+  {
+    "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses",
+    "final": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses",
+    "status": 403,
+    "bytes": 5765
+  },
+  {
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-tomatoes",
+    "final": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-tomatoes",
+    "status": 403,
+    "bytes": 5741
+  },
+  {
+    "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases",
+    "final": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases",
+    "status": 403,
+    "bytes": 5886
+  },
+  {
+    "url": "https://ipm.cahnr.uconn.edu/tomato-spider-mites/",
+    "final": "https://ipm.cahnr.uconn.edu/tomato-spider-mites/",
+    "status": 200,
+    "bytes": 113707
+  },
+  {
+    "url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/",
+    "final": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/",
+    "status": 200,
+    "bytes": 31954
+  },
+  {
+    "url": "https://ipm.ucanr.edu/agriculture/tomato/late-blight/",
+    "final": "https://ipm.ucanr.edu/agriculture/tomato/late-blight/",
+    "status": 200,
+    "bytes": 32146
+  },
+  {
+    "url": "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/",
+    "final": "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/",
+    "status": 200,
+    "bytes": 25301
+  },
+  {
+    "url": "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/",
+    "final": "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/",
+    "status": 200,
+    "bytes": 30630
+  },
+  {
+    "url": "https://www.extension.umd.edu/resource/septoria-leaf-spot-tomatoes",
+    "final": "https://www.extension.umd.edu/resource/septoria-leaf-spot-tomatoes",
+    "status": 200,
+    "bytes": 34179
+  }
+]

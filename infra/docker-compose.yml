@@ -57,12 +57,20 @@ services:
       db: {condition: service_healthy}
       mosquitto: {condition: service_healthy}
     networks: [sg-net]
-  # TODO Phase 06: add model-server Dockerfile/healthcheck; no published port.
   model-server:
-    profiles: [app]
     build: ../model-server
-    env_file: .env
+    environment:
+      MODEL_DIR: /models
+      ORT_THREADS: ${ORT_THREADS:-2}
+    volumes:
+      - ../ml/artifacts/release:/models:ro
     expose: ["8001"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
     networks: [sg-net]
   simulator:
     profiles: [sim]

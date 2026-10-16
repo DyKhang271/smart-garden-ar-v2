@@ -10,7 +10,9 @@ test: validate
 	$(PYTHON) -m unittest discover -s scripts/tests -v
 	$(PYTHON) -m pytest simulator/tests -q
 	$(PYTHON) -m pytest -c backend/pyproject.toml backend/tests -m "not integration" -q
+	$(PYTHON) -m pytest -c model-server/pyproject.toml model-server/tests -q
 lint:
 	$(PYTHON) -m ruff check backend
+	$(PYTHON) -m ruff check model-server
 validate:
 	$(PYTHON) scripts/validate_contracts.py

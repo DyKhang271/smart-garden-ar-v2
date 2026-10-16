@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Request, WebSocket
+from fastapi import APIRouter, Depends, FastAPI, File, Query, Request, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import select, text
@@ -13,12 +13,16 @@ from . import errors, logging_config
 from .auth import authenticate, valid
 from .config import Settings
 from .db import iso, utcnow
-from .models import Alert, Plant, PumpCommand
+from .images import MAX_BYTES
+from .knowledge import disease, serialize
+from .models import Alert, Diagnosis, Plant, PumpCommand
 from .pump_service import serialized
 from .repository import get_plant, summary
 from .responses import (
     AlertResponse,
     CommandStatus,
+    DiagnosisResponse,
+    Disease,
     ErrorResponse,
     HealthResponse,
     PlantSummary,
@@ -75,7 +79,7 @@ def create_app(settings=None, runtime=None):
     api = APIRouter(
         prefix="/api/v1",
         dependencies=[Depends(authenticate)],
-        responses={s: {"model": ErrorResponse} for s in (401, 404, 409, 422, 429, 501, 503)},
+        responses={s: {"model": ErrorResponse} for s in (400, 401, 404, 409, 413, 415, 422, 429, 502, 503)},
     )
 
     @api.get("/plants", tags=["plants"], response_model=list[PlantSummary])
@@ -166,16 +170,32 @@ def create_app(settings=None, runtime=None):
                 for row in rows
             ]
 
-    # TODO Phase 06: implement these routes, model client and app/kb/diseases.vi.json.
-    async def plant_stub(plant_id: str):
-        raise errors.ApiError(501, "NOT_IMPLEMENTED", "Chức năng chẩn đoán thuộc Phase 06.")
+    @api.post(
+        "/plants/{plant_id}/diagnose", status_code=201, tags=["diagnosis"], response_model=DiagnosisResponse
+    )
+    async def diagnose(plant_id: str, request: Request, image: UploadFile = File(...)):
+        try:
+            data = await image.read(MAX_BYTES + 1)
+        finally:
+            await image.close()
+        return await request.app.state.runtime.diagnosis.diagnose(plant_id, data, image.content_type)
 
-    async def disease_stub(label: str):
-        raise errors.ApiError(501, "NOT_IMPLEMENTED", "Tri thức bệnh thuộc Phase 06.")
+    @api.get("/plants/{plant_id}/diagnoses", tags=["diagnosis"], response_model=list[DiagnosisResponse])
+    async def diagnoses(plant_id: str, request: Request, limit: int = Query(default=10, ge=1, le=100)):
+        async with request.app.state.runtime.db.sessions() as session:
+            await get_plant(session, plant_id)
+            query = (
+                select(Diagnosis)
+                .where(Diagnosis.plant_id == plant_id)
+                .order_by(Diagnosis.created_at.desc(), Diagnosis.id.desc())
+                .limit(limit)
+            )
+            return [serialize(row) for row in (await session.scalars(query)).all()]
 
-    api.add_api_route("/plants/{plant_id}/diagnose", plant_stub, methods=["POST"], tags=["Phase 06"])
-    api.add_api_route("/plants/{plant_id}/diagnoses", plant_stub, methods=["GET"], tags=["Phase 06"])
-    api.add_api_route("/diseases/{label}", disease_stub, methods=["GET"], tags=["Phase 06"])
+    @api.get("/diseases/{label}", tags=["diagnosis"], response_model=Disease)
+    async def get_disease(label: str):
+        return disease(label)
+
     app.include_router(api)
 
     @app.websocket("/ws")
