@@ -1,0 +1,92 @@
+{
+  "project": "smart-garden-ar-v2",
+  "created": "2026-10-16",
+  "execution": "sequential",
+  "report_slides": false,
+  "tasks": [
+    {
+      "phase": 1,
+      "threadId": "01a1437e-e7da-7573-ab69-50346b97ca6b",
+      "hostId": "local",
+      "title": "01 — Khởi tạo lại Smart Garden AR và hợp đồng",
+      "status": "running"
+    },
+    {
+      "phase": 2,
+      "title": "02 — Docker, broker và simulator",
+      "threadId": "01a1437f-776b-7c23-aefb-fa11ca8ea8ea",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 3,
+      "title": "03 — Firmware ESP32 và an toàn bơm",
+      "threadId": "01a1437f-7f13-7621-a7d6-af840531b819",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 4,
+      "title": "04 — Backend API và health index",
+      "threadId": "01a1437f-872c-7070-b1a5-3f5374348959",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 5,
+      "title": "05 — Huấn luyện và đánh giá AI cà chua",
+      "threadId": "01a1437f-9071-7ca1-90ff-62584b4bbe1a",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 6,
+      "title": "06 — Model server và chẩn đoán bệnh",
+      "threadId": "01a1437f-98e7-76d3-87ac-4fe5723add8e",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 7,
+      "title": "07 — Giao diện mới và dashboard Unity",
+      "threadId": "01a1437f-a75a-7441-bf78-63f52b94e1f1",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 8,
+      "title": "08 — Cây cà chua V3 và digital twin",
+      "threadId": "01a1437f-b46c-7c61-bf0e-6e83bfc631ba",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 9,
+      "title": "09 — EasyAR marker và camera chẩn đoán",
+      "threadId": "01a1437f-cd78-7a41-811f-6e25f6d3267b",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 10,
+      "title": "10 — Tích hợp E2E và APK trên máy thật",
+      "threadId": "01a1437f-ef1c-7451-94e2-e2d28cab7d2f",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 11,
+      "title": "11 — Bảo mật và độ tin cậy",
+      "threadId": "01a14380-077b-7b03-b9b2-be015c52196e",
+      "hostId": "local",
+      "status": "queued"
+    },
+    {
+      "phase": 12,
+      "title": "12 — Triển khai và hướng dẫn chạy demo",
+      "threadId": "01a14380-1d25-7c62-abf0-53199d6e0a98",
+      "hostId": "local",
+      "status": "queued"
+    }
+  ]
+}
