@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/diagnosis.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "plant_id": {
+      "$ref": "common.json#/$defs/plant_id"
+    },
+    "created_at": {
+      "$ref": "common.json#/$defs/iso_time"
+    },
+    "label": {
+      "$ref": "common.json#/$defs/label"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "top_k": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/top_k_item"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "model_version": {
+      "$ref": "common.json#/$defs/model_version"
+    },
+    "inference_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "label_vi": {
+      "type": "string",
+      "minLength": 1
+    },
+    "uncertain": {
+      "type": "boolean"
+    },
+    "advice": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "prevention": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "severity": {
+              "enum": [
+                "none",
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https?://"
+                  }
+                },
+                "required": [
+                  "title",
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "summary",
+            "actions",
+            "prevention",
+            "severity",
+            "sources"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "plant_id",
+    "created_at",
+    "label",
+    "confidence",
+    "top_k",
+    "model_version",
+    "inference_ms",
+    "label_vi",
+    "uncertain",
+    "advice"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "uncertain": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "advice": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "advice": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "prevention": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "severity": {
+                "enum": [
+                  "none",
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "pattern": "^https?://"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "summary",
+              "actions",
+              "prevention",
+              "severity",
+              "sources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

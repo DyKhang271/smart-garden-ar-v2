@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/ws_event.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "reading"
+        },
+        "plant_id": {
+          "$ref": "common.json#/$defs/plant_id"
+        },
+        "latest": {
+          "$ref": "common.json#/$defs/latest"
+        },
+        "health": {
+          "$ref": "common.json#/$defs/health"
+        },
+        "device_online": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "plant_id",
+        "latest",
+        "health",
+        "device_online"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "device_status"
+        },
+        "device_id": {
+          "$ref": "common.json#/$defs/device_id"
+        },
+        "plant_id": {
+          "$ref": "common.json#/$defs/plant_id"
+        },
+        "online": {
+          "type": "boolean"
+        },
+        "time": {
+          "$ref": "common.json#/$defs/iso_time"
+        }
+      },
+      "required": [
+        "type",
+        "device_id",
+        "plant_id",
+        "online",
+        "time"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "pump"
+        },
+        "cmd_id": {
+          "$ref": "common.json#/$defs/cmd_id"
+        },
+        "plant_id": {
+          "$ref": "common.json#/$defs/plant_id"
+        },
+        "status": {
+          "enum": [
+            "sent",
+            "accepted",
+            "rejected",
+            "done",
+            "timeout"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "cooldown",
+                "busy",
+                "invalid_duration",
+                "invalid_payload"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stop_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "completed",
+                "off_cmd",
+                "mqtt_lost",
+                "wifi_lost",
+                "max_duration"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "cmd_id",
+        "plant_id",
+        "status",
+        "reason",
+        "stop_reason"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "diagnosis"
+        },
+        "plant_id": {
+          "$ref": "common.json#/$defs/plant_id"
+        },
+        "diagnosis": {
+          "$ref": "diagnosis.json"
+        }
+      },
+      "required": [
+        "type",
+        "plant_id",
+        "diagnosis"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "alert"
+        },
+        "plant_id": {
+          "$ref": "common.json#/$defs/plant_id"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "time": {
+          "$ref": "common.json#/$defs/iso_time"
+        }
+      },
+      "required": [
+        "type",
+        "plant_id",
+        "kind",
+        "message",
+        "time"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ping"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

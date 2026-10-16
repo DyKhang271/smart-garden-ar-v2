@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/common.json",
+  "$defs": {
+    "plant_id": {
+      "type": "string",
+      "pattern": "^plant-[0-9]{2}$"
+    },
+    "device_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{3,32}$"
+    },
+    "marker_id": {
+      "type": "string",
+      "pattern": "^pot-[0-9]{2}$"
+    },
+    "cmd_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "iso_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "label": {
+      "enum": [
+        "tomato_bacterial_spot",
+        "tomato_early_blight",
+        "tomato_late_blight",
+        "tomato_leaf_mold",
+        "tomato_septoria_leaf_spot",
+        "tomato_spider_mites",
+        "tomato_target_spot",
+        "tomato_yellow_leaf_curl_virus",
+        "tomato_mosaic_virus",
+        "tomato_healthy"
+      ]
+    },
+    "model_version": {
+      "type": "string",
+      "pattern": "^mnv3l-v[1-9][0-9]*-[0-9]{8}$"
+    },
+    "top_k_item": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "$ref": "common.json#/$defs/label"
+        },
+        "p": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "label",
+        "p"
+      ],
+      "additionalProperties": false
+    },
+    "latest": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "$ref": "common.json#/$defs/iso_time"
+        },
+        "seq": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "soil_moisture_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "temp_c": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -20,
+              "maximum": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "humidity_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "light_lux": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pump_on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "time",
+        "seq",
+        "soil_moisture_pct",
+        "temp_c",
+        "humidity_pct",
+        "light_lux",
+        "pump_on"
+      ],
+      "additionalProperties": false
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "healthy",
+            "warning",
+            "critical",
+            "unknown"
+          ]
+        },
+        "components": {
+          "type": "object",
+          "properties": {
+            "soil": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "temp": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "light": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "soil",
+            "temp",
+            "light"
+          ],
+          "additionalProperties": false
+        },
+        "disease_capped": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value",
+        "state",
+        "components",
+        "disease_capped"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "healthy"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0.7,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "warning"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0.4,
+                "exclusiveMaximum": 0.7
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "critical"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 0.4
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

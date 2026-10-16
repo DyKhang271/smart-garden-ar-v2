@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/predict_response.json",
+  "type": "object",
+  "properties": {
+    "label": {
+      "$ref": "common.json#/$defs/label"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "top_k": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/top_k_item"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "model_version": {
+      "$ref": "common.json#/$defs/model_version"
+    },
+    "inference_ms": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "label",
+    "confidence",
+    "top_k",
+    "model_version",
+    "inference_ms"
+  ],
+  "additionalProperties": false
+}

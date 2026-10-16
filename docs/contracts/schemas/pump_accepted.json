@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/pump_accepted.json",
+  "type": "object",
+  "properties": {
+    "cmd_id": {
+      "$ref": "common.json#/$defs/cmd_id"
+    },
+    "status": {
+      "const": "sent"
+    }
+  },
+  "required": [
+    "cmd_id",
+    "status"
+  ],
+  "additionalProperties": false
+}

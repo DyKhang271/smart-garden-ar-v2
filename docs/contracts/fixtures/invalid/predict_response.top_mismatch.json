@@ -1,0 +1,20 @@
+{
+  "label": "tomato_healthy",
+  "confidence": 0.7,
+  "top_k": [
+    {
+      "label": "tomato_healthy",
+      "p": 0.88
+    },
+    {
+      "label": "tomato_target_spot",
+      "p": 0.07
+    },
+    {
+      "label": "tomato_septoria_leaf_spot",
+      "p": 0.03
+    }
+  ],
+  "model_version": "mnv3l-v1-20261101",
+  "inference_ms": 14.2
+}

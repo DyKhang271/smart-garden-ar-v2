@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/model_info.json",
+  "type": "object",
+  "properties": {
+    "model_version": {
+      "$ref": "common.json#/$defs/model_version"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/label"
+      },
+      "minItems": 10,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "input_size": {
+      "const": 224
+    },
+    "preprocess": {
+      "$ref": "preprocess.json"
+    },
+    "dummy": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "model_version",
+    "labels",
+    "input_size",
+    "preprocess",
+    "dummy"
+  ],
+  "additionalProperties": false
+}

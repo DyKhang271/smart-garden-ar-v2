@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/readings.json",
+  "type": "object",
+  "properties": {
+    "plant_id": {
+      "$ref": "common.json#/$defs/plant_id"
+    },
+    "bucket": {
+      "enum": [
+        "raw",
+        "1m",
+        "5m",
+        "15m",
+        "1h"
+      ]
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "$ref": "common.json#/$defs/iso_time"
+          },
+          "soil_moisture_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "temp_c": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": -20,
+                "maximum": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "humidity_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "light_lux": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "time",
+          "soil_moisture_pct",
+          "temp_c",
+          "humidity_pct",
+          "light_lux"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2000
+    }
+  },
+  "required": [
+    "plant_id",
+    "bucket",
+    "points"
+  ],
+  "additionalProperties": false
+}

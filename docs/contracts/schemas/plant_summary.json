@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/plant_summary.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "common.json#/$defs/plant_id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "species": {
+      "const": "tomato"
+    },
+    "device_id": {
+      "$ref": "common.json#/$defs/device_id"
+    },
+    "marker_id": {
+      "$ref": "common.json#/$defs/marker_id"
+    },
+    "map": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "device_online": {
+      "type": "boolean"
+    },
+    "latest": {
+      "anyOf": [
+        {
+          "$ref": "common.json#/$defs/latest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "health": {
+      "$ref": "common.json#/$defs/health"
+    },
+    "last_diagnosis": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "$ref": "common.json#/$defs/label"
+            },
+            "label_vi": {
+              "type": "string",
+              "minLength": 1
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "uncertain": {
+              "type": "boolean"
+            },
+            "created_at": {
+              "$ref": "common.json#/$defs/iso_time"
+            }
+          },
+          "required": [
+            "label",
+            "label_vi",
+            "confidence",
+            "uncertain",
+            "created_at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "species",
+    "device_id",
+    "marker_id",
+    "map",
+    "device_online",
+    "latest",
+    "health",
+    "last_diagnosis"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "device_online": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "health": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "state": {
+                "const": "unknown"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

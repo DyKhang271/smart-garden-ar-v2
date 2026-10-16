@@ -1,0 +1,45 @@
+{
+  "type": "diagnosis",
+  "plant_id": "plant-01",
+  "diagnosis": {
+    "id": "11111111-2222-4333-8444-555555555555",
+    "plant_id": "plant-01",
+    "created_at": "2026-11-01T03:00:00Z",
+    "label": "tomato_early_blight",
+    "confidence": 0.91,
+    "top_k": [
+      {
+        "label": "tomato_early_blight",
+        "p": 0.91
+      },
+      {
+        "label": "tomato_target_spot",
+        "p": 0.05
+      },
+      {
+        "label": "tomato_septoria_leaf_spot",
+        "p": 0.02
+      }
+    ],
+    "model_version": "mnv3l-v1-20261101",
+    "inference_ms": 14.2,
+    "label_vi": "Bệnh đốm vòng",
+    "uncertain": false,
+    "advice": {
+      "summary": "Dữ liệu minh họa giao tiếp; chưa phải tri thức đã duyệt.",
+      "actions": [
+        "Chụp lại lá để xác nhận."
+      ],
+      "prevention": [
+        "Theo dõi cây."
+      ],
+      "severity": "medium",
+      "sources": [
+        {
+          "title": "Nguồn minh họa, Phase 06 cần thay bằng nguồn đã duyệt",
+          "url": "https://example.org/fixture-only"
+        }
+      ]
+    }
+  }
+}

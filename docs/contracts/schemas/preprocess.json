@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/preprocess.json",
+  "type": "object",
+  "properties": {
+    "resize": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "center_crop": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "color": {
+      "const": "RGB"
+    },
+    "mean": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "std": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "layout": {
+      "const": "NCHW"
+    }
+  },
+  "required": [
+    "resize",
+    "center_crop",
+    "color",
+    "mean",
+    "std",
+    "layout"
+  ],
+  "additionalProperties": false
+}

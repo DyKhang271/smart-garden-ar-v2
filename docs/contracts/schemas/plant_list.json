@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/plant_list.json",
+  "type": "array",
+  "items": {
+    "$ref": "plant_summary.json"
+  }
+}

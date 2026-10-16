@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "DEVICE_OFFLINE",
+    "message": "Thiết bị mất kết nối."
+  }
+}

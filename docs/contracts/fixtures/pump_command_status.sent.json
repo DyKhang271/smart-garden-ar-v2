@@ -1,0 +1,14 @@
+{
+  "cmd_id": "7b0c1111-2222-4333-8444-555555555555",
+  "plant_id": "plant-01",
+  "action": "on",
+  "duration_s": 10,
+  "source": "app",
+  "status": "sent",
+  "reason": null,
+  "stop_reason": null,
+  "ran_s": null,
+  "requested_at": "2026-11-01T03:00:00Z",
+  "acked_at": null,
+  "done_at": null
+}

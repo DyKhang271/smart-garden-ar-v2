@@ -1,0 +1,7 @@
+{
+  "type": "alert",
+  "plant_id": "plant-02",
+  "kind": "soil_dry",
+  "message": "Đất khô (25%)",
+  "time": "2026-11-01T03:00:00Z"
+}

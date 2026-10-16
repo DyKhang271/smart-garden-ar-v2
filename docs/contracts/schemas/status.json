@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/status.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "online": {
+          "const": false
+        }
+      },
+      "required": [
+        "online"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "online": {
+          "const": true
+        },
+        "ip": {
+          "type": "string",
+          "format": "ipv4"
+        },
+        "rssi": {
+          "type": "integer"
+        },
+        "fw": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "online",
+        "ip",
+        "rssi",
+        "fw"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

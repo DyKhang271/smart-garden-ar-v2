@@ -1,0 +1,7 @@
+{
+  "cmd_id": "7b0c1111-2222-4333-8444-555555555555",
+  "ts": 1793502005,
+  "status": "rejected",
+  "reason": "cooldown",
+  "retry_after_s": 42
+}

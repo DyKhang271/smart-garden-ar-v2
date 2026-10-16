@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-garden.local/contracts/pump_command.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "cmd_id": {
+          "$ref": "common.json#/$defs/cmd_id"
+        },
+        "action": {
+          "const": "on"
+        },
+        "duration_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "cmd_id",
+        "action",
+        "duration_s"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "cmd_id": {
+          "$ref": "common.json#/$defs/cmd_id"
+        },
+        "action": {
+          "const": "off"
+        }
+      },
+      "required": [
+        "cmd_id",
+        "action"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

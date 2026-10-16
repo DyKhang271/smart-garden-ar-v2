@@ -1,0 +1,20 @@
+{
+  "label": "tomato_early_blight",
+  "confidence": 0.91,
+  "top_k": [
+    {
+      "label": "tomato_early_blight",
+      "p": 0.91
+    },
+    {
+      "label": "tomato_target_spot",
+      "p": 0.05
+    },
+    {
+      "label": "tomato_septoria_leaf_spot",
+      "p": 0.02
+    }
+  ],
+  "model_version": "mnv3l-v1-20261101",
+  "inference_ms": 14.2
+}

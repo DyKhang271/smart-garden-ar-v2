@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "PUMP_COOLDOWN",
+    "message": "Bơm đang nghỉ.",
+    "retry_after_s": 42
+  }
+}
