@@ -1,0 +1,12 @@
+{
+  "Tomato___Bacterial_spot": "tomato_bacterial_spot",
+  "Tomato___Early_blight": "tomato_early_blight",
+  "Tomato___Late_blight": "tomato_late_blight",
+  "Tomato___Leaf_Mold": "tomato_leaf_mold",
+  "Tomato___Septoria_leaf_spot": "tomato_septoria_leaf_spot",
+  "Tomato___Spider_mites Two-spotted_spider_mite": "tomato_spider_mites",
+  "Tomato___Target_Spot": "tomato_target_spot",
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": "tomato_yellow_leaf_curl_virus",
+  "Tomato___Tomato_mosaic_virus": "tomato_mosaic_virus",
+  "Tomato___healthy": "tomato_healthy"
+}

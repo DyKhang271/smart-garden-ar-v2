@@ -1,0 +1,12 @@
+seed: 42
+augmentation: robust
+head_epochs: 3
+fine_epochs: 12
+head_lr: 0.001
+fine_lr: 0.0001
+weight_decay: 0.01
+patience: 4
+batch_size: 24
+workers: 2
+cpu_threads: 4
+plantdoc_train: false

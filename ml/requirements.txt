@@ -1,0 +1,14 @@
+# Python 3.12; install CUDA torch from the official cu118 wheel index first.
+torch==2.7.1
+torchvision==0.22.1
+numpy==2.2.6
+Pillow==11.2.1
+ImageHash==4.3.2
+scikit-learn==1.7.2
+matplotlib==3.10.7
+PyYAML==6.0.3
+onnx==1.19.1
+onnxruntime==1.23.1
+jsonschema==4.26.0
+pytest==8.4.2
+ruff==0.14.1

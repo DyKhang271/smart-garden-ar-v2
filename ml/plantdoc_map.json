@@ -1,0 +1,11 @@
+{
+  "Tomato Early blight leaf": "tomato_early_blight",
+  "Tomato Septoria leaf spot": "tomato_septoria_leaf_spot",
+  "Tomato leaf": "tomato_healthy",
+  "Tomato leaf bacterial spot": "tomato_bacterial_spot",
+  "Tomato leaf late blight": "tomato_late_blight",
+  "Tomato leaf mosaic virus": "tomato_mosaic_virus",
+  "Tomato leaf yellow virus": "tomato_yellow_leaf_curl_virus",
+  "Tomato mold leaf": "tomato_leaf_mold",
+  "Tomato two spotted spider mites leaf": "tomato_spider_mites"
+}
