@@ -1,0 +1,7 @@
+{
+  "mode": "real Uvicorn in rebuilt API image, dummy only, no DB/MQTT",
+  "cases": 7,
+  "auth_and_4401": true,
+  "query_omitted": true,
+  "dummy_key_visible": false
+}

@@ -1,0 +1,5 @@
+NAME                             IMAGE                               COMMAND                  SERVICE     CREATED              STATUS                        PORTS
+smart-garden-ar-v2-api-1         smart-garden-ar-v2-api              "uvicorn app.main:ap…"   api         About a minute ago   Up About a minute (healthy)   0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp
+smart-garden-ar-v2-db-1          timescale/timescaledb:2.17.2-pg16   "docker-entrypoint.s…"   db          2 hours ago          Up About an hour (healthy)    127.0.0.1:5433->5432/tcp
+smart-garden-ar-v2-mosquitto-1   eclipse-mosquitto:2.0.22            "/bin/sh /bootstrap/…"   mosquitto   3 hours ago          Up About an hour (healthy)    0.0.0.0:1884->1883/tcp
+smart-garden-ar-v2-simulator-1   smart-garden-ar-v2-simulator        "python -u sim.py --…"   simulator   About an hour ago    Up 7 minutes

@@ -102,3 +102,45 @@ Phase06 thay stub trong main.py, thêm `app/kb/diseases.vi.json` và model clien
 - Phase06 nối chẩn đoán/KB đúng contract; Phase07/09 dùng unknown khi cảm biến thiếu và xử lý 409/503/timeout, không tự retry ON không rõ trạng thái.
 - Phase10/11 kiểm nhiều giờ, lỗi mạng/TLS, tải và thiết bị thật khi có; các test phần mềm hiện tại không thay kiểm timing/relay/watchdog03.
 - Không mở05, merge/push hoặc tự nghiệm thu. Dừng chờ reviewer04.
+
+## 9. Sửa sau review — R4/R5 (16/10/2026)
+
+Trạng thái dưới đây là **FIXED ở implementation, chờ reviewer xác minh lại theo90-review.md**. Không sửa kết luận FAIL của review04 hoặc các bảng quản lý.
+
+| ID | Trạng thái | Commit | Tái hiện trước / bản sửa / regression |
+|---|---|---|---|
+| R4 BLOCKER | FIXED, chờ review | `47ec81b` | Trước sửa:5failed/5passed trong test Uvicorn localhost thật, key **dummy**; encoded name/duplicate/malformed query và record format lỗi bị lộ input. Sau sửa:21tests R4+API/WS đạt. Filter format record an toàn rồi bỏ **toàn bộ hậu tố bắt đầu từ ?**, không nhận diện tên tham số hoặc decode; record không format được bỏ cả input. Giữ auth thật/close4401 theo Starlette, không đổi route hoặc cách xác thực |
+| R5 MINOR | FIXED, chờ review | `c8c1726` | Trước sửa:10**309/10**1000 gây OverflowError (2failed/7passed trong nhóm mới). Sau sửa:42payload tests đạt; so sánh timestamp bằng **integer microseconds**, chỉ chuyển datetime khi ở trong±300s. Thêm0/null/cực lớn, biên300/301 nguyên giây và giờ nhận có.5s, DTO chấp nhận payload ts310chữsố dưới4096byte. Không đổi schema/hợp đồng để né lỗi |
+
+Evidence tái hiện/bản sửa: `backend/evidence/review-R4-{before,after}.txt`, `review-R5-{before,after}.txt`. Key trong test/log lỗi trước sửa là hằng dummy, không lấy từinfra/.env; không dùng credential thật để kiểm đường log WS. Log text chỉ được bỏ khoảng trắng cuối dòng khi lưu, không sửa thông báo/kết quả.
+
+### Kiểm chứng sau hai bản sửa
+
+```powershell
+backend/.venv/Scripts/python -m pytest -c backend/pyproject.toml backend/tests -m 'not integration' -q
+# 107passed,3deselected,12warnings (AnyIO/Starlette và legacy WS deprecations của Uvicorn test)
+backend/.venv/Scripts/python -m ruff check backend
+# All checks passed
+backend/.venv/Scripts/python scripts/validate_contracts.py
+# 20schemas/50valid/15invalid/8vectors PASS
+backend/.venv/Scripts/python -m unittest discover -s scripts/tests -q
+# 15tests OK
+python -m pytest simulator/tests -q
+# 111passed
+python infra/manage.py up
+backend/.venv/Scripts/python backend/tools/verify_runtime.py
+backend/.venv/Scripts/python backend/tools/verify_review_fixes.py
+```
+
+- Reviewer giữ Docker trong lượt integration trên snapshot **cũ2b01c9e**; implementer chỉ chạy code/unit/Uvicorn giả lập runtime độc lập trong thời gian đó. Sau khi reviewer báo giải phóng mới rebuild API v2. Không tác động broker/DB/simulator trong lượt reviewer giữ tài nguyên.
+- Reviewer báo **3integration PASS/87deselected/151,36s trên snapshot cũ**. Không dùng số đó để tuyên bố3fullintegration được chạy lại trên image sửa; theo chỉ dẫn mới của reviewer, không lặp cả3ca khi chỉ thay logging/timestamp và state machine/adapter khác giữ nguyên. Lượt implementer146,01s ở mục3 cũng thuộc bản trước sửa.
+- Image mới: source hashes khớp workspace, uid10001, `/health`connected/connected;3service healthy. Evidence `review-runtime-identity.json`, `review-compose-state.txt`, `review-build.txt`.
+- **R4 trong image mới**: chạy một Uvicorn thật khác trên loopback/cổng tạm, runtime chỉ WsHub và credential dummy; không đọc credentialinfra, không kết nối DB/MQTT.7ca literal/encoded name+value/duplicate/malformed/missing giữ auth4401 đúng và không log query/key. `review-R4-image-smoke.json`. Host test đủ9biến thể handshake và1ca record không format được.
+- **R5 live smoke**: gửi telemetry synthetic esp32-01 qua broker v2, backend ghi DB rồi GET REST. `ts=10**309`, payload479byte được nhận; time fallback `2026-10-16T09:57:23.820274Z`, đọc sau0,119s, health1.0 và schema+semantic hợp lệ. `review-R5-live-smoke.json`. Chỉ dùng credential thiết bị/MQTT và API key trong **HTTP header** cho luồng R5; không gửi API key thật trong WebSocket, không có lệnh bơm hoặc ESP32 thật. Publish offline sau probe.
+- Lệnh phát lại R4 trong image (chỉ dummy, không cần.env cho runtime test ngoài cấu hình Compose):
+
+```powershell
+Get-Content backend/tools/verify_review_fixes.py -Raw | docker compose --env-file infra/.env -f infra/docker-compose.yml exec -T api python - --dummy-only
+```
+
+Logs mới: `review-unit-tests.txt`, `review-ruff.txt`, `review-contracts.txt`, `review-bootstrap-tests.txt`, `review-simulator-tests.txt`. Tool smoke chỉ phục vụ hai findings, không thêm tính năng API. Không có CONTRACT CHANGE trong lượt sửa. Đã dừng thao tác Docker sau kiểm chứng, giữ stack v2 healthy cho reviewer; không stop daemon/service ngoài v2. Hardware03 vẫn DEFERRED, không mở05. Cần chạy lại90-review.md để đóng R4/R5, không tự đổi thành review PASS.
