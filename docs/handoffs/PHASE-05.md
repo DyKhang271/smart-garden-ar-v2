@@ -87,3 +87,10 @@ Benchmarklaptop cũ trước dedup: A81.56s/B140.84s epoch12712ảnh, batch24wor
 - Notebook đã regenerate toàn bộsourceZIP+manifest thật; sourcehash mới tạo thưmục/runtimeDrive khác, khôngváfilecũ/cheidentity. Nếu càiđặt lỗi trước run_pipeline, wrapper giờ đónggói console+manifest vào smart-garden-ml-setup-error.zip để dễ lấylog.
 - Người dùng: giữ phiên GPU hiện tại, upload lại notebook đãsửa rồiRunall; không cần ngắt/xóa runtime. Lỗi xảy ra trướctrain nên không cócheckpoint huấnluyện đểmất. SAVE_TO_DRIVE là tùychọn cần tựchọn/cấpquyền nhưtrước. Không tự chuyển/checkpoint source cũ sangsource mới.
 - Không fulltrainlaptop, không rerun smoke train/eval nặng vì thayđổi chỉbootstrap/wrapper; train/eval/export giữnguyên. Chưa chạy shellinstall/modeltraining trênColab thực saufix; cần người dùng chạy lại vàgửiZIP. DoDaccuracy/releaseparity/metric thật vẫn CHƯA CÓ. Cần90-review độc lập.
+
+
+## Sửa lỗi Colab thiếu PROJECT
+
+User báo NameError tại dòng console=PROJECT sau R7: cellrunner thiếu state bootstrap. Không suy đoán người dùng chạy sai; lỗi cho thấy wrapper phụ thuộc cell trước hoặc kernelstate chưa có. Bản sửa guard ở cellrunner tự chạy đúng bootstrap nhúng nếu thiếuPROJECT/SAVE_TO_DRIVE/sourceSHA hoặcscript khôngcòn; sourcekhác khôngđược dùngnhầm. SAVE_TO_DRIVE đãchọn đượcgiữ nguyên. Khôngpatch path/manifest cũ hoặc tạo sourcegiả.
+
+Regression chạy đoạnkhởi tạo của chínhcellrunner trong namespace rỗng, xácnhận PROJECT/sourcehash/manifest vàkhôi phục khi SOURCE_SHA stale. Toàn23tests PASS/1ONNXwarning/7.60s, Ruff PASS. Logs project-init-tests.txt/project-init-lint.txt; notebookđãregenerate, hashcuối ởcolab_notebook_check.json. Khôngtrainlocal/khôngColabthực, chưa nghiệmthu05. Cách khắcphục ngay notebookcũ: chạycellkhởi tạo trêntrước rồicellrunner; dùngnotebookmới thìcellrunner cóthể tựkhởi tạo. Cần reviewđộc lập nhưtrước.

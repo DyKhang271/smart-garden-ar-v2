@@ -48,3 +48,21 @@ def test_shipped_notebook_matches_current_sources():
         pytest.skip("Portable runtime contains source, not the original container notebook")
     shipped = json.loads(path.read_text(encoding="utf-8"))
     assert shipped["metadata"]["source_sha256"] == notebook()["metadata"]["source_sha256"]
+
+
+def test_run_cell_initializes_project_without_prior_cell(tmp_path, monkeypatch):
+    monkeypatch.setenv("SG_NOTEBOOK_BASE", str(tmp_path))
+    nb = notebook()
+    code = "".join(nb["cells"][2]["source"])
+    prefix = code.split("# PIPELINE_EXECUTION\n")[0]
+    ns = {}
+    exec(prefix, ns)
+    assert verify_source(ns["PROJECT"])
+    assert ns["SOURCE_SHA256"] == nb["metadata"]["source_sha256"]
+    assert ns["SAVE_TO_DRIVE"] is False
+    project = ns["PROJECT"]
+    # A stale notebook's PROJECT must not be silently reused.
+    ns["SOURCE_SHA256"] = "old-source"
+    exec(prefix, ns)
+    assert ns["PROJECT"] == project
+    assert ns["SOURCE_SHA256"] == nb["metadata"]["source_sha256"]

@@ -18,7 +18,7 @@ def notebook():
         import os
         import zipfile
         from pathlib import Path
-        SAVE_TO_DRIVE = False
+        SAVE_TO_DRIVE = globals().get("SAVE_TO_DRIVE", False)
         PAYLOAD = "__PAYLOAD__"
         SOURCE_SHA256 = "__SHA256__"
         data = base64.b64decode(PAYLOAD)
@@ -97,6 +97,16 @@ def notebook():
                     print("Không tự tải ZIP được:", download_error)
                     display(FileLink(str(console)))
     ''')
+    # The run cell is independently runnable after a kernel reset. Keep the exact
+    # embedded source/manifest rather than guessing a folder from older notebooks.
+    guard = (
+        f'if (globals().get("SOURCE_SHA256") != {digest!r} or "PROJECT" not in globals() '
+        'or "SAVE_TO_DRIVE" not in globals() '
+        'or not (PROJECT / "ml/run_all.sh").is_file()):\n'
+        f'    exec({bootstrap!r}, globals())\n'
+        '# PIPELINE_EXECUTION\n'
+    )
+    execute = guard + execute
     def cell(kind, source, ident):
         item = dict(cell_type=kind, id=ident, metadata={}, source=source.splitlines(keepends=True))
         if kind == "code":
