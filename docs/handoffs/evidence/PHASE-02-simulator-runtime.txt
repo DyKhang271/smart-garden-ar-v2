@@ -13,9 +13,9 @@ simulator-1  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^
 simulator-1  |   File "/usr/local/lib/python3.12/selectors.py", line 192, in get_key
 simulator-1  |     raise KeyError("{!r} is not registered".format(fileobj)) from None
 simulator-1  | KeyError: '6 is not registered'
-simulator-1  | 
+simulator-1  |
 simulator-1  | During handling of the above exception, another exception occurred:
-simulator-1  | 
+simulator-1  |
 simulator-1  | Traceback (most recent call last):
 simulator-1  |   File "/usr/local/lib/python3.12/asyncio/events.py", line 88, in _run
 simulator-1  |     self._context.run(self._callback, *self._args)

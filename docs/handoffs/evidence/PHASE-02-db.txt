@@ -1,11 +1,10 @@
-    id    |   name    | species | device_id | marker_id | map_x | map_y |          created_at           
+    id    |   name    | species | device_id | marker_id | map_x | map_y |          created_at
 ----------+-----------+---------+-----------+-----------+-------+-------+-------------------------------
  plant-01 | Cà chua 1 | tomato  | esp32-01  | pot-01    |  0.25 |   0.4 | 2026-10-16 07:22:24.260436+00
  plant-02 | Cà chua 2 | tomato  | esp32-02  | pot-02    |   0.7 |  0.55 | 2026-10-16 07:22:24.260436+00
 (2 rows)
 
- hypertable_schema | hypertable_name | owner | num_dimensions | num_chunks | compression_enabled | tablespaces 
+ hypertable_schema | hypertable_name | owner | num_dimensions | num_chunks | compression_enabled | tablespaces
 -------------------+-----------------+-------+----------------+------------+---------------------+-------------
- public            | readings        | sg    |              1 |          0 | f                   | 
+ public            | readings        | sg    |              1 |          0 | f                   |
 (1 row)
-

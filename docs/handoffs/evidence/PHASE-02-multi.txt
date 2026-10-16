@@ -6,18 +6,18 @@ PASS cross-device read blocked
 PASS online retained: {"online": true, "ip": "127.0.0.1", "rssi": -45, "fw": "sim-1.0.0"}
 PASS telemetry interval=10.03s seq=2->3; schema valid
 PASS database seed/hypertable/version:
-id    |   name    | device_id | marker_id | map_x | map_y 
+id    |   name    | device_id | marker_id | map_x | map_y
 ----------+-----------+-----------+-----------+-------+-------
  plant-01 | Cà chua 1 | esp32-01  | pot-01    |  0.25 |   0.4
  plant-02 | Cà chua 2 | esp32-02  | pot-02    |   0.7 |  0.55
 (2 rows)
 
- hypertable_name 
+ hypertable_name
 -----------------
  readings
 (1 row)
 
- extversion 
+ extversion
 ------------
  2.17.2
 (1 row)
