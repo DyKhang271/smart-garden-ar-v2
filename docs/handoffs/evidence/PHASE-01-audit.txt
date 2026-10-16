@@ -1,0 +1,5 @@
+PASS: contract README is an exact source copy after required heading
+PASS: all 7 component README files present
+PASS: secret files absent and not tracked; ML results and release ONNX are not ignored
+PASS: TASKS.md and task-threads.json unchanged since bootstrap baseline
+exit_code=0
