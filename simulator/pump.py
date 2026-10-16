@@ -29,19 +29,29 @@ class Pump:
     def _ack(self, cmd_id, status, ts, **fields):
         self.pending.append({'cmd_id': cmd_id, 'status': status, **fields, 'ts': int(ts)})
 
-    def stop(self, now, ts, reason):
+    @property
+    def deadline(self):
+        return self.started + min(self.active['duration_s'], self.max_s) if self.on else None
+
+    def _finish(self, now, ts, reason):
         if self.on:
-            ran = min(self.max_s, max(0, int(now - self.started)))
+            ran = max(0, int(now - self.started))
             self._ack(self.active['cmd_id'], 'done', ts, ran_s=ran, stop_reason=reason)
             self.active, self.started, self.stopped = None, None, now
 
+    def stop(self, now, ts, reason):
+        self.tick(now, ts)
+        self._finish(now, ts, reason)
+
     def tick(self, now, ts):
-        if self.on:
-            elapsed = now - self.started
-            if elapsed > self.max_s:
-                self.stop(now, ts, 'max_duration')
-            elif elapsed >= self.active['duration_s']:
-                self.stop(now, ts, 'completed')
+        if self.on and now >= self.deadline:
+            # Virtual actuator finishes at its scheduled deadline even if polling
+            # observes it later. Device watering uses this SAME logical interval.
+            # Firmware must physically enforce the deadline; never clamp a real
+            # overrun to pretend a relay switched off earlier than it actually did.
+            end = self.deadline
+            reason = 'max_duration' if self.active['duration_s'] > self.max_s else 'completed'
+            self._finish(end, ts - (now - end), reason)
 
     def disconnect(self, now, ts, reason='mqtt_lost'):
         if reason not in ('mqtt_lost', 'wifi_lost'):

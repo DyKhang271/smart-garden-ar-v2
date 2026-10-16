@@ -1,9 +1,10 @@
+from datetime import datetime, timezone
 from uuid import uuid4
 
 import pytest
 
 from simulator.pump import Pump
-from validate_contracts import validators
+from validate_contracts import validators, semantic
 
 SCHEMAS = validators()
 
@@ -39,6 +40,50 @@ def test_accept_complete_and_cooldown_from_stop():
     assert take(p)[0]['retry_after_s'] == 1
     p.handle(command(), 170, 1070)
     assert take(p)[0]['status'] == 'accepted'
+
+
+@pytest.mark.parametrize('observed', [110, 135, 163])
+def test_late_tick_uses_logical_finish_for_ack_and_cooldown(observed):
+    p = Pump()
+    c = command(duration=3)
+    p.handle(c, 100, 1000)
+    take(p)
+    p.tick(observed, 1000 + observed - 100)
+    done = take(p)[0]
+    assert done == {'cmd_id': c['cmd_id'], 'status': 'done', 'ran_s': 3,
+                    'stop_reason': 'completed', 'ts': 1003}
+    assert p.stopped == 103
+    downstream = {'cmd_id': c['cmd_id'], 'plant_id': 'plant-02', 'action': 'on',
+                  'duration_s': 3, 'source': 'app', 'status': 'done', 'reason': None,
+                  'stop_reason': done['stop_reason'], 'ran_s': done['ran_s'],
+                  'requested_at': '1970-01-01T00:16:40Z',
+                  'acked_at': '1970-01-01T00:16:40Z',
+                  'done_at': datetime.fromtimestamp(done['ts'], timezone.utc).isoformat().replace('+00:00', 'Z')}
+    SCHEMAS['pump_command_status'].validate(downstream)
+    semantic('pump_command_status', downstream)
+    if observed < 163:
+        p.handle(command(), 162.2, 1062.2)
+        assert take(p)[0]['retry_after_s'] == 1
+    p.handle(command(), 163, 1063)
+    assert take(p)[0]['status'] == 'accepted'
+
+
+@pytest.mark.parametrize('event', ['off', 'mqtt_lost', 'wifi_lost'])
+def test_event_observed_after_deadline_preserves_completed_run(event):
+    p = Pump()
+    c = command(duration=3)
+    p.handle(c, 100, 1000)
+    take(p)
+    if event == 'off':
+        p.handle(command('off'), 110, 1010)
+    else:
+        p.disconnect(110, 1010, event)
+    done = take(p)
+    assert done[0] == {'cmd_id': c['cmd_id'], 'status': 'done', 'ran_s': 3,
+                       'stop_reason': 'completed', 'ts': 1003}
+    assert p.stopped == 103
+    if event == 'off':
+        assert done[1]['ran_s'] == 0 and done[1]['ts'] == 1010
 
 
 @pytest.mark.parametrize('duration', [0, 31, -1, True, 1.5, '10', None])
@@ -127,7 +172,7 @@ def test_disconnect_queues_done_until_reconnected(reason):
     assert take(p) == [expected]
 
 
-@pytest.mark.parametrize('duration,elapsed,reason', [(30, 30, 'completed'), (30, 35, 'max_duration')])
+@pytest.mark.parametrize('duration,elapsed,reason', [(30, 30, 'completed'), (30, 35, 'completed')])
 def test_hard_limit(duration, elapsed, reason):
     p = Pump()
     p.handle(command(duration=duration), 0, 1000)

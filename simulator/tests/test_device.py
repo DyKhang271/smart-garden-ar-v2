@@ -1,11 +1,12 @@
 import asyncio
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import aiomqtt
 import pytest
 
 from simulator.device import Device, FlakyOffline
-from validate_contracts import validators
+from validate_contracts import validators, semantic
 
 
 def test_publish_failure_keeps_ack_and_retry_uses_same_payload():
@@ -41,6 +42,17 @@ def test_delayed_tick_integrates_only_requested_pump_time(monkeypatch):
     d.advance()
     assert d.scenario.soil == 61  # 3 seconds * 2%, no watering after deadline
     assert not d.pump.on
+    assert d.pump.stopped == 103
+    assert d.pump.pending[-1] == {'cmd_id': '11111111-2222-4333-8444-555555555555',
+                                  'status': 'done', 'ran_s': 3, 'stop_reason': 'completed', 'ts': 1003}
+    done = d.pump.pending[-1]
+    downstream = {'cmd_id': done['cmd_id'], 'plant_id': 'plant-02', 'action': 'on',
+                  'duration_s': 3, 'source': 'app', 'status': 'done', 'reason': None,
+                  'stop_reason': done['stop_reason'], 'ran_s': done['ran_s'],
+                  'requested_at': '1970-01-01T00:16:40Z', 'acked_at': '1970-01-01T00:16:40Z',
+                  'done_at': datetime.fromtimestamp(done['ts'], timezone.utc).isoformat().replace('+00:00', 'Z')}
+    validators()['pump_command_status'].validate(downstream)
+    semantic('pump_command_status', downstream)
 
 
 def test_flaky_outage_stops_pump_and_retains_done(monkeypatch):

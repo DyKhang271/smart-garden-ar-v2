@@ -37,6 +37,12 @@ Mất MQTT được phát hiện qua socket/keepalive; network blackhole không 
 Loop 100ms mô phỏng thời lượng, không thay relay/watchdog phần cứng.
 Process bị OS kill chỉ có LWT, không tuyên bố gửi được ack từ process đã chết.
 
+Simulator dùng actuator theo thời gian logic: lệnh on tại 100s trong 3s kết thúc ở 103s,
+kể cả khi tick sau tới 110s. Lượng tưới chỉ tích phân [100,103], ran_s=3, timestamp done
+được quy về thời điểm 103s từ cặp clock monotonic/UTC của lần quan sát, cooldown bắt đầu 103s.
+Firmware phải dùng thời điểm relay THỰC SỰ tắt; nếu phần cứng chạy quá hạn thì đó là lỗi
+safety cần đo và xử lý, không được clamp ran_s hoặc ghi lùi thời gian để che overrun.
+
 Tests phủ safety logic, 2.000 mẫu telemetry qua mọi scenario, status/ack schema, CLI,
 outbox retry và tích phân thời gian bơm. `infra/verify.py --full --multi` dùng broker thật,
 2 client/scenario, bơm và LWT; xem [infra README](../infra/README.md).

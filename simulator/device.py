@@ -37,7 +37,7 @@ class Device:
         # Integrate only up to the requested deadline, even after scheduler delay.
         watered = 0
         if self.pump.on:
-            end = self.pump.started + self.pump.active['duration_s']
+            end = self.pump.deadline
             watered = max(0, min(now, end) - max(self.last_step, self.pump.started))
         self.scenario.advance(dt, watered)
         self.last_step = now
