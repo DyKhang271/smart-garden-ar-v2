@@ -2,7 +2,7 @@ import asyncio
 import json
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import aiomqtt
 from pydantic import TypeAdapter, ValidationError
@@ -21,7 +21,13 @@ ACK = TypeAdapter(PumpAck)
 
 
 def reading_time(ts, received):
-    if ts is None or abs(ts - received.timestamp()) > 300:
+    if ts is None:
+        return received
+    # DTO permits arbitrarily large integers. Compare exact integer microseconds
+    # before converting to datetime; never coerce an untrusted ts into float.
+    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    received_us = (received - epoch) // timedelta(microseconds=1)
+    if abs(ts * 1000000 - received_us) > 300000000:
         return received
     return datetime.fromtimestamp(ts, timezone.utc)
 

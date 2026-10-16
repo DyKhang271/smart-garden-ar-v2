@@ -81,3 +81,31 @@ def test_alert_rules():
     assert rules([dict(soil_moisture_pct=41, temp_c=35)], True) == dict(
         soil_dry=False, heat=False, offline=False
     )
+
+
+@pytest.mark.parametrize(
+    "ts", [0, 10**20, 10**308, 10**309, 10**1000], ids=["zero", "1e20", "1e308", "1e309", "1e1000"]
+)
+def test_extreme_unix_timestamp_falls_back(ts):
+    now = datetime.fromisoformat("2026-10-16T10:00:00.500000Z")
+    assert reading_time(ts, now) == now
+
+
+def test_extreme_timestamp_payload_is_valid_and_within_mqtt_limit():
+    data = json.loads((ROOT / "docs/contracts/fixtures/telemetry.normal.json").read_text())
+    data["ts"] = 10**309
+    wire = json.dumps(data).encode()
+    assert len(wire) < 4096
+    parsed = Telemetry.model_validate_json(wire)
+    now = datetime.fromisoformat("2026-10-16T10:00:00Z")
+    assert parsed.ts == 10**309
+    assert reading_time(parsed.ts, now) == now
+
+
+@pytest.mark.parametrize("offset,expected_offset", [(-300, None), (300, 300), (-301, None), (301, None)])
+def test_timestamp_fractional_receive_boundary(offset, expected_offset):
+    # Source ts is integer; 300.5s behind is outside, 299.5s ahead is inside.
+    now = datetime.fromisoformat("2026-10-16T10:00:00.500000Z")
+    ts = int(now.timestamp()) + offset
+    expected = now if expected_offset is None else datetime.fromtimestamp(ts, now.tzinfo)
+    assert reading_time(ts, now) == expected
