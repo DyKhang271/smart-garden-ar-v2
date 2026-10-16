@@ -201,6 +201,14 @@ def main():
     offline.update(device_online=False)
     offline['health'].update(value=None, state='unknown')
     fixture('plant_summary.offline', offline)
+    offline_null = copy.deepcopy(offline)
+    for key in SENSORS:
+        offline_null['latest'][key] = None
+    offline_null['health']['components'] = dict.fromkeys(('soil', 'temp', 'light'))
+    fixture('plant_summary.offline_all_null', offline_null)
+    fixture('plant_list.offline_all_null', [offline_null, plant2])
+    fixture('ws_event.reading_offline_all_null', {'type': 'reading', 'plant_id': offline_null['id'],
+            'latest': offline_null['latest'], 'health': offline_null['health'], 'device_online': False})
     empty = copy.deepcopy(offline)
     empty['latest'] = None
     empty['health']['components'] = dict.fromkeys(('soil', 'temp', 'light'))

@@ -48,16 +48,17 @@ def health_oracle(reading, now, last_seen, diagnosis=None, lwt_offline=False):
         score = max(0, 1 - max(lo - x, x - hi, 0) / margin)
         components[name] = score
         terms.append((score, weight))
-    # The source leaves all-null behavior unspecified. Do not invent an output.
-    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
-    value = round(sum(s*w for s, w in terms) / sum(w for _, w in terms), 3)
     capped = bool(diagnosis and not diagnosis['uncertain'] and not diagnosis['label'].endswith('_healthy')
                   and 0 <= (instant(now) - instant(diagnosis['created_at'])).total_seconds() <= 86400)
+    # Offline health is defined even when there are no components to normalize.
+    if lwt_offline or (instant(now) - instant(last_seen)).total_seconds() > 45:
+        return {'value': None, 'state': 'unknown', 'components': components, 'disease_capped': capped}
+    # Only online/all-null behavior is unspecified in v1.
+    require(bool(terms), 'all health sensors missing: undefined in v1; ADR required')
+    value = round(sum(s*w for s, w in terms) / sum(w for _, w in terms), 3)
     if capped:
         value = min(value, .6)
     state = 'healthy' if value >= .7 else 'warning' if value >= .4 else 'critical'
-    if lwt_offline or (instant(now) - instant(last_seen)).total_seconds() > 45:
-        value, state = None, 'unknown'
     return {'value': value, 'state': state, 'components': components, 'disease_capped': capped}
 
 

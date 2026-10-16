@@ -57,6 +57,40 @@ class ContractBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'undefined in v1'):
             self.oracle(input=dict.fromkeys(inputs))
 
+    def test_offline_all_null_oracle_lwt_and_stale(self):
+        inputs = dict.fromkeys(('soil_moisture_pct', 'temp_c', 'light_lux'))
+        at = c.instant(self.base['now'])
+        for lwt, age in ((True, 0), (True, 45), (False, 46), (False, 120)):
+            with self.subTest(lwt=lwt, age=age):
+                seen = (at-timedelta(seconds=age)).isoformat().replace('+00:00', 'Z')
+                self.assertEqual({'value': None, 'state': 'unknown',
+                                  'components': dict.fromkeys(('soil', 'temp', 'light')),
+                                  'disease_capped': False},
+                                 self.oracle(input=inputs, last_seen=seen, lwt_offline=lwt))
+        # Exactly 45 seconds without LWT is still online: all-null remains undefined.
+        seen = (at-timedelta(seconds=45)).isoformat().replace('+00:00', 'Z')
+        with self.assertRaisesRegex(ValueError, 'undefined in v1'):
+            self.oracle(input=inputs, last_seen=seen)
+
+    def test_offline_all_null_rest_list_and_ws(self):
+        plant = c.load(c.CONTRACTS / 'fixtures/plant_summary.offline.json')
+        for key in ('soil_moisture_pct', 'temp_c', 'humidity_pct', 'light_lux'):
+            plant['latest'][key] = None
+        plant['health']['components'] = dict.fromkeys(('soil', 'temp', 'light'))
+        event = {'type': 'reading', 'plant_id': plant['id'], 'latest': plant['latest'],
+                 'health': plant['health'], 'device_online': False}
+        for name, payload in [('plant_summary', plant), ('plant_list', [plant]), ('ws_event', event)]:
+            with self.subTest(schema=name):
+                c.validate(name, payload, self.checks)
+
+    def test_offline_all_null_preserves_disease_context(self):
+        inputs = dict.fromkeys(('soil_moisture_pct', 'temp_c', 'light_lux'))
+        diagnosis = {'label': 'tomato_early_blight', 'uncertain': False, 'created_at': self.base['now']}
+        result = self.oracle(input=inputs, last_diagnosis=diagnosis, lwt_offline=True)
+        self.assertIsNone(result['value'])
+        self.assertEqual('unknown', result['state'])
+        self.assertTrue(result['disease_capped'])
+
     def test_disease_age_and_uncertainty(self):
         at = c.instant(self.base['now'])
         for age, uncertain, expected in [(86400, False, .6), (86401, False, 1.),
