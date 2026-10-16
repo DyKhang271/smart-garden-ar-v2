@@ -33,9 +33,9 @@ class Pump:
     def deadline(self):
         return self.started + min(self.active['duration_s'], self.max_s) if self.on else None
 
-    def _finish(self, now, ts, reason):
+    def _finish(self, now, ts, reason, ran_s=None):
         if self.on:
-            ran = max(0, int(now - self.started))
+            ran = max(0, int(now - self.started)) if ran_s is None else ran_s
             self._ack(self.active['cmd_id'], 'done', ts, ran_s=ran, stop_reason=reason)
             self.active, self.started, self.stopped = None, None, now
 
@@ -51,7 +51,10 @@ class Pump:
             # overrun to pretend a relay switched off earlier than it actually did.
             end = self.deadline
             reason = 'max_duration' if self.active['duration_s'] > self.max_s else 'completed'
-            self._finish(end, ts - (now - end), reason)
+            # Scheduled duration is already an exact integer. Subtracting float
+            # clock endpoints can yield 2.999999...; early stops still floor.
+            self._finish(end, ts - (now - end), reason,
+                         ran_s=min(self.active['duration_s'], self.max_s))
 
     def disconnect(self, now, ts, reason='mqtt_lost'):
         if reason not in ('mqtt_lost', 'wifi_lost'):
@@ -78,8 +81,8 @@ class Pump:
             self._ack(cmd_id, 'rejected', ts, reason='invalid_duration')
         elif self.on:
             self._ack(cmd_id, 'rejected', ts, reason='busy')
-        elif self.stopped is not None and now - self.stopped < self.cooldown_s:
-            retry = math.ceil(self.cooldown_s - (now - self.stopped))
+        elif self.stopped is not None and now < self.stopped + self.cooldown_s:
+            retry = math.ceil(self.stopped + self.cooldown_s - now)
             self._ack(cmd_id, 'rejected', ts, reason='cooldown', retry_after_s=retry)
         else:
             self.active = payload.copy()

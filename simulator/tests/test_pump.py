@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import math
 from uuid import uuid4
 
 import pytest
@@ -84,6 +85,57 @@ def test_event_observed_after_deadline_preserves_completed_run(event):
     assert p.stopped == 103
     if event == 'off':
         assert done[1]['ran_s'] == 0 and done[1]['ts'] == 1010
+
+
+@pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+@pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+    p = Pump()
+    p.handle(command(duration=duration), start, 1000.25)
+    take(p)
+    p.tick(start + duration + 10, 1000.25 + duration + 10)
+    done = take(p)[0]
+    assert done['ran_s'] == duration
+    assert done['ts'] == 1000 + duration
+    assert done['stop_reason'] == 'completed'
+    assert p.stopped == start + duration
+    p.handle(command(), p.stopped + 59.5, 2000)
+    assert take(p)[0]['retry_after_s'] == 1
+    p.handle(command(), p.stopped + 60, 2001)
+    assert take(p)[0]['status'] == 'accepted'
+
+
+@pytest.mark.parametrize('event', ['off', 'mqtt_lost', 'wifi_lost'])
+@pytest.mark.parametrize('elapsed', [.75, 1.75, 2.999, 3.999])
+def test_fractional_early_stop_keeps_floor_seconds(event, elapsed):
+    p = Pump()
+    p.handle(command(duration=30), 1.1, 1000)
+    take(p)
+    if event == 'off':
+        p.handle(command('off'), 1.1 + elapsed, 1000 + elapsed)
+    else:
+        p.disconnect(1.1 + elapsed, 1000 + elapsed, event)
+    done = take(p)[0]
+    assert done['ran_s'] == int(elapsed)
+    assert done['stop_reason'] == ('off_cmd' if event == 'off' else event)
+    assert p.stopped == 1.1 + elapsed
+
+
+@pytest.mark.parametrize('start', [1.1, 1048575.9])
+@pytest.mark.parametrize('event', ['off', 'mqtt_lost', 'wifi_lost'])
+def test_stop_one_clock_step_before_deadline_is_still_early(start, event):
+    p = Pump()
+    p.handle(command(duration=3), start, 1000)
+    take(p)
+    now = math.nextafter(p.deadline, -math.inf)
+    if event == 'off':
+        p.handle(command('off'), now, 1002.99)
+    else:
+        p.disconnect(now, 1002.99, event)
+    done = take(p)[0]
+    assert done['ran_s'] == 2  # do not round a real early stop up to 3
+    assert done['stop_reason'] == ('off_cmd' if event == 'off' else event)
+    assert p.stopped == now
 
 
 @pytest.mark.parametrize('duration', [0, 31, -1, True, 1.5, '10', None])

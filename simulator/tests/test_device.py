@@ -55,6 +55,23 @@ def test_delayed_tick_integrates_only_requested_pump_time(monkeypatch):
     semantic('pump_command_status', downstream)
 
 
+@pytest.mark.parametrize('start,duration', [(1.1, 3), (1048575.9, 30)])
+def test_fractional_device_deadline_ack_and_watering_agree(monkeypatch, start, duration):
+    d = Device('esp32-02', 'test-only', scenario='night')
+    d.last_step = start
+    d.pump.handle({'cmd_id': '11111111-2222-4333-8444-555555555555',
+                   'action': 'on', 'duration_s': duration}, start, 1000.25)
+    d.pump.pending.clear()
+    monkeypatch.setattr('simulator.device.time.monotonic', lambda: start + duration + 10)
+    monkeypatch.setattr('simulator.device.time.time', lambda: 1000.25 + duration + 10)
+    d.advance()
+    assert d.scenario.soil == pytest.approx(min(85, 55 + 2 * duration))
+    assert d.pump.stopped == start + duration
+    done = d.pump.pending[-1]
+    assert done['ran_s'] == duration and done['ts'] == 1000 + duration
+    validators()['pump_ack'].validate(done)
+
+
 def test_flaky_outage_stops_pump_and_retains_done(monkeypatch):
     d = Device('esp32-02', 'test-only', scenario='flaky')
     monkeypatch.setattr(d.scenario.rng, 'uniform', lambda a, b: 0)
