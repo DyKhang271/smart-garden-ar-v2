@@ -12,7 +12,7 @@ from PIL import Image
 from common import LABELS, PREPROCESS, REPO, inference_transform, make_model
 from download_data import safe_plantdoc_path
 from evaluate import choose_threshold, compute_metrics, coverage_curve, export_graph
-from prepare_data import BKTree, deduplicate, stratify
+from prepare_data import BKTree, deduplicate, stratify, leaf_identity
 
 
 @pytest.mark.parametrize("name", [
@@ -67,6 +67,46 @@ def test_conflicting_labels_quarantine_entire_group():
 def test_same_leaf_views_collapsed_without_hash_similarity():
     kept, _ = deduplicate([row("a", 0, leaf_id="leaf1"), row("b", 2**64-1, leaf_id="leaf1")])
     assert len(kept) == 1
+
+
+def test_upstream_leaf_filename_normalization():
+    mapping = {"rs_hl 0105": ["Tomato___healthy:::26.0", "Peach___healthy:::6.0"]}
+    assert leaf_identity("uuid___RS_HL 0105.JPG", "Tomato___healthy", mapping) == "Tomato___healthy:::26.0"
+    assert leaf_identity("uuid___RS_HL 0105copy.JPG", "Tomato___healthy", mapping) == "Tomato___healthy:::26.0"
+    assert leaf_identity("uuid___unmapped.JPG", "Tomato___healthy", mapping) == ""
+
+
+def test_corrupt_blob_cache_recovers(tmp_path, monkeypatch):
+    import hashlib
+    import download_data
+    data = b"valid-source-image"
+    expected = hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
+    target = tmp_path / "cached.jpg"
+    target.write_bytes(b"partial-corrupt")
+    calls = []
+    def fetch(url, path):
+        calls.append(url)
+        path.write_bytes(data)
+    monkeypatch.setattr(download_data, "fetch", fetch)
+    assert download_data.verified_blob("public-source", target, expected) == data
+    assert calls == ["public-source"]
+
+
+def test_completed_resume_rejects_changed_splits_and_weights(tmp_path):
+    from train import verify_completed_run
+    from common import save_json, sha256
+    checkpoint = tmp_path / "checkpoints"
+    checkpoint.mkdir()
+    (checkpoint / "best.pt").write_bytes(b"own-checkpoint")
+    identity = dict(config={"seed": 42}, splits={"pv_train": "abc"})
+    save_json(tmp_path / "environment.json", dict(identity=identity))
+    save_json(tmp_path / "training_complete.json", dict(best_checkpoint_sha256=sha256(checkpoint / "best.pt")))
+    verify_completed_run(tmp_path, checkpoint, identity)
+    with pytest.raises(ValueError, match="split"):
+        verify_completed_run(tmp_path, checkpoint, dict(config={"seed": 42}, splits={"pv_train": "changed"}))
+    (checkpoint / "best.pt").write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="checkpoint"):
+        verify_completed_run(tmp_path, checkpoint, identity)
 
 
 def test_stratified_seed_reproducible_and_disjoint():

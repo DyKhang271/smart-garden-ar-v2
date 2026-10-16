@@ -24,6 +24,20 @@ def worker_seed(worker_id):
     random.seed(seed)
 
 
+def run_identity(cfg):
+    splits = ("pv_train", "pv_val", "plantdoc_train")
+    return dict(config=cfg, splits={n: sha256(ROOT / "data/splits" / f"{n}.csv") for n in splits})
+
+
+def verify_completed_run(out, checkpoint_dir, identity):
+    previous = json.loads((out / "environment.json").read_text(encoding="utf-8"))
+    if previous["identity"] != identity:
+        raise ValueError("Completed run config/split differs; choose a new run")
+    completed = json.loads((out / "training_complete.json").read_text())
+    if sha256(checkpoint_dir / "best.pt") != completed["best_checkpoint_sha256"]:
+        raise ValueError("Completed checkpoint missing or changed")
+
+
 def validation(model, loader, device):
     truth, pred = [], []
     model.eval()
@@ -63,16 +77,13 @@ def main():
     checkpoint_dir = ROOT / "artifacts/checkpoints" / args.run
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     latest = checkpoint_dir / "latest.pt"
+    identity = run_identity(cfg)
     if args.resume and (out / "training_complete.json").exists():
-        previous = json.loads((out / "environment.json").read_text(encoding="utf-8"))
-        if previous["identity"]["config"] != cfg:
-            raise ValueError("Completed run config differs")
+        verify_completed_run(out, checkpoint_dir, identity)
         print(args.run, "already complete", flush=True)
         return
     if (out / "history.csv").exists() and not args.resume:
         raise FileExistsError("Run exists; choose a new --run or --resume")
-    identity = dict(config=cfg, splits={n: sha256(ROOT / "data/splits" / f"{n}.csv")
-                                       for n in ("pv_train", "pv_val", "plantdoc_train")})
     model = make_model(pretrained=not (args.resume and latest.exists())).to(device)
     scaler = torch.amp.GradScaler("cuda", enabled=device == "cuda")
     resume = torch.load(latest, map_location="cpu", weights_only=False) if args.resume and latest.exists() else None
@@ -94,7 +105,10 @@ def main():
         deterministic=True, amp=device == "cuda", initial_weights="IMAGENET1K_V1"))
     optimizer, scheduler, old_stage = None, None, None
     epoch = start - 1
-    for epoch in range(start, cfg["head_epochs"] + cfg["fine_epochs"]):
+    stop = cfg["head_epochs"] + cfg["fine_epochs"]
+    if resume and resume["stage"] == "fine" and bad >= cfg["patience"]:
+        stop = start
+    for epoch in range(start, stop):
         stage = "head" if epoch < cfg["head_epochs"] else "fine"
         if stage != old_stage:
             for parameter in model.parameters():
@@ -111,7 +125,8 @@ def main():
             old_stage = stage
         generator = torch.Generator().manual_seed(cfg["seed"] + epoch)
         loader = DataLoader(trainset, batch_size=batch, shuffle=True, generator=generator,
-            num_workers=workers, worker_init_fn=worker_seed, pin_memory=device == "cuda")
+            num_workers=workers, worker_init_fn=worker_seed, pin_memory=device == "cuda",
+            drop_last=len(trainset) % batch == 1)
         model.train()
         if stage == "head":
             # Frozen features must not update BatchNorm running statistics.

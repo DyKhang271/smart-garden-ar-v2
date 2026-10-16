@@ -1,0 +1,95 @@
+{
+  "status": "PASS",
+  "independent_cross_split_checks": [
+    {
+      "splits": [
+        "plantdoc_test",
+        "plantdoc_train"
+      ],
+      "minimum_hamming": 14,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "plantdoc_test",
+        "pv_test"
+      ],
+      "minimum_hamming": 14,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "plantdoc_test",
+        "pv_train"
+      ],
+      "minimum_hamming": 12,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "plantdoc_test",
+        "pv_val"
+      ],
+      "minimum_hamming": 14,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "plantdoc_train",
+        "pv_test"
+      ],
+      "minimum_hamming": 10,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "plantdoc_train",
+        "pv_train"
+      ],
+      "minimum_hamming": 10,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "plantdoc_train",
+        "pv_val"
+      ],
+      "minimum_hamming": 12,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "pv_test",
+        "pv_train"
+      ],
+      "minimum_hamming": 6,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "pv_test",
+        "pv_val"
+      ],
+      "minimum_hamming": 6,
+      "shared_leaf_ids": 0
+    },
+    {
+      "splits": [
+        "pv_train",
+        "pv_val"
+      ],
+      "minimum_hamming": 6,
+      "shared_leaf_ids": 0
+    }
+  ],
+  "plantdoc_files_verified": 746,
+  "counts": {
+    "field": 0,
+    "plantdoc_test": 68,
+    "plantdoc_train": 644,
+    "pv_test": 1431,
+    "pv_train": 6673,
+    "pv_val": 1430
+  },
+  "mapped_pv_leaf_ids_raw": 11411
+}

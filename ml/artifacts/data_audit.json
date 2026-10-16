@@ -1,7 +1,7 @@
 {
   "raw": 18906,
-  "kept": 18802,
-  "removed": 104,
+  "kept": 10246,
+  "removed": 8660,
   "corrupt": [],
   "folders": {
     "pv": [
@@ -41,40 +41,40 @@
   },
   "split_counts": {
     "pv_train": {
-      "tomato_spider_mites": 1168,
-      "tomato_late_blight": 1330,
+      "tomato_healthy": 580,
+      "tomato_septoria_leaf_spot": 714,
+      "tomato_yellow_leaf_curl_virus": 2292,
       "tomato_target_spot": 982,
-      "tomato_septoria_leaf_spot": 1239,
-      "tomato_yellow_leaf_curl_virus": 3730,
-      "tomato_leaf_mold": 665,
-      "tomato_healthy": 1104,
-      "tomato_bacterial_spot": 1485,
-      "tomato_early_blight": 700,
-      "tomato_mosaic_virus": 260
+      "tomato_late_blight": 847,
+      "tomato_early_blight": 176,
+      "tomato_bacterial_spot": 369,
+      "tomato_mosaic_virus": 260,
+      "tomato_leaf_mold": 165,
+      "tomato_spider_mites": 288
     },
     "pv_val": {
-      "tomato_septoria_leaf_spot": 265,
-      "tomato_bacterial_spot": 318,
-      "tomato_yellow_leaf_curl_virus": 799,
-      "tomato_leaf_mold": 143,
-      "tomato_healthy": 237,
+      "tomato_yellow_leaf_curl_virus": 491,
       "tomato_target_spot": 210,
-      "tomato_late_blight": 285,
-      "tomato_spider_mites": 250,
-      "tomato_early_blight": 150,
-      "tomato_mosaic_virus": 56
+      "tomato_septoria_leaf_spot": 153,
+      "tomato_bacterial_spot": 79,
+      "tomato_healthy": 124,
+      "tomato_late_blight": 181,
+      "tomato_spider_mites": 62,
+      "tomato_leaf_mold": 36,
+      "tomato_mosaic_virus": 56,
+      "tomato_early_blight": 38
     },
     "pv_test": {
-      "tomato_bacterial_spot": 318,
-      "tomato_healthy": 237,
-      "tomato_yellow_leaf_curl_virus": 799,
-      "tomato_late_blight": 285,
-      "tomato_septoria_leaf_spot": 266,
-      "tomato_spider_mites": 250,
-      "tomato_early_blight": 150,
+      "tomato_yellow_leaf_curl_virus": 492,
+      "tomato_septoria_leaf_spot": 153,
+      "tomato_bacterial_spot": 79,
       "tomato_target_spot": 211,
-      "tomato_leaf_mold": 142,
-      "tomato_mosaic_virus": 56
+      "tomato_late_blight": 182,
+      "tomato_spider_mites": 61,
+      "tomato_mosaic_virus": 56,
+      "tomato_healthy": 125,
+      "tomato_early_blight": 37,
+      "tomato_leaf_mold": 35
     },
     "plantdoc_train": {
       "tomato_early_blight": 72,
@@ -100,12 +100,12 @@
     "field": {}
   },
   "split_sha256": {
-    "pv_train": "67439536ca1f632a2ba91b28fb95bc3ce6deda177191ec427c46dce8e17a68c9",
-    "pv_val": "9b8e230c69b7b2237805420d3cce4f97da762a1f13e44cfaecc24691ef7ea4a4",
-    "pv_test": "a516a28332e0c356433faa3b00c185094c77c7535954552f313a4ea7da67d6d2",
+    "pv_train": "577d279e502d9ea62ba90e0b9a7529d401a20779999ba4ca27bcbc1fa209428f",
+    "pv_val": "d4eca55675ccb305e57b6240012fd74d57330d18da52cdf4bc1425633d9d89e0",
+    "pv_test": "d441eb11d74b8f81645897290d0c43294304ba28f4145efd95e4e2b296db40e8",
     "plantdoc_train": "b790409eb9c1b136a1fdcdf374551ebb1e114c73fd68bc7b18854e98b65a242e",
     "plantdoc_test": "599084e720d068679d1940a5310c168ad67fe66251c800072383a9acdcbbe74f",
     "field": "4c63b12360030fbda4f9577c1dc27f035231b17a312c0738d0540d148303b597"
   },
-  "pv_leaf_mapping_count": 0
+  "pv_leaf_mapping_count": 11411
 }

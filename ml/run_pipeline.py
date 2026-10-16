@@ -1,14 +1,13 @@
 """Single entrypoint; all release steps are real, fail-fast and logged."""
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
 import zipfile
-from pathlib import Path
 
 from common import ROOT, save_json, sha256
+from bundle import source_files, verify_source
 
 
 def run(*args):
@@ -36,9 +35,10 @@ def package(status):
             for p in directory.rglob("*"):
                 if p.is_file() and p.name != ".gitkeep":
                     z.write(p, p.relative_to(ROOT.parent))
-        for p in sorted(ROOT.rglob("*.py")):
-            if ".venv" not in p.parts and "data" not in p.parts:
-                z.write(p, p.relative_to(ROOT.parent))
+        for name in source_files(ROOT.parent):
+            z.write(ROOT.parent / name, name)
+        if (ROOT.parent / "source_manifest.json").exists():
+            z.write(ROOT.parent / "source_manifest.json", "source_manifest.json")
     print(status, "OUTPUT", path, "SHA256", sha256(path), flush=True)
 
 
@@ -46,6 +46,8 @@ def main():
     started = time.perf_counter()
     status = "FAILED"
     try:
+        portable_manifest = verify_source()
+        save_json(ROOT / "artifacts/source_identity.json", dict(portable_manifest_sha256=portable_manifest))
         run("download_data.py")
         run("prepare_data.py")
         run("-m", "pytest", "tests", "-q")

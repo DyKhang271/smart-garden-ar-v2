@@ -95,10 +95,22 @@ def stratify(rows, seed=42):
     return dict(pv_train=train, pv_val=val, pv_test=test)
 
 
+def leaf_identity(filename, class_name, leaf_map):
+    # Same normalization as upstream plant_village.py (pinned revision).
+    key = filename.replace("_final_masked", "").split("___")[-1].split("copy")[0]
+    key = key.replace(".jpg", "").replace(".JPG", "").replace(".png", "").replace(".PNG", "").strip().lower()
+    suggestions = [v for v in leaf_map.get(key, []) if v.startswith(class_name + ":::")]
+    if len(set(suggestions)) > 1:
+        raise ValueError(f"Ambiguous physical leaf: {filename}")
+    return suggestions[0] if suggestions else ""
+
+
 def main():
     mappings = {n: json.loads((ROOT / f"{n}.json").read_text()) for n in ("label_map", "plantdoc_map")}
     leaf_map = json.loads((ROOT / "data/raw/plantvillage/leaf-map.json").read_text())
     pd_paths = {x["local"] for x in json.loads((ROOT / "artifacts/plantdoc_files.json").read_text())}
+    if len(pd_paths) != 746 or any(not (ROOT / p).is_file() for p in pd_paths):
+        raise ValueError("Pinned PlantDoc manifest must contain all 746 existing images")
     rows, corrupt, observed = [], [], {}
     for source, folder, mapping in [
         ("pv", "plantvillage", mappings["label_map"]),
@@ -124,12 +136,16 @@ def main():
                     with Image.open(path) as image:
                         image.load()
                         h = str(imagehash.phash(image.convert("RGB")))
-                    leaf_key = path.stem.split("___")[-1]
-                    leaf_id = "|".join(leaf_map.get(leaf_key, [])) if source == "pv" else ""
+                    leaf_id = leaf_identity(path.name, name, leaf_map) if source == "pv" else ""
                     rows.append(dict(path=path.relative_to(ROOT).as_posix(), label=mapping[name],
                                      source=source, phash=h, sha256=sha256(path), leaf_id=leaf_id))
                 except (OSError, ValueError) as error:
                     corrupt.append(dict(path=path.relative_to(ROOT).as_posix(), error=str(error)))
+    if corrupt:
+        save_json(ROOT / "artifacts/corrupt_images.json", corrupt)
+        raise ValueError("Unreadable images; see corrupt_images.json; preparation stopped")
+    if sum(r["source"] == "pv" for r in rows) != 18160:
+        raise ValueError("Incomplete PV raw data")
     kept, removed = deduplicate(rows)
     splits = stratify([r for r in kept if r["source"] == "pv"])
     for s in ("plantdoc_train", "plantdoc_test", "field"):
