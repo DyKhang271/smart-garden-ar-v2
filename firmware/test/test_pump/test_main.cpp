@@ -77,8 +77,9 @@ void disconnect_and_pending_ack() {
     }
 }
 void rollover_deadline_cooldown_and_early_stop() {
-    for (uint32_t start : {uint32_t(0), uint32_t(1100), UINT32_MAX - 1500}) {
-        for (int seconds : {1, 3, 30}) {
+    for (uint32_t start : {uint32_t(0), uint32_t(1000), uint32_t(1100), uint32_t(1300),
+                          uint32_t(10200), uint32_t(1300500), uint32_t(1048575900), UINT32_MAX - 1500}) {
+        for (int seconds : {1, 2, 3, 10, 30}) {
             PumpController p; p.handleCommand(command(1, seconds), start, 100); pop(p);
             uint32_t end = start + uint32_t(seconds * 1000);
             p.tick(end - 1, 100); TEST_ASSERT_TRUE(p.isOn());
@@ -143,6 +144,21 @@ void invalid_off_cannot_stop_and_long_idle_clears_old_cooldown() {
     // A full uint32 cycle later at the same low bits must not resurrect cooldown.
     p.handleCommand(command(3), 4001, 0); TEST_ASSERT_TRUE(p.isOn());
 }
+void early_stop_floor_matrix() {
+    for (uint32_t start : {uint32_t(1100), uint32_t(1048575900), UINT32_MAX - 1000}) {
+        for (uint32_t elapsed : {750u, 1750u, 2999u, 3999u}) {
+            for (int event = 0; event < 3; ++event) {
+                PumpController p; p.handleCommand(command(1, 30), start, 100); pop(p);
+                if (event == 0) p.handleCommand(command(2, 0, Action::Off), start + elapsed, 103);
+                else p.onConnectionLost(start + elapsed, 103, event == 2);
+                Ack a = pop(p);
+                TEST_ASSERT_FALSE(p.isOn()); TEST_ASSERT_EQUAL_UINT32(elapsed / 1000, a.ranSeconds);
+                TEST_ASSERT_EQUAL_STRING(event == 0 ? "off_cmd" : event == 1 ? "mqtt_lost" : "wifi_lost", a.stopReason);
+                TEST_ASSERT_EQUAL_UINT32(elapsed, p.lastRunMs());
+            }
+        }
+    }
+}
 int main() {
     UNITY_BEGIN();
     RUN_TEST(accepted_completion_and_cooldown);
@@ -158,5 +174,6 @@ int main() {
     RUN_TEST(maximum_duration_and_pending_publish_retry);
     RUN_TEST(late_disconnect_is_real_loss_not_virtual_completion);
     RUN_TEST(invalid_off_cannot_stop_and_long_idle_clears_old_cooldown);
+    RUN_TEST(early_stop_floor_matrix);
     return UNITY_END();
 }
