@@ -1,0 +1,248 @@
+..F..F.......F.....F.F...F.FFF...F.F.F..                                 [100%]
+================================== FAILURES ===================================
+__ test_fractional_scheduled_completion_keeps_exact_integer_duration[1-0.9] ___
+
+start = 0.9, duration = 1
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+>       assert done['ran_s'] == duration
+E       assert 0 == 1
+
+simulator\tests\test_pump.py:97: AssertionError
+_ test_fractional_scheduled_completion_keeps_exact_integer_duration[1-1048575.9] _
+
+start = 1048575.9, duration = 1
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+>       assert done['ran_s'] == duration
+E       assert 0 == 1
+
+simulator\tests\test_pump.py:97: AssertionError
+_ test_fractional_scheduled_completion_keeps_exact_integer_duration[2-1048575.9] _
+
+start = 1048575.9, duration = 2
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+>       assert done['ran_s'] == duration
+E       assert 1 == 2
+
+simulator\tests\test_pump.py:97: AssertionError
+__ test_fractional_scheduled_completion_keeps_exact_integer_duration[3-1.1] ___
+
+start = 1.1, duration = 3
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+>       assert done['ran_s'] == duration
+E       assert 2 == 3
+
+simulator\tests\test_pump.py:97: AssertionError
+_ test_fractional_scheduled_completion_keeps_exact_integer_duration[3-1048575.9] _
+
+start = 1048575.9, duration = 3
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+>       assert done['ran_s'] == duration
+E       assert 2 == 3
+
+simulator\tests\test_pump.py:97: AssertionError
+__ test_fractional_scheduled_completion_keeps_exact_integer_duration[10-0.1] __
+
+start = 0.1, duration = 10
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+        assert done['ran_s'] == duration
+        assert done['ts'] == 1000 + duration
+        assert done['stop_reason'] == 'completed'
+        assert p.stopped == start + duration
+        p.handle(command(), p.stopped + 59.5, 2000)
+        assert take(p)[0]['retry_after_s'] == 1
+        p.handle(command(), p.stopped + 60, 2001)
+>       assert take(p)[0]['status'] == 'accepted'
+E       AssertionError: assert 'rejected' == 'accepted'
+E
+E         - accepted
+E         + rejected
+
+simulator\tests\test_pump.py:104: AssertionError
+__ test_fractional_scheduled_completion_keeps_exact_integer_duration[10-1.1] __
+
+start = 1.1, duration = 10
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+        assert done['ran_s'] == duration
+        assert done['ts'] == 1000 + duration
+        assert done['stop_reason'] == 'completed'
+        assert p.stopped == start + duration
+        p.handle(command(), p.stopped + 59.5, 2000)
+        assert take(p)[0]['retry_after_s'] == 1
+        p.handle(command(), p.stopped + 60, 2001)
+>       assert take(p)[0]['status'] == 'accepted'
+E       AssertionError: assert 'rejected' == 'accepted'
+E
+E         - accepted
+E         + rejected
+
+simulator\tests\test_pump.py:104: AssertionError
+__ test_fractional_scheduled_completion_keeps_exact_integer_duration[10-9.9] __
+
+start = 9.9, duration = 10
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+>       assert done['ran_s'] == duration
+E       assert 9 == 10
+
+simulator\tests\test_pump.py:97: AssertionError
+_ test_fractional_scheduled_completion_keeps_exact_integer_duration[10-1048575.9] _
+
+start = 1048575.9, duration = 10
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+>       assert done['ran_s'] == duration
+E       assert 9 == 10
+
+simulator\tests\test_pump.py:97: AssertionError
+__ test_fractional_scheduled_completion_keeps_exact_integer_duration[30-0.1] __
+
+start = 0.1, duration = 30
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+        assert done['ran_s'] == duration
+        assert done['ts'] == 1000 + duration
+        assert done['stop_reason'] == 'completed'
+        assert p.stopped == start + duration
+        p.handle(command(), p.stopped + 59.5, 2000)
+        assert take(p)[0]['retry_after_s'] == 1
+        p.handle(command(), p.stopped + 60, 2001)
+>       assert take(p)[0]['status'] == 'accepted'
+E       AssertionError: assert 'rejected' == 'accepted'
+E
+E         - accepted
+E         + rejected
+
+simulator\tests\test_pump.py:104: AssertionError
+__ test_fractional_scheduled_completion_keeps_exact_integer_duration[30-1.1] __
+
+start = 1.1, duration = 30
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+        assert done['ran_s'] == duration
+        assert done['ts'] == 1000 + duration
+        assert done['stop_reason'] == 'completed'
+        assert p.stopped == start + duration
+        p.handle(command(), p.stopped + 59.5, 2000)
+        assert take(p)[0]['retry_after_s'] == 1
+        p.handle(command(), p.stopped + 60, 2001)
+>       assert take(p)[0]['status'] == 'accepted'
+E       AssertionError: assert 'rejected' == 'accepted'
+E
+E         - accepted
+E         + rejected
+
+simulator\tests\test_pump.py:104: AssertionError
+_ test_fractional_scheduled_completion_keeps_exact_integer_duration[30-1048575.9] _
+
+start = 1048575.9, duration = 30
+
+    @pytest.mark.parametrize('start', [0, .1, .9, 1.1, 9.9, 1048575.9, 16777216.1, 4294967296.1])
+    @pytest.mark.parametrize('duration', [1, 2, 3, 10, 30])
+    def test_fractional_scheduled_completion_keeps_exact_integer_duration(start, duration):
+        p = Pump()
+        p.handle(command(duration=duration), start, 1000.25)
+        take(p)
+        p.tick(start + duration + 10, 1000.25 + duration + 10)
+        done = take(p)[0]
+>       assert done['ran_s'] == duration
+E       assert 29 == 30
+
+simulator\tests\test_pump.py:97: AssertionError
+=========================== short test summary info ===========================
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[1-0.9]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[1-1048575.9]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[2-1048575.9]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[3-1.1]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[3-1048575.9]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[10-0.1]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[10-1.1]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[10-9.9]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[10-1048575.9]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[30-0.1]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[30-1.1]
+FAILED simulator/tests/test_pump.py::test_fractional_scheduled_completion_keeps_exact_integer_duration[30-1048575.9]
+12 failed, 28 passed, 45 deselected in 0.69s

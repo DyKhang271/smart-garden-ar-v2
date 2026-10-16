@@ -3,7 +3,7 @@
 - **Agent/phiên:** Codex desktop, Task 02; không có subagent.
 - **Ngày:** 2026-10-16 (Asia/Bangkok).
 - **Branch / implementation:** `task/02-infra-simulator` @ `295802654f3f28977bafcb3d31a05c37db59cdf5`.
-- **Bản sửa review mới nhất:** R2 tại `504bf3196191cd7e42dfd8a3343a184b4f4a0a45`; 51 tests và live probes đạt, chờ reviewer nghiệm thu lại. Các số 45 tests ở phần bàn giao đầu là lịch sử trước R2.
+- **Bản sửa review mới nhất:** R3 tại `d01a3d59442000311c692f013d434a09750b4dfc`; 111 tests, validator/bootstrap và image regression đạt; chờ reviewer nghiệm thu lại. R2 tại `504bf3196191cd7e42dfd8a3343a184b4f4a0a45`. Các số 45/51 tests ở phần trước là lịch sử.
 - **Snapshot bàn giao:** các commit sau implementation chỉ thêm/chuẩn hóa handoff và bằng chứng; lấy SHA cuối bằng `git rev-parse HEAD`.
 - **Kết quả:** 🟨 Đã triển khai và chạy đủ DoD; **chờ review độc lập**, chưa tự nghiệm thu PASS hoặc mở Task 03.
 - **Dependency:** Task 01 PASS snapshot `e2bdcd9b2e179b14b09cd16246876bd37e54af1e`, R1 CLOSED theo kết luận hiện tại đầu file review.
@@ -155,3 +155,53 @@ IMAGE R2: ran_s3, ts1003, logical_stop103; assert thành công trong image đang
 Bằng chứng mới tách khỏi log lịch sử tại `docs/handoffs/evidence/PHASE-02-R2-*.txt`: `before`, `device-before`, `downstream-before`, `after`, `tests`, `contracts`, `bootstrap-tests`, `live`, `audit`, `image`. Chỉ chuẩn hóa khoảng trắng cuối dòng khi lưu Git; không xóa output lỗi tái hiện. Toàn bộ bản sửa chỉ 5 file simulator và tài liệu/bằng chứng handoff; giữ nguyên file quản lý/review đang dirty.
 
 Cần chạy lại `docs/agent-pipeline/prompts/90-review.md` độc lập cho snapshot mới. Đã dừng thao tác Docker sau audit/image probe; để stack v2 chạy cho reviewer. Chưa mở Task03, chưa merge/push. Cảnh báo aiomqtt đã ghi ở §7 không thuộc finding R2 và không được âm thầm sửa trong lượt bugfix này.
+
+## 10. Sửa sau review — R3 (2026-10-16)
+
+| ID | Trạng thái implementer | Commit | Regression |
+|---|---|---|---|
+| R3 MINOR | FIXED — chờ reviewer xác nhận | `d01a3d59442000311c692f013d434a09750b4dfc` | 40 cặp fractional clock/duration; 12 early stops; 6 stops ngay trước deadline; 2 Device fractional; giữ toàn bộ R2 regressions |
+
+Tái hiện trước khi sửa: nhánh completion tính int(deadline-started) bị sai số nhị phân (1.1/3s thành ran_s2, 1048575.9/30s thành ran_s29). Bộ 40 cặp clock/thời lượng ban đầu có 12 tests thất bại/28 đạt; bộ này còn phát hiện cùng lớp sai số tại biên cooldown: tính now-stopped có thể thành 59.999999... dù now đúng stopped+60.
+
+Bản sửa tối thiểu chỉ thay Pump và tests:
+
+- Completion theo lịch truyền số giây nguyên đã hẹn (min duration/max) vào `_finish`; không suy lại số nguyên bằng phép trừ hai mốc float.
+- Off/MQTT/WiFi dừng sớm vẫn dùng floor(int) của thời gian thực đã trôi, không làm tròn lên. Tests dùng cả `math.nextafter(deadline, -inf)` để bảo đảm một clock step trước deadline vẫn là early stop, ran_s2 với duration3.
+- Cooldown so sánh trực tiếp với mốc stopped+60 và tính retry từ mốc đó; đúng biên60 được nhận, trước biên0.5s nhận retry1. Giữ timeline/cooldown/lượng tưới của R2.
+- Không đổi contract, validator, adapter MQTT, thư viện, network hoặc firmware. Không dùng cách này để ghi giảm thời gian relay thật chạy quá hạn; giới hạn simulator/hardware ở §9 vẫn giữ nguyên.
+
+```text
+python -m pytest simulator/tests -q
+111 passed in 2.88s, gồm 51 tests R2 và 60 cases precision/early-stop/Device mới.
+python scripts/validate_contracts.py
+18 schemas, 43 valid, 15 invalid, 8 vectors, RESULT PASS, exit0.
+python -m unittest discover -s scripts/tests -v
+15 tests OK, exit0.
+python infra/manage.py sim
+Rebuild/recreate image R3 sau tín hiệu reviewer giải phóng Docker; thành công.
+docker compose ... exec -T simulator python - <precision matrix script>
+40 scheduled clock pairs: exact ran_s/timestamp/cooldown PASS.
+12 early-stop floor cases PASS.
+Device start1.1/duration3: ran_s3, soil61; start1048575.9/duration30: ran_s30, soil85.
+RESULT PASS: R3 image regression.
+python infra/audit.py
+RESULT PASS; broker/DB healthy, simulator mới chạy, volume DB cũ giữ nguyên.
+```
+
+Lúc đầu chỉ sửa/unit tests, không đụng Docker khi reviewer còn chạy full/multi trên image R2. Sau tín hiệu giải phóng mới rebuild và chạy image regression/audit. Theo chỉ dẫn reviewer, không lặp full live trên R3 vì adapter/network không thay đổi và không có regression mới; không tuyên bố lượt full live R2 là một lượt full live R3.
+
+Bằng chứng mới: `evidence/PHASE-02-R3-{before,tests,contracts,bootstrap-tests,image,audit}.txt`. Test matrix có thể chạy lại bằng `python -m pytest simulator/tests/test_pump.py -k fractional -v`; full suite bao gồm cả nextafter và Device precision. Image smoke 2 case gốc có thể chạy qua `docker compose ... exec -T simulator python -` với:
+
+```python
+from pump import Pump
+for start, duration in [(1.1, 3), (1048575.9, 30)]:
+    p = Pump()
+    p.handle({'cmd_id': '11111111-2222-4333-8444-555555555555',
+              'action': 'on', 'duration_s': duration}, start, 1000.25)
+    p.pending.clear()
+    p.tick(start + duration + 10, 1000.25 + duration + 10)
+    assert p.pending[0]['ran_s'] == duration
+```
+
+Cần reviewer chạy lại `90-review.md` trước nghiệm thu. Đã dừng thao tác Docker, giữ stack chạy cho reviewer; không mở Task03, không sửa/stage/commit tài liệu quản lý/review, không merge/push.
