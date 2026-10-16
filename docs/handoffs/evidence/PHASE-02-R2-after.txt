@@ -1,0 +1,4 @@
+AFTER: {"cmd_id": "11111111-2222-4333-8444-555555555555", "status": "done", "ran_s": 3, "stop_reason": "completed", "ts": 1003} logical_stop= 103
+DOWNSTREAM ACCEPT: schema + semantic
+ON at 110: {"cmd_id": "22222222-2222-4333-8444-555555555555", "status": "rejected", "reason": "cooldown", "retry_after_s": 53, "ts": 1010}
+ON at 163: {"cmd_id": "33333333-2222-4333-8444-555555555555", "status": "accepted", "ts": 1063}

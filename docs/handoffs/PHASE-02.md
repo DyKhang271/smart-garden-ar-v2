@@ -3,6 +3,7 @@
 - **Agent/phiên:** Codex desktop, Task 02; không có subagent.
 - **Ngày:** 2026-10-16 (Asia/Bangkok).
 - **Branch / implementation:** `task/02-infra-simulator` @ `295802654f3f28977bafcb3d31a05c37db59cdf5`.
+- **Bản sửa review mới nhất:** R2 tại `504bf3196191cd7e42dfd8a3343a184b4f4a0a45`; 51 tests và live probes đạt, chờ reviewer nghiệm thu lại. Các số 45 tests ở phần bàn giao đầu là lịch sử trước R2.
 - **Snapshot bàn giao:** các commit sau implementation chỉ thêm/chuẩn hóa handoff và bằng chứng; lấy SHA cuối bằng `git rev-parse HEAD`.
 - **Kết quả:** 🟨 Đã triển khai và chạy đủ DoD; **chờ review độc lập**, chưa tự nghiệm thu PASS hoặc mở Task 03.
 - **Dependency:** Task 01 PASS snapshot `e2bdcd9b2e179b14b09cd16246876bd37e54af1e`, R1 CLOSED theo kết luận hiện tại đầu file review.
@@ -114,3 +115,43 @@ Không có blocker môi trường cho DoD Task 02. GNU Make chưa có nhưng cá
 - Phase 04 thêm backend/Dockerfile/app.main:app, bỏ profile app của api, giữ uvicorn 1 worker; DB/MQTT health dependencies đã có. `.env` truyền DATABASE_URL, MQTT_HOST/PORT, MQTT_BACKEND_USER/PASSWORD, API_KEY, MODEL_SERVER_URL, CONF_THRESHOLD, các hằng safety/offline, APP_TZ, IMAGE_STORE_DIR, AUTO_WATER_ENABLED. Dùng địa chỉ nội bộ db:5432, mosquitto:1883; chỉ backend ghi DB/tính health. Thêm healthcheck khi có runtime.
 - Phase 06 thêm model-server Dockerfile/start/healthcheck/model volume, bỏ profile khi sẵn sàng, không mở cổng 8001 ra host mặc định. Chưa bật cả profile app lúc Dockerfile chưa tồn tại.
 - Chưa bắt đầu Task 03 hoặc bất kỳ phase sau nào; review độc lập là bước tiếp theo.
+
+## 9. Sửa sau review — R2 (2026-10-16)
+
+| ID | Trạng thái implementer | Commit | Regression |
+|---|---|---|---|
+| R2 MAJOR | FIXED — chờ reviewer xác nhận, chưa tự đóng finding | `504bf3196191cd7e42dfd8a3343a184b4f4a0a45` | Pump tick trễ 110/135/163; Device lượng tưới/ack/timestamp/cooldown; downstream PumpCommandStatus schema+semantic; off/MQTT/WiFi đến sau deadline |
+
+Đã đọc `99-bugfix.md`, tái hiện trước khi sửa: on 3s tại monotonic100/UTC1000, tick110/UTC1010 phát ran_s10/ts1010 và stopped110; Device chỉ tăng đất 55→61. Ba test Pump và test Device mới đều thất bại trên code cũ; semantic downstream từ chối `ran_s exceeds requested duration`.
+
+Sửa mô hình thời gian logic của simulator, không chỉ clamp metadata: Pump và Device dùng chung `deadline`. Actuator ảo hoàn thành ở monotonic103, chỉ tưới [100,103], done ran_s3/UTC1003, stopped103, cooldown tính từ103 (on tại110 bị từ chối retry53; tại163 được nhận). Tick trễ tới135 hoặc163 không đổi thời điểm hoàn thành đó. Stop/off/disconnect quan sát sau deadline xử lý completion đã xảy ra trước, không gán mất MQTT hoặc off_cmd cho khoảng đã kết thúc. Với duration30 và tick35, completion logic là30, không dùng độ trễ quan sát làm thời gian chạy.
+
+Đây là cách simulator đã mô phỏng lượng nước; nay ack và cooldown khớp cùng timeline đó. Không tuyên bố relay phần cứng tự tắt trong lúc CPU bị treo. Đã ghi cảnh báo cụ thể trong README/code: firmware phải đo thời điểm relay thực sự tắt, watchdog/timer thực phải bảo đảm deadline; overrun thật là lỗi safety, không được clamp số liệu hoặc ghi lùi thời gian để che lỗi. Không đổi schema, contract, validator hoặc firmware.
+
+Lượt đầu chỉ sửa code/chạy unit tests khi reviewer còn giữ Docker. Chỉ sau tín hiệu reviewer giải phóng Docker mới rebuild, chạy up và toàn bộ live probes; không dùng lượt reviewer trên image cũ làm bằng chứng cho bản sửa.
+
+```text
+python -m pytest simulator/tests -v
+51 passed in 2.58s; regression Pump và Device đều qua schema + semantic downstream.
+python scripts/validate_contracts.py
+18 schemas, 43 valid, 15 invalid, 8 vectors, RESULT PASS, exit0.
+python -m unittest discover -s scripts/tests -v
+15 tests OK, exit0.
+python infra/manage.py sim
+Rebuild/recreate simulator với source R2, thành công.
+python infra/manage.py up
+mosquitto/db healthy.
+python infra/verify.py --full --multi
+RESULT PASS, exit0: auth/ACL, telemetry10.05s, retained, DB/seed, pump,
+dedup, busy, cooldown retry60, off 2 correlation, invalid duration,
+queued done sau reconnect2.09s, LWT pause21.69s/kill0.36s,
+multi hot/night, đất tăng19.61%/10.02s và cap85%, done25s.
+python infra/audit.py
+RESULT PASS; DB/broker healthy và simulator chạy sau probe, volume cũ được giữ.
+docker compose ... exec -T simulator python -c <Pump delayed-tick regression>
+IMAGE R2: ran_s3, ts1003, logical_stop103; assert thành công trong image đang chạy.
+```
+
+Bằng chứng mới tách khỏi log lịch sử tại `docs/handoffs/evidence/PHASE-02-R2-*.txt`: `before`, `device-before`, `downstream-before`, `after`, `tests`, `contracts`, `bootstrap-tests`, `live`, `audit`, `image`. Chỉ chuẩn hóa khoảng trắng cuối dòng khi lưu Git; không xóa output lỗi tái hiện. Toàn bộ bản sửa chỉ 5 file simulator và tài liệu/bằng chứng handoff; giữ nguyên file quản lý/review đang dirty.
+
+Cần chạy lại `docs/agent-pipeline/prompts/90-review.md` độc lập cho snapshot mới. Đã dừng thao tác Docker sau audit/image probe; để stack v2 chạy cho reviewer. Chưa mở Task03, chưa merge/push. Cảnh báo aiomqtt đã ghi ở §7 không thuộc finding R2 và không được âm thầm sửa trong lượt bugfix này.

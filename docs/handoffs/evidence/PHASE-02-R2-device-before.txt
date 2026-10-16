@@ -1,0 +1,33 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.7, pytest-8.4.2, pluggy-1.7.0 -- C:\Program Files\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2
+plugins: anyio-3.7.1
+collecting ... collected 1 item
+
+simulator/tests/test_device.py::test_delayed_tick_integrates_only_requested_pump_time FAILED [100%]
+
+================================== FAILURES ===================================
+____________ test_delayed_tick_integrates_only_requested_pump_time ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B8BCA5B170>
+
+    def test_delayed_tick_integrates_only_requested_pump_time(monkeypatch):
+        d = Device('esp32-02', 'test-only', scenario='night')
+        d.last_step = 100
+        d.pump.handle({'cmd_id': '11111111-2222-4333-8444-555555555555',
+                       'action': 'on', 'duration_s': 3}, 100, 1000)
+        monkeypatch.setattr('simulator.device.time.monotonic', lambda: 110)
+        monkeypatch.setattr('simulator.device.time.time', lambda: 1010)
+        d.advance()
+        assert d.scenario.soil == 61  # 3 seconds * 2%, no watering after deadline
+        assert not d.pump.on
+>       assert d.pump.stopped == 103
+E       assert 110 == 103
+E        +  where 110 = <simulator.pump.Pump object at 0x000001B8BE0F2FC0>.stopped
+E        +    where <simulator.pump.Pump object at 0x000001B8BE0F2FC0> = <simulator.device.Device object at 0x000001B8BCA5B1A0>.pump
+
+simulator\tests\test_device.py:44: AssertionError
+=========================== short test summary info ===========================
+FAILED simulator/tests/test_device.py::test_delayed_tick_integrates_only_requested_pump_time
+============================== 1 failed in 0.51s ==============================

@@ -1,0 +1,56 @@
+Compose project=smart-garden-ar-v2; MQTT localhost:1884
+PASS anonymous connection refused
+PASS cross-device QoS0 write blocked; backend received no marker in 2s
+PASS same-device QoS0 write positive control
+PASS cross-device read blocked
+PASS online retained: {"online": true, "ip": "127.0.0.1", "rssi": -45, "fw": "sim-1.0.0"}
+PASS telemetry interval=10.05s seq=1->2; schema valid
+PASS database seed/hypertable/version:
+id    |   name    | device_id | marker_id | map_x | map_y
+----------+-----------+-----------+-----------+-------+-------
+ plant-01 | Cà chua 1 | esp32-01  | pot-01    |  0.25 |   0.4
+ plant-02 | Cà chua 2 | esp32-02  | pot-02    |   0.7 |  0.55
+(2 rows)
+
+ hypertable_name
+-----------------
+ readings
+(1 row)
+
+ extversion
+------------
+ 2.17.2
+(1 row)
+PASS password permissions: mosquitto:mosquitto 600 /mosquitto/config/passwd
+mosquitto_pub backend cmd: {"cmd_id": "6B58F288-FF44-4FE0-BA58-8ECA96FB6B61", "action": "on", "duration_s": 2}
+ack: {"cmd_id": "6B58F288-FF44-4FE0-BA58-8ECA96FB6B61", "status": "accepted", "ts": 1792139883}
+mosquitto_pub backend cmd: {"cmd_id": "6b58f288-ff44-4fe0-ba58-8eca96fb6b61", "action": "on", "duration_s": 2}
+mosquitto_pub backend cmd: {"cmd_id": "e44c4e6a-9ea8-4316-9bb0-9d9cea88dc87", "action": "on", "duration_s": 2}
+ack: {"cmd_id": "e44c4e6a-9ea8-4316-9bb0-9d9cea88dc87", "status": "rejected", "reason": "busy", "ts": 1792139884}
+ack: {"cmd_id": "6B58F288-FF44-4FE0-BA58-8ECA96FB6B61", "status": "done", "ran_s": 2, "stop_reason": "completed", "ts": 1792139885}
+PASS QoS1 duplicate produced one accepted ack
+mosquitto_pub backend cmd: {"cmd_id": "b97ec054-952e-43d8-a13a-98b98da5d938", "action": "on", "duration_s": 2}
+ack: {"cmd_id": "b97ec054-952e-43d8-a13a-98b98da5d938", "status": "rejected", "reason": "cooldown", "retry_after_s": 60, "ts": 1792139885}
+mosquitto_pub backend cmd: {"cmd_id": "c1f2700d-7ad4-40dc-a070-b9d6c79590fc", "action": "on", "duration_s": 31}
+ack: {"cmd_id": "c1f2700d-7ad4-40dc-a070-b9d6c79590fc", "status": "rejected", "reason": "invalid_duration", "ts": 1792139886}
+mosquitto_pub backend cmd: {"cmd_id": "28655a6b-b9ec-4826-a6cd-5b279178239f", "action": "off"}
+ack: {"cmd_id": "28655a6b-b9ec-4826-a6cd-5b279178239f", "status": "done", "ran_s": 0, "stop_reason": "off_cmd", "ts": 1792139886}
+mosquitto_pub backend cmd: {"cmd_id": "0634fcf2-664a-4f8b-b9c1-7f3ebf1728b4", "action": "on", "duration_s": 30}
+ack: {"cmd_id": "0634fcf2-664a-4f8b-b9c1-7f3ebf1728b4", "status": "accepted", "ts": 1792139892}
+mosquitto_pub backend cmd: {"cmd_id": "eb3d2249-f95d-4126-a652-6c310e841fa7", "action": "off"}
+ack: {"cmd_id": "0634fcf2-664a-4f8b-b9c1-7f3ebf1728b4", "status": "done", "ran_s": 1, "stop_reason": "off_cmd", "ts": 1792139894}
+ack: {"cmd_id": "eb3d2249-f95d-4126-a652-6c310e841fa7", "status": "done", "ran_s": 0, "stop_reason": "off_cmd", "ts": 1792139894}
+mosquitto_pub backend cmd: {"cmd_id": "71590624-78f5-4f51-a785-9683ed193fad", "action": "on", "duration_s": 30}
+ack: {"cmd_id": "71590624-78f5-4f51-a785-9683ed193fad", "status": "accepted", "ts": 1792139900}
+ack: {"cmd_id": "71590624-78f5-4f51-a785-9683ed193fad", "status": "done", "ran_s": 0, "stop_reason": "mqtt_lost", "ts": 1792139900}
+PASS disconnect stopped pump and delivered queued done after reconnect (2.09s)
+PASS keepalive LWT after paused process: 21.69s
+PASS docker kill LWT: 0.36s (TCP close may trigger before keepalive)
+PASS offline LWT retained for new subscriber
+PASS two MQTT identities online; hot/night per-device scenarios
+mosquitto_pub backend cmd: {"cmd_id": "31821e24-1cd9-45a2-9e75-f7a81ea25cb9", "action": "on", "duration_s": 25}
+ack: {"cmd_id": "31821e24-1cd9-45a2-9e75-f7a81ea25cb9", "status": "accepted", "ts": 1792139937}
+ack: {"cmd_id": "31821e24-1cd9-45a2-9e75-f7a81ea25cb9", "status": "done", "ran_s": 25, "stop_reason": "completed", "ts": 1792139962}
+PASS irrigation: +19.61% in 10.02s, pump_on=true; capped at 85%
+PASS independent hot client temp 24.95->25.91C while night client stayed dark
+RESULT PASS: live probes; no schema-invalid device payloads observed
