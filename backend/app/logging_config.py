@@ -1,19 +1,20 @@
 import logging
-import re
 
 
 class RedactApiKey(logging.Filter):
-    """Uvicorn WS handshake logs include query strings even with --no-access-log."""
+    """Omit every query, including encoded/duplicate params, from Uvicorn logs."""
 
     def filter(self, record):
-        def redact(value):
-            if isinstance(value, str):
-                return re.sub(r"([?&]api_key=)[^&\s\"]*", r"\1[REDACTED]", value)
-            return value
-
-        record.msg = redact(record.msg)
-        if isinstance(record.args, tuple):
-            record.args = tuple(redact(arg) for arg in record.args)
+        try:
+            message = record.getMessage()
+        except Exception:
+            # A malformed format string/argument must not expose its raw input.
+            message = "[unformattable log record omitted]"
+        # No URL decoding or secret-name matching: auth may decode percent escapes
+        # and select the last duplicate. The entire suffix is private regardless.
+        if "?" in message:
+            message = message.split("?", 1)[0] + "?[REDACTED]"
+        record.msg, record.args = message, ()
         return True
 
 

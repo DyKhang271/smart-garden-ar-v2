@@ -1,0 +1,397 @@
+.FF.F.F..F                                                               [100%]
+================================== FAILURES ===================================
+_____ test_real_uvicorn_query_not_logged_and_auth_preserved[encoded-name] _____
+
+query = 'api%5Fkey=review04-dummy-only-key-12345', authorized = True
+
+    @pytest.mark.parametrize("query,authorized", [
+        (f"api_key={DUMMY_KEY}", True),
+        (f"api%5Fkey={DUMMY_KEY}", True),
+        (f"%61%70%69%5f%6b%65%79={DUMMY_KEY}", True),
+        (f"api_key={ENCODED_VALUE}", True),
+        (f"api_key=wrong&api%5Fkey={ENCODED_VALUE}", True),
+        (f"api_key={DUMMY_KEY}&api%5Fkey=wrong", False),
+        (f"api%ZZkey={DUMMY_KEY}", False),
+        ("api_key=wrong", False),
+        ("", False),
+    ], ids=["literal", "encoded-name", "fully-encoded-name", "encoded-value", "duplicate-valid-last",
+            "duplicate-invalid-last", "malformed-name", "wrong-key", "missing-key"])
+    async def test_real_uvicorn_query_not_logged_and_auth_preserved(query, authorized):
+        settings = Settings(database_url="postgresql+asyncpg://unused/unused",
+                            mqtt_backend_password="dummy-only", api_key=DUMMY_KEY)
+        hub = WsHub()
+        runtime = SimpleNamespace(settings=settings, hub=hub, start=lambda: None, close=hub.close)
+        app = create_app(settings, runtime)
+        logger = logging.getLogger("uvicorn.error")
+        output = io.StringIO()
+        handler = logging.StreamHandler(output)
+        old_level = logger.level
+        logger.setLevel(logging.INFO)
+        logger.addHandler(handler)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        config = uvicorn.Config(app, host="127.0.0.1", port=port, log_config=None,
+                                access_log=False, lifespan="on", ws="websockets")
+        server = uvicorn.Server(config)
+        task = asyncio.create_task(server.serve(sockets=[sock]))
+        try:
+            async with asyncio.timeout(10):
+                while not server.started:
+                    if task.done():
+                        await task
+                        raise AssertionError("dummy Uvicorn server failed to start")
+                    await asyncio.sleep(.01)
+            suffix = "?" + query if query else ""
+            async with websockets.connect(f"ws://127.0.0.1:{port}/ws" + suffix, proxy=None) as ws:
+                if authorized:
+                    hub.broadcast({"type": "ping"})
+                    assert json.loads(await asyncio.wait_for(ws.recv(), 2)) == {"type": "ping"}
+                else:
+                    with pytest.raises(ConnectionClosed) as closed:
+                        await asyncio.wait_for(ws.recv(), 2)
+                    assert closed.value.rcvd.code == 4401
+        finally:
+            server.should_exit = True
+            await asyncio.wait_for(task, 10)
+            sock.close()
+            logger.removeHandler(handler)
+            logger.setLevel(old_level)
+        logs = output.getvalue()
+        assert "WebSocket /ws" in logs, "regression must exercise a real handshake log"
+>       assert DUMMY_KEY not in logs, "dummy credential leaked through Uvicorn handshake log"
+E       AssertionError: dummy credential leaked through Uvicorn handshake log
+E       assert 'review04-du...ly-key-12345' not in 'Started ser...ss [36068]\n'
+E
+E         'review04-dummy-only-key-12345' is contained here:
+E           api%5Fkey=review04-dummy-only-key-12345" [accepted]
+E           connection open
+E           connection closed
+E           Shutting down
+E           Waiting for application shutdown.
+E           Application shutdown complete.
+E           Finished server process [36068]
+
+backend\tests\test_uvicorn_logging.py:78: AssertionError
+------------------------------ Captured log call ------------------------------
+INFO     uvicorn.error:server.py:84 Started server process [36068]
+INFO     uvicorn.error:on.py:48 Waiting for application startup.
+INFO     uvicorn.error:on.py:62 Application startup complete.
+INFO     uvicorn.error:websockets_impl.py:273 127.0.0.1:55347 - "WebSocket /ws?api%5Fkey=review04-dummy-only-key-12345" [accepted]
+INFO     uvicorn.error:server.py:643 connection open
+INFO     uvicorn.error:server.py:264 connection closed
+INFO     uvicorn.error:server.py:264 Shutting down
+INFO     uvicorn.error:on.py:67 Waiting for application shutdown.
+INFO     uvicorn.error:on.py:76 Application shutdown complete.
+INFO     uvicorn.error:server.py:94 Finished server process [36068]
+__ test_real_uvicorn_query_not_logged_and_auth_preserved[fully-encoded-name] __
+
+query = '%61%70%69%5f%6b%65%79=review04-dummy-only-key-12345', authorized = True
+
+    @pytest.mark.parametrize("query,authorized", [
+        (f"api_key={DUMMY_KEY}", True),
+        (f"api%5Fkey={DUMMY_KEY}", True),
+        (f"%61%70%69%5f%6b%65%79={DUMMY_KEY}", True),
+        (f"api_key={ENCODED_VALUE}", True),
+        (f"api_key=wrong&api%5Fkey={ENCODED_VALUE}", True),
+        (f"api_key={DUMMY_KEY}&api%5Fkey=wrong", False),
+        (f"api%ZZkey={DUMMY_KEY}", False),
+        ("api_key=wrong", False),
+        ("", False),
+    ], ids=["literal", "encoded-name", "fully-encoded-name", "encoded-value", "duplicate-valid-last",
+            "duplicate-invalid-last", "malformed-name", "wrong-key", "missing-key"])
+    async def test_real_uvicorn_query_not_logged_and_auth_preserved(query, authorized):
+        settings = Settings(database_url="postgresql+asyncpg://unused/unused",
+                            mqtt_backend_password="dummy-only", api_key=DUMMY_KEY)
+        hub = WsHub()
+        runtime = SimpleNamespace(settings=settings, hub=hub, start=lambda: None, close=hub.close)
+        app = create_app(settings, runtime)
+        logger = logging.getLogger("uvicorn.error")
+        output = io.StringIO()
+        handler = logging.StreamHandler(output)
+        old_level = logger.level
+        logger.setLevel(logging.INFO)
+        logger.addHandler(handler)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        config = uvicorn.Config(app, host="127.0.0.1", port=port, log_config=None,
+                                access_log=False, lifespan="on", ws="websockets")
+        server = uvicorn.Server(config)
+        task = asyncio.create_task(server.serve(sockets=[sock]))
+        try:
+            async with asyncio.timeout(10):
+                while not server.started:
+                    if task.done():
+                        await task
+                        raise AssertionError("dummy Uvicorn server failed to start")
+                    await asyncio.sleep(.01)
+            suffix = "?" + query if query else ""
+            async with websockets.connect(f"ws://127.0.0.1:{port}/ws" + suffix, proxy=None) as ws:
+                if authorized:
+                    hub.broadcast({"type": "ping"})
+                    assert json.loads(await asyncio.wait_for(ws.recv(), 2)) == {"type": "ping"}
+                else:
+                    with pytest.raises(ConnectionClosed) as closed:
+                        await asyncio.wait_for(ws.recv(), 2)
+                    assert closed.value.rcvd.code == 4401
+        finally:
+            server.should_exit = True
+            await asyncio.wait_for(task, 10)
+            sock.close()
+            logger.removeHandler(handler)
+            logger.setLevel(old_level)
+        logs = output.getvalue()
+        assert "WebSocket /ws" in logs, "regression must exercise a real handshake log"
+>       assert DUMMY_KEY not in logs, "dummy credential leaked through Uvicorn handshake log"
+E       AssertionError: dummy credential leaked through Uvicorn handshake log
+E       assert 'review04-du...ly-key-12345' not in 'Started ser...ss [36068]\n'
+E
+E         'review04-dummy-only-key-12345' is contained here:
+E           %6b%65%79=review04-dummy-only-key-12345" [accepted]
+E           connection open
+E           connection closed
+E           Shutting down
+E           Waiting for application shutdown.
+E           Application shutdown complete.
+E           Finished server process [36068]
+
+backend\tests\test_uvicorn_logging.py:78: AssertionError
+------------------------------ Captured log call ------------------------------
+INFO     uvicorn.error:server.py:84 Started server process [36068]
+INFO     uvicorn.error:on.py:48 Waiting for application startup.
+INFO     uvicorn.error:on.py:62 Application startup complete.
+INFO     uvicorn.error:websockets_impl.py:273 127.0.0.1:55351 - "WebSocket /ws?%61%70%69%5f%6b%65%79=review04-dummy-only-key-12345" [accepted]
+INFO     uvicorn.error:server.py:643 connection open
+INFO     uvicorn.error:server.py:264 connection closed
+INFO     uvicorn.error:server.py:264 Shutting down
+INFO     uvicorn.error:on.py:67 Waiting for application shutdown.
+INFO     uvicorn.error:on.py:76 Application shutdown complete.
+INFO     uvicorn.error:server.py:94 Finished server process [36068]
+_ test_real_uvicorn_query_not_logged_and_auth_preserved[duplicate-valid-last] _
+
+query = 'api_key=wrong&api%5Fkey=%72%65%76%69%65%77%30%34%2D%64%75%6D%6D%79%2D%6F%6E%6C%79%2D%6B%65%79%2D%31%32%33%34%35'
+authorized = True
+
+    @pytest.mark.parametrize("query,authorized", [
+        (f"api_key={DUMMY_KEY}", True),
+        (f"api%5Fkey={DUMMY_KEY}", True),
+        (f"%61%70%69%5f%6b%65%79={DUMMY_KEY}", True),
+        (f"api_key={ENCODED_VALUE}", True),
+        (f"api_key=wrong&api%5Fkey={ENCODED_VALUE}", True),
+        (f"api_key={DUMMY_KEY}&api%5Fkey=wrong", False),
+        (f"api%ZZkey={DUMMY_KEY}", False),
+        ("api_key=wrong", False),
+        ("", False),
+    ], ids=["literal", "encoded-name", "fully-encoded-name", "encoded-value", "duplicate-valid-last",
+            "duplicate-invalid-last", "malformed-name", "wrong-key", "missing-key"])
+    async def test_real_uvicorn_query_not_logged_and_auth_preserved(query, authorized):
+        settings = Settings(database_url="postgresql+asyncpg://unused/unused",
+                            mqtt_backend_password="dummy-only", api_key=DUMMY_KEY)
+        hub = WsHub()
+        runtime = SimpleNamespace(settings=settings, hub=hub, start=lambda: None, close=hub.close)
+        app = create_app(settings, runtime)
+        logger = logging.getLogger("uvicorn.error")
+        output = io.StringIO()
+        handler = logging.StreamHandler(output)
+        old_level = logger.level
+        logger.setLevel(logging.INFO)
+        logger.addHandler(handler)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        config = uvicorn.Config(app, host="127.0.0.1", port=port, log_config=None,
+                                access_log=False, lifespan="on", ws="websockets")
+        server = uvicorn.Server(config)
+        task = asyncio.create_task(server.serve(sockets=[sock]))
+        try:
+            async with asyncio.timeout(10):
+                while not server.started:
+                    if task.done():
+                        await task
+                        raise AssertionError("dummy Uvicorn server failed to start")
+                    await asyncio.sleep(.01)
+            suffix = "?" + query if query else ""
+            async with websockets.connect(f"ws://127.0.0.1:{port}/ws" + suffix, proxy=None) as ws:
+                if authorized:
+                    hub.broadcast({"type": "ping"})
+                    assert json.loads(await asyncio.wait_for(ws.recv(), 2)) == {"type": "ping"}
+                else:
+                    with pytest.raises(ConnectionClosed) as closed:
+                        await asyncio.wait_for(ws.recv(), 2)
+                    assert closed.value.rcvd.code == 4401
+        finally:
+            server.should_exit = True
+            await asyncio.wait_for(task, 10)
+            sock.close()
+            logger.removeHandler(handler)
+            logger.setLevel(old_level)
+        logs = output.getvalue()
+        assert "WebSocket /ws" in logs, "regression must exercise a real handshake log"
+        assert DUMMY_KEY not in logs, "dummy credential leaked through Uvicorn handshake log"
+>       assert ENCODED_VALUE not in logs, "percent-encoded dummy credential leaked"
+E       AssertionError: percent-encoded dummy credential leaked
+E       assert '%72%65%76%6...%32%33%34%35' not in 'Started ser...ss [36068]\n'
+E
+E         '%72%65%76%69%65%77...9%2D%31%32%33%34%35' is contained here:
+E           api%5Fkey=%72%65%76%69%65%77%30%34%2D%64%75%6D%6D%79%2D%6F%6E%6C%79%2D%6B%65%79%2D%31%32%33%34%35" [accepted]
+E           connection open
+E           connection closed
+E           Shutting down
+E           Waiting for application shutdown.
+E           Application shutdown complete.
+E           Finished server process [36068]
+
+backend\tests\test_uvicorn_logging.py:79: AssertionError
+------------------------------ Captured log call ------------------------------
+INFO     uvicorn.error:server.py:84 Started server process [36068]
+INFO     uvicorn.error:on.py:48 Waiting for application startup.
+INFO     uvicorn.error:on.py:62 Application startup complete.
+INFO     uvicorn.error:websockets_impl.py:273 127.0.0.1:55359 - "WebSocket /ws?api_key=[REDACTED]&api%5Fkey=%72%65%76%69%65%77%30%34%2D%64%75%6D%6D%79%2D%6F%6E%6C%79%2D%6B%65%79%2D%31%32%33%34%35" [accepted]
+INFO     uvicorn.error:server.py:643 connection open
+INFO     uvicorn.error:server.py:264 connection closed
+INFO     uvicorn.error:server.py:264 Shutting down
+INFO     uvicorn.error:on.py:67 Waiting for application shutdown.
+INFO     uvicorn.error:on.py:76 Application shutdown complete.
+INFO     uvicorn.error:server.py:94 Finished server process [36068]
+____ test_real_uvicorn_query_not_logged_and_auth_preserved[malformed-name] ____
+
+query = 'api%ZZkey=review04-dummy-only-key-12345', authorized = False
+
+    @pytest.mark.parametrize("query,authorized", [
+        (f"api_key={DUMMY_KEY}", True),
+        (f"api%5Fkey={DUMMY_KEY}", True),
+        (f"%61%70%69%5f%6b%65%79={DUMMY_KEY}", True),
+        (f"api_key={ENCODED_VALUE}", True),
+        (f"api_key=wrong&api%5Fkey={ENCODED_VALUE}", True),
+        (f"api_key={DUMMY_KEY}&api%5Fkey=wrong", False),
+        (f"api%ZZkey={DUMMY_KEY}", False),
+        ("api_key=wrong", False),
+        ("", False),
+    ], ids=["literal", "encoded-name", "fully-encoded-name", "encoded-value", "duplicate-valid-last",
+            "duplicate-invalid-last", "malformed-name", "wrong-key", "missing-key"])
+    async def test_real_uvicorn_query_not_logged_and_auth_preserved(query, authorized):
+        settings = Settings(database_url="postgresql+asyncpg://unused/unused",
+                            mqtt_backend_password="dummy-only", api_key=DUMMY_KEY)
+        hub = WsHub()
+        runtime = SimpleNamespace(settings=settings, hub=hub, start=lambda: None, close=hub.close)
+        app = create_app(settings, runtime)
+        logger = logging.getLogger("uvicorn.error")
+        output = io.StringIO()
+        handler = logging.StreamHandler(output)
+        old_level = logger.level
+        logger.setLevel(logging.INFO)
+        logger.addHandler(handler)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+        config = uvicorn.Config(app, host="127.0.0.1", port=port, log_config=None,
+                                access_log=False, lifespan="on", ws="websockets")
+        server = uvicorn.Server(config)
+        task = asyncio.create_task(server.serve(sockets=[sock]))
+        try:
+            async with asyncio.timeout(10):
+                while not server.started:
+                    if task.done():
+                        await task
+                        raise AssertionError("dummy Uvicorn server failed to start")
+                    await asyncio.sleep(.01)
+            suffix = "?" + query if query else ""
+            async with websockets.connect(f"ws://127.0.0.1:{port}/ws" + suffix, proxy=None) as ws:
+                if authorized:
+                    hub.broadcast({"type": "ping"})
+                    assert json.loads(await asyncio.wait_for(ws.recv(), 2)) == {"type": "ping"}
+                else:
+                    with pytest.raises(ConnectionClosed) as closed:
+                        await asyncio.wait_for(ws.recv(), 2)
+                    assert closed.value.rcvd.code == 4401
+        finally:
+            server.should_exit = True
+            await asyncio.wait_for(task, 10)
+            sock.close()
+            logger.removeHandler(handler)
+            logger.setLevel(old_level)
+        logs = output.getvalue()
+        assert "WebSocket /ws" in logs, "regression must exercise a real handshake log"
+>       assert DUMMY_KEY not in logs, "dummy credential leaked through Uvicorn handshake log"
+E       AssertionError: dummy credential leaked through Uvicorn handshake log
+E       assert 'review04-du...ly-key-12345' not in 'Started ser...ss [36068]\n'
+E
+E         'review04-dummy-only-key-12345' is contained here:
+E           api%ZZkey=review04-dummy-only-key-12345" [accepted]
+E           connection open
+E           connection closed
+E           Shutting down
+E           Waiting for application shutdown.
+E           Application shutdown complete.
+E           Finished server process [36068]
+
+backend\tests\test_uvicorn_logging.py:78: AssertionError
+------------------------------ Captured log call ------------------------------
+INFO     uvicorn.error:server.py:84 Started server process [36068]
+INFO     uvicorn.error:on.py:48 Waiting for application startup.
+INFO     uvicorn.error:on.py:62 Application startup complete.
+INFO     uvicorn.error:websockets_impl.py:273 127.0.0.1:55367 - "WebSocket /ws?api%ZZkey=review04-dummy-only-key-12345" [accepted]
+INFO     uvicorn.error:server.py:643 connection open
+INFO     uvicorn.error:server.py:264 connection closed
+INFO     uvicorn.error:server.py:264 Shutting down
+INFO     uvicorn.error:on.py:67 Waiting for application shutdown.
+INFO     uvicorn.error:on.py:76 Application shutdown complete.
+INFO     uvicorn.error:server.py:94 Finished server process [36068]
+__________________ test_unformattable_record_discards_input ___________________
+
+    def test_unformattable_record_discards_input():
+        record = logging.LogRecord("uvicorn.error", logging.INFO, "", 1, "bad format %d",
+                                   (DUMMY_KEY,), None)
+        assert RedactApiKey().filter(record)
+>       assert DUMMY_KEY not in record.getMessage()
+                                ^^^^^^^^^^^^^^^^^^^
+
+backend\tests\test_uvicorn_logging.py:88:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <LogRecord: uvicorn.error, 20, , 1, "bad format %d">
+
+    def getMessage(self):
+        """
+        Return the message for this LogRecord.
+
+        Return the message for this LogRecord after merging any user-supplied
+        arguments with the message.
+        """
+        msg = str(self.msg)
+        if self.args:
+>           msg = msg % self.args
+                  ^^^^^^^^^^^^^^^
+E           TypeError: %d format: a real number is required, not str
+
+C:\Program Files\Python312\Lib\logging\__init__.py:392: TypeError
+============================== warnings summary ===============================
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[literal]
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\backend\.venv\Lib\site-packages\websockets\legacy\__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+    warnings.warn(  # deprecated in 14.0 - 2024-11-09
+
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[literal]
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\backend\.venv\Lib\site-packages\uvicorn\protocols\websockets\websockets_impl.py:17: DeprecationWarning: websockets.server.WebSocketServerProtocol is deprecated
+    from websockets.server import WebSocketServerProtocol
+
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[literal]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[encoded-name]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[fully-encoded-name]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[encoded-value]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[duplicate-valid-last]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[duplicate-invalid-last]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[malformed-name]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[wrong-key]
+tests/test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[missing-key]
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\backend\.venv\Lib\site-packages\websockets\legacy\server.py:1178: DeprecationWarning: remove second argument of ws_handler
+    warnings.warn("remove second argument of ws_handler", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend\tests\test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[encoded-name]
+FAILED backend\tests\test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[fully-encoded-name]
+FAILED backend\tests\test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[duplicate-valid-last]
+FAILED backend\tests\test_uvicorn_logging.py::test_real_uvicorn_query_not_logged_and_auth_preserved[malformed-name]
+FAILED backend\tests\test_uvicorn_logging.py::test_unformattable_record_discards_input
+5 failed, 5 passed, 11 warnings in 3.23s
