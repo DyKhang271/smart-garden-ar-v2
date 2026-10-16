@@ -1,0 +1,8 @@
+user backend
+topic readwrite sg/v1/#
+topic read $SYS/#
+
+pattern write sg/v1/devices/%u/telemetry
+pattern write sg/v1/devices/%u/status
+pattern read sg/v1/devices/%u/cmd/pump
+pattern write sg/v1/devices/%u/cmd/pump/ack

@@ -1,0 +1,95 @@
+name: smart-garden-ar-v2
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    entrypoint: ["/bin/sh", "/bootstrap/start.sh"]
+    environment:
+      MQTT_BACKEND_USER: ${MQTT_BACKEND_USER:?configure infra/.env}
+      MQTT_BACKEND_PASSWORD: ${MQTT_BACKEND_PASSWORD:?configure infra/.env}
+    ports:
+      - "${MQTT_BIND_ADDRESS:-0.0.0.0}:${MQTT_PUBLISHED_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto/config:/bootstrap:ro
+      - ./mosquitto/passwd:/bootstrap-passwd:ro
+      - mqtt-data:/mosquitto/data
+      - mqtt-log:/mosquitto/log
+    tmpfs:
+      - /mosquitto/config
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -u \"$$MQTT_BACKEND_USER\" -P \"$$MQTT_BACKEND_PASSWORD\" -t '$$SYS/broker/uptime' -C 1 -W 15"]
+      interval: 20s
+      timeout: 17s
+      retries: 3
+      start_period: 10s
+    networks: [sg-net]
+  db:
+    image: timescale/timescaledb:2.17.2-pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?configure infra/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?configure infra/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?configure infra/.env}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${DB_PUBLISHED_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [sg-net]
+  # TODO Phase 04: add backend Dockerfile, remove app profile once ready.
+  api:
+    profiles: [app]
+    build: ../backend
+    env_file: .env
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
+    ports: ["${API_PUBLISHED_PORT:-8000}:8000"]
+    volumes: ["images:/data/images"]
+    depends_on:
+      db: {condition: service_healthy}
+      mosquitto: {condition: service_healthy}
+    networks: [sg-net]
+  # TODO Phase 06: add model-server Dockerfile/healthcheck; no published port.
+  model-server:
+    profiles: [app]
+    build: ../model-server
+    env_file: .env
+    expose: ["8001"]
+    networks: [sg-net]
+  simulator:
+    profiles: [sim]
+    build: ../simulator
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      MQTT_DEVICE_CREDENTIALS: ${MQTT_DEVICE_CREDENTIALS:?configure infra/.env}
+      PUMP_MAX_S: ${PUMP_MAX_S:-30}
+      PUMP_COOLDOWN_S: ${PUMP_COOLDOWN_S:-60}
+    command: ["--devices", "esp32-02", "--scenario", "drying", "--interval", "10"]
+    depends_on:
+      mosquitto: {condition: service_healthy}
+    networks: [sg-net]
+  passwd:
+    profiles: [tools]
+    image: eclipse-mosquitto:2.0.22
+    entrypoint: ["/bin/sh", "/make-passwd-container.sh"]
+    environment:
+      MQTT_BACKEND_USER: ${MQTT_BACKEND_USER:?configure infra/.env}
+      MQTT_BACKEND_PASSWORD: ${MQTT_BACKEND_PASSWORD:?configure infra/.env}
+      MQTT_DEVICE_CREDENTIALS: ${MQTT_DEVICE_CREDENTIALS:?configure infra/.env}
+    volumes:
+      - ./mosquitto:/output
+      - ./mosquitto/make-passwd-container.sh:/make-passwd-container.sh:ro
+    networks: [sg-net]
+
+networks:
+  sg-net: {}
+volumes:
+  pgdata: {}
+  mqtt-data: {}
+  mqtt-log: {}
+  images: {}
