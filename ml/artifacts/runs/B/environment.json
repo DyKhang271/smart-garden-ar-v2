@@ -1,0 +1,31 @@
+{
+  "identity": {
+    "config": {
+      "seed": 42,
+      "augmentation": "robust",
+      "head_epochs": 3,
+      "fine_epochs": 12,
+      "head_lr": 0.001,
+      "fine_lr": 0.0001,
+      "weight_decay": 0.01,
+      "patience": 4,
+      "batch_size": 24,
+      "workers": 0,
+      "cpu_threads": 4,
+      "plantdoc_train": false
+    },
+    "splits": {
+      "pv_train": "577d279e502d9ea62ba90e0b9a7529d401a20779999ba4ca27bcbc1fa209428f",
+      "pv_val": "d4eca55675ccb305e57b6240012fd74d57330d18da52cdf4bc1425633d9d89e0",
+      "plantdoc_train": "b790409eb9c1b136a1fdcdf374551ebb1e114c73fd68bc7b18854e98b65a242e"
+    }
+  },
+  "python": "3.13.15",
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "numpy": "2.1.3",
+  "gpu": "NVIDIA L4",
+  "deterministic": true,
+  "amp": true,
+  "initial_weights": "IMAGENET1K_V1"
+}

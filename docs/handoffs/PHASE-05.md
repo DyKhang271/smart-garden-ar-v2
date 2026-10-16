@@ -1,3 +1,62 @@
+# Handoff — Phase05: đã train Colab thật và kiểm lại artifact, chờ review độc lập
+
+- **Cập nhật ngày16/10/2026:** người dùng gửi `D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ml-results (1).zip`. Đã xác minh và import artifact thật vào `ml/artifacts/`; không dùng kết quả synthetic làm số liệu.
+- **Trạng thái:** đã có train/eval/releasecandidate thật, **CHỜ REVIEW05 ĐỘC LẬP, KHÔNG TỰ NGHIỆM THU hoặc mở06**. Model hiện không đủ tin cậy cho ảnh ngoài lab; không coi99%PV là chất lượng ảnh thực địa.
+- Source snapshot train: native notebook tại0ae08c5, native-id `3e8c8eaa7aad7cc2ae7a806adba4ee0e2edce428dcc8376242d3bd9e1767e1b1`. Commit chứa handoff/import mới: `git log -1 -- docs/handoffs/PHASE-05.md`.
+- ZIP236799592bytes/97files, CRC toànZIPđạt; SHA256 `6b337b04e9e7cf314d3e0075dffffd4e148ef08dccefd34dc9a9411420510730`.
+
+## Kết quả thật mới nhất
+
+|Run|PV-test Accuracy/F1macro|PlantDoc-test Accuracy/F1macro|Epoch|GPUtrain|
+|---|---|---|---|---|
+|A baseline|98.9518% /98.3405%|35.2941% /24.0120%|15(best13)|NVIDIA L4,447.28s|
+|B robust|98.8819% /97.7170%|35.2941% /21.0470%|15(best14)|NVIDIA L4,1060.42s|
+|A-repeat|BestvalF1=0.9757544946693446 giốngA|Khôngchạytestlầnrepeat (chỉkiểm táilập)|15|NVIDIA L4,436.81s|
+
+Dữliệutest PV1431/PlantDoc68; khôngfield. A-repeat bestcheckpoint SHA bằngA, kiểm lại tensorweight tấtcả bằng100%, metricdelta0. Tổngthờigian3lầntrain1944.50s (~32.41phút), không gồm download/eval/export. GPU thực từenvironment.json, khôngsuytừ tênColabmodel.
+
+Chọn **A** theoPlantDocmacroF1. Modelversion `mnv3l-v1-20261016`; ONNX16849378bytes SHA256 `e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2`. Đủ ONNX/SHA/labels/preprocess/modelcard/20samples+predictions/confusion+coveragePNG. ONNX vàPNG/JPG đượcstage quaLFS local; khôngpush/releasepublic. CheckpointsPT chỉ ởZIPgốc/ml/data/colab-import, khôngcommit.
+
+**Ngưỡng chưađạt:** không cóthreshold đạt85%accuracy trên≥10ảnhPlantDocđượcchấpnhận. Giữfallback0.6 với `target_met=false`, chưacalibrate. Tại0.6 nhận21/68ảnh (30.88%), đúng10/21 (47.62%). Khôngđượcđổi cờthànhtrue hoặcclaim confidence làđộchínhxác. Field chưađượcđo. PlantDoc-test đãdùngchọnmodel/ngưỡng nên scorecóselectionbias; khôngphải đánhgiáđộclập sau tune.
+
+## Kiểm chứng thực hiện sau nhận ZIP
+
+```powershell
+ml/.venv/Scripts/python -u ml/tools/verify_colab_results.py --zip 'D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ml-results (1).zip'
+#VERIFIED_IMPORT_NEEDS_INDEPENDENT_REVIEW
+ml/.venv/Scripts/python -m ruff check ml/tools/verify_colab_results.py
+#All checks passed
+```
+
+Tool khôngthựcthi source trongZIP; checkpointbest load weights_only=True. Native source/asset/hash/id khớpđúngnotebookđãgiao;5splitCSVbằngbytevớibảnlocalđãkiểmdedup. Recomputeaccuracy/F1/confusion/threshold từpredictions khớp cảA/B. KiểmchecksumweightsA/B/repeat, stageshead3+fine12, modelđượcchọnđúngPlantDocF1, labels/preprocessđúngcontract/schema.
+
+- onnx.checker đạt: opset17, input`input`/output`logits`, input[N,3,224,224], dynamicbatch. SHAgraph vàSHAfile khớprelease.
+- ColabPyTorch2.11.0+cu130/torchvision0.26.0+cu130/Python3.13.15/NumPy2.1.3/ORT1.23.1. Colabparity thật200/200argmax, maxsoftmax6.8247e-6<1e-4.
+- Kiểmlạithật200ảnh trênlocalPyTorch2.7.1+cu118/ORT1.23.1:200/200argmax, maxsoftmax1.364946e-5<1e-4. XácminhSHAraw200ảnh, khôngdùngsynthetic.
+- ChạyORTlocal trênTOÀNBỘPVtest1431+PlantDoctest68: Accuracy/F1 giốngbảngColab.20samplehash/top3đúng,probabilityerror<1e-4. Khôngchỉtinparityjson.
+- CPUBatch1/1thread/10warmup+100runs: releaseColabORTmedian8.83ms/PT24.01ms; localORT6.95ms/PT14.08ms. Đây làinferenceonly, khôngdecode/network.
+- ĐãxemPNGPlantDocconfusion vàcoverage: bốtụcđọcđược; nhiềuclass recall0 vàngưỡngtargetkhôngđạt làgiớihạnthật, khôngphảilỗiđónggói. Khôngbịađộchínhxác hoặcchebằngtestdễ.
+
+Evidence: `ml/artifacts/colab-verification/6b337b04e9e7cf31/{verification.json,local-verification.txt}`, `ml/artifacts/runs/{A,B,A-repeat}`,logs thật,sourceidentity/provenance/reproducibility, `ml/artifacts/release/`. ZIPgốc giữngoàirepo; khôngchép236MBZIPvàoGit.
+
+## DoD05 hiện tại và điểm dừng
+
+|Mục|Bằngchứng|
+|---|---|
+|A/Btrain+eval2tập thật|Đã có vàkiểm lạimetric/fullONNXtest|
+|Confusion/coveragePNG thật|Đã có cảA/B×2tập,đãxemPlantDocA|
+|Parity200ảnhthật|Colab+localcùngđạt|
+|Releasecandidate đủ, schema/LFS|Đã có; reviewerchưanghiệmthu|
+|Same-seedrepeat≤1điểm%|delta0; bestweightstensor100%bằng|
+|Nhãn/preprocess/API|Giữnguyên, khôngCONTRACTCHANGE|
+|Fieldaccuracy/threshold85%|Chưacófield; threshold85%KHÔNGĐẠT, đãghiđúng|
+
+Ba nhậnxétdomainshift: (1)Agiảm98.95→35.29% khiđổisangPlantDoc; (2)augmentationBkhôngcải thiệnaccuracyvàF1cònthấp hơnA; (3)confidence0.6chưalọcsaiđủ, cầnthêm dữliệuphânphốithực vàđánhgiáđộclập. Gợiýtrongphạmvi05: optionalCthêmPlantDocTRAIN644ảnh và/hoặcảnhfieldtrain, giữnguyênheldouttest; KHÔNGtựtrainthêm hoặcđưaPlantDoctest vàotrain. Người dùngchỉyêucầukiểmZIPởlượtnày, khôngfulltrainlaptop.
+
+Dừngtriểnkhaichờreview05độclập. Khôngsửa3filequảnlý/review hoặcchạm06/Unity/firmware/Docker. Cácphần dưới là lịch sửchuẩnbị/sửalỗi, đượckếtquảmớiởtrênthaythếkhinóicònchờtrain.
+
+---
+
 # Handoff — Phase05: notebook Colab đã chuẩn bị, chờ train thật
 
 - Ngày: 16/10/2026. Đã tiếp tục theo yêu cầu người dùng sau mốc0375400.

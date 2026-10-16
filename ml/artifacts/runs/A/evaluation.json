@@ -1,0 +1,382 @@
+{
+  "pv_test": {
+    "n": 1431,
+    "accuracy": 0.989517819706499,
+    "macro_f1": 0.9834049281290511,
+    "supported_labels": [
+      "tomato_bacterial_spot",
+      "tomato_early_blight",
+      "tomato_late_blight",
+      "tomato_leaf_mold",
+      "tomato_septoria_leaf_spot",
+      "tomato_spider_mites",
+      "tomato_target_spot",
+      "tomato_yellow_leaf_curl_virus",
+      "tomato_mosaic_virus",
+      "tomato_healthy"
+    ],
+    "per_class": {
+      "tomato_bacterial_spot": {
+        "support": 79,
+        "f1": 0.9936305732484076
+      },
+      "tomato_early_blight": {
+        "support": 37,
+        "f1": 0.9428571428571428
+      },
+      "tomato_late_blight": {
+        "support": 182,
+        "f1": 0.9806094182825484
+      },
+      "tomato_leaf_mold": {
+        "support": 35,
+        "f1": 0.9855072463768116
+      },
+      "tomato_septoria_leaf_spot": {
+        "support": 153,
+        "f1": 0.9902912621359223
+      },
+      "tomato_spider_mites": {
+        "support": 61,
+        "f1": 0.9661016949152542
+      },
+      "tomato_target_spot": {
+        "support": 211,
+        "f1": 0.9929411764705882
+      },
+      "tomato_yellow_leaf_curl_virus": {
+        "support": 492,
+        "f1": 0.9949443882709808
+      },
+      "tomato_mosaic_virus": {
+        "support": 56,
+        "f1": 0.9911504424778761
+      },
+      "tomato_healthy": {
+        "support": 125,
+        "f1": 0.9960159362549801
+      }
+    },
+    "confusion": [
+      [
+        78,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        33,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        177,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        34,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        153,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        57,
+        2,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        211,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        492,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        56,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        125
+      ]
+    ]
+  },
+  "plantdoc_test": {
+    "n": 68,
+    "accuracy": 0.35294117647058826,
+    "macro_f1": 0.24012048001018588,
+    "supported_labels": [
+      "tomato_bacterial_spot",
+      "tomato_early_blight",
+      "tomato_late_blight",
+      "tomato_leaf_mold",
+      "tomato_septoria_leaf_spot",
+      "tomato_yellow_leaf_curl_virus",
+      "tomato_mosaic_virus",
+      "tomato_healthy"
+    ],
+    "per_class": {
+      "tomato_bacterial_spot": {
+        "support": 8,
+        "f1": 0.0
+      },
+      "tomato_early_blight": {
+        "support": 9,
+        "f1": 0.375
+      },
+      "tomato_late_blight": {
+        "support": 10,
+        "f1": 0.4117647058823529
+      },
+      "tomato_leaf_mold": {
+        "support": 6,
+        "f1": 0.0
+      },
+      "tomato_septoria_leaf_spot": {
+        "support": 11,
+        "f1": 0.6666666666666666
+      },
+      "tomato_spider_mites": {
+        "support": 0,
+        "f1": 0.0
+      },
+      "tomato_target_spot": {
+        "support": 0,
+        "f1": 0.0
+      },
+      "tomato_yellow_leaf_curl_virus": {
+        "support": 6,
+        "f1": 0.2857142857142857
+      },
+      "tomato_mosaic_virus": {
+        "support": 10,
+        "f1": 0.0
+      },
+      "tomato_healthy": {
+        "support": 8,
+        "f1": 0.18181818181818182
+      }
+    },
+    "confusion": [
+      [
+        0,
+        2,
+        3,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        6,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        7,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        5,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        3,
+        3,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "threshold": {
+    "threshold": 0.6,
+    "target_met": false,
+    "minimum_n": 10,
+    "reason": "No threshold achieved 85% accepted accuracy on >=10 images; contract fallback .6, not validated"
+  },
+  "latency_cpu": {
+    "pytorch": {
+      "median_ms": 25.199711499681143,
+      "p95_ms": 26.120342100284688,
+      "runs": 100
+    },
+    "onnxruntime": {
+      "median_ms": 9.898865000195656,
+      "p95_ms": 10.342521550137462,
+      "runs": 100
+    }
+  },
+  "checkpoint_sha256": "12ec2846a0d3befbfc2aafac70fb05c10a05d48fe282a6f71383185d8e8b30a0",
+  "best_epoch": 13
+}

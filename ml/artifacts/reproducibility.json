@@ -1,0 +1,14 @@
+{
+  "run1": {
+    "best_val_macro_f1": 0.9757544946693446,
+    "final_epoch": 15,
+    "best_checkpoint_sha256": "12ec2846a0d3befbfc2aafac70fb05c10a05d48fe282a6f71383185d8e8b30a0"
+  },
+  "run2": {
+    "best_val_macro_f1": 0.9757544946693446,
+    "final_epoch": 15,
+    "best_checkpoint_sha256": "12ec2846a0d3befbfc2aafac70fb05c10a05d48fe282a6f71383185d8e8b30a0"
+  },
+  "absolute_delta": 0.0,
+  "within_one_percentage_point": true
+}

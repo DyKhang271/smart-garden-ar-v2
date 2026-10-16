@@ -1,0 +1,462 @@
+[
+  {
+    "image": "samples/00_tomato_bacterial_spot.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Bacterial_spot/00a7c269-3476-4d25-b744-44d6353cd921___GCREC_Bact.Sp 5807.JPG",
+    "sha256": "8be78a42b29e35f0521cb85ca1c5729b58a51795f1fbf1dfd44d594c99e2d3ee",
+    "truth": "tomato_bacterial_spot",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_bacterial_spot",
+    "confidence": 0.9786834716796875,
+    "top_k": [
+      {
+        "label": "tomato_bacterial_spot",
+        "p": 0.9786834716796875
+      },
+      {
+        "label": "tomato_healthy",
+        "p": 0.005767485126852989
+      },
+      {
+        "label": "tomato_late_blight",
+        "p": 0.003442416898906231
+      }
+    ]
+  },
+  {
+    "image": "samples/01_tomato_bacterial_spot.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Bacterial_spot/3a08d08d-9820-492b-a99f-eb19147724b7___GCREC_Bact.Sp 3288.JPG",
+    "sha256": "2c43da8b043c081c2799f961489f9402acb19bd10fb13036d69a4b3e1f8a1255",
+    "truth": "tomato_bacterial_spot",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_bacterial_spot",
+    "confidence": 0.8522456884384155,
+    "top_k": [
+      {
+        "label": "tomato_bacterial_spot",
+        "p": 0.8522456884384155
+      },
+      {
+        "label": "tomato_septoria_leaf_spot",
+        "p": 0.03217124566435814
+      },
+      {
+        "label": "tomato_healthy",
+        "p": 0.01805587112903595
+      }
+    ]
+  },
+  {
+    "image": "samples/02_tomato_early_blight.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Early_blight/39da27eb-fde9-474b-bf0a-1374901ed82b___RS_Erly.B 7394.JPG",
+    "sha256": "1a47e412f38fd492b579bd5ae6be340023c00aae7170c89bd39f9d5ff55e75df",
+    "truth": "tomato_early_blight",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_early_blight",
+    "confidence": 0.6988440155982971,
+    "top_k": [
+      {
+        "label": "tomato_early_blight",
+        "p": 0.6988440155982971
+      },
+      {
+        "label": "tomato_bacterial_spot",
+        "p": 0.0956331193447113
+      },
+      {
+        "label": "tomato_late_blight",
+        "p": 0.06814295053482056
+      }
+    ]
+  },
+  {
+    "image": "samples/03_tomato_early_blight.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Early_blight/1b4a2ad5-057d-4fac-9188-648edbe49751___RS_Erly.B 7767.JPG",
+    "sha256": "a170f71c541fca7071f81fa7543586bd6fc02c4194779db0b472787c86e852cc",
+    "truth": "tomato_early_blight",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_early_blight",
+    "confidence": 0.6550430059432983,
+    "top_k": [
+      {
+        "label": "tomato_early_blight",
+        "p": 0.6550430059432983
+      },
+      {
+        "label": "tomato_target_spot",
+        "p": 0.14535625278949738
+      },
+      {
+        "label": "tomato_late_blight",
+        "p": 0.0501965694129467
+      }
+    ]
+  },
+  {
+    "image": "samples/04_tomato_late_blight.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Late_blight/452dfdfb-298d-4c0c-b500-0c480eea587d___GHLB_PS Leaf 40 Day 18.jpg",
+    "sha256": "3fed3eea2e64e68c02363a5e96b25ff757cf12693074c73ee70fda638eabfcd3",
+    "truth": "tomato_late_blight",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_late_blight",
+    "confidence": 0.4651017189025879,
+    "top_k": [
+      {
+        "label": "tomato_late_blight",
+        "p": 0.4651017189025879
+      },
+      {
+        "label": "tomato_septoria_leaf_spot",
+        "p": 0.21431124210357666
+      },
+      {
+        "label": "tomato_leaf_mold",
+        "p": 0.08779799193143845
+      }
+    ]
+  },
+  {
+    "image": "samples/05_tomato_late_blight.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Late_blight/aa48f118-9636-4320-99d5-a2a668038683___GHLB2 Leaf 8601.JPG",
+    "sha256": "f6e7fc03652e0d8f42d1a91ddda806294896c9554466192ec993a73bcb0a50a9",
+    "truth": "tomato_late_blight",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_late_blight",
+    "confidence": 0.8811954855918884,
+    "top_k": [
+      {
+        "label": "tomato_late_blight",
+        "p": 0.8811954855918884
+      },
+      {
+        "label": "tomato_leaf_mold",
+        "p": 0.020039711147546768
+      },
+      {
+        "label": "tomato_mosaic_virus",
+        "p": 0.01656658574938774
+      }
+    ]
+  },
+  {
+    "image": "samples/06_tomato_leaf_mold.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Leaf_Mold/1bfe7244-44ab-4fac-abe5-f229217cdf0b___Crnl_L.Mold 6815.JPG",
+    "sha256": "c880af68e19e7cfd0ba36ffe1eb957ea7f3345bbb4c23861e81c069c09579561",
+    "truth": "tomato_leaf_mold",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_leaf_mold",
+    "confidence": 0.9483733773231506,
+    "top_k": [
+      {
+        "label": "tomato_leaf_mold",
+        "p": 0.9483733773231506
+      },
+      {
+        "label": "tomato_late_blight",
+        "p": 0.010103915818035603
+      },
+      {
+        "label": "tomato_early_blight",
+        "p": 0.009545162320137024
+      }
+    ]
+  },
+  {
+    "image": "samples/07_tomato_leaf_mold.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Leaf_Mold/333654c3-6429-4ac2-b648-23b80488a08f___Crnl_L.Mold 7171.JPG",
+    "sha256": "314f3c7017ff8829586c315485b89ca930e4256aa7f800184d5805d2f0494638",
+    "truth": "tomato_leaf_mold",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_septoria_leaf_spot",
+    "confidence": 0.5449134707450867,
+    "top_k": [
+      {
+        "label": "tomato_septoria_leaf_spot",
+        "p": 0.5449134707450867
+      },
+      {
+        "label": "tomato_leaf_mold",
+        "p": 0.1436130553483963
+      },
+      {
+        "label": "tomato_bacterial_spot",
+        "p": 0.08966615051031113
+      }
+    ]
+  },
+  {
+    "image": "samples/08_tomato_septoria_leaf_spot.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Septoria_leaf_spot/1bd1e4bf-3f5e-4954-a265-edb058f2db96___Matt.S_CG 1215.JPG",
+    "sha256": "124f7a1ad5d6afc1f365f7a302f5b2b26688d3325f23908e7b5d285e5f526a19",
+    "truth": "tomato_septoria_leaf_spot",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_septoria_leaf_spot",
+    "confidence": 0.7582968473434448,
+    "top_k": [
+      {
+        "label": "tomato_septoria_leaf_spot",
+        "p": 0.7582968473434448
+      },
+      {
+        "label": "tomato_bacterial_spot",
+        "p": 0.06657032668590546
+      },
+      {
+        "label": "tomato_target_spot",
+        "p": 0.030175838619470596
+      }
+    ]
+  },
+  {
+    "image": "samples/09_tomato_septoria_leaf_spot.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Septoria_leaf_spot/e5a5d1bd-7ff8-4b04-bdcd-dde9c678802a___JR_Sept.L.S 2647.JPG",
+    "sha256": "518073bc4ff426017da53c3b0df2c8b36cbdf5e6d26e2e2ca1db32157d4d6f6d",
+    "truth": "tomato_septoria_leaf_spot",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_septoria_leaf_spot",
+    "confidence": 0.984440803527832,
+    "top_k": [
+      {
+        "label": "tomato_septoria_leaf_spot",
+        "p": 0.984440803527832
+      },
+      {
+        "label": "tomato_early_blight",
+        "p": 0.0027473934460431337
+      },
+      {
+        "label": "tomato_target_spot",
+        "p": 0.0024439229164272547
+      }
+    ]
+  },
+  {
+    "image": "samples/10_tomato_spider_mites.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Spider_mites Two-spotted_spider_mite/08e9a879-8784-4775-aeef-21fbd62dd08e___Com.G_SpM_FL 8513.JPG",
+    "sha256": "2cd41fc52a7c6b83157d365a74abb476dfe262ce3df13c7235fdd064d3ffdc08",
+    "truth": "tomato_spider_mites",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_spider_mites",
+    "confidence": 0.9345531463623047,
+    "top_k": [
+      {
+        "label": "tomato_spider_mites",
+        "p": 0.9345531463623047
+      },
+      {
+        "label": "tomato_late_blight",
+        "p": 0.021801045164465904
+      },
+      {
+        "label": "tomato_leaf_mold",
+        "p": 0.016782889142632484
+      }
+    ]
+  },
+  {
+    "image": "samples/11_tomato_spider_mites.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Spider_mites Two-spotted_spider_mite/1c4723cd-8ef6-483d-ae4e-8a3112fd9766___Com.G_SpM_FL 9506.JPG",
+    "sha256": "4941de1498e0bfcfa70d38aef641515b1a83b4810c20bffdccc5c433c3188294",
+    "truth": "tomato_spider_mites",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_spider_mites",
+    "confidence": 0.4106311500072479,
+    "top_k": [
+      {
+        "label": "tomato_spider_mites",
+        "p": 0.4106311500072479
+      },
+      {
+        "label": "tomato_target_spot",
+        "p": 0.37593385577201843
+      },
+      {
+        "label": "tomato_bacterial_spot",
+        "p": 0.042076475918293
+      }
+    ]
+  },
+  {
+    "image": "samples/12_tomato_target_spot.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Target_Spot/99f79576-bc7e-4f4d-a356-1c185855d29b___Com.G_TgS_FL 9794.JPG",
+    "sha256": "3e9545f95b5e878f87ac682af7627709349d00ad7fc3b194352ef3c1e76b06ca",
+    "truth": "tomato_target_spot",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_target_spot",
+    "confidence": 0.9353889226913452,
+    "top_k": [
+      {
+        "label": "tomato_target_spot",
+        "p": 0.9353889226913452
+      },
+      {
+        "label": "tomato_healthy",
+        "p": 0.014695747755467892
+      },
+      {
+        "label": "tomato_bacterial_spot",
+        "p": 0.0128571642562747
+      }
+    ]
+  },
+  {
+    "image": "samples/13_tomato_target_spot.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Target_Spot/43d91a61-bfe9-4c50-981d-90314a038b8a___Com.G_TgS_FL 0755.JPG",
+    "sha256": "a027bc754b86ba11382cfa1a57022855783a9e42bdd65b74737c7bfb67e23def",
+    "truth": "tomato_target_spot",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_target_spot",
+    "confidence": 0.9264549016952515,
+    "top_k": [
+      {
+        "label": "tomato_target_spot",
+        "p": 0.9264549016952515
+      },
+      {
+        "label": "tomato_spider_mites",
+        "p": 0.013365285471081734
+      },
+      {
+        "label": "tomato_late_blight",
+        "p": 0.010687023401260376
+      }
+    ]
+  },
+  {
+    "image": "samples/14_tomato_yellow_leaf_curl_virus.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Tomato_Yellow_Leaf_Curl_Virus/7d6612bb-4270-4c53-87ab-63f21213058d___UF.GRC_YLCV_Lab 02175.JPG",
+    "sha256": "b47bddfbf7120f3687b20ba49c419828a8568cd423eca9e6525324ba591fcdc8",
+    "truth": "tomato_yellow_leaf_curl_virus",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_yellow_leaf_curl_virus",
+    "confidence": 0.9209430813789368,
+    "top_k": [
+      {
+        "label": "tomato_yellow_leaf_curl_virus",
+        "p": 0.9209430813789368
+      },
+      {
+        "label": "tomato_spider_mites",
+        "p": 0.00990364421159029
+      },
+      {
+        "label": "tomato_healthy",
+        "p": 0.00982346199452877
+      }
+    ]
+  },
+  {
+    "image": "samples/15_tomato_yellow_leaf_curl_virus.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Tomato_Yellow_Leaf_Curl_Virus/08dd176c-e9d9-4746-92c3-fa8dc9074347___UF.GRC_YLCV_Lab 03057.JPG",
+    "sha256": "05bc737d7d10e3a9337b6b9011825b378779d0977a4576c2929a5ad9eaebd9a0",
+    "truth": "tomato_yellow_leaf_curl_virus",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_yellow_leaf_curl_virus",
+    "confidence": 0.9229273200035095,
+    "top_k": [
+      {
+        "label": "tomato_yellow_leaf_curl_virus",
+        "p": 0.9229273200035095
+      },
+      {
+        "label": "tomato_spider_mites",
+        "p": 0.011107213795185089
+      },
+      {
+        "label": "tomato_early_blight",
+        "p": 0.00973699800670147
+      }
+    ]
+  },
+  {
+    "image": "samples/16_tomato_mosaic_virus.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Tomato_mosaic_virus/cc8059de-bae3-4ace-b6a5-f12a07fef342___PSU_CG 2410.JPG",
+    "sha256": "1ea8e33cd727d3707f9bf438aa97a5f85d546c5a77c9d051047a6fea79388c5d",
+    "truth": "tomato_mosaic_virus",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_mosaic_virus",
+    "confidence": 0.8178442716598511,
+    "top_k": [
+      {
+        "label": "tomato_mosaic_virus",
+        "p": 0.8178442716598511
+      },
+      {
+        "label": "tomato_yellow_leaf_curl_virus",
+        "p": 0.07691775262355804
+      },
+      {
+        "label": "tomato_leaf_mold",
+        "p": 0.0393170528113842
+      }
+    ]
+  },
+  {
+    "image": "samples/17_tomato_mosaic_virus.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___Tomato_mosaic_virus/1588e951-b57d-47a2-8371-7be3a45fd2cc___PSU_CG 2121.JPG",
+    "sha256": "6a97af5cdfe8a36fe2e5f5bbf70c0391766f584db2f5e17fbb3c22b00cd33579",
+    "truth": "tomato_mosaic_virus",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_mosaic_virus",
+    "confidence": 0.8944410085678101,
+    "top_k": [
+      {
+        "label": "tomato_mosaic_virus",
+        "p": 0.8944410085678101
+      },
+      {
+        "label": "tomato_healthy",
+        "p": 0.028727859258651733
+      },
+      {
+        "label": "tomato_bacterial_spot",
+        "p": 0.012886473909020424
+      }
+    ]
+  },
+  {
+    "image": "samples/18_tomato_healthy.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___healthy/d21a242e-a9a3-4c5e-8e65-6416f84bcaec___GH_HL Leaf 510.2.JPG",
+    "sha256": "7bf68537e96dc15dcf673f6258c9fa3b909296bd3540ca06233054c45c46e4ff",
+    "truth": "tomato_healthy",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_healthy",
+    "confidence": 0.8664286732673645,
+    "top_k": [
+      {
+        "label": "tomato_healthy",
+        "p": 0.8664286732673645
+      },
+      {
+        "label": "tomato_septoria_leaf_spot",
+        "p": 0.02353990264236927
+      },
+      {
+        "label": "tomato_leaf_mold",
+        "p": 0.019360167905688286
+      }
+    ]
+  },
+  {
+    "image": "samples/19_tomato_healthy.jpg",
+    "source_path": "data/raw/plantvillage/Tomato___healthy/00bce074-967b-4d50-967a-31fdaa35e688___RS_HL 0223.JPG",
+    "sha256": "41ae744b5de0ef4daa7936b2bbfb3d02974c675800a5a514761591670612a014",
+    "truth": "tomato_healthy",
+    "model_version": "mnv3l-v1-20261016",
+    "label": "tomato_healthy",
+    "confidence": 0.897007405757904,
+    "top_k": [
+      {
+        "label": "tomato_healthy",
+        "p": 0.897007405757904
+      },
+      {
+        "label": "tomato_late_blight",
+        "p": 0.0215106513351202
+      },
+      {
+        "label": "tomato_mosaic_virus",
+        "p": 0.01751410961151123
+      }
+    ]
+  }
+]

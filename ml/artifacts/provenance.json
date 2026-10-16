@@ -147,7 +147,7 @@
     "tree_url": "https://api.github.com/repos/pratikkayal/PlantDoc-Dataset/git/trees/5467f6012d78d1c446145d5f582da6096f852ae8?recursive=1",
     "tree_sha": "5467f6012d78d1c446145d5f582da6096f852ae8",
     "extracted_images": 746,
-    "manifest_sha256": "ac2884603a899007811a8c04955ecbf6e942b80cd2dbec22d74f6aa81653e5d8",
+    "manifest_sha256": "3a899d0e343a2bbb882dcd1f2def0cb488966a561d42168578cefe3993813133",
     "folders": [
       "test/Tomato Early blight leaf",
       "test/Tomato Septoria leaf spot",

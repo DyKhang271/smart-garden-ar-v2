@@ -1,0 +1,5 @@
+{
+  "best_val_macro_f1": 0.9768386286787656,
+  "final_epoch": 15,
+  "best_checkpoint_sha256": "ba3ab0625378ceb503efb68585f30301a66fe922eae1aceebfac1c00fc2cb326"
+}
