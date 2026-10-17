@@ -1,6 +1,6 @@
 # Unity Task 07
 
-Ngày17/10 người dùng đã duyệt bản hình mới nhất (“oke đẹp rồi á”): growth revision02 và condition revision03. Reviewer đã đóng R9/R10 và kiểm source/desktop đạt. APK sau dọn dùng SDK embedded có SHA d8186bb8, đã build/inspect đạt nhưng CHƯA kiểm Honor/LAN. Bằng chứng phone ngày17/10 chỉ thuộc APK50ade915 trước dọn. User cho phép08 sau07 đạt; chưa mở08 khi kiểm phone APK hiện tại còn chờ.
+Ngày17/10 người dùng đã duyệt bản hình mới nhất (“oke đẹp rồi á”): growth revision02 và condition revision03. Reviewer đã đóng R9/R10 và kiểm source/desktop đạt. APK sau dọn dùng SDK embedded có SHA d8186bb8 đã build/inspect và kiểm Honor/LAN smoke đạt18/10; chờ reviewer nghiệm thu cuối07. Bằng chứng phone ngày17/10 chỉ thuộc APK50ade915 trước dọn; bằng chứng mới ở phone/apk-d8186bb8/. User cho phép08 sau07 đạt; chưa tự mở08 trước nghiệm thu.
 
 Project duy nhất: `unity/SmartGardenAR/` trong repo v2. Unity **6000.6.0f1 (f7f8ed4d1e24)**, URP **17.6.0**, Input System **1.20.0**, uGUI/TMP **2.6.0**, Newtonsoft **3.2.2**, Test Framework **1.8.0**. `Packages/packages-lock.json` ghi dependency thực tế sau resolve.
 
@@ -19,13 +19,13 @@ SceneBuilder cấu hình portrait/safe area, Input System mới (không dùng `U
 
 Menu **SmartGarden → Build Android Development APK** xuất `SmartGardenAR/Builds/SmartGarden-v2-phase07.apk`. Package id **com.smartgarden.ar.v2**, khác app cũ `com.smartgarden.ar`; chỉ cập nhật v2 bằng install -r, không uninstall/clear app. Development build bật `PlayerSettings.insecureHttpOption = InsecureHttpOption.DevelopmentOnly`, Internet permission. `AndroidManifestPolicy` chỉ sửa Gradle project sinh ra: bỏ phone-state/legacy-storage permissions, dùng cleartext theo DevelopmentOnly; không sửa SDK nguồn. Release/HTTPS ở12 đặt `NotAllowed` và manifest sẽ tắt cleartext.
 
-APK hiện tại sau chuyển SDK embedded: **59.153.131byte**, SHA256 **d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921**; build397,83s/0errors, signaturev2/ARM64IL2CPP/min26/target36/manifest đạt. `evidence/android-build.json` và `apk-inspection.json` hiện mô tả APK này. BuildReport.size885.575.616byte là tổng output, không phải dung lượng APK. Chưa cài/đối chiếu hash trên Honor hoặc kiểm LAN với artifact này; theo dõi tại `evidence/phone/apk-d8186bb8/verification-summary.json`.
+APK hiện tại sau chuyển SDK embedded: **59.153.131byte**, SHA256 **d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921**; build397,83s/0errors, signaturev2/ARM64IL2CPP/min26/target36/manifest đạt. `evidence/android-build.json` và `apk-inspection.json` hiện mô tả APK này. BuildReport.size885.575.616byte là tổng output, không phải dung lượng APK. Đã install-r v2, đối chiếu hash trên Honor và kiểm UI/LAN/WS/offline-poll-recovery/mockpump18/10; bằng chứng tại `evidence/phone/apk-d8186bb8/verification-summary.json`.
 
 APK trước dọn **50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420**,77.724.376byte, đã kiểm Honor Magic7Pro PTP-AN10 Android17/API37/1280×2800: health/LAN/REST/WS, mất mạng/phục hồi, mock tưới và AR→Vườn. Hash APK trên máy khớp **bản50ade915 tại thời điểm17/10**, không phải APK hiện tại. Evidence `phone/verification-summary.json` và ảnh root `phone/` giữ nguyên cho bản cũ này; index `phone/artifact-index.json` phân biệt hai artifact.
 
 Trong Cài đặt, nhập **origin** máy PC trên LAN, ví dụ `http://192.168.1.10:8002`, không thêm `/api/v1`, và API key runtime; tắt mô phỏng rồi Lưu. HTTP dùng header `X-API-Key`, WS dùng query theo contract nhưng không log URL/query/raw payload. Key không hardcode/đưa vào AppConfig asset; lưu PlayerPrefs local theo prompt MVP, không phải kho bí mật mã hóa. Dùng key dev riêng, không đưa thiết bị chứa key cho bên khác. Không đính kèm key vào log/evidence.
 
-`System.Net.WebSockets.ClientWebSocket` đã chạy trên Honor/Android17/API37 với APK50ade915 ARM64 IL2CPP trước dọn; APKd8186bb8 còn chờ phone. Realtime marshal mọi thay đổi store lên main thread, reconnect1/2/4…30s, polling5s sau2lỗi liên tiếp, hủy polling khi WS phục hồi. Không cần đổi sang NativeWebSocket từ bằng chứng hiện có; chưa suy rộng sang mọi artifact hoặc thiết bị Android.
+`System.Net.WebSockets.ClientWebSocket` đã chạy trên Honor/Android17/API37 với cả APK50ade915 trước dọn và APKd8186bb8 sau dọn. Proxy kiểm APK mới ghi7WS frames thật,0blocked mutations. Realtime marshal mọi thay đổi store lên main thread, reconnect1/2/4…30s, polling5s sau2lỗi liên tiếp, hủy polling khi WS phục hồi. Không cần đổi sang NativeWebSocket từ bằng chứng hiện có; chưa suy rộng sang mọi artifact hoặc thiết bị Android.
 
 ## Điểm mở rộng
 
@@ -53,10 +53,18 @@ API HTTP dev được đối chiếu tài liệu [Unity InsecureHttpOption](http
 
 ## Honor và sửa sau review
 
-Lượt17/10 kiểm APK SHA25650ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420. Dùng adb install -r đường_dẫn_APK_v2, không uninstall/clear app. Đã đối chiếu SHA256 APK50ade915 trên thiết bị và version/timestamps app cũ không đổi ở lượt đó. Bản sau dọn d8186bb8 cần install-r và kiểm lại riêng khi Honor kết nối; không ghi đè evidence phone cũ.
+Lượt17/10 kiểm APK SHA25650ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420. Dùng adb install -r đường_dẫn_APK_v2, không uninstall/clear app. Đã đối chiếu SHA256 APK50ade915 trên thiết bị và version/timestamps app cũ không đổi ở lượt đó. Bản sau dọn d8186bb8 đã install-r và kiểm riêng18/10, hash installed khớp artifact hiện tại; evidence mới ở phone/apk-d8186bb8/, giữ nguyên evidence cũ.
 
 Ở lần kiểm máy17/10, URL/key được nạp vào PlayerPrefs v2 bằng adb run-as/stdin từ cấu hình local; không ghi key ra file/log. Đã kiểm Settings health/toggle/Save và nhập thử một ký tự bằng bàn phím thật; chưa kiểm đầy đủ gõ URL/key qua IME Android. Lúc kết thúc lượt đó phone mở Vườn live origin http://192.168.1.5:8002, không adb reverse. Đây là trạng thái đã quan sát17/10; cần xác minh lại khi kết nối, không coi là trạng thái hiện tại. Proxy LAN18072 khi đó chỉ cho GET/WS và đã dừng; không gửi POST live hoặc điều khiển ESP32.
 
 R9 (b2f8112): store giữ uncertainty; Render ưu tiên cảnh báo không xác định trên cooldown, không cho ON mới đến khi nhận done; OFF vẫn dùng khi online. R10 (823e3fb): pending/error/command theo plant_id, chuyển cây/AR hoặc trả kết quả chậm không ghi trạng thái lên cây khác. XML tái hiện trước sửa và kết quả sau sửa trong evidence/review-*.xml;6/6 PlayMode cuối đạt.
 
 Chỉ ảnh Honor không chứa thông báo/bong bóng cá nhân được allowlist vào Git. Ảnh thô khác giữ local ignored. Không dùng ảnh đã chỉnh sửa để giả bằng chứng màn hình. Chưa đo FPS hoặc kiểm tracking EasyAR09, không coi preview giai đoạn là logic sinh trưởng08.
+
+## Kết thúc kiểm Honor APKd8186bb8 ngày18/10/2026
+
+Honor đã nhận quyền USB, cập nhật v2 thành công và hash APK installed khớp d8186bb8 đầy đủ. Vườn/detail/AR-return, Settings health/live toggle/Save, LAN REST/WS có dữ liệu đổi không refresh, fault polling/outage/recovery và mockpump xác nhận5s→FX→OFF→nghỉ60s đều đã quan sát. App cũ trên điện thoại giữ version/timestamps. Backend lúc đầu chưa chạy; đã mở Docker Desktop và start đúng dịch vụ v2 có sẵn, không rebuild hoặc đổi volumes.
+
+Dữ liệu hai ảnh cách11s: nhiệt25,2→24,9°C, ẩm69,5→69,3%. Proxy cuối7WS frames/10GET/8attempts/0blocked mutations. Nhánh ws_off vẫn có GET fallback khoảng5,28s dù ảnh tại một nhịp retry hiện “Mất kết nối”; khi live phục hồi chữ “Đã kết nối” và số liệu mới. Không coi label tại snapshot đó là bằng chứng polling tắt.
+
+Phone để lại Vườn/live origin http://192.168.1.5:8002; health PC ok/db/mqtt connected. Proxy18072 đã dừng,0listener; Unity đóng, không adb reverse hoặc pump thật. Raw PNG có overlay cuộc gọi cá nhân giữ local ignored, không chỉnh sửa; hash/đường dẫn ở phone/apk-d8186bb8/local-capture-manifest.json để reviewer xem tại máy. Không có ảnh phone mới đưa vào Git. Chờ reviewer nghiệm thu07, không tự start08.

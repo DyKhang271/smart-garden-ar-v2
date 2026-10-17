@@ -1,7 +1,7 @@
 {
-  "status": "User visuals approved; reviewer source/runtime passed and R9/R10 closed; current embedded-SDK APK d8186bb8 awaits Honor/LAN",
+  "status": "User visuals approved; reviewer source/runtime passed and R9/R10 closed; current embedded-SDK APKd8186bb8 Honor/LAN smoke passed, final independent acceptance pending",
   "approval": {
-    "user_message": "oke Ä‘áº¹p rá»“i Ã¡",
+    "user_message": "oke Ã„â€˜Ã¡ÂºÂ¹p rÃ¡Â»â€œi ÃƒÂ¡",
     "message_id": "01a149cd-77f3-74f1-a6dd-62beb17722a1",
     "date": "2026-10-17"
   },
@@ -20,7 +20,7 @@
     "PlayMode_UI_and_review_regressions": "6/6",
     "PlayMode_live_network": "1/1",
     "Android_build": "Succeeded,0errors",
-    "Honor": "Current APK pending: phone/apk-d8186bb8/verification-summary.json; historical50ade915: phone/verification-summary.json"
+    "Honor": "Current APKd8186bb8: phone/apk-d8186bb8/verification-summary.json PASS smoke18/10; historical50ade915 retained separately"
   },
   "implementation_commits": [
     "c7367e3",
@@ -28,7 +28,6 @@
     "823e3fb"
   ],
   "remaining": [
-    "Honor/LAN checks for APK d8186bb8",
     "Independent final acceptance07;08 authorized only after07 passes"
   ],
   "checkpoint": "../CHECKPOINT-07.md",

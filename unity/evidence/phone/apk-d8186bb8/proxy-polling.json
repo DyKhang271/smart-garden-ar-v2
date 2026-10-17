@@ -1,0 +1,16 @@
+{
+  "mode": "ws_off",
+  "ws_attempts": [
+    21292.078,
+    21293.5,
+    21295.515
+  ],
+  "plants_get": [
+    21292.078,
+    21292.64,
+    21293.531,
+    21298.812
+  ],
+  "forwarded_messages": 0,
+  "blocked_mutations": 0
+}

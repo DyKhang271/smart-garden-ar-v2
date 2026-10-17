@@ -1,4 +1,12 @@
-# Task07 — hiện hành18/10/2026: chờ Honor cho APK sau dọn
+# Task07 — hiện hành18/10/2026: Honor APKd8186bb8 đã kiểm, chờ review cuối
+
+- Sau user “thử lại”, PC thấy Honor PTP-AN10 authorized. Install-r v2 thành công, installed SHA d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921 khớp APK59.153.131byte. Không uninstall/clear; app cũ version/timestamps giữ nguyên.
+- Phone smoke07: Vườn/detail/AR-return/Settings, live LAN REST/WS, mất mạng/poll/recovery, verified-mock ONLY confirm5s→FX→OFF→nghỉ60s đạt. WS thật7frames/10GET/8attempts/0blockedmutations. Hai ảnh cách11s nhiệt25,2→24,9°C/ẩm69,5→69,3%. Screenshot ws_off có lúc ghi mất kết nối trong nhịp retry dù GETpoll5,28s tiếp tục; recovery đã thấy connected và số liệu mới.
+- Bằng chứng mới phone/apk-d8186bb8/verification-summary.json, runtime-summary.json, proxy*.json. Raw ảnh có overlay cuộc gọi cá nhân giữ local ignored; local-capture-manifest.json lưu tên/hash để xem tại máy. Evidence50ade915 giữ nguyên riêng.
+- Backend lúc đầu chưa chạy; đã mở Docker Desktop và start dịch vụ v2 có sẵn, không rebuild/changevolume. Kết thúc phone mở Vườn/live direct http://192.168.1.5:8002, PChealth ok/db/mqtt connected. Proxy18072 dừng/0listener, Unity đóng; không adb reverse hoặc actuation ESP32.
+- Reviewer trước đó source/runtime79EditMode/6PlayMode/1network đạt và R9/R10 CLOSED. Chờ reviewer chốt DoD07 với evidence phone mới; chưa tự ghi review PASS hoặc start08. User cho phép08 sau07 đạt. Không merge/push/report/PPT.
+
+## Trạng thái trước khi Honor kết nối bên dưới là lịch sử
 
 - Reviewer source/runtime đạt, R9/R10 CLOSED; user cho phép08 sau07 đạt. Chưa mở08, chưa kết luận DoD phone cho APK hiện tại.
 - APK hiện tại d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921,59.153.131byte, build397,83s/0errors/inspection PASS. SDK local embedded Packages/com.easyar.sense,1370file nguyên byte; không cần thư mục cũ đã dọn theo user. Archive/license/guide ở ../resources; xem docs/maintenance/legacy-cleanup-2026-10-17.md.

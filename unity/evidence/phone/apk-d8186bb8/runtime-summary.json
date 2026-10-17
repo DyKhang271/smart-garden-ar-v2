@@ -1,0 +1,16 @@
+{
+  "app_running": true,
+  "installed_apk_sha256": "d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921",
+  "installed_apk_hash_matches_current": true,
+  "old_app_version_and_timestamps_unchanged": true,
+  "current_process_error_counts": {
+    "NullReferenceException": 0,
+    "FATAL EXCEPTION": 0,
+    "Fatal signal": 0,
+    "E/Unity": 0
+  },
+  "raw_log_exported": false,
+  "raw_preferences_exported": false,
+  "adb_reverse_used": false,
+  "scope": "Final live direct LAN process snapshot; functional observations recorded separately"
+}

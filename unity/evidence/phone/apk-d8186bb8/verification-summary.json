@@ -1,22 +1,76 @@
 {
-  "recorded_date": "2026-10-18",
-  "status": "pending_device",
+  "recorded_at": "2026-10-18T00:25:37+07:00",
+  "status": "phone_smoke_passed_awaiting_independent_acceptance",
   "package": "com.smartgarden.ar.v2",
   "apk_sha256": "d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921",
   "apk_bytes": 59153131,
-  "build_and_inspection": "Passed after embedded SDK cleanup; see ../../android-build.json and ../../apk-inspection.json",
-  "phone_tested": false,
-  "installed_apk_hash_verified": false,
-  "reason": "One adb devices check on2026-10-18 found0devices; awaiting Honor connection, no polling loop running",
-  "historical_evidence": "../verification-summary.json belongs only to SHA 50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420",
-  "required_checks": [
-    "install-r v2 only; preserve data and other packages",
-    "Verify installed APK SHA matches this report",
-    "Garden/detail/AR-return/Settings health on Honor",
-    "Live REST/WS on LAN, read-only fault proxy offline/poll/recovery",
-    "Verified mock only: pump confirm/FX/OFF/cooldown",
-    "Return to live direct LAN, stop owned proxy; no hardware actuation"
+  "phone_tested": true,
+  "installed_apk_hash_verified": true,
+  "device": {
+    "manufacturer": "HONOR",
+    "model": "PTP-AN10",
+    "android": "17",
+    "sdk": "37",
+    "abi": "arm64-v8a",
+    "old_app_present": true,
+    "v2_preexisting": true,
+    "resolution": "Physical size: 1280x2800",
+    "density": "Physical density: 560"
+  },
+  "installation": "adb install -r v2 only; existing v2 preferences preserved; no uninstall/clear; other app version/timestamps unchanged",
+  "observations": {
+    "Garden_and_detail": "Two supplied V3 models in cards/map; indicators, values and history/chart panels render on1280x2800",
+    "AR_return": "Opened AR placeholder and returned to Garden; both card/map models remained visible",
+    "Settings": "Runtime key remained masked; UI mock toggleOFF/health/Save used; server-ready message seen on direct LAN8002",
+    "direct_LAN_updates_without_refresh": {
+      "plant": "plant-02",
+      "temperature_C": [
+        25.2,
+        24.9
+      ],
+      "humidity_pct": [
+        69.5,
+        69.3
+      ],
+      "captures": [
+        "14-live-detail-a.png",
+        "15-live-detail-b.png"
+      ],
+      "interval_s": 11
+    },
+    "mock_pump": "Asserted sg.v2.mock=1 before ON/confirm/OFF. Plant02 confirm5s -> watering FX -> OFF within requested duration -> FX removed and cooldown60s. No live pump tap.",
+    "polling": "With WS refused,3connection attempts and4plants GET observed initially; fallback GET interval5.281s. Screenshot16 still showed disconnected label during WS retry; data requests continued.",
+    "outage_recovery": "all_off produced disconnected label; live restored connected label and newer telemetry. No app crash observed.",
+    "live_proxy_final": {
+      "ws_frames": 7,
+      "plants_get": 10,
+      "ws_attempts": 8,
+      "blocked_mutations": 0
+    }
+  },
+  "runtime_summary": "runtime-summary.json",
+  "proxy_evidence": [
+    "proxy-polling.json",
+    "proxy-live.json",
+    "proxy-outage.json",
+    "proxy-final.json"
   ],
-  "phone_observations": [],
-  "screenshots": []
+  "local_screenshots": "local-capture-manifest.json; raw selected PNG files kept ignored because video-call overlay contains personal imagery",
+  "final_state": {
+    "mode": "live",
+    "url": "http://192.168.1.5:8002",
+    "screen": "Garden, connected",
+    "owned_proxy18072": "stopped and listener0 verified",
+    "Unity_editor": "closed",
+    "backend": "Existing v2 Docker services started; health ok, db/mqtt connected",
+    "adb_reverse_used": false
+  },
+  "credential_handling": "Existing v2 key retained on device; URL/mock prefs changed only through run-as/stdin or UI. No key/raw preference files/raw logs exported. Full URL/key IME typing not retested.",
+  "historical_evidence": "../verification-summary.json remains unchanged and applies only to50ade915 before cleanup",
+  "limits": [
+    "Private video-call overlay covered part of upper-right UI; continued per prior user instruction; no interaction with call app, no raw images committed",
+    "No FPS/LOD measurement, runtime sensor/growth mapping08 or EasyAR tracking09",
+    "No ESP32 or real pump actuation; all pump controls tested only in verified mock",
+    "During WS-only fault, UI snapshot can show disconnected while fallback GET continues; recovery label and values verified"
+  ]
 }

@@ -1,0 +1,118 @@
+{
+  "apk_sha256": "d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921",
+  "scope": "Unedited Android screencap proof inspected locally; all selected captures contain unrelated private video-call overlay and stay ignored, not published or included in Git",
+  "images": [
+    {
+      "file": "04-ar-placeholder.png",
+      "sha256": "bb006d540a11345fc669a74156d853299ca1b17be2a399ddad815f02820a94ea",
+      "bytes": 211314,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "05-garden-after-ar.png",
+      "sha256": "533c0d6cb1dab6bf362afde05f49f174ddda6a68c9c680196d87ae26894b54d4",
+      "bytes": 637752,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "07-mock-pump-controls.png",
+      "sha256": "df8b63b4ce0dd1acd5a29beeea95a4e0553f3402fde777433b628e561b118a99",
+      "bytes": 398930,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "08-mock-confirm.png",
+      "sha256": "e6d3e09cbab83a13e58bafe6daa61b5dd5d677b5cb0af8297a3afcb2f10f9f66",
+      "bytes": 410493,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "09-mock-watering.png",
+      "sha256": "1abf62a4897daed3a74ac714999345ca51a75eb663d76a9a0d96e47fa67f8d62",
+      "bytes": 394780,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "10-mock-off-cooldown.png",
+      "sha256": "670428116a281b63842afd7889b37adfe2b87b92c7239ddf50d83c95873979d4",
+      "bytes": 392747,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "12-settings-health-live.png",
+      "sha256": "a592d5851b44308812bfd2f11d4de547aeb810705c8862a7bb8fedf66c9a4e53",
+      "bytes": 285826,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "13-live-garden.png",
+      "sha256": "b44882700c60520eb3463b63d3597c19eb33a2dff560127c2e53efc6460553b9",
+      "bytes": 645451,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "14-live-detail-a.png",
+      "sha256": "9e25372487b173793f59acf405045b81a703d5b21a4de5e3a89ebbfebb0a703f",
+      "bytes": 400064,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "15-live-detail-b.png",
+      "sha256": "595f3818b8b0e28345227837f5ba5c46ceec5a747a33a670412a7bd0306209ac",
+      "bytes": 390980,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "16-polling.png",
+      "sha256": "4f29b4a8d82ed992a604ef7b1438685d9e8f3bf3de86e962d4a94ece97bb4be1",
+      "bytes": 640468,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "17-websocket-restored.png",
+      "sha256": "a506ecc956b83d1376da5f632d093a63468af73e47a598ba102e953e10f4e98f",
+      "bytes": 638883,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "18-offline.png",
+      "sha256": "69d154e49c455709590ff8dc3d4d1bef46609729808d3456bfc4df476b168c48",
+      "bytes": 636130,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "19-outage-recovered.png",
+      "sha256": "064bd48d6d0d25012b60af192370a8f323ed062c529b57cc1e7160db0c38b430",
+      "bytes": 633463,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "20-final-direct-health.png",
+      "sha256": "e2e729cb86fb76262f6d90b1d0210a085b881a7dd9a6b09e8cb997d572ac0a2b",
+      "bytes": 279539,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    },
+    {
+      "file": "21-final-direct-garden.png",
+      "sha256": "2dc6cac8c404140f798684f362d224aaab0670778065de044975485b2be3eecc",
+      "bytes": 630375,
+      "contains_private_overlay": true,
+      "git_tracked": false
+    }
+  ]
+}

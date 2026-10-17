@@ -4,7 +4,7 @@
     "sha256": "d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921",
     "bytes": 59153131,
     "inspection": "../apk-inspection.json",
-    "phone_status": "pending_device",
+    "phone_status": "phone_smoke_passed_awaiting_independent_acceptance",
     "phone_summary": "apk-d8186bb8/verification-summary.json"
   },
   "historical_apks": [
