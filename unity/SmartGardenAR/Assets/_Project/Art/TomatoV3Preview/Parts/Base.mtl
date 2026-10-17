@@ -1,0 +1,59 @@
+newmtl PotBody
+Kd 0.5200 0.2550 0.1430
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl PotEdge
+Kd 0.6600 0.3450 0.2000
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl PotInterior
+Kd 0.4300 0.2260 0.1340
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Soil
+Kd 0.2250 0.1600 0.1020
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl PotHighlight
+Kd 0.7300 0.3930 0.2500
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl SoilPebbles
+Kd 0.5900 0.5100 0.3730
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl SoilBits
+Kd 0.3200 0.2300 0.1420
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Sensor
+Kd 0.1600 0.2100 0.1900
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl SensorMetal
+Kd 0.4000 0.4650 0.4300
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Watering
+Kd 0.1350 0.1800 0.1650
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2

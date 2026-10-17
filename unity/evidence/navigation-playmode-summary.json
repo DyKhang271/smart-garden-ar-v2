@@ -1,0 +1,17 @@
+{
+  "result": "Passed",
+  "passed": "1",
+  "failed": "0",
+  "coverage": [
+    "Main -> AR -> Garden/Detail/Settings -> Main",
+    "ARBack -> Main/Garden",
+    "Selected plant02 retained",
+    "Same GardenStore instance retained",
+    "Exactly one active V3 model camera after return",
+    "GPU readback contains >1000 green leaf pixels",
+    "Card and map RawImage alpha/texture/active state validated"
+  ],
+  "mock_only": true,
+  "phone_tested": false,
+  "optional_batch_screen_capture_generated": false
+}

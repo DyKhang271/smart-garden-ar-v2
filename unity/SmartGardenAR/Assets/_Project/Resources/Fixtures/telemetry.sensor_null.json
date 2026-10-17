@@ -1,0 +1,11 @@
+{
+  "ts": 1793502000,
+  "seq": 1234,
+  "soil_moisture_pct": 55,
+  "soil_raw": 2310,
+  "temp_c": null,
+  "humidity_pct": 71,
+  "light_lux": 20000,
+  "pump_on": false,
+  "fw": "1.0.0"
+}

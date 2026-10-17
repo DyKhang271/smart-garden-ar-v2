@@ -1,0 +1,21 @@
+{
+  "unity_exit_code": 0,
+  "source": "http://127.0.0.1:8002",
+  "read_only": true,
+  "ws_attempts": [
+    702.5,
+    703.5,
+    705.5,
+    709.5
+  ],
+  "plants_get": [
+    700.437,
+    702.234,
+    703.5,
+    708.812,
+    709.531,
+    717.906
+  ],
+  "forwarded_messages": 1,
+  "blocked_mutations": 0
+}

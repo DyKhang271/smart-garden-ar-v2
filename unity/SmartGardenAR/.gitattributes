@@ -1,0 +1,2 @@
+Assets/_Project/Art/**/*.obj filter=lfs diff=lfs merge=lfs -text
+Assets/_Project/Art/**/*.ttf filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,30 @@
+{
+  "source_parts_integrity": "49 part/manifest SHA256 entries verified; source meshes unchanged",
+  "visual_review": "Unity URP renders inspected after revision03: wilt leaves slightly more lowered with canopy remaining open",
+  "growth": [
+    "seedling",
+    "young",
+    "flowering",
+    "fruiting"
+  ],
+  "conditions": [
+    "fresh",
+    "wilted",
+    "dry"
+  ],
+  "android_build_scenes": [
+    "Bootstrap",
+    "Main",
+    "AR"
+  ],
+  "sensor_mapping": false,
+  "automatic_age_or_growth": false,
+  "phone_tested": false,
+  "user_visual_approval": true,
+  "visual_revision": "03: wilt increased slightly to 12-22 degrees; open canopy retained; flowers unchanged from revision02",
+  "latest_images": [
+    "revision-02/ui-growth.png",
+    "revision-03/ui-health-states.png"
+  ],
+  "approval_note": "User approved the latest reviewed visuals on 2026-10-17: oke đẹp rồi á"
+}

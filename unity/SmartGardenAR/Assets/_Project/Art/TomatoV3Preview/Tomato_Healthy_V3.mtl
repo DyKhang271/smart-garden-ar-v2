@@ -1,0 +1,237 @@
+newmtl PotBody
+Kd 0.5200 0.2550 0.1430
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl PotHighlight
+Kd 0.7300 0.3930 0.2500
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl PotEdge
+Kd 0.6600 0.3450 0.2000
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl PotInterior
+Kd 0.4300 0.2260 0.1340
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl Soil
+Kd 0.2250 0.1600 0.1020
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl SoilBits
+Kd 0.3200 0.2300 0.1420
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl SoilPebbles
+Kd 0.5900 0.5100 0.3730
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl StemDark
+Kd 0.2500 0.3850 0.1320
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl StemLight
+Kd 0.3300 0.4700 0.1650
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl LeafDark
+Kd 0.1850 0.3530 0.1240
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl LeafMid
+Kd 0.2250 0.4260 0.1620
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl LeafBright
+Kd 0.2750 0.4820 0.1800
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl LeafLit
+Kd 0.3050 0.5250 0.2130
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl Vein
+Kd 0.3700 0.5050 0.2360
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl SmallStem
+Kd 0.2900 0.4420 0.1620
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl RedFruit
+Kd 0.8900 0.1350 0.0640
+Ka 0.07 0.07 0.07
+Ks 0.150 0.130 0.100
+Ns 80
+illum 2
+
+newmtl RipeFruit
+Kd 0.9400 0.2500 0.0480
+Ka 0.07 0.07 0.07
+Ks 0.150 0.130 0.100
+Ns 80
+illum 2
+
+newmtl OrangeFruit
+Kd 0.9600 0.3330 0.0440
+Ka 0.07 0.07 0.07
+Ks 0.150 0.130 0.100
+Ns 80
+illum 2
+
+newmtl UnripeFruit
+Kd 0.4200 0.6350 0.1300
+Ka 0.07 0.07 0.07
+Ks 0.150 0.130 0.100
+Ns 80
+illum 2
+
+newmtl Calyx
+Kd 0.2300 0.4300 0.1200
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl FruitHighlight
+Kd 0.9700 0.6500 0.2600
+Ka 0.07 0.07 0.07
+Ks 0.150 0.130 0.100
+Ns 80
+illum 2
+
+newmtl Petal
+Kd 0.9800 0.7600 0.0850
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl PetalShadow
+Kd 0.9450 0.6600 0.1400
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl Pollen
+Kd 0.7500 0.3700 0.0450
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl Sensor
+Kd 0.1600 0.2100 0.1900
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl SensorMetal
+Kd 0.4000 0.4650 0.4300
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl Watering
+Kd 0.1350 0.1800 0.1650
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl DryLeaf
+Kd 0.6000 0.5200 0.2100
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl DeadLeaf
+Kd 0.5400 0.3700 0.1850
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl DiseaseHalo
+Kd 0.7800 0.6500 0.3100
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl Disease
+Kd 0.4100 0.2600 0.1300
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl OfflineLeaf
+Kd 0.4000 0.4650 0.3900
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl LeafUnderside
+Kd 0.2050 0.3250 0.1600
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2
+
+newmtl LeafMidrib
+Kd 0.2850 0.4700 0.1950
+Ka 0.07 0.07 0.07
+Ks 0.065 0.065 0.065
+Ns 19
+illum 2

@@ -1,0 +1,2 @@
+# Verbose local Unity logs retain import/compiler/license diagnostics; concise evidence is committed separately.
+*.log

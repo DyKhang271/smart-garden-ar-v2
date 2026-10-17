@@ -1,0 +1,41 @@
+newmtl SmallStem
+Kd 0.2900 0.4420 0.1620
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl StemLight
+Kd 0.3300 0.4700 0.1650
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl LeafMid
+Kd 0.2250 0.4260 0.1620
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl LeafUnderside
+Kd 0.2050 0.3250 0.1600
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl LeafMidrib
+Kd 0.2850 0.4700 0.1950
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Vein
+Kd 0.3700 0.5050 0.2360
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl LeafBright
+Kd 0.2750 0.4820 0.1800
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2

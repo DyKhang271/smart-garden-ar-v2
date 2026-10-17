@@ -1,0 +1,20 @@
+{
+  "status": "PAUSED at user request on 2026-10-16; UI review/Phase07 incomplete; no APK or phone validation",
+  "changes": [
+    "Removed Latin name and centered supplied V3 model",
+    "Plain health row under the plant, reduced corner radii and material gloss",
+    "Removed developer statistics from user dialog; concise uncertainty warning remains; documentation keeps model limitations",
+    "Per-plant animated water overlay and localized watering state; only plant02 is watering in the sample preview"
+  ],
+  "current_preview": "ui-review-03-centered/",
+  "unity_interactive": "Editor closed; no task07 Unity/build/probe process found at pause",
+  "tests": "76 EditMode passed before latest changes; added isolation/timeout regression not yet rerun",
+  "remaining": [
+    "User visual review",
+    "Functional live/mock/network verification and latest regression run",
+    "IL2CPP ARM64 APK + Honor phone validation",
+    "Final handoff and selective commit, independent review"
+  ],
+  "checkpoint": "../CHECKPOINT-07.md",
+  "latest_fix": "AR tabs return to Main; PlayMode rendering regression 1/1 passed"
+}

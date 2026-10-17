@@ -1,0 +1,16 @@
+{
+  "com.easyar.sense": "file:D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar/unity-app/SDK/package",
+  "com.unity.inputsystem": "1.20.0",
+  "com.unity.nuget.newtonsoft-json": "3.2.2",
+  "com.unity.render-pipelines.universal": "17.6.0",
+  "com.unity.test-framework": "1.8.0",
+  "com.unity.ugui": "2.6.0",
+  "unity": "m_EditorVersion: 6000.6.0f1\nm_EditorVersionWithRevision: 6000.6.0f1 (f7f8ed4d1e24)",
+  "android_ndk": "27.2.12479018",
+  "jdk": "17.0.18",
+  "android_sdk_platforms": [
+    34,
+    36,
+    37
+  ]
+}

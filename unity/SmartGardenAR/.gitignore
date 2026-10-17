@@ -1,0 +1,4 @@
+# Unity/Burst local build intermediates and auto-recovery; preserve them locally.
+.utmp/
+Assets/_Recovery/
+Assets/_Recovery.meta

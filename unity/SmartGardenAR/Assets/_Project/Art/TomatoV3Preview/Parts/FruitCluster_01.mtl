@@ -1,0 +1,35 @@
+newmtl SmallStem
+Kd 0.2900 0.4420 0.1620
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Calyx
+Kd 0.2300 0.4300 0.1200
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl RipeFruit
+Kd 0.9400 0.2500 0.0480
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl RedFruit
+Kd 0.8900 0.1350 0.0640
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Petal
+Kd 0.9800 0.7600 0.0850
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Pollen
+Kd 0.7500 0.3700 0.0450
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2

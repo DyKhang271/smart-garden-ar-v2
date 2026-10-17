@@ -1,0 +1,24 @@
+{
+  "id": "plant-01",
+  "name": "Cà chua 1",
+  "species": "tomato",
+  "device_id": "esp32-01",
+  "marker_id": "pot-01",
+  "map": {
+    "x": 0.25,
+    "y": 0.4
+  },
+  "device_online": false,
+  "latest": null,
+  "health": {
+    "value": null,
+    "state": "unknown",
+    "components": {
+      "soil": null,
+      "temp": null,
+      "light": null
+    },
+    "disease_capped": false
+  },
+  "last_diagnosis": null
+}

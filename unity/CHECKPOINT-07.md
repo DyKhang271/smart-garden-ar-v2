@@ -1,0 +1,61 @@
+# Task 07 — checkpoint cập nhật ngày 17/10/2026
+
+**Người dùng duyệt bản hình mới nhất với “oke đẹp rồi á” ngày17/10. APK cuối đã build/inspect PASS; chờ kết nối Honor để test, chưa hoàn tất07 hoặc review; không mở08. Các dòng chưa duyệt/đang build bên dưới là lịch sử các vòng trước.**
+
+## Tiếp tục ngày 17/10/2026
+
+- APK cuối sau `AndroidManifestPolicy`: BuildReport Succeeded/0errors/36,74s;59.194.205byte (~59,2MB), `com.smartgarden.ar.v2`, SHA256`ba85b988ba326a58950f23378ded3c7ba89d64aed957b2c34d964f82b7a46db6`. `tools/inspect_apk.py` chạy đạt: chỉarm64-v8a/libil2cpp, min26/target36, debug/devcleartext/Internet, signaturev2, không ARCoreRequired/phoneState/legacyStorage. EasyAR vẫn có optional ARCorebinding; không cài ARFoundation hoặc yêu cầuARCore. Bằng chứng `android-build.json`, `apk-inspection.json`; APK nằm Builds/ignored.
+- `editmode-post-apk.xml`79/79 sau bỏ Sentis; đang chạy PlayMode cuối sau scene tái tạo. Chưa phone-tested. Đã hỏi người dùng kết nối USB Honor/cùngWi-Fi, chờ phản hồi. Không uninstall/clearapp cũ hoặc kích bơm thật.
+
+- Build Android lần đầu chủ động dừng lúc compile408variant ConvGeneric của Sentis. Rà mã _Project không có consumer local inference; đã bỏ dependency trực tiếp `com.unity.ai.inference`2.6.1 không dùng, giữ Unity AI Assistant editor. AI sản phẩm vẫn qua backend. Đang resolve lock và build lại; log lần đầu `android-build-with-unused-inference.log` chỉ giữ local, không báo là build PASS.
+
+- Đã nhận duyệt bản hình (growth revision02 + trạng thái revision03), tiếp tục bước APK đã chờ duyệt trước đó. Không coi duyệt hình là nghiệm thu tự sinh trưởng/controller08. Đang chạy `BuildVerification.RecreateAndBuildAndroid`: xóa/tái tạo3scene có backup cục bộ, kiểm script/texture/camera/buildlist rồi build IL2CPP ARM64 development. Chưa báo APK thành công trước khi có BuildReport.
+
+- Tinh chỉnh tiếp theo theo người dùng “héo cụp tí nữa”: tăng pose héo từ8–16° lên khoảng12–22°, giữ màu lá/hoa/giai đoạn và pose khô. Chưa duyệt UI/APK.
+
+- Phản hồi tiếp theo: hoa chưa nhìn rõ, héo bị cụp quá. Chỉnh mẫu Ra hoa dùng3cuống hoa có sẵn, phóng2,2lần quanh gốc cuống và hướng mặt cánh về camera; cuống vẫn gắn vào thân. Héo giảm từ46° xuống khoảng8–16° tùy cành, giảm ngả vàng và giữ tán mở. Render lại `appearance-review/ui-{growth,health-states}.png`; vẫn chỉ là duyệt hình, chưa có người dùng chốt.
+
+- Người dùng tiếp tục **chưa duyệt UI** và yêu cầu hình cho cây con→lớn, tươi/héo/khô. Đã dựng/render và kiểm tra hình4giai đoạn +3tình trạng bằng Parts V3; `Editor/PlantAppearanceReview.cs`, scene ReviewGrowth/ReviewConditions (ngoài Android Build Settings), ảnh `evidence/appearance-review/`. Camera/chậu cố định; cây con ít cành/không quả; héo/khô xoay cành theo geometry import (không dùng thẳng yaw gốc có thể đảo hướng). Không thêm growth/age contract hoặc nối cảm biến; chưa coi là hoàn tất controller08. Đang mở Unity để duyệt; chờ phản hồi về dáng cây.
+
+- Đã sửa chi tiết cây khi chuyển nhanh trong lúc tải; toggle hiển thị rõ ON/OFF; giữ request/cooldown bơm ở store qua đổi scene và chặn gửi ON trùng. OFF vẫn khả dụng. Không gửi lệnh bơm thật.
+- Realtime chỉ polling sau hai lỗi WS liên tiếp, dừng polling khi WS phục hồi, resync snapshot; hủy/dispose không cập nhật store tiếp.
+- `evidence/editmode-final.xml`: **79/79 passed**. `evidence/mock-navigation-resume.xml`: **2/2 passed**, gồm luồng AR→Main, pixel model GPU, xác nhận ON, hiệu ứng riêng plant02, OFF/cooldown qua navigation và chuyển cây nhanh.
+- `evidence/network-playmode.xml`: **1/1 passed** với backend v2 thật qua proxy chỉ đọc. REST/auth/history/KB, WS có frame thật và telemetry mới, polling5s sau hai lần lỗi, phục hồi dừng polling, mất mạng, main thread, cancellation/dispose. `network-proxy.json` ghi1frame relay, không có mutation. Không coi ca này là test Android/IL2CPP.
+- Docker v2 đã mở lại; mosquitto/db/api/model-server và simulator đang chạy. Không tác động volume hoặc phần cứng.
+- Đang mở Unity tương tác và chụp lại preview `evidence/ui-*.png` bằng dữ liệu MOCK. **Chưa duyệt giao diện; chưa build APK hoặc test Honor.** Các mục bên dưới là mốc nghỉ lịch sử ngày16/10.
+
+## Mốc lưu
+
+- Repo: `D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2`.
+- Branch kế thừa `task/04-backend-api`; HEAD **82b974d8c4bb992c4be846408b58aa44829a651d**. Toàn bộ implementation07 hiện **chưa commit**, giữ trong `unity/`; không reset/clean hoặc stage lẫn file quản lý.
+- File chính: `SETUP.md`, project `SmartGardenAR/{Assets,Packages,ProjectSettings}`, `evidence/`. Chưa có handoff cuối PHASE-07.md.
+- Đã kiểm tra lúc nghỉ: không còn tiến trình Unity/Bee/dotnet/ADB có command line thuộc repo v2. Cửa sổ Unity vừa đóng trong lúc kiểm tra; không mở lại. Không có build APK07 hoặc probe07 đang chạy. Không tác động Docker/volume dịch vụ06 hoặc các app khác.
+
+## Đã triển khai nhưng còn cần nghiệm thu
+
+- Unity6000.6.0f1/URP17.6/InputSystem1.20/uGUI2.6/Newtonsoft3.2.2/TestFramework1.8; EasyAR SDK local4003.2 đã resolve. Android IL2CPP/ARM64/min26/target36/dev HTTP được cấu hình; **chưa build hoặc test Honor**.
+- DTO nullable, REST/WS, mock/store, navigation, settings, Garden2D/dashboard, lịch sử/biểu đồ và pump confirmation/status. Chưa kiểm hết network/lifecycle/DoD, không coi code đã chạy đầy đủ.
+- SceneBuilder tái tạo Bootstrap/Main/AR; 50 fixtures hợp lệ copy nguyên byte; audit trước lượt cuối không trùng GUID, thiếu/orphan meta.
+- UI đã qua nhiều lượt góp ý; bản gần nhất ở `evidence/ui-review-03-centered/`. **Chưa được người dùng chốt UI.**
+- Người dùng yêu cầu trực tiếp dùng model ZIP tại07: đã copy nguyên OBJ/MTL healthy V3 vào `Art/TomatoV3Preview`, có provenance/SHA. Dùng model tĩnh qua camera/RenderTexture, chưa import controller/parts/LOD hoặc mapping health/disease của08. Không sửa ZIP/asset nguồn hoặc hai app cũ.
+- Theo ảnh người dùng: bỏ tên Latin, model ở giữa, sức khỏe dưới cây, giảm bo góc/độ bóng; bỏ số liệu dev khỏi dialog, thu gọn dialog, bỏ điểm mô hình trong history. Giữ cảnh báo dễ hiểu về gợi ý có thể sai; N1/N2 thực tế35,29%/threshold chưa đạt vẫn lưu trong SETUP và phải mang vào handoff, không sửa artifact/API.
+- Người dùng yêu cầu hiệu ứng tưới: `WateringEffect` overlay uGUI riêng từng cây và viewport, không làm controller08. Store phản ánh accepted/done đúngplant_id; timeout không giả bơm OFF. Preview watering chỉ là mockplant02, không gửi lệnh phần cứng.
+- Bắt lỗi SRP batching trong cấu hình hiện tại:26submaterials của OBJ bị nhận màu chậu. So sánh bật/tắt ở `v3-srp-batching-{on,off}.png`, log rút gọn `v3-material-probe.txt`; cấu hình pipeline hiện tắt SRP Batcher để giữ đúng màu. Chưa đo hiệu năng Honor.
+
+## Lỗi cuối vừa sửa: Vườn trắng hình sau khi qua AR
+
+Ảnh người dùng cho thấy hai card và sơ đồ trống. Xác minh Editor đang ở sceneAR: các tab chỉ Navigate panel trong AR placeholder, scene này không có rig/model. Đã sửa để AR→Vườn/Cây/Cài đặt load đúng Main; `NavigationState` giữ tab/cây chọn. `ARBack` cũng dùng luồng đó.
+
+`Tests/PlayMode/NavigationRenderingTests.cs`: **1passed/0failed** trong PlayMode thật, mock bắt buộc; qua button callbacks Main→AR→Garden/Detail/Settings→Main và ARBack, giữ plant02/store, đúng1camera, card/map texture+alpha và >1000pixel lá xanh từ GPU. `evidence/navigation-playmode.xml`, `navigation-playmode-summary.json`, log local `navigation-playmode-fix1.log`. ScreenCapture tùy chọn **không tạo PNG ở batch**; không tuyên bố có screenshot runtime từ ca này. Sau test đã mở lại Unity Play ở Garden để user xem; lúc nghỉ không còn Editor process.
+
+EditMode trước các sửa UI/pump cuối: **76/76passed**, `evidence/editmode.xml`. Sau đó thêm regression pump isolation/timeout (**chưa chạy lại**). Không tuyên bố77tests đã đạt. Compiler/test lần đầu có duplicate TestRunner reference, đã sửa asmdef; lượt PlayMode cuối đạt. EasyAR có log key trống trong test/editor; chưa cấu hình license/tracking09, không coi là AR đạt.
+
+## Khi được yêu cầu tiếp tục
+
+1. Đọc lại AGENTS/TASKS và checkpoint; giữ mọi dirty của quản lý trong AGENTS/TASKS/task-threads/docs/reviews. Không tự mở08.
+2. Mở project hiện có, kiểm lại ảnh Vườn sau bản sửa và lấy phản hồi/chốt UI. Không bắt user cắm Honor khi chưa có APK/bài test cần máy.
+3. Rà và chạy lại test mới nhất; kiểm mock vòng bơm/cooldown/OFF/hiệu ứng, lifecycle/cancel/unsubscribe; xác minh REST/WS/reconnect1–30s/poll5s sau2lỗi và phục hồi. Có các điểm cần rà thêm: guard polling hiện có nhánh recovered; chọn cây khi detail đang tải; toggle off cần hiển thị rõ. Đây là phần chưa nghiệm thu, không khẳng định đều lỗi đã tái hiện.
+4. Build development APK bằng toolchain sẵn có, package `com.smartgarden.ar.v2`; giữ app cũ/data, không uninstall/clear. Sau đó mới hướng dẫn USB tối thiểu để test Honor thật. Chưa có ESP32,03hardwareDEFERRED; chỉ mock hoặc simulatorplant02, không actuateplant01.
+5. Sau khi đủ bằng chứng: handoff PHASE-07.md với versions/SHA/commands/preview/phone thật, selective commit07; dừng cho review độc lập. Không merge/push/public deploy/report/PPT/13.
+
+**Không có việc tự chạy trong thời gian nghỉ.**

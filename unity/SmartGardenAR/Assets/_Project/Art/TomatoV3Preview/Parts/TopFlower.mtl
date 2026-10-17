@@ -1,0 +1,17 @@
+newmtl SmallStem
+Kd 0.2900 0.4420 0.1620
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Petal
+Kd 0.9800 0.7600 0.0850
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2
+
+newmtl Pollen
+Kd 0.7500 0.3700 0.0450
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2

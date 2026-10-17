@@ -1,0 +1,5 @@
+newmtl StemLight
+Kd 0.3300 0.4700 0.1650
+Ks 0.075 0.075 0.075
+Ns 24
+illum 2

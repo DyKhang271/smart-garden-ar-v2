@@ -1,0 +1,9 @@
+{
+  "result": "Passed",
+  "total": "76",
+  "passed": "76",
+  "failed": "0",
+  "skipped": "0",
+  "duration": "0,178415",
+  "scope": "DTO/state/mock pump/presentation logic before visual redesign; not phone or visual approval"
+}

@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="76" result="Passed" total="76" passed="76" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0,178415">
+  <test-suite type="TestSuite" id="1000" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.178415" total="76" passed="76" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1083" name="SmartGarden.Tests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.Tests.dll" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.168768" total="76" passed="76" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21052" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1084" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.168257" total="76" passed="76" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1085" name="Tests" fullname="SmartGarden.Tests" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.168057" total="76" passed="76" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="ContractAndStateTests" fullname="SmartGarden.Tests.ContractAndStateTests" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.167231" total="76" passed="76" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1075" name="BackoffCapsAtThirtySeconds" fullname="SmartGarden.Tests.ContractAndStateTests.BackoffCapsAtThirtySeconds" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.023660" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1071" name="BackoffCapsAtThirtySeconds(1,1000)" fullname="SmartGarden.Tests.ContractAndStateTests.BackoffCapsAtThirtySeconds(1,1000)" methodname="BackoffCapsAtThirtySeconds" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1071249813" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.016447" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="BackoffCapsAtThirtySeconds(2,2000)" fullname="SmartGarden.Tests.ContractAndStateTests.BackoffCapsAtThirtySeconds(2,2000)" methodname="BackoffCapsAtThirtySeconds" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1480223565" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000155" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="BackoffCapsAtThirtySeconds(3,4000)" fullname="SmartGarden.Tests.ContractAndStateTests.BackoffCapsAtThirtySeconds(3,4000)" methodname="BackoffCapsAtThirtySeconds" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="683122757" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000053" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="BackoffCapsAtThirtySeconds(10,30000)" fullname="SmartGarden.Tests.ContractAndStateTests.BackoffCapsAtThirtySeconds(10,30000)" methodname="BackoffCapsAtThirtySeconds" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="509314622" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000046" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1052" name="EveryValidFixtureMapsToTypedFields" fullname="SmartGarden.Tests.ContractAndStateTests.EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" testcasecount="50" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.086624" total="50" passed="50" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="Parse_alerts.open" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_alerts.open" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1523734534" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.015377" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="Parse_diagnosis.early_blight" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_diagnosis.early_blight" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1846783152" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.010314" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="Parse_diagnosis.healthy" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_diagnosis.healthy" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="966184256" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000380" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="Parse_diagnosis.uncertain" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_diagnosis.uncertain" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1060107116" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000347" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="Parse_disease_kb_entry.early_blight" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_disease_kb_entry.early_blight" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="136386681" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001989" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="Parse_error.cooldown" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_error.cooldown" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="229373495" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001683" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="Parse_error.device_offline" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_error.device_offline" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="709902596" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000146" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="Parse_health_response.ok" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_health_response.ok" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1874576574" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000815" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1010" name="Parse_model_info.v1" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_model_info.v1" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1943350901" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.003869" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1011" name="Parse_plant_list.demo" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_plant_list.demo" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1367756400" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.009131" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1012" name="Parse_plant_list.offline_all_null" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_plant_list.offline_all_null" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="395779594" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000356" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="Parse_plant_summary.no_data" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_plant_summary.no_data" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1338244267" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001005" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1014" name="Parse_plant_summary.offline" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_plant_summary.offline" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1256805384" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000201" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1015" name="Parse_plant_summary.offline_all_null" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_plant_summary.offline_all_null" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1351168203" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000161" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1016" name="Parse_plant_summary.online" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_plant_summary.online" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="577078722" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000161" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="Parse_plant_summary.online_all_null" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_plant_summary.online_all_null" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1785150108" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000160" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="Parse_predict_response.ok" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_predict_response.ok" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="883920161" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001502" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="Parse_preprocess.default" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_preprocess.default" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="164000554" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000175" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="Parse_pump_accepted.sent" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_accepted.sent" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1802744744" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001050" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="Parse_pump_ack.accepted" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_ack.accepted" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="824309843" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001079" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1022" name="Parse_pump_ack.done_completed" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_ack.done_completed" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="907394619" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000511" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1023" name="Parse_pump_ack.done_mqtt_lost" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_ack.done_mqtt_lost" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="336667778" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000184" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="Parse_pump_ack.no_ntp" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_ack.no_ntp" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1015926738" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000147" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="Parse_pump_ack.overrun" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_ack.overrun" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="536073599" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000166" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="Parse_pump_ack.rejected_cooldown" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_ack.rejected_cooldown" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="796815607" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000523" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="Parse_pump_command.off" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_command.off" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="2001589179" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000883" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="Parse_pump_command.on" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_command.on" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1621072926" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000337" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="Parse_pump_command_status.accepted" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_command_status.accepted" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1337563177" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.003559" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1030" name="Parse_pump_command_status.done" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_command_status.done" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="2031362048" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000307" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1031" name="Parse_pump_command_status.overrun" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_command_status.overrun" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="929169196" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000223" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="Parse_pump_command_status.rejected" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_command_status.rejected" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1632879128" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000226" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="Parse_pump_command_status.sent" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_command_status.sent" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="456964315" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000245" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="Parse_pump_command_status.timeout" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_command_status.timeout" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="878773462" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000246" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1035" name="Parse_pump_request.off" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_request.off" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="2143100205" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000914" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="Parse_pump_request.on" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_pump_request.on" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1769199948" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000426" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1037" name="Parse_readings.24h_15m" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_readings.24h_15m" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1867174750" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.004239" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1038" name="Parse_status.lwt" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_status.lwt" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1002042541" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001416" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1039" name="Parse_status.online" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_status.online" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="835670813" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000927" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1040" name="Parse_telemetry.dry" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_telemetry.dry" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1803262055" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.002636" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="Parse_telemetry.no_ntp" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_telemetry.no_ntp" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1745579135" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000586" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="Parse_telemetry.normal" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_telemetry.normal" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="862268603" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000249" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1043" name="Parse_telemetry.sensor_null" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_telemetry.sensor_null" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1082196635" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000208" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1044" name="Parse_ws_event.alert" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_ws_event.alert" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1457203448" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.004573" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1045" name="Parse_ws_event.device_status" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_ws_event.device_status" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1559539609" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001441" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="Parse_ws_event.diagnosis" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_ws_event.diagnosis" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1284555103" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001526" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="Parse_ws_event.ping" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_ws_event.ping" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="754743587" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000339" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1048" name="Parse_ws_event.pump" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_ws_event.pump" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="2107406516" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001485" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1049" name="Parse_ws_event.reading" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_ws_event.reading" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1703504222" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001922" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="Parse_ws_event.reading_offline_all_null" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_ws_event.reading_offline_all_null" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1431434074" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000204" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1051" name="Parse_ws_event.reading_online_all_null" fullname="SmartGarden.Tests.ContractAndStateTests.Parse_ws_event.reading_online_all_null" methodname="EveryValidFixtureMapsToTypedFields" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="355783458" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000175" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1053" name="FixtureInventoryIncludesAllFiftyAndNoInvalid" fullname="SmartGarden.Tests.ContractAndStateTests.FixtureInventoryIncludesAllFiftyAndNoInvalid" methodname="FixtureInventoryIncludesAllFiftyAndNoInvalid" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1165460042" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000276" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1062" name="HealthHasTextAndShape" fullname="SmartGarden.Tests.ContractAndStateTests.HealthHasTextAndShape" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001619" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1058" name="HealthHasTextAndShape(&quot;healthy&quot;,&quot;Khỏe mạnh&quot;,&quot;+&quot;)" fullname="SmartGarden.Tests.ContractAndStateTests.HealthHasTextAndShape(&quot;healthy&quot;,&quot;Khỏe mạnh&quot;,&quot;+&quot;)" methodname="HealthHasTextAndShape" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1695158791" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000583" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1059" name="HealthHasTextAndShape(&quot;warning&quot;,&quot;Cần chú ý&quot;,&quot;!&quot;)" fullname="SmartGarden.Tests.ContractAndStateTests.HealthHasTextAndShape(&quot;warning&quot;,&quot;Cần chú ý&quot;,&quot;!&quot;)" methodname="HealthHasTextAndShape" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1166597693" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000088" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1060" name="HealthHasTextAndShape(&quot;critical&quot;,&quot;Cần chăm sóc&quot;,&quot;×&quot;)" fullname="SmartGarden.Tests.ContractAndStateTests.HealthHasTextAndShape(&quot;critical&quot;,&quot;Cần chăm sóc&quot;,&quot;×&quot;)" methodname="HealthHasTextAndShape" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1846496872" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000067" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1061" name="HealthHasTextAndShape(&quot;unknown&quot;,&quot;Thiếu dữ liệu&quot;,&quot;?&quot;)" fullname="SmartGarden.Tests.ContractAndStateTests.HealthHasTextAndShape(&quot;unknown&quot;,&quot;Thiếu dữ liệu&quot;,&quot;?&quot;)" methodname="HealthHasTextAndShape" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="341986001" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000062" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1068" name="IdleOffDoesNotCreateCooldownAndCompletionDoes" fullname="SmartGarden.Tests.ContractAndStateTests.IdleOffDoesNotCreateCooldownAndCompletionDoes" methodname="IdleOffDoesNotCreateCooldownAndCompletionDoes" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1363923636" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.009611" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1064" name="MissingAndFutureAge" fullname="SmartGarden.Tests.ContractAndStateTests.MissingAndFutureAge" methodname="MissingAndFutureAge" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1721174737" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000715" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1057" name="NullIsNotZero" fullname="SmartGarden.Tests.ContractAndStateTests.NullIsNotZero" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.003021" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1054" name="NullIsNotZero(&quot;plant_summary.no_data&quot;)" fullname="SmartGarden.Tests.ContractAndStateTests.NullIsNotZero(&quot;plant_summary.no_data&quot;)" methodname="NullIsNotZero" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="357180357" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.002135" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="NullIsNotZero(&quot;plant_summary.offline_all_null&quot;)" fullname="SmartGarden.Tests.ContractAndStateTests.NullIsNotZero(&quot;plant_summary.offline_all_null&quot;)" methodname="NullIsNotZero" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="2074926758" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000148" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1056" name="NullIsNotZero(&quot;plant_summary.online_all_null&quot;)" fullname="SmartGarden.Tests.ContractAndStateTests.NullIsNotZero(&quot;plant_summary.online_all_null&quot;)" methodname="NullIsNotZero" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="168374224" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000104" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1066" name="OffOmitsDurationAndUsesUuidV4" fullname="SmartGarden.Tests.ContractAndStateTests.OffOmitsDurationAndUsesUuidV4" methodname="OffOmitsDurationAndUsesUuidV4" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="979943534" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001172" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1067" name="PumpBoundsOfflineBusyCooldownAndOffBypass" fullname="SmartGarden.Tests.ContractAndStateTests.PumpBoundsOfflineBusyCooldownAndOffBypass" methodname="PumpBoundsOfflineBusyCooldownAndOffBypass" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="550091655" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001242" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1082" name="SettingsUrlDoesNotEmbedSecretsOrWrongBase" fullname="SmartGarden.Tests.ContractAndStateTests.SettingsUrlDoesNotEmbedSecretsOrWrongBase" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.004895" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1076" name="SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;http://192.168.1.2:8002&quot;,True)" fullname="SmartGarden.Tests.ContractAndStateTests.SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;http://192.168.1.2:8002&quot;,True)" methodname="SettingsUrlDoesNotEmbedSecretsOrWrongBase" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="532820772" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.003225" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1077" name="SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;https://garden.example.org&quot;,True)" fullname="SmartGarden.Tests.ContractAndStateTests.SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;https://garden.example.org&quot;,True)" methodname="SettingsUrlDoesNotEmbedSecretsOrWrongBase" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1674497381" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000254" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1078" name="SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;http://host/api/v1&quot;,False)" fullname="SmartGarden.Tests.ContractAndStateTests.SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;http://host/api/v1&quot;,False)" methodname="SettingsUrlDoesNotEmbedSecretsOrWrongBase" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="975770619" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000173" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;http://user:password@host&quot;,False)" fullname="SmartGarden.Tests.ContractAndStateTests.SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;http://user:password@host&quot;,False)" methodname="SettingsUrlDoesNotEmbedSecretsOrWrongBase" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="2038354690" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000125" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1080" name="SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;http://host?key=secret&quot;,False)" fullname="SmartGarden.Tests.ContractAndStateTests.SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;http://host?key=secret&quot;,False)" methodname="SettingsUrlDoesNotEmbedSecretsOrWrongBase" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="801092246" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000098" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1081" name="SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;file:///data&quot;,False)" fullname="SmartGarden.Tests.ContractAndStateTests.SettingsUrlDoesNotEmbedSecretsOrWrongBase(&quot;file:///data&quot;,False)" methodname="SettingsUrlDoesNotEmbedSecretsOrWrongBase" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="216188255" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.000081" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1070" name="StoreMarkerDeviceOfflineAndStaleReading" fullname="SmartGarden.Tests.ContractAndStateTests.StoreMarkerDeviceOfflineAndStaleReading" methodname="StoreMarkerDeviceOfflineAndStaleReading" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="502486219" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.003647" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1069" name="StoreRejectsRegressionAndDuplicateButAcceptsLateDone" fullname="SmartGarden.Tests.ContractAndStateTests.StoreRejectsRegressionAndDuplicateButAcceptsLateDone" methodname="StoreRejectsRegressionAndDuplicateButAcceptsLateDone" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="1027156520" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.001888" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1063" name="VietnamDateRollover" fullname="SmartGarden.Tests.ContractAndStateTests.VietnamDateRollover" methodname="VietnamDateRollover" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="32513800" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.014617" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1065" name="WsDispatchAndUnknown" fullname="SmartGarden.Tests.ContractAndStateTests.WsDispatchAndUnknown" methodname="WsDispatchAndUnknown" classname="SmartGarden.Tests.ContractAndStateTests" runstate="Runnable" seed="361383686" result="Passed" start-time="2026-10-16 15:35:41Z" end-time="2026-10-16 15:35:41Z" duration="0.002653" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

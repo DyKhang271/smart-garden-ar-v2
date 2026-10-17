@@ -1,0 +1,24 @@
+{
+  "type": "reading",
+  "plant_id": "plant-01",
+  "latest": {
+    "time": "2026-11-01T03:00:00Z",
+    "seq": 1234,
+    "soil_moisture_pct": 55,
+    "temp_c": 25,
+    "humidity_pct": 71,
+    "light_lux": 20000,
+    "pump_on": false
+  },
+  "health": {
+    "value": 1.0,
+    "state": "healthy",
+    "components": {
+      "soil": 1.0,
+      "temp": 1.0,
+      "light": 1.0
+    },
+    "disease_capped": false
+  },
+  "device_online": true
+}

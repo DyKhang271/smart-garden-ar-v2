@@ -1,0 +1,26 @@
+{
+  "id": "11111111-2222-4333-8444-555555555555",
+  "plant_id": "plant-01",
+  "created_at": "2026-11-01T03:00:00Z",
+  "label": "tomato_early_blight",
+  "confidence": 0.45,
+  "top_k": [
+    {
+      "label": "tomato_early_blight",
+      "p": 0.45
+    },
+    {
+      "label": "tomato_target_spot",
+      "p": 0.3
+    },
+    {
+      "label": "tomato_septoria_leaf_spot",
+      "p": 0.2
+    }
+  ],
+  "model_version": "mnv3l-v1-20261101",
+  "inference_ms": 14.2,
+  "label_vi": "Bệnh đốm vòng",
+  "uncertain": true,
+  "advice": null
+}

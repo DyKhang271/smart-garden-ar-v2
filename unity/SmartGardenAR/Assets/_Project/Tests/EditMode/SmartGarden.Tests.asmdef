@@ -1,0 +1,8 @@
+{
+  "name": "SmartGarden.Tests",
+  "references": ["SmartGarden.Runtime", "Unity.ugui", "Unity.TextMeshPro", "Unity.InputSystem"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

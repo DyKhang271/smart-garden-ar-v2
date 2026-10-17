@@ -1,0 +1,5 @@
+<linker>
+  <assembly fullname="SmartGarden.Runtime" preserve="all" />
+  <assembly fullname="System.Net.WebSockets" preserve="all" />
+  <assembly fullname="System.Net.WebSockets.Client" preserve="all" />
+</linker>
