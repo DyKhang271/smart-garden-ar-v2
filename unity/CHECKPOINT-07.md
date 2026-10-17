@@ -1,3 +1,14 @@
+# Task07 — hiện hành18/10/2026: chờ Honor cho APK sau dọn
+
+- Reviewer source/runtime đạt, R9/R10 CLOSED; user cho phép08 sau07 đạt. Chưa mở08, chưa kết luận DoD phone cho APK hiện tại.
+- APK hiện tại d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921,59.153.131byte, build397,83s/0errors/inspection PASS. SDK local embedded Packages/com.easyar.sense,1370file nguyên byte; không cần thư mục cũ đã dọn theo user. Archive/license/guide ở ../resources; xem docs/maintenance/legacy-cleanup-2026-10-17.md.
+- Hash/kích thước APK đã đối chiếu18/10 với inspection. Phone APKd8186bb8 chưa cài/test; unity/evidence/phone/apk-d8186bb8/verification-summary.json pending_device. Manager báo lần kiểm USB gần nhất chưa có Honor; không chờ vòng lặp hoặc lặp hỏi user.
+- Bằng chứng Honor root phone/verification-summary.json thuộc APK50ade915 trước cleanup; không gán sang d8186bb8. phone/artifact-index.json liên kết riêng từng artifact. Trạng thái live/proxy đã dừng bên dưới là quan sát17/10, cần kiểm lại khi thiết bị trở về.
+- Reviewer đã chạy79EditMode/6PlayMode/1network sau dọn; không lặp desktop/build nếu code không đổi. Không sourcefix/package change trong lượt docs này, không Unity/proxy/device mutation khi chưa có máy.
+- Chỉ còn install-r v2/đối chiếu SHA và Honor UI/LAN/WS/offline-poll-recovery/mockpumpONLY. Giữ raw ảnh cá nhân ignored; key chỉ runtime. Cuối lượt mới trả live directLAN, stop proxy rồi bàn giao. Không merge/push/deploy/report/PPT.
+
+## Snapshot17/10 bên dưới là lịch sử, không phải trạng thái APK hiện tại
+
 # Task07 — trạng thái cuối ngày17/10/2026
 
 Triển khai/kiểm chứng07 đã xong, sẵn sàng review độc lập lại. Chưa tự kết luận review PASS hoặc mở08. Handoff hiện hành: docs/handoffs/PHASE-07.md; mọi ghi chú “chưa duyệt/chưa build/chưa test Honor” phía dưới là lịch sử đã được thay thế.

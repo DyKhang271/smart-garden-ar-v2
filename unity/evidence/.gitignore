@@ -3,6 +3,7 @@
 # Raw phone captures may contain unrelated chat bubbles or notifications.
 # Keep them locally; only inspected app-only evidence is versioned.
 phone/*.png
+phone/**/*.png
 !phone/final-direct-lan-health.png
 !phone/final-direct-lan-garden.png
 !phone/final-live-detail-a.png

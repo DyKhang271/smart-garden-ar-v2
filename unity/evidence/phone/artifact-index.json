@@ -1,0 +1,21 @@
+{
+  "updated_date": "2026-10-18",
+  "current_apk": {
+    "sha256": "d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921",
+    "bytes": 59153131,
+    "inspection": "../apk-inspection.json",
+    "phone_status": "pending_device",
+    "phone_summary": "apk-d8186bb8/verification-summary.json"
+  },
+  "historical_apks": [
+    {
+      "sha256": "50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420",
+      "bytes": 77724376,
+      "phone_status": "smoke_passed_on_2026-10-17",
+      "phone_summary": "verification-summary.json",
+      "screenshot_directory": ".",
+      "scope": "Before legacy cleanup and embedded SDK build; does not validate current APK"
+    }
+  ],
+  "rule": "Compare full APK SHA before applying phone evidence. Never transfer PASS to a rebuilt artifact."
+}

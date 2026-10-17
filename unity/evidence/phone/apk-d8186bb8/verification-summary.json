@@ -1,0 +1,22 @@
+{
+  "recorded_date": "2026-10-18",
+  "status": "pending_device",
+  "package": "com.smartgarden.ar.v2",
+  "apk_sha256": "d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921",
+  "apk_bytes": 59153131,
+  "build_and_inspection": "Passed after embedded SDK cleanup; see ../../android-build.json and ../../apk-inspection.json",
+  "phone_tested": false,
+  "installed_apk_hash_verified": false,
+  "reason": "One adb devices check on2026-10-18 found0devices; awaiting Honor connection, no polling loop running",
+  "historical_evidence": "../verification-summary.json belongs only to SHA 50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420",
+  "required_checks": [
+    "install-r v2 only; preserve data and other packages",
+    "Verify installed APK SHA matches this report",
+    "Garden/detail/AR-return/Settings health on Honor",
+    "Live REST/WS on LAN, read-only fault proxy offline/poll/recovery",
+    "Verified mock only: pump confirm/FX/OFF/cooldown",
+    "Return to live direct LAN, stop owned proxy; no hardware actuation"
+  ],
+  "phone_observations": [],
+  "screenshots": []
+}

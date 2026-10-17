@@ -1,13 +1,13 @@
 # Handoff — Phase07: Unity nền tảng và giao diện 2D
 
-- Agent: Codex; ngày 17/10/2026; branch task/04-backend-api.
-- Kết quả: triển khai và kiểm chứng DoD07 đã xong, sẵn sàng review độc lập lại; chưa tự kết luận review PASS, chưa mở08.
-- Snapshot: baseline c7367e3; sửa R9 b2f8112; sửa R10 823e3fb. Commit bàn giao tiếp theo chứa scene tái tạo, bằng chứng APK/Honor và tài liệu cuối.
+- Agent: Codex; cập nhật18/10/2026; branch task/04-backend-api.
+- Kết quả hiện tại: reviewer source/runtime đạt, R9/R10 CLOSED; APK sau dọn d8186bb8 build/inspect đạt, còn chờ Honor/LAN cho chính artifact này. Chưa nghiệm thu toàn bộ07; user đã cho phép08 sau07 đạt, chưa mở08.
+- Snapshot: baseline c7367e3; sửa R9 b2f8112; sửa R10 823e3fb. Bàn giao trước cleanup3c2caff chứa bằng chứng APK/Honor50ade915. Cleanup/tái tạo/build sau đó do manager thực hiện; không gán phone PASS trước sang APK mới.
 - Người dùng duyệt hình với “oke đẹp rồi á” (message01a149cd-77f3-74f1-a6dd-62beb17722a1), sau growth revision02 và condition revision03.
 
 ## 1. Đã làm
 
-Unity6000.6.0f1/URP17.6/InputSystem1.20/uGUI2.6/Newtonsoft3.2.2/TestFramework1.8. EasyAR wrapper4003.2.0+5332.a9f798278 từ SDK local chỉ đọc; binary tự báo EasyARSense4.11.0.12415-960954aa1. Theo ADR001 không ARFoundation/ARCoreRequired. AR hiện là placeholder; SDK có binding ARCore optional.
+Unity6000.6.0f1/URP17.6/InputSystem1.20/uGUI2.6/Newtonsoft3.2.2/TestFramework1.8. EasyAR wrapper4003.2.0+5332.a9f798278 embedded local tại unity/SmartGardenAR/Packages/com.easyar.sense,1370file nguyên byte theo docs/maintenance/easyar-source-sha256.json; binary tự báo EasyARSense4.11.0.12415-960954aa1. Theo ADR001 không ARFoundation/ARCoreRequired. AR hiện là placeholder; SDK có binding ARCore optional.
 
 DTO nullable/UTC khớp50fixtures, REST UnityWebRequest10s/diagnose60s, realtime ClientWebSocket main-thread dispatch; reconnect1/2/4…30s, polling5s sau2lỗi, dừng polling/resync khi WS hồi phục. Cancel/dispose không cập nhật store tiếp. Key chỉ runtime/PlayerPrefs, không hardcode/log URL query hoặc raw payload.
 
@@ -26,7 +26,20 @@ Theo yêu cầu trực tiếp của người dùng,07 import OBJ/MTL healthy V3 
 | unity/SETUP.md, CHECKPOINT-07.md, tools/ | Cách chạy lại, checkpoint và công cụ kiểm chứng |
 | unity/evidence/ | XML/JSON, preview Unity, ảnh Honor đã kiểm tra không chứa thông báo cá nhân |
 
-## 3. Kiểm chứng DoD sau R9/R10
+## 3. Artifact hiện tại sau dọn (18/10)
+
+| Artifact | Build/inspection | Honor/LAN |
+|---|---|---|
+| Hiện tại d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921 |59.153.131byte;397,83s/0errors; ARM64IL2CPP/min26/target36/devHTTP/signaturev2 PASS|CHƯA cài/đối chiếu hash/kiểm lại; phone/apk-d8186bb8/verification-summary.json pending_device|
+| Trước dọn50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420 |77.724.376byte;105,55s/0errors, inspection tại thời điểm17/10|Smoke PASS17/10, phone/verification-summary.json và ảnh root phone/ chỉ thuộc SHA này|
+
+APK hiện tại ở unity/SmartGardenAR/Builds/SmartGarden-v2-phase07.apk; đã kiểm trực tiếp hash/kích thước khớp apk-inspection.json ngày18/10. android-build.json và apk-inspection.json đã được cập nhật cho d8186bb8; BuildReport.size885.575.616byte là tổng output. Index phone/artifact-index.json phân biệt hai lượt. Không lấy tuyên bố “hash trên máy khớp” của50ade915 áp vào inspection mới.
+
+Theo docs/reviews/PHASE-07-review.md: R9/R10 CLOSED; reviewer cold import79EditMode/6PlayMode/1network đều PASS. XML sau dọn ở docs/maintenance/unity-clean-editmode.xml, unity-clean-playmode.xml và network-playmode.xml. SDK source=embedded; v2 không cần thư mục cũ đã được user cho phép xóa. Nguồn/archive/license ở ../resources theo docs/maintenance/legacy-cleanup-2026-10-17.md. Không đổi code nghiệp vụ/contract và không chạy lại desktop/build khi chỉ cập nhật tài liệu.
+
+Thiếu thiết bị: giữ pending, kiểm lại khi Honor được kết nối, không busy-loop hoặc lặp yêu cầu user. Chưa có quan sát phone cho d8186bb8.
+
+## 3a. Kiểm chứng trước cleanup, gắn APK50ade915 (lịch sử)
 
 | Kiểm chứng | Kết quả | Bằng chứng trong unity/evidence |
 |---|---|---|
@@ -37,14 +50,14 @@ Theo yêu cầu trực tiếp của người dùng,07 import OBJ/MTL healthy V3 
 | Xóa rồi tái tạo Bootstrap/Main/AR |PASS|scene-recreation.json:0missing scripts,5model textures,1model camera,3build scenes|
 | Fixtures/meta sau build cuối |50/50 nguyên byte;263meta,0duplicate/missing/orphan|asset-audit.json|
 | Duyệt hình |Người dùng duyệt|appearance-review/revision-02/ui-growth.png; revision-03/ui-health-states.png|
-| Android build cuối |Succeeded,0errors,105,55s|android-build.json|
-| APK/manifest/ABI/signature |PASS|apk-inspection.json:ARM64/IL2CPP/min26/target36/signaturev2/devHTTP; không phoneState/legacyStorage/ARCoreRequired|
+| Android build trước dọn50ade915 |Succeeded,0errors,105,55s|Snapshot3c2caff; android-build.json hiện đã chuyển sang d8186bb8|
+| APK50ade915/manifest/ABI/signature |PASS trước dọn, xem snapshot3c2caff; file inspection hiện mô tả d8186bb8|ARM64/IL2CPP/min26/target36/signaturev2/devHTTP; không phoneState/legacyStorage/ARCoreRequired|
 | Honor Magic7Pro PTP-AN10 |PASS smoke07 trên Android17/API37/arm64/1280×2800|phone/verification-summary.json; preflight.json|
 | Honor LAN/health/REST/WS |PASS, dữ liệu thay đổi không bấm refresh|phone/final-direct-lan-health.png; final-direct-lan-garden.png; final-live-detail-a.png; final-live-detail-b.png|
 | Honor mất mạng/polling/phục hồi |PASS qua proxy LAN chỉ đọc|phone/network-proxy-final.json:5frame WS thật,11GET danh sách,11WS attempts,0blocked mutations; final-offline.png; final-outage-recovered.png|
 | Honor UI/mock tưới |PASS xác nhận5s→waterFX→nghỉ60s; AR→Vườn có model|phone/final-mock-confirm.png; final-mock-watering.png; final-mock-cooldown.png; final-garden-after-ar.png|
 | App cũ được giữ |Version/timestamp không đổi; không uninstall/clear|phone/old-app-before.json; old-app-after.json|
-| APK trên máy khớp APK cuối |SHA256 khớp; app đang chạy,0Unity error/fatal trong process kiểm cuối|phone/verification-summary.json; runtime-diagnostic-summary.json|
+| APK50ade915 trên máy khớp tại17/10 |SHA256 khớp; app đang chạy,0Unity error/fatal trong process kiểm cuối|phone/verification-summary.json; runtime-diagnostic-summary.json|
 
 Lệnh đã chạy với Editor6000.6.0f1, projectPath unity/SmartGardenAR:
 - Unity -batchmode -runTests -testPlatform EditMode -testResults unity/evidence/review-final-editmode.xml.
@@ -54,7 +67,7 @@ Lệnh đã chạy với Editor6000.6.0f1, projectPath unity/SmartGardenAR:
 - backend/.venv/Scripts/python unity/tools/inspect_apk.py.
 - Bundled adb -d install -r <APK>; kiểm pkg, UI bằng input tap/swipe, exec-out screencap, SHA256 APK đã cài và logcat theo process. Không uninstall/clear hoặc lệnh bơm thật.
 
-APK: unity/SmartGardenAR/Builds/SmartGarden-v2-phase07.apk (ignored),77.724.376byte (~77,7MB), SHA256 50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420. BuildReport.size904.031.586byte là tổng output, không phải dung lượngAPK. APK cuối được cập nhật sau cả R9/R10, đã đối chiếu hash trên Honor.
+APK: unity/SmartGardenAR/Builds/SmartGarden-v2-phase07.apk (ignored),77.724.376byte (~77,7MB), SHA256 50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420. BuildReport.size904.031.586byte là tổng output, không phải dung lượngAPK. APK50ade915 được cập nhật sau cả R9/R10, đã đối chiếu hash trên Honor17/10. Nó đã được thay trong Builds/ bởi d8186bb8; không phải artifact hiện tại.
 
 ## 4. R9/R10 sau review sơ bộ
 
@@ -63,13 +76,13 @@ APK: unity/SmartGardenAR/Builds/SmartGarden-v2-phase07.apk (ignored),77.724.376b
 | R9 BLOCKER |Timeout/HTTP lỗi bị Render đổi thành nghỉ75/95s; review-r9-r10-before.xml failed|b2f8112: uncertainty ở store, ưu tiên trên cooldown, chặn ON đến khi done, OFF vẫn có khi online; review-r9-after.xml2/2PASS, nằm trong6/6 cuối|
 | R10 MAJOR |Status/pending/error của cây02 hiện lên cây01; XMLbefore failed|823e3fb: pending/error/LastCommand theo plant_id; Render lấy selected/store, không ghi text sau await của cây cũ;6/6PASS gồm navigation/AR và delayed success/error|
 
-Chờ reviewer chạy lại90-review; chưa tự đổi tài liệu quản lý hoặc verdict review.
+Reviewer đã kiểm độc lập và đóng R9/R10 theo docs/reviews/PHASE-07-review.md. Chỉ còn cổng phone cho APK sau dọn; không tự đổi verdict/tài liệu quản lý.
 
-## 5. Cách chạy lại và trạng thái để lại
+## 5. Cách chạy lại và trạng thái kết thúc lượt17/10 (lịch sử)
 
-Xem unity/SETUP.md. Unity SmartGarden/Build Scenes → Play Bootstrap; mặc định mock trên cài mới. Trên Honor hiện mở Vườn, mock OFF, URL trực tiếp http://192.168.1.5:8002; PC và máy cùng Wi-Fi. Key đã nạp vào PlayerPrefs v2 qua adb run-as/stdin từ cấu hình local, không xuất file/key ra evidence. Đã thao tác Settings health, toggle và Save; không tuyên bố đã kiểm đầy đủ gõ URL/key bằng IME Android.
+Xem unity/SETUP.md. Unity SmartGarden/Build Scenes → Play Bootstrap; mặc định mock trên cài mới. Lúc kết thúc lượt17/10 trên Honor mở Vườn với APK50ade915, mock OFF, URL trực tiếp http://192.168.1.5:8002; PC và máy cùng Wi-Fi. Key đã nạp vào PlayerPrefs v2 qua adb run-as/stdin từ cấu hình local, không xuất file/key ra evidence. Đã thao tác Settings health, toggle và Save; không tuyên bố đã kiểm đầy đủ gõ URL/key bằng IME Android.
 
-Proxy kiểm lỗi18072 đã dừng sau khi trả máy về URL8002; không adb reverse. Backend v2/simulator đang chạy, không đổi volumes hoặc backend cũ. Unity/build đã kết thúc. Chỉ test pump bằng mock đã xác minh; live/proxy chỉ đọc. Không có ESP32/pump thật được kích.
+Proxy kiểm lỗi18072 đã dừng sau khi trả máy về URL8002; không adb reverse. Backend v2/simulator khi đó chạy, không đổi volumes hoặc backend cũ; sau đó manager dọn bản cũ theo chỉ đạo mới, xem maintenance. Unity/build đã kết thúc. Chỉ test pump bằng mock đã xác minh; live/proxy chỉ đọc. Không có ESP32/pump thật được kích.
 
 Ảnh thô chứa bong bóng/thông báo cá nhân giữ local ignored; chỉ allowlist ảnh ứng dụng đã xem. User cho phép tiếp tục khi bubble còn, không can thiệp app chat.
 
@@ -81,4 +94,4 @@ Giữ N1/N2: PlantDoc24/68=35,29%, confidence chưa hiệu chuẩn, fallback0,6 
 
 ## 7. Bước tiếp
 
-Review độc lập07 lại, giữ08 chờ đến khi PASS.08 nối TwinViewport/GardenStore.OnPlantUpdated/ServiceLocator.Store và controller/LOD/mapping;09 dùng ServiceLocator.Api/Store.ByMarker(marker_id), EasyAR marker/camera theo contract.03hardware vẫn DEFERRED. Không merge/push/deploy, không báo cáo/PPT/13.
+Hoàn tất Honor/LAN cho APKd8186bb8 rồi reviewer quyết định nghiệm thu07; user cho phép08 sau07 PASS.08 nối TwinViewport/GardenStore.OnPlantUpdated/ServiceLocator.Store và controller/LOD/mapping;09 dùng ServiceLocator.Api/Store.ByMarker(marker_id), EasyAR marker/camera theo contract.03hardware vẫn DEFERRED. Không merge/push/deploy, không báo cáo/PPT/13.
