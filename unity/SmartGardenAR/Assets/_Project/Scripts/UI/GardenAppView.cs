@@ -279,7 +279,8 @@ namespace SmartGarden.UI
             int retry = store.RetryAfter(selected); bool cooling = retry > 0;
             C<Button>("PumpOn").interactable = online && !sendingOn && store.CanStartPump(selected);
             C<Button>("PumpOff").interactable = online && !sendingOff;
-            if (cooling && !store.Busy(selected)) Text("PumpStatus", $"Bơm đang nghỉ · còn {retry} giây.");
+            if (store.PumpUncertain(selected)) Text("PumpStatus", "Không phản hồi. Chưa xác nhận bơm đã tắt; có thể bấm Dừng bơm khi có kết nối. Không tự gửi lại.");
+            else if (cooling && !store.Busy(selected)) Text("PumpStatus", $"Bơm đang nghỉ · còn {retry} giây.");
             else if (!online) Text("PumpStatus", "Thiết bị hoặc kết nối đang ngoại tuyến.");
         }
         async Task RefreshDetail()

@@ -16,6 +16,7 @@ namespace SmartGarden.State
         readonly Dictionary<string, Readings> readings = new Dictionary<string, Readings>();
         readonly Dictionary<string, DateTimeOffset> pumpHolds = new Dictionary<string, DateTimeOffset>();
         readonly HashSet<string> pendingOn = new HashSet<string>();
+        readonly HashSet<string> uncertainPumps = new HashSet<string>();
         public event Action<string> OnPlantUpdated, OnDeviceStatus, OnDiagnosis, OnAlert;
         public event Action<CommandStatus> OnPumpEvent;
         public event Action OnConnectionChanged;
@@ -29,12 +30,14 @@ namespace SmartGarden.State
         public Readings Readings(string id) => readings.TryGetValue(id, out var r) ? r : null;
         public CommandStatus LastCommand(string id) => commands.Values.Where(c => c.PlantId == id).OrderByDescending(c => c.RequestedAt).FirstOrDefault();
         public bool Busy(string id) => commands.Values.Any(c => c.PlantId == id && c.Action == "on" && (c.Status == "sent" || c.Status == "accepted"));
-        public bool CanStartPump(string id) => !pendingOn.Contains(id) && !Busy(id) && RetryAfter(id) == 0 && Plant(id)?.Latest?.PumpOn != true;
+        public bool PumpUncertain(string id) => uncertainPumps.Contains(id);
+        public bool CanStartPump(string id) => !PumpUncertain(id) && !pendingOn.Contains(id) && !Busy(id) && RetryAfter(id) == 0 && Plant(id)?.Latest?.PumpOn != true;
         public int RetryAfter(string id) => pumpHolds.TryGetValue(id, out var until) ? Math.Max(0, (int)Math.Ceiling((until - DateTimeOffset.UtcNow).TotalSeconds)) : 0;
         public bool TryBeginPump(string id) { if (!CanStartPump(id)) return false; pendingOn.Add(id); return true; }
         public void EndPumpRequest(string id) => pendingOn.Remove(id);
-        public void HoldPump(string id, double seconds)
+        public void HoldPump(string id, double seconds, bool uncertain = false)
         {
+            if (uncertain) uncertainPumps.Add(id);
             var until = DateTimeOffset.UtcNow.AddSeconds(seconds);
             if (!pumpHolds.TryGetValue(id, out var old) || until > old) pumpHolds[id] = until;
         }
@@ -62,6 +65,8 @@ namespace SmartGarden.State
                 if (old.Status == value.Status && old.Reason == value.Reason && old.StopReason == value.StopReason) { commands[value.CommandId] = value; return; }
             }
             commands[value.CommandId] = value;
+            if (value.Status == "timeout") uncertainPumps.Add(value.PlantId);
+            if (value.Status == "done") uncertainPumps.Remove(value.PlantId);
             if (value.Action == "on")
             {
                 if (value.Status == "done")

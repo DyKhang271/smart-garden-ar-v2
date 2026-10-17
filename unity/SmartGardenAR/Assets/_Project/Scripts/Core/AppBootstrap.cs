@@ -87,7 +87,7 @@ namespace SmartGarden.Core
                 if (action == "on" && !result.Ok)
                 {
                     if (result.Error.RetryAfter.HasValue) store.HoldPump(id, result.Error.RetryAfter.Value);
-                    if (result.Error.Code == "NETWORK" || result.Error.Code == "INVALID_RESPONSE") store.HoldPump(id, 95);
+                    if (result.Error.Code == "NETWORK" || result.Error.Code == "INVALID_RESPONSE") store.HoldPump(id, 95, uncertain: true);
                 }
             }
             finally { if (action == "on") store.EndPumpRequest(id); }

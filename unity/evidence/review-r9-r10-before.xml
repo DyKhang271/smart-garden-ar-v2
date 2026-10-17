@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Failed(Child)" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-17 13:48:17Z" end-time="2026-10-17 13:48:21Z" duration="3,5704067">
+  <test-suite type="TestSuite" id="1016" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-10-17 13:48:17Z" end-time="2026-10-17 13:48:21Z" duration="3.570407" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1010" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-10-17 13:48:17Z" end-time="2026-10-17 13:48:21Z" duration="3.556750" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="18840" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1011" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-10-17 13:48:17Z" end-time="2026-10-17 13:48:21Z" duration="3.555463" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1012" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-10-17 13:48:17Z" end-time="2026-10-17 13:48:21Z" duration="3.554846" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="1001" name="NavigationRenderingTests" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-10-17 13:48:17Z" end-time="2026-10-17 13:48:21Z" duration="3.552546" total="4" passed="0" failed="4" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1005" name="ReviewR10DelayedReplyCannotWriteAnotherPlantStatus" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR10DelayedReplyCannotWriteAnotherPlantStatus" methodname="ReviewR10DelayedReplyCannotWriteAnotherPlantStatus" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="586160892" result="Failed" start-time="2026-10-17 13:48:17Z" end-time="2026-10-17 13:48:19Z" duration="1.921684" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  R10 pending request belongs to plant02.
+  Expected: not String containing "Đang gửi"
+  But was:  "Đang gửi…"
+]]></message>
+                <stack-trace><![CDATA[at SmartGarden.PlayModeTests.NavigationRenderingTests+<ReviewR10DelayedReplyCannotWriteAnotherPlantStatus>d__12.MoveNext () [0x00138] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:118
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@7a3849e09bd0\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+              </failure>
+              <output><![CDATA[The character used for Ellipsis is not available in font asset [NotoSans SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+]]></output>
+            </test-case>
+            <test-case id="1004" name="ReviewR10SelectedPlantStatusRestoredAcrossScenes" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR10SelectedPlantStatusRestoredAcrossScenes" methodname="ReviewR10SelectedPlantStatusRestoredAcrossScenes" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="1133658413" result="Failed" start-time="2026-10-17 13:48:19Z" end-time="2026-10-17 13:48:19Z" duration="0.143690" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  R10 previous plant status leaked.
+  Expected: not String containing "Đang tưới"
+  But was:  "Đang tưới (30 giây)"
+]]></message>
+                <stack-trace><![CDATA[at SmartGarden.PlayModeTests.NavigationRenderingTests+<ReviewR10SelectedPlantStatusRestoredAcrossScenes>d__11.MoveNext () [0x000e7] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:104
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@7a3849e09bd0\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1003" name="ReviewR9HttpUncertainWarningSurvivesNavigation" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR9HttpUncertainWarningSurvivesNavigation" methodname="ReviewR9HttpUncertainWarningSurvivesNavigation" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="1794621860" result="Failed" start-time="2026-10-17 13:48:19Z" end-time="2026-10-17 13:48:20Z" duration="0.734714" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  R9 uncertain HTTP result must not claim cooldown/off.
+  Expected: String containing "Chưa xác nhận bơm đã tắt"
+  But was:  "Bơm đang nghỉ · còn 95 giây."
+]]></message>
+                <stack-trace><![CDATA[at SmartGarden.PlayModeTests.NavigationRenderingTests+<ReviewR9HttpUncertainWarningSurvivesNavigation>d__10.MoveNext () [0x00159] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:88
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@7a3849e09bd0\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+              </failure>
+              <output><![CDATA[The character used for Ellipsis is not available in font asset [NotoSans SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+]]></output>
+            </test-case>
+            <test-case id="1002" name="ReviewR9TimeoutWarningSurvivesRenderAndScene" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR9TimeoutWarningSurvivesRenderAndScene" methodname="ReviewR9TimeoutWarningSurvivesRenderAndScene" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="1135286639" result="Failed" start-time="2026-10-17 13:48:20Z" end-time="2026-10-17 13:48:21Z" duration="0.731346" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  R9 timeout warning was overwritten by cooldown.
+  Expected: String containing "Chưa xác nhận bơm đã tắt"
+  But was:  "Bơm đang nghỉ · còn 75 giây."
+]]></message>
+                <stack-trace><![CDATA[at SmartGarden.PlayModeTests.NavigationRenderingTests+<ReviewR9TimeoutWarningSurvivesRenderAndScene>d__9.MoveNext () [0x000f7] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:73
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@7a3849e09bd0\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+              </failure>
+              <output><![CDATA[Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

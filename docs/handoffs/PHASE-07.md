@@ -54,4 +54,13 @@ Giữ N1/N2: PlantDoc24/68=35,29%, confidence chưa hiệu chuẩn, fallback0,6 
 
 ## Cần bước tiếp
 
+## Sửa sau review (đang kiểm chứng)
+
+| ID | Trạng thái | Snapshot/kiểm chứng |
+|---|---|---|
+| R9 | FIXED trong source; chờ APK/DoD lại | Tái hiện PlayMode trước sửa: timeout bị ghi thành nghỉ75s, HTTPNETWORK thành nghỉ95s; `review-r9-r10-before.xml`. Sau sửa `review-r9-after.xml`2/2PASS: giữ uncertainty riêng trong store qua Render/navigation, chặn ON đến khi done, OFF vẫn khả dụng. Commit riêng reviewR9. |
+| R10 | Đang sửa | Hai test lỗi trước sửa: trạng thái accepted và requestđangchờ củaplant02 hiện trênplant01. Không đánh dấu FIXED trước regression. |
+
+Cần chạy lại90-review.md sau sửa và kiểm Honor. Bản APK đã cài ban đầu chưa chứa sửaR9/R10; phải cập nhật trước nghiệm thu. Baseline07`c7367e3`. Honorpreflight xác minh PTP-AN10/Android17/API37/arm64/1280×2800; appcũcó/v2chưacó, cài v2thànhcông, chưa kết luận DoD.
+
 Đã yêu cầu người dùng kết nối USB Honor/mởkhóa/cho phép debugger, cùngWi-Fi. Chờ phản hồi trước phần cần máy. Kiểm packagecũ trước khi cài song song, không uninstall/clear app cũ `com.smartgarden.ar`. Test máy thật (mock/UI/safe area, LAN/health/REST/WS/reconnect) mới quyết định phần DoD này; chưa đánh dấu đạt hoặc phase hoàn tất. Chưa ESP32,03hardwareDEFERRED. Không merge/push/deploy hoặc làm báo cáo/PPT13.
