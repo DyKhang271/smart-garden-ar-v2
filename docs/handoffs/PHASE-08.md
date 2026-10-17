@@ -1,6 +1,7 @@
 # Handoff — Phase08: Digital twin V3
 
 - Agent: Codex; ngày18/10/2026; repo smart-garden-ar-v2, branch hiện có task/04-backend-api.
+- Commit triển khai và bằng chứng PC: **f1e32f5**. Bản ghi này bổ sung định danh sau commit; không đổi implementation/APK.
 - Trạng thái: phần PC đã triển khai/build; **chờ đo Honor theo lựa chọn trực tiếp của user18/10 “Để sau, hoàn tất phần PC trước”**. Chưa đạt toàn bộ DoD08, chưa mở09. Manager giữ TASKS/task-threads/review.
 - Đầu vào đã đọc: AGENTS/TASKS/task-threads, prompt08, contracts, ADR001/002/003, handoff/review07 PASS WITH NOTES414833c/APKd8186bb8. Giữ thiết kế đã duyệt growthrev02/conditionrev03.
 
@@ -20,7 +21,7 @@ Mock02 bắt đầu ẩm55, giảm2điểm mỗi2s xuống25, khi mockpump đang
 |---|---|
 | EditMode |98/98PASS; unity/evidence/phase08-editmode.xml (79ca cũ+19mapper)|
 | Mapper riêng |19/19PASS; phase08-mapper.xml|
-| PlayMode |11/11 PASS ở lượt cuối logic/viewport/dashboard spots, unity/evidence/phase08-playmode.xml; visual riêng1/1 PASS sau chỉnh hướng đốm LOD, phase08-visual.xml|
+| PlayMode |11/11 PASS ở lượt cuối logic/viewport/dashboard spots (84,819s), unity/evidence/phase08-playmode.xml; visual riêng1/1 PASS (35,219s) sau chỉnh hướng đốm LOD, phase08-visual.xml|
 | Mock02 thực tế qua event/controller |Dry droop khoảng0,58→0,0036 sau tưới5s; particles start/stop, soil>40, plant01pump không đổi; phase08/mock-cycle.json|
 | Contract |20schemas/50valid/15invalid/8vectors,0failures. Không đổi contract|
 | Source |provenance-phase08.json:33file nguồn nguyên byte; splitLOD giữ34.604face|
