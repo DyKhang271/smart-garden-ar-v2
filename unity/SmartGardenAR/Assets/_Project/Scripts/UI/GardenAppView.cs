@@ -247,6 +247,7 @@ namespace SmartGarden.UI
             }
             var p = store.Plant(selected);
             Text("DetailTitle", p?.Name ?? "Chọn một cây"); Text("UpdateAge", p == null ? "Chưa có dữ liệu" : (p.DeviceOnline ? "Cập nhật " : "Ngoại tuyến · ") + TimeFmt.Age(p.Latest?.Time, DateTimeOffset.UtcNow));
+            Set("TwinOfflineBadge", p == null || !p.DeviceOnline || p.Health?.Value == null || p.Health?.State == "unknown" || store.Connection == ConnectionMode.Offline || store.Connection == ConnectionMode.Connecting);
             Text("HealthValue", p?.Health?.Value == null ? "—  Thiếu dữ liệu" : $"{p.Health.Value.Value * 100:0}/100 · {HealthBadge.Label(p.Health.State)}");
             C<TMP_Text>("HealthValue").color = Palette.State(p?.Health?.State);
             C<WateringEffect>("TwinViewportWater").SetWatering(Watering(p));

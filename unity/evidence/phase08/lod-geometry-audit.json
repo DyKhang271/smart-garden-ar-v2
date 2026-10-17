@@ -1,0 +1,8 @@
+{
+  "result": "passed",
+  "source_triangles": 34604,
+  "derived_triangles": 34604,
+  "every_oriented_face_and_vertex_coordinate_equal": true,
+  "source_sha256": "cbe68c0e915e215284f98e04355d616de5fe66aea9d98ce97529364694ae8d08",
+  "original_source_files_verified": 33
+}

@@ -61,7 +61,7 @@ namespace SmartGarden.Editor
             var camera = new GameObject("Main Camera", typeof(Camera)); camera.tag = "MainCamera";
             camera.GetComponent<Camera>().backgroundColor = Util.Palette.Paper; camera.GetComponent<Camera>().clearFlags = CameraClearFlags.SolidColor;
             var view = new GameObject("GardenAppView").AddComponent<GardenAppView>(); view.arPlaceholder = ar; view.Build(font);
-            if (!ar) ModelPresentation.Create(view);
+            if (!ar) TwinPrefabBuilder.CreateStage(view);
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
         static TMP_FontAsset Font()

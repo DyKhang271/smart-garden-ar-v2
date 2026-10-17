@@ -1,4 +1,5 @@
-"""Verify the Phase07 development APK without installing or modifying any app."""
+"""Verify a development APK without installing or modifying any app."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -17,7 +18,13 @@ def run(*args):
 
 
 def main():
-    build = json.loads((ROOT / "unity/evidence/android-build.json").read_text())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--phase", choices=["07", "08"], default="07")
+    phase = parser.parse_args().phase
+    global APK
+    APK = ROOT / f"unity/SmartGardenAR/Builds/SmartGarden-v2-phase{phase}.apk"
+    evidence = ROOT / "unity/evidence" / ("phase08" if phase == "08" else "")
+    build = json.loads((evidence / ("build.json" if phase == "08" else "android-build.json")).read_text())
     assert build["result"] == "Succeeded" and build["errors"] == 0, "BuildReport must pass first."
     badging = run(TOOLS / "aapt2.exe", "dump", "badging", APK)
     manifest = run(TOOLS / "aapt2.exe", "dump", "xmltree", APK, "--file", "AndroidManifest.xml")
@@ -51,8 +58,8 @@ def main():
               "no_phone_state_or_legacy_storage_permissions": no_legacy_permissions,
               "signature_verified": True, "signature_v2": True,
               "phone_tested_by_this_tool": False,
-              "phone_evidence": "phone/artifact-index.json", "libraries": libraries}
-    (ROOT / "unity/evidence/apk-inspection.json").write_text(json.dumps(result, indent=2) + "\n")
+              "phone_evidence": "phase08/phone/" if phase == "08" else "phone/artifact-index.json", "libraries": libraries}
+    (evidence / "apk-inspection.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({key: value for key, value in result.items() if key != "libraries"}, indent=2))
 
 

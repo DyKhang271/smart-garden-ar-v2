@@ -76,6 +76,7 @@ namespace SmartGarden.UI
             Label(p, "UpdateAge", "Chưa có dữ liệu", 48, 94, 980, 42, 24, Palette.Muted);
             var hero = Node(p, "PlantHero", 48, 166, 984, 700);
             ModelImage(hero, "TwinViewport", 248, 0, 488, 610);
+            Label(hero, "TwinOfflineBadge", "?  Thiếu dữ liệu · Giữ hình gần nhất", 0, 568, 984, 42, 23, Palette.Muted, false, TextAlignmentOptions.Center);
             var health = Box(hero, "HealthCard", 0, 625, 984, 70, Color.clear, 0);
             Label(health, "HealthEyebrow", "Sức khỏe", 0, 10, 300, 43, 26, Palette.Muted);
             Label(health, "HealthValue", "—  Thiếu dữ liệu", 344, 8, 640, 50, 29, Palette.Ink, true, TextAlignmentOptions.TopRight);

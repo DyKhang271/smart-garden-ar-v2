@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-17 18:52:39Z" end-time="2026-10-17 18:53:14Z" duration="35,2192612">
+  <test-suite type="TestSuite" id="1022" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-10-17 18:52:39Z" end-time="2026-10-17 18:53:14Z" duration="35.219261" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1016" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-10-17 18:52:39Z" end-time="2026-10-17 18:53:14Z" duration="35.202092" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="6096" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1017" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-10-17 18:52:39Z" end-time="2026-10-17 18:53:14Z" duration="35.200464" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1018" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-10-17 18:52:39Z" end-time="2026-10-17 18:53:14Z" duration="35.199664" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1011" name="TwinRuntimeTests" fullname="SmartGarden.PlayModeTests.TwinRuntimeTests" classname="SmartGarden.PlayModeTests.TwinRuntimeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-17 18:52:39Z" end-time="2026-10-17 18:53:14Z" duration="35.197752" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1015" name="RenderFourActualMappedStates" fullname="SmartGarden.PlayModeTests.TwinRuntimeTests.RenderFourActualMappedStates" methodname="RenderFourActualMappedStates" classname="SmartGarden.PlayModeTests.TwinRuntimeTests" runstate="Runnable" seed="372599466" result="Passed" start-time="2026-10-17 18:52:39Z" end-time="2026-10-17 18:53:14Z" duration="35.179197" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

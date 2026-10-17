@@ -61,6 +61,7 @@ namespace SmartGarden.Net
         readonly MockPumpEngine pump = new MockPumpEngine(() => DateTimeOffset.UtcNow);
         readonly List<Diagnosis> history = new List<Diagnosis>();
         int diagnosisIndex, tick;
+        float mockMoisture = 55;
         public event Action<WsEvent> Event;
         public event Action<CommandStatus> CommandChanged;
         public Task Completion { get; private set; }
@@ -69,6 +70,9 @@ namespace SmartGarden.Net
             fixtures = Resources.LoadAll<TextAsset>("Fixtures").ToDictionary(f => f.name, f => f.text);
             plants = Load<List<PlantSummary>>("plant_list.demo");
             foreach (var p in plants) p.Latest.Time = DateTimeOffset.UtcNow;
+            var demoTwin = plants.Find(p => p.Id == "plant-02");
+            demoTwin.Latest.Soil = mockMoisture;
+            demoTwin.Health = Load<PlantSummary>("plant_summary.online").Health;
             pump.Changed += PumpChanged;
         }
         T Load<T>(string name) => Json.Read<T>(fixtures[name]);
@@ -92,7 +96,8 @@ namespace SmartGarden.Net
                         p.Latest.Time = DateTimeOffset.UtcNow; p.Latest.Sequence++;
                         if (p.Id == "plant-02")
                         {
-                            p.Latest.Soil = Math.Max(25, 55 - tick / 8f * 2);
+                            mockMoisture = Mathf.Clamp(mockMoisture + (p.Latest.PumpOn ? 14 : -2), 25, 68);
+                            p.Latest.Soil = mockMoisture;
                             // Mock chooses already-authored backend fixture states, never calculates health.
                             p.Health = Load<PlantSummary>("plant_summary.online").Health;
                             if (p.Latest.Soil <= 40) p.Health = Load<List<PlantSummary>>("plant_list.demo")[1].Health;

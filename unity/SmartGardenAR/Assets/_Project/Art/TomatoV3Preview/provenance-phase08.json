@@ -1,0 +1,173 @@
+{
+  "archive": "../resources/archives/SmartGardenAR_Tomato_Unity_V3_RealModel.zip",
+  "archive_sha256": "9744669a791f47e1b7030211729602559e062a2308472adda3fe4213843f9b03",
+  "source": "../asset-sources/SmartGarden_Tomato_Unity_V3",
+  "note": "Original supplied files byte-identical. Runtime controller adapted from preserved source; LOD Parts derived by unity/tools/split_v3_lod.py.",
+  "files": [
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_00.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_00.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_00.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_00.obj",
+      "sha256": "83215aba9e0effec9817c5f73530700d6f907f38f34b5a607ba60719daedc5fd"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_02.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_02.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_02.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_02.obj",
+      "sha256": "98c36cbdbb23f5134bef4a1e890ac219b4a9ba435b5dbaec5c3d2502a277986b"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_03.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_03.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_03.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_03.obj",
+      "sha256": "6d695561bb15379a6f21d5290ee9a91573e3f4adf6a88d653101773dd5191fc3"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_04.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_04.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_04.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_04.obj",
+      "sha256": "ed3fbc7610e8b8a6c68428a9fcc74d28cde3cc21e70363a2572c45b38c45fe8b"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_06.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_06.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_06.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_06.obj",
+      "sha256": "d0be5a20f64f15995bd87243ff3414d4975214cad2b1126a5ff90a584bd4d782"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_07.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_07.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_07.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_07.obj",
+      "sha256": "6452cb71820e0fe8bbe33b45df5b28a8963ebef4079fc5ae1f4f175e9e44a581"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_08.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_08.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_08.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_08.obj",
+      "sha256": "8575b12ce0fddb40ad0c7c157bfd44bb22db7ac9d416f182c6bb6006f2b6dcbe"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_09.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_09.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_09.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_09.obj",
+      "sha256": "4797bda22be54e2f941923fe7083863a2b82d59aaaa5260bd2924d50975857ab"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_10.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_10.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_10.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_10.obj",
+      "sha256": "724bad5fdda32f74a457fdb022f23cf0515d444fc8285cd625e84a1648bcd142"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_11.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_11.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_11.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_11.obj",
+      "sha256": "4bc721886b43111443d8b8a79e509fb6211ad33f170de2cd4728a7adcd0de0ef"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_12.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_12.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_12.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_12.obj",
+      "sha256": "fca83bf092cae5eba214cea716769c41736da895f390fd23574f5cb74f32a85f"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_14.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_14.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_14.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_14.obj",
+      "sha256": "c743655031fc856f18e64f5e10507d41907b6e00b4f2f5437b68fab86efdef02"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_15.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_15.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_15.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_15.obj",
+      "sha256": "bbd6a9011de5651371cc83fc7619c1a3af422aaf0aedea54aa90de74b6ecff67"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_16.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_16.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_16.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_16.obj",
+      "sha256": "7f978bffca465f87c5097662bc4970eb2986be258de79aa944d29a0fa70ff6b4"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_18.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_18.mtl",
+      "sha256": "fbf6cf5d755f344ddb34261e878b8ae694e2b9a862edcd2070e193ce61d384eb"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/Spots/Spots_Branch_18.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Spots/Spots_Branch_18.obj",
+      "sha256": "9545196c5692a301ec0acb1bb3596fabd015d2cdd3b97327fce9f03f4d98387b"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/LOD/Tomato_AR_LOD_V3.mtl",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/LOD/Tomato_AR_LOD_V3.mtl",
+      "sha256": "775b67e8b4c9684141058c480be878b5fadb0954e46dcce1ed325b2be105e10f"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Models/LOD/Tomato_AR_LOD_V3.obj",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/LOD/Tomato_AR_LOD_V3.obj",
+      "sha256": "cbe68c0e915e215284f98e04355d616de5fe66aea9d98ce97529364694ae8d08"
+    },
+    {
+      "source": "Unity/Assets/SmartGardenTomatoV3/Scripts/TomatoTwinController.cs",
+      "imported": "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/Source/TomatoTwinController.cs.txt",
+      "sha256": "ba24d32afc588f2d8c1dce23c3f53c90b70a21502e6df12912e7fa7af6893a79"
+    }
+  ]
+}

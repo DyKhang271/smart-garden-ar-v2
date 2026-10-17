@@ -1,0 +1,8 @@
+newmtl DiseaseHalo
+Kd 0.78 0.65 0.31
+illum 2
+
+newmtl Disease
+Kd 0.41 0.26 0.13
+illum 2
+

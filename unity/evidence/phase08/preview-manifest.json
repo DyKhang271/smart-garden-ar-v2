@@ -1,0 +1,39 @@
+{
+  "source": "Unity URP PlayMode real V3 prefab, authored fixture inputs; not Honor photos",
+  "dimensions": [
+    768,
+    960
+  ],
+  "aa_samples": 4,
+  "visual_check": "Viewed all four dashboard states plus LOD variants; spots attached to blade, no primitive replacement. LOD lesions use simplified triangular surface patches; marker-scale appearance remains phase09.",
+  "images": {
+    "twin-disease.png": {
+      "sha256": "ddbb25bad1643b923379285ccd4852635bc012713fb25494e96905e60d500e28",
+      "bytes": 299771
+    },
+    "twin-dry.png": {
+      "sha256": "949c0f105e873f6fb8cf9e5e2ee9790b920ccc9cf80785dea07e7d8da32b3639",
+      "bytes": 196531
+    },
+    "twin-fresh.png": {
+      "sha256": "c4a0ab80e89bdb98c8ea4b972e35206eb4e8cea5be67feb0f1a934d38335c0f2",
+      "bytes": 282867
+    },
+    "twin-lod-disease.png": {
+      "sha256": "f2136b6ee77e2ab3abdbfb8c36488ee4c1cd7dbeabe69988fdb3b6d2bda5baf1",
+      "bytes": 188375
+    },
+    "twin-lod-dry.png": {
+      "sha256": "cb9fb3a006fc9806f2281ccae9aaa52c9aeab6e6a4c777909ca8abc7e5adfe35",
+      "bytes": 139968
+    },
+    "twin-lod-fresh.png": {
+      "sha256": "9de419eeeaa95003b7b0cd2fa4fe99282dbb6bbd69de2403be309702d3ce6f8c",
+      "bytes": 160229
+    },
+    "twin-offline.png": {
+      "sha256": "83892a7e0ebd9efb8ab64a78dbf68a111f8c66604f70acc4c9602d31e99cca10",
+      "bytes": 291227
+    }
+  }
+}

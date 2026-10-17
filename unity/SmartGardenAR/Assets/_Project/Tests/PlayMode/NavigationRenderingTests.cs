@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using SmartGarden.Core;
+using SmartGarden.Twin;
 using SmartGarden.Data;
 using SmartGarden.Net;
 using SmartGarden.UI;
@@ -62,6 +63,24 @@ namespace SmartGarden.PlayModeTests
             int green = readback.GetPixels32().Count(c => c.a > 30 && c.g > c.r * 1.15f && c.g > c.b * 1.15f);
             UnityEngine.Object.Destroy(readback);
             Assert.That(green, Is.GreaterThan(1000), imageName + " must contain rendered green leaves, not an empty GPU texture.");
+        }
+        [UnityTest]
+        public IEnumerator TwinViewportUsesSelectedPlantAndClampsZoom()
+        {
+            View.Select("plant-02"); yield return null;
+            var stage = UnityEngine.Object.FindFirstObjectByType<TwinStage>();
+            Assert.That(stage.Selected.PlantId, Is.EqualTo("plant-02"));
+            var images = View.GetComponentsInChildren<RawImage>(true);
+            Assert.That(images.Single(i => i.name == "TwinViewport").texture, Is.SameAs(images.Single(i => i.name == "V3Plantplant-02").texture));
+            Assert.That(images.Single(i => i.name == "V3Plantplant-01").texture, Is.Not.SameAs(images.Single(i => i.name == "V3Plantplant-02").texture));
+            var other = UnityEngine.Object.FindObjectsByType<PlantTwinController>(FindObjectsInactive.Exclude).Single(t => t.PlantId == "plant-01");
+            Quaternion initial = stage.Selected.transform.localRotation, otherInitial = other.transform.localRotation;
+            var viewport = images.Single(i => i.name == "TwinViewport");
+            viewport.GetComponent<TwinViewportInput>().OnDrag(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { delta = new Vector2(100, 0) });
+            Assert.That(Quaternion.Angle(initial, stage.Selected.transform.localRotation), Is.EqualTo(25).Within(.01));
+            Assert.That(other.transform.localRotation, Is.EqualTo(otherInitial));
+            stage.Zoom(100); Assert.That(UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude).Where(c => c.name.StartsWith("V3PortraitCamera")).All(c => Mathf.Abs(c.orthographicSize - .62f) < .001f), Is.True);
+            stage.Zoom(-100); Assert.That(UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsInactive.Exclude).Where(c => c.name.StartsWith("V3PortraitCamera")).All(c => Mathf.Abs(c.orthographicSize - 1.1f) < .001f), Is.True);
         }
         [UnityTest]
         public IEnumerator ReviewR9TimeoutWarningSurvivesRenderAndScene()
