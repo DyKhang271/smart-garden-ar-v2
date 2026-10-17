@@ -58,8 +58,8 @@ Giữ N1/N2: PlantDoc24/68=35,29%, confidence chưa hiệu chuẩn, fallback0,6 
 
 | ID | Trạng thái | Snapshot/kiểm chứng |
 |---|---|---|
-| R9 | FIXED trong source; chờ APK/DoD lại | Tái hiện PlayMode trước sửa: timeout bị ghi thành nghỉ75s, HTTPNETWORK thành nghỉ95s; `review-r9-r10-before.xml`. Sau sửa `review-r9-after.xml`2/2PASS: giữ uncertainty riêng trong store qua Render/navigation, chặn ON đến khi done, OFF vẫn khả dụng. Commit riêng reviewR9. |
-| R10 | Đang sửa | Hai test lỗi trước sửa: trạng thái accepted và requestđangchờ củaplant02 hiện trênplant01. Không đánh dấu FIXED trước regression. |
+| R9 | FIXED; chờ APK/DoD lại | Tái hiện PlayMode trước sửa: timeout bị ghi thành nghỉ75s, HTTPNETWORK thành nghỉ95s; `review-r9-r10-before.xml`. Sau sửa `review-r9-after.xml`2/2PASS: giữ uncertainty riêng trong store qua Render/navigation, chặn ON đến khi done, OFF vẫn khả dụng. Commit`b2f8112`. |
+| R10 | FIXED; chờ APK/DoD lại | Hai test tái hiện trước sửa trong XMLbefore. `review-r10-after.xml`6/6PASS gồm2ca cũ+R9+R10: đổi cây/AR giữ đúng lệnh, transportmock trả chậm success/error không ghi lên cây khác. Render luôn suy trạng thái từ selected/store; pending/error riêng từngcây ởstore, không còn textlưu cục bộ. Commit riêng reviewR10. |
 
 Cần chạy lại90-review.md sau sửa và kiểm Honor. Bản APK đã cài ban đầu chưa chứa sửaR9/R10; phải cập nhật trước nghiệm thu. Baseline07`c7367e3`. Honorpreflight xác minh PTP-AN10/Android17/API37/arm64/1280×2800; appcũcó/v2chưacó, cài v2thànhcông, chưa kết luận DoD.
 

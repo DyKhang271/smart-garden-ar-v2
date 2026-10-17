@@ -78,19 +78,21 @@ namespace SmartGarden.Core
         {
             var api = Api; var store = Store;
             if (action == "on" && !store.TryBeginPump(id)) return ApiResult<PumpAccepted>.Fail("PUMP_BUSY", "Đang tưới hoặc bơm chưa hết thời gian nghỉ.", store.RetryAfter(id));
+            if (action == "off" && !store.TryBeginOff(id)) return ApiResult<PumpAccepted>.Fail("PUMP_BUSY", "Đang gửi lệnh dừng cho cây này.");
             ApiResult<PumpAccepted> result;
             // The command request belongs to the session, not a scene. Navigating away cannot
             // abandon an ON that may already have reached the server.
             try
             {
                 result = await api.RequestPump(id, action, action == "on" ? seconds : null, session.Token);
+                if (!result.Ok) store.SetPumpError(id, result.Error.Message + (result.Error.RetryAfter.HasValue ? $" Thử lại sau {result.Error.RetryAfter} giây." : ""));
                 if (action == "on" && !result.Ok)
                 {
                     if (result.Error.RetryAfter.HasValue) store.HoldPump(id, result.Error.RetryAfter.Value);
                     if (result.Error.Code == "NETWORK" || result.Error.Code == "INVALID_RESPONSE") store.HoldPump(id, 95, uncertain: true);
                 }
             }
-            finally { if (action == "on") store.EndPumpRequest(id); }
+            finally { store.EndPumpRequest(id, action); }
             if (!result.Ok) return result;
             var cmd = new CommandStatus { CommandId = result.Value.CommandId, PlantId = id, Action = action, Duration = action == "on" ? seconds : null, Status = "sent", RequestedAt = DateTimeOffset.UtcNow };
             store.Apply(cmd); _ = Track(api, store, cmd, session.Token);

@@ -23,7 +23,6 @@ namespace SmartGarden.UI
         CancellationTokenSource lifetime, detailLifetime;
         string selected = "plant-01", page = "Garden";
         int seconds = 5;
-        bool sendingOn, sendingOff;
         float nextUpdate, toastUntil;
         Action confirmAction;
         public string CurrentPage => page;
@@ -184,10 +183,7 @@ namespace SmartGarden.UI
             store.OnPlantUpdated -= PlantChanged; store.OnDeviceStatus -= PlantChanged; store.OnPumpEvent -= PumpChanged; store.OnConnectionChanged -= Render;
         }
         void PlantChanged(string id) => Render();
-        void PumpChanged(CommandStatus c)
-        {
-            if (c.PlantId == selected) Text("PumpStatus", PumpMessage(c)); Render();
-        }
+        void PumpChanged(CommandStatus c) => Render();
         static string PumpMessage(CommandStatus c) => c.Status switch
         {
             "sent" => "Đang gửi…", "accepted" => $"Đang tưới ({c.Duration} giây)",
@@ -277,11 +273,15 @@ namespace SmartGarden.UI
             bool connected = store.Connection == ConnectionMode.Live || store.Connection == ConnectionMode.Polling || store.Connection == ConnectionMode.Mock;
             bool online = p?.DeviceOnline == true && connected;
             int retry = store.RetryAfter(selected); bool cooling = retry > 0;
-            C<Button>("PumpOn").interactable = online && !sendingOn && store.CanStartPump(selected);
-            C<Button>("PumpOff").interactable = online && !sendingOff;
+            C<Button>("PumpOn").interactable = online && store.CanStartPump(selected);
+            C<Button>("PumpOff").interactable = online && !store.PumpPending(selected, "off");
             if (store.PumpUncertain(selected)) Text("PumpStatus", "Không phản hồi. Chưa xác nhận bơm đã tắt; có thể bấm Dừng bơm khi có kết nối. Không tự gửi lại.");
-            else if (cooling && !store.Busy(selected)) Text("PumpStatus", $"Bơm đang nghỉ · còn {retry} giây.");
+            else if (store.PumpPending(selected, "on") || store.PumpPending(selected, "off")) Text("PumpStatus", store.PumpPending(selected, "off") ? "Đang gửi lệnh dừng…" : "Đang gửi…");
             else if (!online) Text("PumpStatus", "Thiết bị hoặc kết nối đang ngoại tuyến.");
+            else if (store.PumpError(selected) != null) Text("PumpStatus", store.PumpError(selected));
+            else if (cooling && !store.Busy(selected)) Text("PumpStatus", $"Bơm đang nghỉ · còn {retry} giây.");
+            else if (store.LastCommand(selected) is CommandStatus command) Text("PumpStatus", PumpMessage(command));
+            else Text("PumpStatus", p?.Latest?.PumpOn == true ? "Đang tưới." : "Chọn thời lượng và xác nhận để bắt đầu.");
         }
         async Task RefreshDetail()
         {
@@ -301,22 +301,16 @@ namespace SmartGarden.UI
         }
         async Task SendPump(string action, string id = null, int duration = 0)
         {
-            id ??= selected; if (action == "on" ? sendingOn : sendingOff) return;
-            if (action == "on") sendingOn = true; else sendingOff = true;
-            Text("PumpStatus", "Đang gửi…"); Render();
+            id ??= selected; if (store.PumpPending(id, action)) return;
             try
             {
-                var result = await app.Pump(id, action, duration, lifetime.Token);
+                var request = app.Pump(id, action, duration, lifetime.Token); Render();
+                var result = await request;
                 if (this == null || lifetime.IsCancellationRequested) return;
-                if (!result.Ok)
-                {
-                    var message = result.Error.Message + (result.Error.RetryAfter.HasValue ? $" Thử lại sau {result.Error.RetryAfter} giây." : "");
-                    if (action == "on" && result.Error.Code == "NETWORK") message += " Chưa rõ bơm đã chạy; có thể bấm Dừng bơm. Không tự gửi lại.";
-                    Text("PumpStatus", message); Toast(message);
-                }
+                if (!result.Ok && selected == id) Toast(store.PumpUncertain(id) ? "Chưa xác nhận bơm đã tắt. Có thể bấm Dừng bơm; không tự gửi lại." : result.Error.Message);
             }
             catch (OperationCanceledException) { }
-            finally { if (action == "on") sendingOn = false; else sendingOff = false; if (this != null) Render(); }
+            finally { if (this != null) Render(); }
         }
         async Task TestHealth()
         {
