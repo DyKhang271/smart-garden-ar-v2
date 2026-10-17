@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-17 11:39:25Z" end-time="2026-10-17 11:39:44Z" duration="19,7698762">
-  <test-suite type="TestSuite" id="1012" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-17 11:39:25Z" end-time="2026-10-17 11:39:44Z" duration="19.769876" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-17 13:51:50Z" end-time="2026-10-17 13:52:10Z" duration="19,733197">
+  <test-suite type="TestSuite" id="1016" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-10-17 13:51:50Z" end-time="2026-10-17 13:52:10Z" duration="19.733197" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="PlayMode" />
     </properties>
-    <test-suite type="Assembly" id="1006" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-17 11:39:25Z" end-time="2026-10-17 11:39:44Z" duration="19.754402" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1010" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-10-17 13:51:50Z" end-time="2026-10-17 13:52:10Z" duration="19.717857" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="17896" />
+        <property name="_PID" value="19972" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="PlayMode" />
         <property name="EditorOnly" value="False" />
       </properties>
-      <test-suite type="TestSuite" id="1007" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-17 11:39:25Z" end-time="2026-10-17 11:39:44Z" duration="19.753220" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1011" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-10-17 13:51:50Z" end-time="2026-10-17 13:52:10Z" duration="19.716553" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1008" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-17 11:39:25Z" end-time="2026-10-17 11:39:44Z" duration="19.752630" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1012" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-10-17 13:51:50Z" end-time="2026-10-17 13:52:10Z" duration="19.715882" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestFixture" id="1004" name="NetworkIntegrationTests" fullname="SmartGarden.PlayModeTests.NetworkIntegrationTests" classname="SmartGarden.PlayModeTests.NetworkIntegrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-17 11:39:25Z" end-time="2026-10-17 11:39:44Z" duration="19.750655" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1008" name="NetworkIntegrationTests" fullname="SmartGarden.PlayModeTests.NetworkIntegrationTests" classname="SmartGarden.PlayModeTests.NetworkIntegrationTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-10-17 13:51:50Z" end-time="2026-10-17 13:52:10Z" duration="19.713860" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1005" name="RealBackendRestWsFallbackRecoveryAndDispose" fullname="SmartGarden.PlayModeTests.NetworkIntegrationTests.RealBackendRestWsFallbackRecoveryAndDispose" methodname="RealBackendRestWsFallbackRecoveryAndDispose" classname="SmartGarden.PlayModeTests.NetworkIntegrationTests" runstate="Runnable" seed="34260193" result="Passed" start-time="2026-10-17 11:39:25Z" end-time="2026-10-17 11:39:44Z" duration="19.732846" asserts="0">
+            <test-case id="1009" name="RealBackendRestWsFallbackRecoveryAndDispose" fullname="SmartGarden.PlayModeTests.NetworkIntegrationTests.RealBackendRestWsFallbackRecoveryAndDispose" methodname="RealBackendRestWsFallbackRecoveryAndDispose" classname="SmartGarden.PlayModeTests.NetworkIntegrationTests" runstate="Runnable" seed="1184652658" result="Passed" start-time="2026-10-17 13:51:50Z" end-time="2026-10-17 13:52:10Z" duration="19.696082" asserts="0">
               <properties>
                 <property name="_JOINTYPE" value="UnityCombinatorial" />
                 <property name="retryIteration" value="0" />

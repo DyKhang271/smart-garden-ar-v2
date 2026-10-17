@@ -1,3 +1,20 @@
+# Task07 — trạng thái cuối ngày17/10/2026
+
+Triển khai/kiểm chứng07 đã xong, sẵn sàng review độc lập lại. Chưa tự kết luận review PASS hoặc mở08. Handoff hiện hành: docs/handoffs/PHASE-07.md; mọi ghi chú “chưa duyệt/chưa build/chưa test Honor” phía dưới là lịch sử đã được thay thế.
+
+- User duyệt hình “oke đẹp rồi á”. Baseline c7367e3; R9 b2f8112; R10 823e3fb, từng lỗi có XML tái hiện trước và PASS sau sửa.
+- Kiểm cuối:79/79 EditMode,6/6 PlayMode UI/review,1/1 PlayMode mạng thật, scene recreation/fixtures/meta đạt.263meta không thiếu/trùng/orphan.
+- APK cuối77.724.376byte, SHA25650ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420, BuildReport Succeeded/0errors/105,55s; ARM64 IL2CPP/signaturev2/devHTTP/min26/target36 đạt.
+- APK đã cập nhật trên Honor Magic7Pro PTP-AN10 Android17/API37; hash trên máy khớp. App cũ giữ nguyên version/timestamps; không uninstall/clear. LAN/health/REST/WS mới, mất mạng/polling/phục hồi, mock tưới5s→FX→nghỉ60s, AR→Vườn có model đã kiểm.
+- Phone mở Vườn, live origin http://192.168.1.5:8002; không adb reverse. Key chỉ v2 runtime PlayerPrefs, seed qua adb/stdin, không export. Chưa kiểm đầy đủ gõ URL/key bằng IME.
+- Proxy kiểm lỗi18072 đã dừng, Unity/build đã kết thúc; backend v2/simulator vẫn chạy. Không ESP32/pump thật. Không thay đổi volume/SDK/ZIP hoặc app cũ.
+- Bằng chứng phone/verification-summary.json; chỉ allowlist ảnh app không có thông báo/bubble cá nhân. Raw khác giữ local ignored.
+- Không sửa/stage file quản lý AGENTS/TASKS/task-threads/docs/reviews, không merge/push/deploy/report/PPT. Chờ review07 trước08.
+
+---
+
+## Lịch sử các vòng trước (không phải trạng thái hiện hành)
+
 # Task 07 — checkpoint cập nhật ngày 17/10/2026
 
 **Người dùng duyệt bản hình mới nhất với “oke đẹp rồi á” ngày17/10. APK cuối đã build/inspect PASS; chờ kết nối Honor để test, chưa hoàn tất07 hoặc review; không mở08. Các dòng chưa duyệt/đang build bên dưới là lịch sử các vòng trước.**

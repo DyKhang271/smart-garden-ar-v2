@@ -1,2 +1,15 @@
 # Verbose local Unity logs retain import/compiler/license diagnostics; concise evidence is committed separately.
 *.log
+# Raw phone captures may contain unrelated chat bubbles or notifications.
+# Keep them locally; only inspected app-only evidence is versioned.
+phone/*.png
+!phone/final-direct-lan-health.png
+!phone/final-direct-lan-garden.png
+!phone/final-live-detail-a.png
+!phone/final-live-detail-b.png
+!phone/final-garden-after-ar.png
+!phone/final-offline.png
+!phone/final-outage-recovered.png
+!phone/final-mock-confirm.png
+!phone/final-mock-watering.png
+!phone/final-mock-cooldown.png

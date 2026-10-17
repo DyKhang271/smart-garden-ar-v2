@@ -50,7 +50,8 @@ def main():
               "internet_permission": internet, "no_arcore_required": no_arcore_required,
               "no_phone_state_or_legacy_storage_permissions": no_legacy_permissions,
               "signature_verified": True, "signature_v2": True,
-              "phone_tested": False, "libraries": libraries}
+              "phone_tested_by_this_tool": False,
+              "phone_evidence": "phone/verification-summary.json", "libraries": libraries}
     (ROOT / "unity/evidence/apk-inspection.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({key: value for key, value in result.items() if key != "libraries"}, indent=2))
 

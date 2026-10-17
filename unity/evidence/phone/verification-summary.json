@@ -1,0 +1,59 @@
+{
+  "recorded_at": "2026-10-17T21:04:33+07:00",
+  "status": "Task07 smoke checks passed; awaiting independent re-review",
+  "package": "com.smartgarden.ar.v2",
+  "apk_sha256": "50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420",
+  "installed_apk_hash_matches_final": true,
+  "device": {
+    "manufacturer": "HONOR",
+    "model": "PTP-AN10",
+    "android": "17",
+    "sdk": "37",
+    "abi": "arm64-v8a",
+    "old_app_present": true,
+    "v2_preexisting": false,
+    "resolution": "Physical size: 1280x2800",
+    "density": "Physical density: 560"
+  },
+  "install": "Separate v2 package, updated with install -r after R9/R10; no uninstall/clear",
+  "old_app_version_and_timestamps_unchanged": true,
+  "observed": {
+    "garden_cards_and_map_have_V3_model": true,
+    "AR_placeholder_return_to_garden_keeps_models": true,
+    "settings_health_direct_LAN": "Server ready, http://192.168.1.5:8002",
+    "REST_detail_and_history_loaded": true,
+    "live_updates_without_refresh": "plant02 soil0.1 to0.3%, temperature24.9 to25.1C, humidity70.6 to70.3%; screenshots a/b",
+    "LAN_fault_proxy": "Read-only GET/WS proxy: WS refused -> polling; all_off -> offline; live -> connected with new WS frames",
+    "mock_pump": "Verified sg.v2.mock=1 before taps; confirmed plant02 five seconds, waterFX observed, then FX stopped and sixty second cooldown",
+    "mock_OFF_tap_during_cooldown": "Performed while mock=1; cooldown remained visible; full OFF state transition covered separately by PlayMode",
+    "runtime_process_errors": "0 Unity error/fatal exception/fatal signal lines at final smoke snapshot"
+  },
+  "network_proxy_counters_file": "network-proxy-final.json",
+  "final_state": {
+    "mode": "live",
+    "url": "http://192.168.1.5:8002",
+    "screen": "Garden",
+    "temporary_proxy_18072": "stopped",
+    "adb_reverse_used": false,
+    "backend_health": "ok, db and mqtt connected"
+  },
+  "credential_setup": "Only v2 PlayerPrefs seeded via adb run-as/stdin from local configuration; no credential output/files. Settings loaded masked key; health, toggle and Save were exercised.",
+  "screenshots": [
+    "final-direct-lan-health.png",
+    "final-direct-lan-garden.png",
+    "final-live-detail-a.png",
+    "final-live-detail-b.png",
+    "final-garden-after-ar.png",
+    "final-offline.png",
+    "final-outage-recovered.png",
+    "final-mock-confirm.png",
+    "final-mock-watering.png",
+    "final-mock-cooldown.png"
+  ],
+  "limits": [
+    "No ESP32 or real pump actuation; all pump taps in verified mock mode only",
+    "No full URL/key IME typing acceptance test",
+    "No FPS/LOD measurements, sensor-to-growth mapping08 or EasyAR tracking09",
+    "Raw phone captures with unrelated chat bubbles/notifications remain local ignored"
+  ]
+}
