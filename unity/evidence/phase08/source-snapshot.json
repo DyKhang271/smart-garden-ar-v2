@@ -1,13 +1,13 @@
 {
   "baseline": "414833c",
-  "apk": "eba164d24dec8e191e0b1d7cb6c0e9534ee7065d343fb45732bb8ee23e317548",
+  "apk": "7e09edefb110c08633150a436e6ecc05bb307c1853a5fb19e06434f6a5169677",
   "build": {
     "unity": "6000.6.0f1",
     "result": "Succeeded",
-    "seconds": 26.7796763,
+    "seconds": 212.7353121,
     "errors": 0
   },
-  "phone_verified": false,
+  "phone_verified": true,
   "source_sha256": {
     "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/LOD/Parts/Lesions_00.asset": "1291737e19020eed3b52db6c1fb830fb4e39cb10f327272073e54d7fec24af99",
     "unity/SmartGardenAR/Assets/_Project/Art/TomatoV3Preview/LOD/Parts/Lesions_01.asset": "7b9def0646bf434766dcd3b07da5878614d0547e6d2cc246e1f5eed650f642bb",
@@ -57,8 +57,8 @@
     "unity/SmartGardenAR/Assets/_Project/Editor/TwinPrefabBuilder.cs": "8e50d31f7a953b6910e8e12db9ee9733f0aaa53a748f7b6a99885f18a42e4bbc",
     "unity/SmartGardenAR/Assets/_Project/Editor/TwinPrefabBuilder.cs.meta": "ab05185411ca3c4afb9123087a72f554df556a44c246b0a4047bbf51754b9fb9",
     "unity/SmartGardenAR/Assets/_Project/Resources/Twins/PlantTwin.prefab": "3a7a65473619d20ed7d020eea70d95901604047ef9e88f540cda4ddc69b1b98c",
-    "unity/SmartGardenAR/Assets/_Project/Resources/Twins/PlantTwin_LOD.prefab": "3af46990bb2c9afda1302379cf03492c35ff1ef78910b9668814813396cc6d3c",
-    "unity/SmartGardenAR/Assets/_Project/Scenes/Main.unity": "560f0f243a37dd04e571bdd516f9377d88e661b9ba57b35a11cc0a5e1f5f02f2",
+    "unity/SmartGardenAR/Assets/_Project/Resources/Twins/PlantTwin_LOD.prefab": "84bf10a24a8ca55754e6c7a2965aaea265726d45fad17515587d97c00e23bd31",
+    "unity/SmartGardenAR/Assets/_Project/Scenes/Main.unity": "310302810c68b3e8fd3121260b1216ea4f51f4cdd4e440befe71ccd7a18ee624",
     "unity/SmartGardenAR/Assets/_Project/Scripts/Core/AppBootstrap.cs": "f84582c11d8cc6670eb82089f5370c138ed936cb92ae02556f29d62a9fa3307b",
     "unity/SmartGardenAR/Assets/_Project/Scripts/Core/AppBootstrap.cs.meta": "e4254efae4cfd9786e73cdb4f6495307f6eed6817acf5c22ee6fc68f48bc1fe5",
     "unity/SmartGardenAR/Assets/_Project/Scripts/Core/AppConfig.cs": "db9f144b3b4a1e094b8279f6cfaa58bb470ad4930467d4fb105ec9a90f6b60f7",
@@ -82,7 +82,7 @@
     "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/PlantTwinController.cs.meta": "957837528ab60f415c67b6e79d75d4eecf71c185ca81ca87794644ffd3fb273a",
     "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/TwinDebugPanel.cs": "515e5de7afa5669a2413e0f8ac88f04546b763de3d41c6ae919639667e0c3933",
     "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/TwinDebugPanel.cs.meta": "3d6015fe98dee572c2c1ef5fecb039deb7cd9654052c0521b7c30befb5e20980",
-    "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/TwinPerformanceCapture.cs": "c312dda7607c797768a32b9247282addbe1b50ea22498c0065117549199c378c",
+    "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/TwinPerformanceCapture.cs": "971f51b4fb64de3d36d7dcfa5d960e924ea5844b4346debdd926d11ff5959e86",
     "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/TwinPerformanceCapture.cs.meta": "adcc3156d331863e639c618e806811c7b112260768d6c0c4173144df8a44236b",
     "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/TwinStage.cs": "6db43973736aa6310a2489f4186633756ac97e733cda0312175c22f5fc1e4ce4",
     "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/TwinStage.cs.meta": "1fd05b15fcfd5f9ccbecf84099083ffe3ad9f3d9fbada0dda70398f93ca0bb3d",
@@ -118,5 +118,7 @@
     "unity/SmartGardenAR/Packages/packages-lock.json": "905a1aff7806b3a01d051cd54fd720999b8e2bf2deb94d4d828eeaba1e41ee21",
     "unity/SmartGardenAR/ProjectSettings/ProjectSettings.asset": "bafff657ef2678cdf141db2546da5d63858f105a57e74982c2adb666a3beddfe"
   },
-  "note": "Current local embedded EasyAR package cleanup/manager changes remain outside task08 commit. Source hashes bind this APK handoff to the actual working tree. No phone performance claim."
+  "note": "108 input hashes and final APK verified locally. Opt-in profiler changed to monotonic frame intervals, enumerated render counters and FrameTiming CPU fallback. Existing Garden/Detail captures bind to installed final APK; raw archive hashes and summaries reproduced on PC. No new device operation during PC-first handoff.",
+  "supersedes_apk": "eba164d24dec8e191e0b1d7cb6c0e9534ee7065d343fb45732bb8ee23e317548",
+  "independent_review": "PC review covers f1e32f5/09b1277 and APK eba164d2. Reviewer recalculated final APK 7e09edef raw device captures; whole phase remains pending R11 UI mode-switch fix. No new device operation during this handoff."
 }

@@ -1,0 +1,19 @@
+{
+  "start_utc": "2026-10-18T01:30:18.171262+00:00",
+  "screen": "Garden, two high-detail V3 render textures, MOCK",
+  "warmup_s": 10,
+  "capture_s": 60,
+  "apk_sha256": "eba164d24dec8e191e0b1d7cb6c0e9534ee7065d343fb45732bb8ee23e317548",
+  "battery": [
+    "AC powered: false",
+    "USB powered: true",
+    "Wireless powered: false",
+    "Dock powered: false",
+    "level: 100",
+    "temperature: 370",
+    "Capacity level: 5"
+  ],
+  "foreground": [
+    "topResumedActivity=ActivityRecord{258428273 u0 com.smartgarden.ar.v2/com.unity3d.player.UnityPlayerGameActivity t469}"
+  ]
+}

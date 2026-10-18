@@ -1,0 +1,97 @@
+{
+  "03-settings": {
+    "path": "unity/evidence/phase08/phone/raw/03-settings.png",
+    "sha256": "da9a4108e92d2bb9650a95884020e41f3e3fb1116fb29dbcf163ec3d9f9eac9b",
+    "bytes": 155644
+  },
+  "12-final-garden-warmup": {
+    "path": "unity/evidence/phase08/phone/raw/12-final-garden-warmup.png",
+    "sha256": "6fc2a1c18c740f78bbd9cb65e2f46559f879c0409541ec7918b316776df45832",
+    "bytes": 470297
+  },
+  "13-final-detail-warmup": {
+    "path": "unity/evidence/phase08/phone/raw/13-final-detail-warmup.png",
+    "sha256": "44c38d3322d20e5b8ba93317d77102560935a87a11df120ee2d768546cf52876",
+    "bytes": 387111
+  },
+  "14-final-detail-dry": {
+    "path": "unity/evidence/phase08/phone/raw/14-final-detail-dry.png",
+    "sha256": "073aa76178600d1599cd097592ab7980d3201f3ff7b5f9eabeb65dd63ee3fcbe",
+    "bytes": 354193
+  },
+  "15-final-drag-rotated": {
+    "path": "unity/evidence/phase08/phone/raw/15-final-drag-rotated.png",
+    "sha256": "50f2c9af7354bc2a10c6b9bb0890a4a2a99f43fc5f6f318a0f2be1b8b151188b",
+    "bytes": 353216
+  },
+  "16-final-pinch-out": {
+    "path": "unity/evidence/phase08/phone/raw/16-final-pinch-out.png",
+    "sha256": "813e3b4b62d2db06bbf172afeca1c84b0f05a99315aacaa1ba75c20455532ab3",
+    "bytes": 440844
+  },
+  "17-final-pinch-in": {
+    "path": "unity/evidence/phase08/phone/raw/17-final-pinch-in.png",
+    "sha256": "a3b85a65dcb7a498b9a0e4c0698574dd96a8d62a6fae3b50058fbb0ec18b8171",
+    "bytes": 305219
+  },
+  "18-final-debug-panel": {
+    "path": "unity/evidence/phase08/phone/raw/18-final-debug-panel.png",
+    "sha256": "93e082423ec35da6b30eabe4f84ab01cfa3658b17000ded2a355ef9f47b7391f",
+    "bytes": 352790
+  },
+  "19-final-debug-forced-fresh": {
+    "path": "unity/evidence/phase08/phone/raw/19-final-debug-forced-fresh.png",
+    "sha256": "e63bbf026a0733d314e6bf39d08fe42287fd07fae0556e2757056116fbcaa5e1",
+    "bytes": 338665
+  },
+  "20-final-return-real-mock": {
+    "path": "unity/evidence/phase08/phone/raw/20-final-return-real-mock.png",
+    "sha256": "1cb51a4a42a2f4ff8e7708e258241079f5548cb6b26a5f959bc3cea6afa7ca8e",
+    "bytes": 306245
+  },
+  "21-final-garden-after-ar": {
+    "path": "unity/evidence/phase08/phone/raw/21-final-garden-after-ar.png",
+    "sha256": "d7d3c8b51ded982d8861f8d59fbcc380c2d70953edd3057343bd67f5fff06ac8",
+    "bytes": 484794
+  },
+  "23-final-mock-confirm5s": {
+    "path": "unity/evidence/phase08/phone/raw/23-final-mock-confirm5s.png",
+    "sha256": "036b3554014054ecc07fae710a69f92e5bf132a31d45f6303ef240ed5e2e11b1",
+    "bytes": 296038
+  },
+  "24-final-mock-watering": {
+    "path": "unity/evidence/phase08/phone/raw/24-final-mock-watering.png",
+    "sha256": "33e69128c2dedba9a722c6367c6b6c72d810451cab0b82d4f739e67789c281c0",
+    "bytes": 463263
+  },
+  "25-final-mock-recovered": {
+    "path": "unity/evidence/phase08/phone/raw/25-final-mock-recovered.png",
+    "sha256": "dc7b79005028e5c88fdd90e15f1ba779fc2e73826b2678be3c0c6f885febddaa",
+    "bytes": 481501
+  },
+  "26-final-mock-cooldown": {
+    "path": "unity/evidence/phase08/phone/raw/26-final-mock-cooldown.png",
+    "sha256": "309ee96665dcfaea5aeb73005e303256904de45ce15a2440f7123724277973f5",
+    "bytes": 275255
+  },
+  "27-final-mock-off-safe": {
+    "path": "unity/evidence/phase08/phone/raw/27-final-mock-off-safe.png",
+    "sha256": "f543d38ea1ef3b104d116a6f0bb94a4a6c0672a689ac353a23b71aa87e6f4881",
+    "bytes": 275270
+  },
+  "28-final-cooldown-no-new-confirm": {
+    "path": "unity/evidence/phase08/phone/raw/28-final-cooldown-no-new-confirm.png",
+    "sha256": "f1a2a8379f9937c385051dfdd5b8b473f75c073d64215ab76b6a61ce3b5054ba",
+    "bytes": 280908
+  },
+  "31-final-live-status": {
+    "path": "unity/evidence/phase08/phone/raw/31-final-live-status.png",
+    "sha256": "63eb37d2f8cf95c17762c987ef8741685f5f80091aa8ba3550c0bd36cfbb49a3",
+    "bytes": 459164
+  },
+  "32-final-live-restarted": {
+    "path": "unity/evidence/phase08/phone/raw/32-final-live-restarted.png",
+    "sha256": "b7177e533dbb2c7c9410f1da7580fcaf80d6bcdfd03053302ec19c471ba8f981",
+    "bytes": 22224
+  }
+}

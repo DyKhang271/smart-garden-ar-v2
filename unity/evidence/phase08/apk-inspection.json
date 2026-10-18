@@ -1,8 +1,8 @@
 {
   "result": "passed",
   "package": "com.smartgarden.ar.v2",
-  "bytes": 59978577,
-  "sha256": "eba164d24dec8e191e0b1d7cb6c0e9534ee7065d343fb45732bb8ee23e317548",
+  "bytes": 78520923,
+  "sha256": "7e09edefb110c08633150a436e6ecc05bb307c1853a5fb19e06434f6a5169677",
   "abis": [
     "arm64-v8a"
   ],

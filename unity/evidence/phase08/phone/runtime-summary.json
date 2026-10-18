@@ -1,0 +1,30 @@
+{
+  "apk_sha256": "7e09edefb110c08633150a436e6ecc05bb307c1853a5fb19e06434f6a5169677",
+  "unity_error_lines": 0,
+  "fatal_exception_lines": 0,
+  "old_app_after": [
+    "versionCode=1 minSdk=26 targetSdk=36",
+    "versionName=1.0.0",
+    "lastUpdateTime=2026-10-15 14:07:26",
+    "firstInstallTime=2026-10-15 13:29:55",
+    "firstInstallTime=2026-10-15 13:29:55",
+    "firstInstallTime=2026-10-15 13:29:55"
+  ],
+  "completed_utc": "2026-10-18T01:43:57.071299+00:00",
+  "battery": [
+    "level: 100",
+    "temperature: 370",
+    "Capacity level: 5"
+  ],
+  "mock_verified_before_pump": true,
+  "hardware_pump_sent": false,
+  "notes": "Actual UI screenshots inspected locally. OFF tapped during cooldown; no error observed. No relay/firmware claim. Final profile uses realtime intervals and exact native draw counter names.",
+  "mock_restored_to_original_false": true,
+  "url_key_preserved": true,
+  "device_probe_files_removed": true,
+  "old_app_unchanged": true,
+  "final_screen": "Original mock OFF and URL/key preserved before restart. Last saved capture 32 shows startup only; post-startup UI not verified. No further device checks during final handoff.",
+  "observed_mode_switch_note": "Switching mock->live while API unavailable left old mock card text; lost-connection header and twin grey/freeze were correct. App was restarted, but no post-startup capture proves the card state after restart. Inherited GardenAppView empty-store presentation is recorded for independent review, not claimed live telemetry.",
+  "adb_forward_rules_empty": true,
+  "further_device_work": "None during final handoff; shared probes released. R11 UI mode-switch finding remains open for manager coordination."
+}

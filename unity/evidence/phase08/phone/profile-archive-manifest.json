@@ -1,0 +1,20 @@
+{
+  "detail-profile.json.gz": {
+    "json_sha256": "aa7268aafc32de5a1b28f7bb903f9f39f6720b5eb2961e86062cc9eb39f849bc",
+    "gzip_sha256": "3ea8212435684a9e4a21d0b3414b8e61c6326073a382c78634131c012471d927",
+    "json_bytes": 1923035,
+    "gzip_bytes": 278951
+  },
+  "garden-profile.json.gz": {
+    "json_sha256": "0ea936b365a4600947db5b2bbe961d2f4f280074a98e195a0aa0810b0445c3f9",
+    "gzip_sha256": "b1af526e5d7ce1f6a0f20a4169496d7b5da01c7fbc788d9b6afd2558d318b3f0",
+    "json_bytes": 1923565,
+    "gzip_bytes": 284054
+  },
+  "initial-eba164d2-garden-profile.json.gz": {
+    "json_sha256": "c260966e968c8aefab05537512f34a7c068718b589a8a1ad464bd463f8785e7a",
+    "gzip_sha256": "994a0181837c07fe76195e8349458eb68248ddfff024af72f17ee11c76f65b64",
+    "json_bytes": 537483,
+    "gzip_bytes": 90424
+  }
+}

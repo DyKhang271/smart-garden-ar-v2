@@ -1,0 +1,58 @@
+{
+  "unity": "6000.6.0f1",
+  "device": "HONOR PTP-AN10",
+  "gpu": "Adreno (TM) 830",
+  "graphics": "Vulkan",
+  "note": "10s warmup, 60s frame samples; CPU ProfilerRecorder ns; GPU FrameTimingManager ms (zero=unavailable). No deep profiling.",
+  "development": true,
+  "drawCounterValid": true,
+  "mainCounterValid": true,
+  "renderCounterValid": false,
+  "width": 1280,
+  "height": 2800,
+  "samples": 3614,
+  "duration_s": 60.00703048706055,
+  "average_fps": 60.22353031178578,
+  "frame_ms_p50": 16.60494041442871,
+  "frame_ms_p95": 16.607730865478516,
+  "frame_ms_max": 16.610437393188477,
+  "minimum_instantaneous_fps": 60.203110630312175,
+  "frames_over_33_333ms": 0,
+  "min_complete_1s_fps": 60.21736967827361,
+  "complete_1s_windows_below_30": 0,
+  "cpuMainMs": {
+    "available": true,
+    "valid_samples": 3612,
+    "median": 16.610129999999998,
+    "p95": 17.75526,
+    "maximum": 23.362968
+  },
+  "cpuRenderMs": {
+    "available": false,
+    "valid_samples": 0,
+    "median": null,
+    "p95": null,
+    "maximum": null
+  },
+  "gpuMs": {
+    "available": true,
+    "valid_samples": 3611,
+    "median": 7.171302,
+    "p95": 7.558854,
+    "maximum": 9.429271
+  },
+  "drawCalls": {
+    "available": false,
+    "valid_samples": 0,
+    "median": null,
+    "p95": null,
+    "maximum": null
+  },
+  "triangles": {
+    "available": true,
+    "valid_samples": 3613,
+    "median": 435051,
+    "p95": 435051,
+    "maximum": 435051
+  }
+}

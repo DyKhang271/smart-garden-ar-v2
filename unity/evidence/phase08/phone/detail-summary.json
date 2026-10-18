@@ -1,0 +1,272 @@
+{
+  "unity": "6000.6.0f1",
+  "device": "HONOR PTP-AN10",
+  "gpu": "Adreno (TM) 830",
+  "graphics": "Vulkan",
+  "note": "10s warmup, 60s capture; frameMs=monotonic realtime between end-of-frame callbacks (engineFrameMs retained separately); CPU ProfilerRecorder ns and FrameTimingManager CPU/GPU ms. Enumerated device draw/batch/SetPass counters are reported by exact name, never inferred from meshes. Zero/missing counters are unavailable. No deep profiling.",
+  "development": true,
+  "drawCounterValid": true,
+  "mainCounterValid": true,
+  "renderCounterValid": false,
+  "width": 1280,
+  "height": 2800,
+  "samples": 3615,
+  "duration_s": 60.01617101900047,
+  "average_fps": 60.233765977098585,
+  "frame_ms_p50": 16.595415989286266,
+  "frame_ms_p95": 17.307916001300327,
+  "frame_ms_max": 25.930989009793848,
+  "minimum_instantaneous_fps": 38.56389741333472,
+  "frames_over_33_333ms": 0,
+  "min_complete_1s_fps": 59.14498843840864,
+  "complete_1s_windows_below_30": 0,
+  "cpuMainMs": {
+    "available": true,
+    "valid_samples": 3613,
+    "median": 16.582969,
+    "p95": 17.334063,
+    "maximum": 26.037188
+  },
+  "cpuRenderMs": {
+    "available": false,
+    "valid_samples": 0,
+    "median": null,
+    "p95": null,
+    "maximum": null
+  },
+  "gpuMs": {
+    "available": true,
+    "valid_samples": 3597,
+    "median": 7.547604,
+    "p95": 7.811094,
+    "maximum": 9.644635
+  },
+  "timingCpuMainMs": {
+    "available": true,
+    "valid_samples": 3615,
+    "median": 5.014793,
+    "p95": 6.163333,
+    "maximum": 20.550156
+  },
+  "timingCpuRenderMs": {
+    "available": true,
+    "valid_samples": 3615,
+    "median": 0.670781,
+    "p95": 0.783178,
+    "maximum": 1.245103
+  },
+  "drawCalls": {
+    "available": false,
+    "valid_samples": 0,
+    "median": null,
+    "p95": null,
+    "maximum": null
+  },
+  "triangles": {
+    "available": true,
+    "valid_samples": 3614,
+    "median": 219231.0,
+    "p95": 219231,
+    "maximum": 219231
+  },
+  "render_counters": [
+    {
+      "name": "SRP Batcher Instances Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Standard Draw Calls Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 3613,
+      "median": 178,
+      "p95": 178,
+      "maximum": 178
+    },
+    {
+      "name": "Standard Indirect Draw Calls Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Standard Instanced Draw Calls Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "SRP Batcher Draw Calls Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "BRG Draw Calls Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "BRG Indirect Draw Calls Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Null Geometry Draw Calls Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 3613,
+      "median": 1,
+      "p95": 1,
+      "maximum": 1
+    },
+    {
+      "name": "Null Geometry Indirect Draw Calls Count",
+      "unit": "Undefined",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "SetPass Calls Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 3613,
+      "median": 34,
+      "p95": 34,
+      "maximum": 34
+    },
+    {
+      "name": "Dynamic Batches Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Dynamic Batched Draw Calls Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Dynamic Batched Triangles Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Dynamic Batched Vertices Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Static Batches Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Static Batched Draw Calls Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Static Batched Triangles Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Static Batched Vertices Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Instanced Batches Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Instanced Batched Draw Calls Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Instanced Batched Triangles Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    },
+    {
+      "name": "Instanced Batched Vertices Count",
+      "unit": "Count",
+      "valid": true,
+      "positive_samples": 0,
+      "median": null,
+      "p95": null,
+      "maximum": null
+    }
+  ]
+}

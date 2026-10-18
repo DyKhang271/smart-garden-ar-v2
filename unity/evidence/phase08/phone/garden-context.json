@@ -1,0 +1,19 @@
+{
+  "start_utc": "2026-10-18T01:38:35.210497+00:00",
+  "screen": "Garden two V3 plants; MOCK; foreground; no gestures during measured interval",
+  "warmup_s": 10,
+  "capture_s": 60,
+  "apk_sha256": "7e09edefb110c08633150a436e6ecc05bb307c1853a5fb19e06434f6a5169677",
+  "battery": [
+    "AC powered: false",
+    "USB powered: true",
+    "Wireless powered: false",
+    "Dock powered: false",
+    "level: 100",
+    "temperature: 370",
+    "Capacity level: 5"
+  ],
+  "foreground": [
+    "topResumedActivity=ActivityRecord{58876209 u0 com.smartgarden.ar.v2/com.unity3d.player.UnityPlayerGameActivity t470}"
+  ]
+}
