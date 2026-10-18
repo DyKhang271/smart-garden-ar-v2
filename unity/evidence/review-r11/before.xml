@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-18 01:54:11Z" end-time="2026-10-18 01:54:15Z" duration="4,3779371">
+  <test-suite type="TestSuite" id="1025" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="15" result="Failed" site="Child" start-time="2026-10-18 01:54:11Z" end-time="2026-10-18 01:54:15Z" duration="4.377937" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1019" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="15" result="Failed" site="Child" start-time="2026-10-18 01:54:11Z" end-time="2026-10-18 01:54:15Z" duration="4.364249" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4212" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1020" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="15" result="Failed" site="Child" start-time="2026-10-18 01:54:11Z" end-time="2026-10-18 01:54:15Z" duration="4.362990" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1021" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="15" result="Failed" site="Child" start-time="2026-10-18 01:54:11Z" end-time="2026-10-18 01:54:15Z" duration="4.362381" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="1001" name="NavigationRenderingTests" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" testcasecount="10" result="Failed" site="Child" start-time="2026-10-18 01:54:11Z" end-time="2026-10-18 01:54:15Z" duration="4.360160" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1004" name="ReviewR11MockToUnavailableLiveClearsWithoutSceneRestart" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR11MockToUnavailableLiveClearsWithoutSceneRestart" methodname="ReviewR11MockToUnavailableLiveClearsWithoutSceneRestart" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="1305845309" result="Failed" start-time="2026-10-18 01:54:11Z" end-time="2026-10-18 01:54:15Z" duration="3.824431" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  Absent plant must not retain readings from a prior snapshot/source.
+  Expected string length 1 but was 3. Strings differ at index 0.
+  Expected: "—"
+  But was:  "55%"
+  -----------^
+]]></message>
+                <stack-trace><![CDATA[at SmartGarden.PlayModeTests.NavigationRenderingTests.AssertR11Missing (System.String id) [0x00000] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:92
+at SmartGarden.PlayModeTests.NavigationRenderingTests+<ReviewR11MockToUnavailableLiveClearsWithoutSceneRestart>d__18.MoveNext () [0x00162] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:149
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@7a3849e09bd0\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1002" name="ReviewR11NewEmptyStoreClearsEveryPlantPresentation" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR11NewEmptyStoreClearsEveryPlantPresentation" methodname="ReviewR11NewEmptyStoreClearsEveryPlantPresentation" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="918153630" result="Failed" start-time="2026-10-18 01:54:15Z" end-time="2026-10-18 01:54:15Z" duration="0.257780" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  Absent plant must not retain readings from a prior snapshot/source.
+  Expected string length 1 but was 3. Strings differ at index 0.
+  Expected: "—"
+  But was:  "42%"
+  -----------^
+]]></message>
+                <stack-trace><![CDATA[at SmartGarden.PlayModeTests.NavigationRenderingTests.AssertR11Missing (System.String id) [0x00000] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:92
+at SmartGarden.PlayModeTests.NavigationRenderingTests+<ReviewR11NewEmptyStoreClearsEveryPlantPresentation>d__16.MoveNext () [0x00046] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:106
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@7a3849e09bd0\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+              </failure>
+            </test-case>
+            <test-case id="1003" name="ReviewR11PartialSnapshotClearsMissingDetailButRetainsKnownOfflineAndRecovers" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR11PartialSnapshotClearsMissingDetailButRetainsKnownOfflineAndRecovers" methodname="ReviewR11PartialSnapshotClearsMissingDetailButRetainsKnownOfflineAndRecovers" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="883057780" result="Failed" start-time="2026-10-18 01:54:15Z" end-time="2026-10-18 01:54:15Z" duration="0.258632" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  Absent plant must not retain readings from a prior snapshot/source.
+  Expected string length 1 but was 3. Strings differ at index 0.
+  Expected: "—"
+  But was:  "25%"
+  -----------^
+]]></message>
+                <stack-trace><![CDATA[at SmartGarden.PlayModeTests.NavigationRenderingTests.AssertR11Missing (System.String id) [0x00000] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:92
+at SmartGarden.PlayModeTests.NavigationRenderingTests+<ReviewR11PartialSnapshotClearsMissingDetailButRetainsKnownOfflineAndRecovers>d__17.MoveNext () [0x00075] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\NavigationRenderingTests.cs:120
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@7a3849e09bd0\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+              </failure>
+              <output><![CDATA[Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

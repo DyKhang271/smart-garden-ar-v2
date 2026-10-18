@@ -10,7 +10,10 @@ using SmartGarden.Core;
 using SmartGarden.Twin;
 using SmartGarden.Data;
 using SmartGarden.Net;
+using SmartGarden.State;
 using SmartGarden.UI;
+using SmartGarden.Util;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -21,12 +24,15 @@ namespace SmartGarden.PlayModeTests
     public sealed class NavigationRenderingTests
     {
         int previousMock; bool hadMock;
+        string previousUrl, previousKey; bool hadUrl, hadKey;
         GardenAppView View => UnityEngine.Object.FindFirstObjectByType<GardenAppView>();
         Button Button(string name) => View.GetComponentsInChildren<Button>(true).Single(b => b.name == name);
         [UnitySetUp]
         public IEnumerator SetUp()
         {
             hadMock = PlayerPrefs.HasKey("sg.v2.mock"); previousMock = PlayerPrefs.GetInt("sg.v2.mock", 1);
+            hadUrl = PlayerPrefs.HasKey("sg.v2.url"); previousUrl = PlayerPrefs.GetString("sg.v2.url");
+            hadKey = PlayerPrefs.HasKey("sg.v2.key"); previousKey = PlayerPrefs.GetString("sg.v2.key");
             PlayerPrefs.SetInt("sg.v2.mock", 1);
             NavigationState.MainPage = "Garden"; NavigationState.SelectedPlantId = "plant-01";
             SceneManager.LoadScene("Bootstrap"); yield return Ready("Main");
@@ -37,6 +43,8 @@ namespace SmartGarden.PlayModeTests
         {
             if (ServiceLocator.App != null) UnityEngine.Object.Destroy(ServiceLocator.App.gameObject);
             if (hadMock) PlayerPrefs.SetInt("sg.v2.mock", previousMock); else PlayerPrefs.DeleteKey("sg.v2.mock");
+            if (hadUrl) PlayerPrefs.SetString("sg.v2.url", previousUrl); else PlayerPrefs.DeleteKey("sg.v2.url");
+            if (hadKey) PlayerPrefs.SetString("sg.v2.key", previousKey); else PlayerPrefs.DeleteKey("sg.v2.key");
             SceneManager.CreateScene("NavigationTestCleanup"); yield return null;
         }
         static IEnumerator Ready(string name)
@@ -63,6 +71,83 @@ namespace SmartGarden.PlayModeTests
             int green = readback.GetPixels32().Count(c => c.a > 30 && c.g > c.r * 1.15f && c.g > c.b * 1.15f);
             UnityEngine.Object.Destroy(readback);
             Assert.That(green, Is.GreaterThan(1000), imageName + " must contain rendered green leaves, not an empty GPU texture.");
+        }
+        T Node<T>(string name) where T : Component => View.GetComponentsInChildren<T>(true).Single(n => n.name == name);
+        GardenStore ReviewR11PopulatedStore()
+        {
+            View.Select("plant-02");
+            var snapshot = new GardenStore(); snapshot.SetConnection(ConnectionMode.Mock);
+            var plants = ServiceLocator.Store.Plants.Select(Json.Clone).ToList();
+            plants[0].Latest.Soil = 42; plants[1].Latest.Soil = 25; plants[1].Latest.PumpOn = true;
+            snapshot.ReplacePlants(plants);
+            snapshot.SetDetail("plant-02", ServiceLocator.Store.Readings("plant-02"),
+                ServiceLocator.Store.Diagnoses("plant-02").ToList(), ServiceLocator.Store.Alerts("plant-02").ToList());
+            View.Preview(snapshot, "Garden");
+            Assert.That(Node<TMP_Text>("CardSoilplant-02").text, Is.EqualTo("25%"));
+            Assert.That(Node<WateringEffect>("V3Plantplant-02Water").IsWatering, Is.True);
+            return snapshot;
+        }
+        void AssertR11Missing(string id)
+        {
+            Assert.That(Node<TMP_Text>("CardSoil" + id).text, Is.EqualTo("—"), "Absent plant must not retain readings from a prior snapshot/source.");
+            Assert.That(Node<TMP_Text>("MapSoil" + id).text, Is.EqualTo("—"));
+            Assert.That(Node<TMP_Text>("CardStatus" + id).text, Is.EqualTo(HealthBadge.Label("unknown")));
+            Assert.That(Node<TMP_Text>("MapShape" + id).text, Is.EqualTo(HealthBadge.Shape("unknown")));
+            Assert.That(Node<TMP_Text>("CardStatus" + id).color, Is.EqualTo(Palette.Muted));
+            Assert.That(Node<WateringEffect>("V3Plant" + id + "Water").IsWatering, Is.False);
+            Assert.That(Node<WateringEffect>("V3Map" + id + "Water").IsWatering, Is.False);
+        }
+        [UnityTest]
+        public IEnumerator ReviewR11NewEmptyStoreClearsEveryPlantPresentation()
+        {
+            ReviewR11PopulatedStore();
+            var empty = new GardenStore(); empty.SetConnection(ConnectionMode.Offline);
+            View.Preview(empty, "Garden");
+            AssertR11Missing("plant-01"); AssertR11Missing("plant-02");
+            Assert.That(Node<TMP_Text>("GardenCount").text, Does.StartWith("00"));
+            Assert.That(Node<TMP_Text>("SoilValue").text, Is.EqualTo("—"));
+            Assert.That(Node<WateringEffect>("TwinViewportWater").IsWatering, Is.False);
+            Assert.That(Button("PumpOn").interactable, Is.False); Assert.That(Button("PumpOff").interactable, Is.False);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator ReviewR11PartialSnapshotClearsMissingDetailButRetainsKnownOfflineAndRecovers()
+        {
+            var snapshot = ReviewR11PopulatedStore();
+            var p1 = Json.Clone(snapshot.Plant("plant-01")); var p2 = Json.Clone(snapshot.Plant("plant-02"));
+            snapshot.ReplacePlants(new List<PlantSummary> { p1 }); snapshot.SetConnection(ConnectionMode.Offline);
+            View.Preview(snapshot, "Garden");
+            AssertR11Missing("plant-02");
+            Assert.That(Node<TMP_Text>("CardSoilplant-01").text, Is.EqualTo("42%"), "Keep valid last-known readings in the same source.");
+            Assert.That(Node<TMP_Text>("GardenCount").text, Does.StartWith("01"));
+            Assert.That(Node<SparklineGraphic>("SoilChart").values, Is.Empty, "No history/chart for a plant absent from the current snapshot.");
+            Assert.That(Node<RectTransform>("Diagnosis0").gameObject.activeSelf, Is.False);
+            p2.Latest.Soil = 73; p2.Latest.PumpOn = false; p2.Name = "Recovered plant";
+            snapshot.ReplacePlants(new List<PlantSummary> { p1, p2 }); snapshot.SetConnection(ConnectionMode.Live);
+            View.Preview(snapshot, "Garden");
+            Assert.That(Node<TMP_Text>("CardSoilplant-02").text, Is.EqualTo("73%"));
+            Assert.That(Node<TMP_Text>("MapNameplant-02").text, Is.EqualTo("Recovered plant"));
+            Assert.That(Node<TMP_Text>("CardSoilplant-01").text, Is.EqualTo("42%"));
+            Assert.That(Node<RawImage>("V3Plantplant-02").texture, Is.Not.Null);
+            yield return null;
+        }
+        [UnityTest]
+        public IEnumerator ReviewR11MockToUnavailableLiveClearsWithoutSceneRestart()
+        {
+            var view = View; var original = ServiceLocator.Store;
+            View.Navigate("Settings");
+            Node<TMP_InputField>("URLInput").text = "http://127.0.0.1:1";
+            Node<TMP_InputField>("KeyInput").text = "review-r11-loopback-only";
+            Node<Toggle>("MockToggle").isOn = false;
+            Button("SaveSettings").onClick.Invoke();
+            float until = Time.realtimeSinceStartup + 15;
+            while (ReferenceEquals(ServiceLocator.Store, original) || ServiceLocator.Store.Connection != ConnectionMode.Offline)
+            { Assert.That(Time.realtimeSinceStartup, Is.LessThan(until)); yield return null; }
+            View.Navigate("Garden"); yield return new WaitForSeconds(.6f);
+            Assert.That(View, Is.SameAs(view), "Switch source through Settings; no app/scene restart can conceal stale fields.");
+            Assert.That(ServiceLocator.Store.Plants, Is.Empty);
+            AssertR11Missing("plant-01"); AssertR11Missing("plant-02");
+            Assert.That(Node<TMP_Text>("ConnectionLabel").text, Is.EqualTo("Mất kết nối"));
         }
         [UnityTest]
         public IEnumerator TwinViewportUsesSelectedPlantAndClampsZoom()

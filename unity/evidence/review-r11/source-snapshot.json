@@ -1,0 +1,12 @@
+{
+  "scope": "R11-only UI hotfix artifact; no Phase 08 verdict",
+  "apk": "unity/SmartGardenAR/Builds/SmartGarden-v2-review-r11.apk",
+  "apk_sha256": "5bef36b097ed84d9cea85acbb72e01790a712237f91c4bf91e9666d481d17aea",
+  "sources": {
+    "unity/SmartGardenAR/Assets/_Project/Scripts/UI/GardenAppView.cs": "db52d4166c5b7c4ff0ee2d4d67d91ec7480603d596bfb0bd72866a0f2752e9de",
+    "unity/SmartGardenAR/Assets/_Project/Tests/PlayMode/NavigationRenderingTests.cs": "9d1c016e2f3aff070328a9691b6eb8fb0add5b925d7d2582371d549c55f5074e",
+    "unity/SmartGardenAR/Assets/_Project/Scenes/Main.unity": "2195d17c66d2f487abd45d3904edf2bb7b1db2fc87648fd70855d0d25edb8525",
+    "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/TwinPerformanceCapture.cs": "971f51b4fb64de3d36d7dcfa5d960e924ea5844b4346debdd926d11ff5959e86",
+    "unity/SmartGardenAR/Assets/_Project/Editor/Phase08Build.cs": "abcdc0ea47fc20cb436b0633cffdd322b1de039489fbb95b8cf969db30fb416b"
+  }
+}

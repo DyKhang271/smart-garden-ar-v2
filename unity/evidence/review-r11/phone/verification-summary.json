@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-18",
+  "result": "R11 phone source-switch check passed",
+  "device": "HONOR PTP-AN10 / Android 17 / API 37 / arm64 / 1280x2800",
+  "package": "com.smartgarden.ar.v2",
+  "apk": {
+    "file": "unity/SmartGardenAR/Builds/SmartGarden-v2-review-r11.apk",
+    "sha256": "5bef36b097ed84d9cea85acbb72e01790a712237f91c4bf91e9666d481d17aea",
+    "bytes": 78523854,
+    "install": "adb install -r; existing app data preserved"
+  },
+  "previous_app": "com.smartgarden.ar retained; install timestamps unchanged",
+  "connection": {
+    "stored_endpoint_before_and_after": "http://192.168.1.5:8002",
+    "stored_mock_before_and_after": 0,
+    "stored_key_sha256_matches_before": true,
+    "pc_lan_ip_during_check": "192.168.1.3",
+    "old_endpoint_check": "failed: PC address had changed",
+    "temporary_current_ip_health_check": "server ready",
+    "live_store": "two plant cards rendered from live API"
+  },
+  "transition": {
+    "live_to_unavailable_source": "UI saved to read-only fault proxy in all_off mode; Garden changed to 00 plants, both cards showed unknown state and em dash moisture, detail showed em dash sensor values, empty chart and no alert/history data",
+    "without_scene_restart_by_test": "covered by PlayMode test; app lifecycle in phone UI uses settings save/reconnect"
+  },
+  "pump": "no pump command sent",
+  "screenshots": {
+    "garden-connected.png": {
+      "sha256": "a1ae130a8d69edee00c247bed79f5d440e0091d7709b6cb43c643f627b4309ba",
+      "bytes": 445444,
+      "local_only": true
+    },
+    "garden-offline-source-switch.png": {
+      "sha256": "c2cb4b7470bf64642023e53773205a39d1386b1e6bc36ab6e257c11387e74dcf",
+      "bytes": 422340,
+      "local_only": true
+    },
+    "detail-offline.png": {
+      "sha256": "302750fd674069bedb9c9b7c1c7264dbed7665877a94f046e1ffcd64ec10a481",
+      "bytes": 328671,
+      "local_only": true
+    },
+    "restored-final.png": {
+      "sha256": "c2cb4b7470bf64642023e53773205a39d1386b1e6bc36ab6e257c11387e74dcf",
+      "bytes": 422340,
+      "local_only": true
+    }
+  },
+  "notes": "Raw screenshots are local-only and ignored; screenshot content was reviewed on the Honor device. No credential value is included."
+}

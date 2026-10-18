@@ -111,3 +111,11 @@ Giữ N1/N2: PlantDoc24/68=35,29%, confidence chưa hiệu chuẩn, fallback0,6 
 ## 7. Bước tiếp
 
 Honor/LAN APKd8186bb8 đã có bằng chứng; reviewer quyết định nghiệm thu07, user cho phép08 sau07 PASS.08 nối TwinViewport/GardenStore.OnPlantUpdated/ServiceLocator.Store và controller/LOD/mapping;09 dùng ServiceLocator.Api/Store.ByMarker(marker_id), EasyAR marker/camera theo contract.03hardware vẫn DEFERRED. Không merge/push/deploy, không báo cáo/PPT/13.
+
+## R11 hotfix verification — 18/10/2026
+
+R11 tái hiện trước sửa trong `unity/evidence/review-r11/before.xml` (3/3 lỗi giữ số liệu/hiệu ứng từ snapshot trước). `GardenAppView.Render` giờ render trạng thái theo hai ID cây hiện có trong store; cây vắng mặt trở về “Thiếu dữ liệu”/“—”, tắt hiệu ứng tưới, bỏ biểu đồ/cảnh báo/lịch sử cũ và cập nhật bộ đếm. Cây còn bản ghi offline trong cùng store vẫn giữ số đo gần nhất; modal xác nhận cũ đóng khi đổi store. Test sau sửa `after.xml` 3/3 PASS; EditMode 98/98 và PlayMode 14/14 PASS. APK thử được build/inspect riêng: `SmartGarden-v2-review-r11.apk`, SHA256 `5bef36b097ed84d9cea85acbb72e01790a712237f91c4bf91e9666d481d17aea`, 78.523.854 byte.
+
+Honor PTP-AN10 được cài đè `-r` riêng package v2; SHA APK cài khớp. Không gỡ/clear app, app cũ giữ nguyên timestamps. Kiểm tra UI trực tiếp: cấu hình ban đầu trỏ `192.168.1.5` nhưng PC hiện dùng `192.168.1.3`, nên lần health đầu thất bại. Cập nhật tạm URL qua giao diện Settings tới IP hiện tại thì health báo máy chủ sẵn sàng và hai cây live hiện bình thường. Khi chuyển qua proxy chỉ đọc ở chế độ lỗi, Garden về `00 cây`, thẻ cả hai cây dùng trạng thái thiếu dữ liệu/độ ẩm `—`; Detail không còn số cảm biến, lịch sử hay cảnh báo cũ. Không gửi lệnh bơm. Cấu hình cuối đã trả đúng URL `192.168.1.5:8002`, mock OFF và fingerprint khóa trùng trước test; vì vậy máy hiện offline nếu PC tiếp tục dùng IP `192.168.1.3`. Ảnh thô chỉ ở `unity/evidence/review-r11/phone/raw/` và bị ignore cục bộ; summary/hash không chứa khóa.
+
+Không mở Phase 09 và không đổi verdict Phase 08. Artifact R11, test XML, build/inspection và summary điện thoại nằm dưới `unity/evidence/review-r11/`.

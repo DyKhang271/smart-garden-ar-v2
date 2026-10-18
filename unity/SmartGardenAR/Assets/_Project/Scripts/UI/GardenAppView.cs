@@ -165,6 +165,7 @@ namespace SmartGarden.UI
         void ConnectStore()
         {
             DisconnectStore(); store = app.Store;
+            Set("Modal", false); confirmAction = null;
             store.OnPlantUpdated += PlantChanged; store.OnDeviceStatus += PlantChanged;
             store.OnPumpEvent += PumpChanged; store.OnConnectionChanged += Render;
             C<Toggle>("MockToggle").onValueChanged.RemoveListener(RenderToggle);
@@ -223,29 +224,35 @@ namespace SmartGarden.UI
         void Render()
         {
             if (store == null) return;
+            int plantCount = store.Plants.Count();
+            Text("GardenCount", $"{plantCount:00} cây" + (plantCount > 0 ? " · Cà chua" : ""));
             Text("AttentionCount", store.Plants.Count(p => p.Health?.State == "warning" || p.Health?.State == "critical") + " cây cần chú ý");
             Text("ConnectionLabel", store.Connection switch { ConnectionMode.Mock => "Dữ liệu mẫu", ConnectionMode.Live => "Đã kết nối", ConnectionMode.Polling => "Đồng bộ", ConnectionMode.Connecting => "Đang kết nối…", _ => "Mất kết nối" });
             C<Graphic>("ConnectionPill").color = store.Connection == ConnectionMode.Offline ? Palette.Hex("F9E9E2") : Palette.Hex("E3ECDF");
-            foreach (var plant in store.Plants)
+            for (int i = 1; i <= 2; i++)
             {
-                string id = plant.Id; if (!nodes.ContainsKey("MapPlant" + id)) continue;
-                string state = plant.Health?.State ?? "unknown"; Color color = Palette.State(state);
+                string id = "plant-0" + i; var plant = store.Plant(id);
+                string state = plant?.Health?.State ?? "unknown"; Color color = Palette.State(state);
                 C<Graphic>("MapPlant" + id).color = Color.white;
                 C<TMP_Text>("MapShape" + id).color = color;
-                C<Graphic>("CardBadge" + id).color = state == "healthy" ? Palette.Hex("E9F0E7") : Palette.Hex("FBF0DC");
+                C<Graphic>("CardBadge" + id).color = state == "unknown" ? Palette.Line : state == "healthy" ? Palette.Hex("E9F0E7") : Palette.Hex("FBF0DC");
                 var mapButton = C<RectTransform>("MapPlant" + id); var map = C<RectTransform>("GardenMap");
-                if (plant.Map != null) mapButton.anchoredPosition = new Vector2(Mathf.Clamp01(plant.Map.X) * map.rect.width - 110, -Mathf.Clamp01(plant.Map.Y) * map.rect.height + 110);
-                Text("MapName" + id, plant.Name); Text("MapSoil" + id, TimeFmt.Metric(plant.Latest?.Soil, "% đất")); Text("MapShape" + id, HealthBadge.Shape(state));
-                C<TMP_Text>("MapShape" + id).alpha = store.Alerts(id).Count > 0 ? .6f + .4f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2)) : 1;
+                mapButton.anchoredPosition = plant?.Map != null
+                    ? new Vector2(Mathf.Clamp01(plant.Map.X) * map.rect.width - 110, -Mathf.Clamp01(plant.Map.Y) * map.rect.height + 110)
+                    : new Vector2(i == 1 ? 120 : 584, -20);
+                string name = plant?.Name ?? "Cây " + i;
+                Text("MapName" + id, name); Text("MapSoil" + id, TimeFmt.Metric(plant?.Latest?.Soil, "% đất")); Text("MapShape" + id, HealthBadge.Shape(state));
+                C<TMP_Text>("MapShape" + id).alpha = plant != null && store.Alerts(id).Count > 0 ? .6f + .4f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2)) : 1;
                 bool watering = Watering(plant);
-                Text("CardName" + id, plant.Name); Text("CardStatus" + id, watering ? "Đang tưới" : HealthBadge.Label(state));
+                Text("CardName" + id, name); Text("CardStatus" + id, watering ? "Đang tưới" : HealthBadge.Label(state));
                 C<TMP_Text>("CardStatus" + id).color = watering ? Palette.Hex("2E7E96") : color;
                 C<WateringEffect>("V3Plant" + id + "Water").SetWatering(watering);
                 C<WateringEffect>("V3Map" + id + "Water").SetWatering(watering);
-                Text("CardSoil" + id, TimeFmt.Metric(plant.Latest?.Soil, "%"));
+                Text("CardSoil" + id, TimeFmt.Metric(plant?.Latest?.Soil, "%"));
 
             }
             var p = store.Plant(selected);
+            if (p == null) { Set("Modal", false); confirmAction = null; }
             Text("DetailTitle", p?.Name ?? "Chọn một cây"); Text("UpdateAge", p == null ? "Chưa có dữ liệu" : (p.DeviceOnline ? "Cập nhật " : "Ngoại tuyến · ") + TimeFmt.Age(p.Latest?.Time, DateTimeOffset.UtcNow));
             Set("TwinOfflineBadge", p == null || !p.DeviceOnline || p.Health?.Value == null || p.Health?.State == "unknown" || store.Connection == ConnectionMode.Offline || store.Connection == ConnectionMode.Connecting);
             Text("HealthValue", p?.Health?.Value == null ? "—  Thiếu dữ liệu" : $"{p.Health.Value.Value * 100:0}/100 · {HealthBadge.Label(p.Health.State)}");
@@ -255,13 +262,13 @@ namespace SmartGarden.UI
             Text("DiseaseCap", p?.Health?.DiseaseCapped == true ? "! Bị giới hạn do bệnh · cần kiểm tra lại cây" : "");
             Text("SoilValue", TimeFmt.Metric(p?.Latest?.Soil, "%")); Text("TemperatureValue", TimeFmt.Metric(p?.Latest?.Temperature, "°C"));
             Text("HumidityValue", TimeFmt.Metric(p?.Latest?.Humidity, "%")); Text("LightValue", TimeFmt.Metric(p?.Latest?.Light, " lux", "#,0"));
-            var alerts = store.Alerts(selected); Text("AlertsText", alerts.Count > 0 ? "! " + string.Join(" · ", alerts.Select(a => a.Message)) : "Chưa có cảnh báo đang mở");
+            var alerts = p == null ? Array.Empty<Alert>() : store.Alerts(selected); Text("AlertsText", p == null ? "Chưa có dữ liệu cảnh báo" : alerts.Count > 0 ? "! " + string.Join(" · ", alerts.Select(a => a.Message)) : "Chưa có cảnh báo đang mở");
             C<Graphic>("AlertsCard").color = alerts.Count > 0 ? Palette.Hex("FFF1D9") : Palette.Hex("E5EDDF");
-            var series = store.Readings(selected); bool hasSeries = series?.Points?.Any(r => r.Soil.HasValue || r.Temperature.HasValue) == true;
+            var series = p == null ? null : store.Readings(selected); bool hasSeries = series?.Points?.Any(r => r.Soil.HasValue || r.Temperature.HasValue) == true;
             Set("ChartEmpty", !hasSeries);
             C<SparklineGraphic>("SoilChart").Set(series?.Points?.Select(r => r.Soil) ?? Array.Empty<float?>());
             C<SparklineGraphic>("TempChart").Set(series?.Points?.Select(r => r.Temperature) ?? Array.Empty<float?>());
-            var list = store.Diagnoses(selected);
+            var list = p == null ? Array.Empty<Diagnosis>() : store.Diagnoses(selected);
             Set("HistoryEmpty", list.Count == 0);
             C<RectTransform>("DetailContent").sizeDelta = new Vector2(0, 2436 + Mathf.Max(1, Math.Min(5, list.Count)) * 124 + 48);
             for (int i = 0; i < 5; i++)
