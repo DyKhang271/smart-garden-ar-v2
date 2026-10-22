@@ -1,4 +1,4 @@
-> **Checkpoint22/10:** Tài liệu bên dưới giữ bối cảnh lúc viết. Trạng thái hiện hành và cách chuyển máy: [START-HERE](../../../../docs/transfer/START-HERE.md). Tất cả feature work PAUSED;05/ML dừng riêng. Upgrade01 đã train local và QUALITY REJECTED do PV regression; baseline không đổi. Revision02 chưa chạy ML thực. Không thực thi lệnh train trong tài liệu này.
+> **Checkpoint22/10:** Tài liệu bên dưới giữ bối cảnh lúc viết. Trạng thái hiện hành và cách chuyển máy: [START-HERE](../../../docs/transfer/START-HERE.md). Tất cả feature work PAUSED;05/ML dừng riêng. Upgrade01 đã train local và QUALITY REJECTED do PV regression; baseline không đổi. Revision02 chưa chạy ML thực. Không thực thi lệnh train trong tài liệu này.
 
 # ML upgrade01 — ứng viên riêng, chờ quản lý review notebook
 

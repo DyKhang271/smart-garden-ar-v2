@@ -1,0 +1,25 @@
+{
+  "file": "smart-garden-state-2026-10-22.sgbackup",
+  "bytes": 2412753469,
+  "sha256": "1005f43c45b3eccc0f4f29253399f9788a8c93dfbad538d65a478f4863d28add",
+  "source_files": 21586,
+  "source_bytes": 2753935418,
+  "key_is_separate": true,
+  "parts": [
+    {
+      "file": "smart-garden-state-2026-10-22.sgbackup.part01",
+      "bytes": 900000000,
+      "sha256": "344ca6e31072764e9b03217701246d7786b364ed11a2f2365d6660fd1aa9e22f"
+    },
+    {
+      "file": "smart-garden-state-2026-10-22.sgbackup.part02",
+      "bytes": 900000000,
+      "sha256": "e1a59f6437358aa074da9d78d87f314776bbaa53e0343e4b719413b6331e74eb"
+    },
+    {
+      "file": "smart-garden-state-2026-10-22.sgbackup.part03",
+      "bytes": 612753469,
+      "sha256": "6693427e74ee6addffdb56ded212165adf567b6a163769f9b004b11290827c98"
+    }
+  ]
+}
