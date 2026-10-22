@@ -1,0 +1,19 @@
+{
+  "scenario": "E4/E5",
+  "cmd_id": "7d7530f4-3fff-4795-82ee-808db48b0bd4",
+  "accept_latency_ms": 182.3749,
+  "done_after_accept_s": 4.9520593,
+  "done_stop_reason": "completed",
+  "ran_s": 5,
+  "status": "done",
+  "telemetry_pump_on_frames": 0,
+  "telemetry_note": "telemetry interval 10 s vs 5 s run: a pump_on frame is not guaranteed",
+  "e5_http": 409,
+  "e5_error": {
+    "code": "PUMP_COOLDOWN",
+    "message": "Bơm đang trong thời gian nghỉ.",
+    "retry_after_s": 60
+  },
+  "e4_pass": true,
+  "e5_pass": true
+}

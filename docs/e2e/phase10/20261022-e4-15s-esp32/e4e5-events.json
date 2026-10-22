@@ -1,0 +1,89 @@
+[
+  {
+    "t_s": 0.013,
+    "event": {
+      "type": "pump",
+      "cmd_id": "5f67623e-fcbc-4909-a2dc-c1bb3afbaa59",
+      "plant_id": "plant-01",
+      "status": "sent",
+      "reason": null,
+      "stop_reason": null
+    }
+  },
+  {
+    "t_s": 0.16,
+    "event": {
+      "type": "pump",
+      "cmd_id": "5f67623e-fcbc-4909-a2dc-c1bb3afbaa59",
+      "plant_id": "plant-01",
+      "status": "accepted",
+      "reason": null,
+      "stop_reason": null
+    }
+  },
+  {
+    "t_s": 3.603,
+    "event": {
+      "type": "reading",
+      "plant_id": "plant-01",
+      "latest": {
+        "time": "2026-10-22T05:20:05.415427Z",
+        "seq": 151,
+        "soil_moisture_pct": null,
+        "temp_c": 23.799999237060547,
+        "humidity_pct": 60.0,
+        "light_lux": null,
+        "pump_on": true
+      },
+      "health": {
+        "value": 0.6,
+        "state": "warning",
+        "components": {
+          "soil": null,
+          "temp": 1.0,
+          "light": null
+        },
+        "disease_capped": true
+      },
+      "device_online": true
+    }
+  },
+  {
+    "t_s": 13.625,
+    "event": {
+      "type": "reading",
+      "plant_id": "plant-01",
+      "latest": {
+        "time": "2026-10-22T05:20:15.442916Z",
+        "seq": 152,
+        "soil_moisture_pct": null,
+        "temp_c": 23.799999237060547,
+        "humidity_pct": 60.0,
+        "light_lux": null,
+        "pump_on": true
+      },
+      "health": {
+        "value": 0.6,
+        "state": "warning",
+        "components": {
+          "soil": null,
+          "temp": 1.0,
+          "light": null
+        },
+        "disease_capped": true
+      },
+      "device_online": true
+    }
+  },
+  {
+    "t_s": 15.118,
+    "event": {
+      "type": "pump",
+      "cmd_id": "5f67623e-fcbc-4909-a2dc-c1bb3afbaa59",
+      "plant_id": "plant-01",
+      "status": "done",
+      "reason": null,
+      "stop_reason": "completed"
+    }
+  }
+]

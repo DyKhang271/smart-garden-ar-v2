@@ -1,0 +1,26 @@
+{
+  "unit": "ms",
+  "source": "PC loopback -> baseline API -> model; not phone/WiFi/camera",
+  "images": "50 unique baseline dataset JPEGs, integration latency only, no new accuracy claim",
+  "client": {
+    "n": 50,
+    "median": 70.33955,
+    "p95": 311.3835,
+    "min": 39.0811,
+    "max": 1096.0505
+  },
+  "inference": {
+    "n": 50,
+    "median": 14.70737750059925,
+    "p95": 166.77560199968866,
+    "min": 7.809246999386232,
+    "max": 666.3876499997059
+  },
+  "outside_inference": {
+    "n": 50,
+    "median": 52.2290764996316,
+    "p95": 153.51290599991174,
+    "min": 30.056826000215217,
+    "max": 819.1173109996259
+  }
+}

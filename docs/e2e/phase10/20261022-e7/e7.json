@@ -1,0 +1,23 @@
+{
+  "scenario": "E7 docker compose restart api",
+  "publisher": "host simulator esp32-02 interval 2 s",
+  "restart_at_s": 30.005,
+  "api_health_after_restart_s": 2.4653415,
+  "ws_connections": 2,
+  "ws_connected_at_s": [
+    0.046,
+    34.154
+  ],
+  "published": 36,
+  "db_stored": 34,
+  "db_missing_seqs": [
+    1792651295,
+    1792651296
+  ],
+  "ws_missing_seqs": [
+    1792651295,
+    1792651296
+  ],
+  "esp32_frames_after_restart": 4,
+  "note": "QoS0 telemetry has no broker persistence for the backend while it is down; loss is reported, not hidden"
+}

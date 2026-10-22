@@ -1,0 +1,103 @@
+[
+  {
+    "t_s": 0.046,
+    "event": {
+      "type": "pump",
+      "cmd_id": "16ade8a4-c554-47b1-9450-7d8d9d9a3ba0",
+      "plant_id": "plant-01",
+      "status": "sent",
+      "reason": null,
+      "stop_reason": null
+    }
+  },
+  {
+    "t_s": 0.209,
+    "event": {
+      "type": "pump",
+      "cmd_id": "16ade8a4-c554-47b1-9450-7d8d9d9a3ba0",
+      "plant_id": "plant-01",
+      "status": "accepted",
+      "reason": null,
+      "stop_reason": null
+    }
+  },
+  {
+    "t_s": 22.368,
+    "event": {
+      "type": "reading",
+      "plant_id": "plant-01",
+      "latest": {
+        "time": "2026-10-22T06:40:34.683329Z",
+        "seq": 633,
+        "soil_moisture_pct": null,
+        "temp_c": 23.399999618530273,
+        "humidity_pct": 54.0,
+        "light_lux": null,
+        "pump_on": true
+      },
+      "health": {
+        "value": 0.6,
+        "state": "warning",
+        "components": {
+          "soil": null,
+          "temp": 1.0,
+          "light": null
+        },
+        "disease_capped": true
+      },
+      "device_online": true
+    }
+  },
+  {
+    "t_s": 22.368,
+    "event": {
+      "type": "device_status",
+      "device_id": "esp32-01",
+      "plant_id": "plant-01",
+      "online": false,
+      "time": "2026-10-22T06:40:36.876690Z"
+    }
+  },
+  {
+    "t_s": 22.368,
+    "event": {
+      "type": "alert",
+      "plant_id": "plant-01",
+      "kind": "offline",
+      "message": "Thiết bị đang ngoại tuyến.",
+      "time": "2026-10-22T06:40:36.876690Z"
+    }
+  },
+  {
+    "t_s": 30.58,
+    "event": {
+      "type": "pump",
+      "cmd_id": "16ade8a4-c554-47b1-9450-7d8d9d9a3ba0",
+      "plant_id": "plant-01",
+      "status": "timeout",
+      "reason": null,
+      "stop_reason": null
+    }
+  },
+  {
+    "t_s": 35.929,
+    "event": {
+      "type": "device_status",
+      "device_id": "esp32-01",
+      "plant_id": "plant-01",
+      "online": true,
+      "time": "2026-10-22T06:41:07.126528Z"
+    }
+  },
+  {
+    "t_s": 35.941,
+    "event": {
+      "type": "pump",
+      "cmd_id": "16ade8a4-c554-47b1-9450-7d8d9d9a3ba0",
+      "plant_id": "plant-01",
+      "status": "done",
+      "reason": null,
+      "stop_reason": "mqtt_lost"
+    }
+  }
+]

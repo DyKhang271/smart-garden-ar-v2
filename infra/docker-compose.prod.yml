@@ -1,0 +1,38 @@
+# Phase 12 production override (phương án A: VPS). Usage on the VPS:
+#   docker compose --env-file infra/.env -f infra/docker-compose.yml -f infra/docker-compose.prod.yml up -d --build --wait
+# Public surface: Caddy 80/443 (HTTPS API + WS) and Mosquitto 8883 (TLS). api/db/model-server publish nothing.
+# MQTT certificate: Let's Encrypt from Caddy's data volume (read-only) for the same domain; see
+# infra/deploy/README.md "MQTT certificate". Without a domain, use infra/mosquitto/make-certs.sh instead.
+services:
+  caddy:
+    image: caddy:2.10.2
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+    mem_limit: 128m
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in infra/.env for production}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in infra/.env for production}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [sg-net]
+  mosquitto:
+    ports: !override
+      - "8883:8883"
+  api:
+    ports: !reset []
+    # Behind Caddy: trust X-Forwarded-For so per-IP rate limits see the real client.
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "1", --no-access-log,
+              --proxy-headers, --forwarded-allow-ips, "*"]
+  db:
+    ports: !reset []
+  simulator:
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+volumes:
+  caddy-data: {}
+  caddy-config: {}

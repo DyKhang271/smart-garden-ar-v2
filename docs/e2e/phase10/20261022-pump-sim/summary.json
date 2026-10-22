@@ -1,0 +1,14 @@
+{
+  "unit": "ms",
+  "source": "host simulator esp32-02",
+  "cooldown_s": 60,
+  "duration_s": 1,
+  "overrides": "none",
+  "statistics": {
+    "n": 30,
+    "median": 128.90575,
+    "p95": 204.6756,
+    "min": 81.4173,
+    "max": 266.1028
+  }
+}

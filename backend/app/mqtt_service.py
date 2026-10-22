@@ -53,6 +53,7 @@ class MqttService:
                     keepalive=15,
                     timeout=5,
                     max_queued_incoming_messages=1024,
+                    tls_params=aiomqtt.TLSParameters(ca_certs=cfg.mqtt_tls_ca) if cfg.mqtt_tls_ca else None,
                 ) as client:
                     self.client = client
                     for suffix in ("telemetry", "status", "cmd/pump/ack"):

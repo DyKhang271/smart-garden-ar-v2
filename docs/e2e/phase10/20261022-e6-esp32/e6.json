@@ -1,0 +1,12 @@
+{
+  "scenario": "E6 mqtt_lost (broker container stopped)",
+  "cmd_id": "16ade8a4-c554-47b1-9450-7d8d9d9a3ba0",
+  "stop_issued_after_accept_s": 4.9991826,
+  "broker_stop_took_s": 1.1452128,
+  "done_received_after_restart_s": 13.5727642,
+  "done_stop_reason": "mqtt_lost",
+  "ran_s": 5,
+  "status": "done",
+  "bound": "ran_s=floor(run). ran_s==5 with stop at accept+5 s => output off within the same second as the broker stop; no relay/LED/scope timing",
+  "e6_pass": true
+}

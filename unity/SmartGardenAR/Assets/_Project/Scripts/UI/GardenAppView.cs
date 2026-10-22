@@ -250,14 +250,14 @@ namespace SmartGarden.UI
                     ? new Vector2(Mathf.Clamp01(plant.Map.X) * map.rect.width - 110, -Mathf.Clamp01(plant.Map.Y) * map.rect.height + 110)
                     : new Vector2(i == 1 ? 120 : 584, -20);
                 string name = plant?.Name ?? "Cây " + i;
-                Text("MapName" + id, name); Text("MapSoil" + id, TimeFmt.Metric(plant?.Latest?.Soil, "% đất")); Text("MapShape" + id, HealthBadge.Shape(state));
+                Text("MapName" + id, name); Text("MapSoil" + id, TimeFmt.PinMetric(plant?.Latest)); Text("MapShape" + id, HealthBadge.Shape(state));
                 C<TMP_Text>("MapShape" + id).alpha = plant != null && store.Alerts(id).Count > 0 ? .6f + .4f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2)) : 1;
                 bool watering = Watering(plant);
                 Text("CardName" + id, name); Text("CardStatus" + id, watering ? "Đang tưới" : HealthBadge.Label(state));
                 C<TMP_Text>("CardStatus" + id).color = watering ? Palette.Hex("2E7E96") : color;
                 C<WateringEffect>("V3Plant" + id + "Water").SetWatering(watering);
                 C<WateringEffect>("V3Map" + id + "Water").SetWatering(watering);
-                Text("CardSoil" + id, TimeFmt.Metric(plant?.Latest?.Soil, "%"));
+                var metric = TimeFmt.CardMetric(plant?.Latest); Text("CardSoilLabel" + id, metric.Label); Text("CardSoil" + id, metric.Value);
 
             }
             var p = store.Plant(selected);

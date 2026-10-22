@@ -61,3 +61,9 @@ model-server/models/*.onnx
 # Unity Test Runner recovery scenes
 /unity/SmartGardenAR/Assets/_Recovery/
 /unity/SmartGardenAR/Assets/_Recovery.meta
+
+# Phase 11 MQTT TLS: private CA/server keys and the generated firmware CA header
+infra/mosquitto/certs/
+firmware/include/mqtt_ca.h
+# Phase 11 DB backups
+infra/backup/dumps/

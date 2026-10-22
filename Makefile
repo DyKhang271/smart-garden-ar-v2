@@ -1,5 +1,5 @@
 PYTHON ?= python
-.PHONY: up down logs sim psql mqtt-sub make-passwd init ps test lint validate
+.PHONY: up down logs sim psql mqtt-sub make-passwd init ps test lint validate security-test backup verify-restore
 up down logs sim psql mqtt-sub ps:
 	$(PYTHON) infra/manage.py $@
 make-passwd:
@@ -16,3 +16,12 @@ lint:
 	$(PYTHON) -m ruff check model-server
 validate:
 	$(PYTHON) scripts/validate_contracts.py
+
+security-test:
+	$(PYTHON) -m pytest scripts/security -v -p no:cacheprovider
+
+backup:
+	bash infra/backup/backup.sh
+
+verify-restore:
+	bash infra/backup/verify_restore.sh

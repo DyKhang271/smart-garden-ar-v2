@@ -58,6 +58,15 @@ namespace SmartGarden.Tests
         [TestCase("unknown", "Thiếu dữ liệu", "?")]
         public void HealthHasTextAndShape(string state, string label, string shape)
         { Assert.That(HealthBadge.Label(state), Is.EqualTo(label)); Assert.That(HealthBadge.Shape(state), Is.EqualTo(shape)); }
+        [Test] public void CardFallsBackToAirWhenNoSoilProbe()
+        {
+            Assert.That(TimeFmt.CardMetric(new Latest { Soil = 52.8f, Temperature = 23.4f, Humidity = 59 }), Is.EqualTo(("Độ ẩm đất", "52.8%")));
+            Assert.That(TimeFmt.CardMetric(new Latest { Temperature = 23.4f, Humidity = 59 }), Is.EqualTo(("Nhiệt độ · ẩm 59%", "23.4°C")));
+            Assert.That(TimeFmt.CardMetric(new Latest { Temperature = 23.4f }), Is.EqualTo(("Nhiệt độ", "23.4°C")));
+            Assert.That(TimeFmt.CardMetric(null), Is.EqualTo(("Độ ẩm đất", "—")));
+            Assert.That(TimeFmt.PinMetric(new Latest { Temperature = 23.4f }), Is.EqualTo("23.4°C"));
+            Assert.That(TimeFmt.PinMetric(new Latest { Soil = 40, Temperature = 23.4f }), Is.EqualTo("40% đất"));
+        }
         [Test] public void VietnamDateRollover()
         { Assert.That(TimeFmt.Vietnam(DateTimeOffset.Parse("2026-10-16T20:35:00Z")), Is.EqualTo("03:35 · 17/10/2026")); }
         [Test] public void MissingAndFutureAge()

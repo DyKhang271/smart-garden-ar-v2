@@ -1,0 +1,25 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.7, pytest-8.4.2, pluggy-1.7.0 -- D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\.venv\Scripts\python.exe
+rootdir: D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2
+plugins: anyio-4.15.1, platformdirs-4.13.5, asyncio-1.2.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 16 items
+
+scripts/security/test_attacks.py::test_mqtt_anonymous_denied PASSED      [  6%]
+scripts/security/test_attacks.py::test_mqtt_wrong_password_denied PASSED [ 12%]
+scripts/security/test_attacks.py::test_mqtt_cross_device_publish_blocked PASSED [ 18%]
+scripts/security/test_attacks.py::test_mqtt_device_cannot_send_pump_cmd[esp32-01] PASSED [ 25%]
+scripts/security/test_attacks.py::test_mqtt_device_cannot_send_pump_cmd[esp32-02] PASSED [ 31%]
+scripts/security/test_attacks.py::test_api_requires_key[/api/v1/plants] PASSED [ 37%]
+scripts/security/test_attacks.py::test_api_requires_key[/api/v1/plants/plant-01] PASSED [ 43%]
+scripts/security/test_attacks.py::test_api_requires_key[/api/v1/pump-commands/x] PASSED [ 50%]
+scripts/security/test_attacks.py::test_ws_requires_key PASSED            [ 56%]
+scripts/security/test_attacks.py::test_pump_duration_over_max_rejected PASSED [ 62%]
+scripts/security/test_attacks.py::test_pump_rate_limited PASSED          [ 68%]
+scripts/security/test_attacks.py::test_upload_not_image_rejected PASSED  [ 75%]
+scripts/security/test_attacks.py::test_upload_oversize_rejected PASSED   [ 81%]
+scripts/security/test_attacks.py::test_upload_decompression_bomb_rejected PASSED [ 87%]
+scripts/security/test_attacks.py::test_mqtt_tls_8883_requires_trusted_ca_and_auth PASSED [ 93%]
+scripts/security/test_attacks.py::test_db_and_model_server_not_exposed PASSED [100%]
+
+============================= 16 passed in 24.12s =============================

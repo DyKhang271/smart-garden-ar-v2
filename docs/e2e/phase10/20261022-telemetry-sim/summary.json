@@ -1,0 +1,13 @@
+{
+  "unit": "ms",
+  "clock": "same host perf_counter_ns; start before MQTT publish",
+  "interval_s": 10,
+  "publisher": "simulator esp32-02",
+  "statistics": {
+    "n": 100,
+    "median": 22.91425,
+    "p95": 35.2619,
+    "min": 11.8707,
+    "max": 69.0019
+  }
+}

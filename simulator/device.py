@@ -23,8 +23,10 @@ class FlakyOffline(Exception):
 
 class Device:
     def __init__(self, device_id, password, scenario='normal', interval=10, host='localhost', port=1883,
-                 max_s=30, cooldown_s=60, publish_log=None):
+                 max_s=30, cooldown_s=60, publish_log=None, tls_ca=None):
         self.device_id, self.password = device_id, password
+        # Optional MQTT over TLS (Phase 11): CA file from infra/mosquitto/make-certs.sh.
+        self.tls = aiomqtt.TLSParameters(ca_certs=tls_ca) if tls_ca else None
         self.host, self.port, self.interval = host, port, interval
         self.base = f'sg/v1/devices/{device_id}'
         self.pump = Pump(max_s, cooldown_s)
@@ -129,6 +131,7 @@ class Device:
             try:
                 async with aiomqtt.Client(self.host, self.port, username=self.device_id,
                                          password=self.password, identifier=f'sim-{self.device_id}',
+                                         tls_params=self.tls,
                                          keepalive=15, will=aiomqtt.Will(f'{self.base}/status',
                                          payload='{"online": false}', qos=0, retain=True)) as client:
                     LOG.info('%s connected (%s)', self.device_id, self.scenario.name)

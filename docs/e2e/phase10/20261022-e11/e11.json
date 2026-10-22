@@ -1,0 +1,19 @@
+{
+  "scenario": "E11 model-server stopped",
+  "health_while_down": 200,
+  "health_body": {
+    "status": "ok",
+    "db": "connected",
+    "mqtt": "connected"
+  },
+  "diagnose_http": 502,
+  "diagnose_error": {
+    "code": "MODEL_UNAVAILABLE",
+    "message": "Dịch vụ chẩn đoán chưa sẵn sàng."
+  },
+  "diagnose_error_ms": 4024.0836,
+  "plants_http": 200,
+  "plant01_http": 200,
+  "diagnose_after_restart_http": 201,
+  "e11_pass": true
+}

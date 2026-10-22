@@ -9,6 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import stats
 from telemetry_to_ws import join
+import esp32_telemetry_latency as esp32
 from simulator.device import Device
 
 
@@ -68,3 +69,22 @@ def test_failed_publish_not_logged_as_success(tmp_path):
             await d.heartbeat(SimpleNamespace(publish=publish))
         assert not path.exists() and d.seq == 0
     asyncio.run(probe())
+
+
+def test_esp32_serial_line_only_counts_published_telemetry():
+    assert esp32.parse_sent('[I] telemetry seq=27 temp_c=23.4 humidity_pct=59.0 mqtt=sent') == 27
+    assert esp32.parse_sent('[I] telemetry seq=3 temp_c=nan humidity_pct=nan mqtt=not-connected') is None
+    assert esp32.parse_sent('[ 7418][E][WiFiMulti.cpp:191] run(): [WIFI] no matching wifi found!') is None
+
+
+def test_esp32_join_drops_ws_frames_without_serial_and_uses_seq():
+    rows = esp32.join({5: 1_000_000, 6: 11_000_000}, {6: 31_000_000, 5: 13_000_000, 9: 99_000_000})
+    assert [(r['seq'], r['ws_minus_serial_ms']) for r in rows] == [(5, 12.0), (6, 20.0)]
+    with pytest.raises(ValueError):
+        esp32.join({1: 0}, {2: 5})
+
+
+def test_esp32_offset_keeps_negative_samples_instead_of_failing():
+    rows = esp32.join({1: 10_000_000, 2: 20_000_000}, {1: 7_000_000, 2: 25_000_000})
+    summary = esp32.offset_stats([r['ws_minus_serial_ms'] for r in rows])
+    assert summary['negative'] == 1 and summary['min'] == -3.0 and summary['max'] == 5.0

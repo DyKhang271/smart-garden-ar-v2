@@ -24,6 +24,7 @@ async def run(args):
     observed = set()
     connections = 0
     errors = 0
+    esp32 = dict(readings=0, online_events=0, offline_events=0)
 
     async def collect():
         nonlocal connections, errors
@@ -33,6 +34,15 @@ async def run(args):
                     connections += 1
                     while True:
                         value = json.loads(await sock.recv())
+                        if value.get('plant_id') == 'plant-01' and args.esp32:
+                            # Real ESP32 seq restarts at boot: count frames/transitions, not seq identity.
+                            if value['type'] == 'reading':
+                                esp32['readings'] += 1
+                            elif value['type'] == 'device_status':
+                                esp32['online_events' if value['online'] else 'offline_events'] += 1
+                            with (out / 'esp32_events.jsonl').open('a', encoding='utf-8') as stream:
+                                stream.write(json.dumps(dict(elapsed_s=round(time.monotonic()-started, 3), event=value),
+                                                        ensure_ascii=False) + '\n')
                         if value.get('plant_id') == 'plant-02':
                             row = dict(elapsed_s=round(time.monotonic()-started, 3),
                                        receive_ns=time.perf_counter_ns(), event=value)
@@ -96,7 +106,10 @@ async def run(args):
                        ws_unique=len(seqs & observed), ws_missing_seqs=sorted(seqs-observed),
                        db_loss_fraction=(len(seqs-set(matched))/len(seqs)) if seqs else None,
                        ws_connections=connections, ws_errors=errors,
-                       hardware_reconnects='UNAVAILABLE: no ESP32',
+                       esp32=(dict(esp32, expected_readings_approx=int(elapsed // 10),
+                                   loss_fraction_approx=max(0, 1 - esp32['readings'] / max(1, int(elapsed // 10))),
+                                   reconnects=esp32['offline_events'])
+                              if args.esp32 else 'NOT OBSERVED'),
                        changes='See action timeline; pump measurements may change simulated soil after E12 window')
         write_json(out / 'summary.json', summary)
         print(json.dumps(summary), flush=True)
@@ -106,6 +119,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', required=True)
     p.add_argument('--seconds', type=float, default=7200)
+    p.add_argument('--esp32', action='store_true', help='Also observe real ESP32 plant-01 WS frames')
     args = p.parse_args()
     if args.seconds < 7200:
         p.error('A soak requires at least 7200 real seconds')

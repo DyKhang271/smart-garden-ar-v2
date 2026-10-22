@@ -15,6 +15,13 @@ namespace SmartGarden.Util
             return seconds < 60 ? $"{(int)seconds} giây trước" : seconds < 3600 ? $"{(int)(seconds / 60)} phút trước" : $"{(int)(seconds / 3600)} giờ trước";
         }
         public static string Metric(float? value, string unit, string format = "0.#") => value.HasValue ? value.Value.ToString(format, CultureInfo.InvariantCulture) + unit : "—";
+        // Garden card headline: soil when the pot has a probe, otherwise the air reading it does report.
+        public static (string Label, string Value) CardMetric(Latest latest) =>
+            latest?.Soil == null && latest?.Temperature != null
+                ? (latest.Humidity.HasValue ? "Nhiệt độ · ẩm " + Metric(latest.Humidity, "%", "0") : "Nhiệt độ", Metric(latest.Temperature, "°C"))
+                : ("Độ ẩm đất", Metric(latest?.Soil, "%"));
+        public static string PinMetric(Latest latest) =>
+            latest?.Soil == null && latest?.Temperature != null ? Metric(latest.Temperature, "°C") : Metric(latest?.Soil, "% đất");
     }
     public static class HealthBadge
     {

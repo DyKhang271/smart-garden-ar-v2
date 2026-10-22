@@ -11,6 +11,10 @@ Ban đầu tháo nguồn bơm, dùng LED + điện trở330–1000Ω ở GPIO26 
 | DHT22 dự phòng | GPIO4,VCC3.3V/GND | USE_DHT22=1, pull-up data4.7–10kΩ về3.3V |
 | MOSFET logic-level/relay opto | GPIO26 | Nguồn5V riêng cho bơm, chung GND theo driver |
 
+Bộ thử hiện tại 22/10/2026 (ESP32 CH340/COM9): chỉ có DHT11 ở GPIO4, chưa có cảm biến đất,
+BH1750, relay/bơm. Build `pio run -e esp32dev_dht11` (DHT_MODEL=DHT11, HAS_SOIL=0 → soil null,
+light null do BH1750 không có). DHT11 chỉ đo 0–50°C/20–90%RH, sai số lớn hơn DHT22.
+
 Ưu tiên MOSFET logic-level có Rds(on) bảo đảm ở gate3.3V, gate resistor100–220Ω,
 pulldown10kΩ. Không nối bơm trực tiếp GPIO/3V3/USB ESP32.
 

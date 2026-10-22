@@ -20,25 +20,52 @@
 #include "PayloadCodec.h"
 #include "SoilConverter.h"
 
+#if MQTT_USE_TLS
+#include <WiFiClientSecure.h>
+#if __has_include("mqtt_ca.h")
+#include "mqtt_ca.h"
+#elif defined(FIRMWARE_COMPILE_VALIDATION)
+static const char MQTT_CA_PEM[] = "";
+#else
+#error "MQTT_USE_TLS=1 needs firmware/include/mqtt_ca.h: run infra/mosquitto/make-certs.sh first."
+#endif
+#ifndef MQTT_TLS_PORT
+#define MQTT_TLS_PORT 8883
+#endif
+#endif
+
 using namespace garden;
 static WiFiMulti wifi;
+#if MQTT_USE_TLS
+// TLS handshake (RSA2048) needs more than the plain 1 s TCP bound; the safety task is unaffected.
+class BoundedWiFiClient : public WiFiClientSecure {
+ public:
+    int connect(const char* host, uint16_t port) override { return WiFiClientSecure::connect(host, port, 3000); }
+    int connect(IPAddress ip, uint16_t port) override { return WiFiClientSecure::connect(ip, port, 3000); }
+};
+#else
 class BoundedWiFiClient : public WiFiClient {
  public:
     int connect(const char* host, uint16_t port) override { return WiFiClient::connect(host, port, 1000); }
     int connect(IPAddress ip, uint16_t port) override { return WiFiClient::connect(ip, port, 1000); }
 };
+#endif
 static BoundedWiFiClient socketClient;
 static PubSubClient mqtt(socketClient);
 static Adafruit_SHT31 sht;
 static BH1750 light;
-static DHT dht(config::DHT_PIN, DHT22);
+static DHT dht(config::DHT_PIN, DHT_MODEL);
 static bool shtReady = false, lightReady = false;
 static SemaphoreHandle_t pumpMutex;
 static std::atomic<bool> mqttReady{false};
 static std::atomic<bool> faultReported{false};
 static std::string baseTopic, commandTopic;
 static uint32_t lastTelemetry = 0, lastSensorRetry = 0, sequence = 0;
-static uint32_t lastWifiTry = 0, wifiBackoff = 1000;
+constexpr uint32_t WIFI_ASSOC_WAIT_MS = 10000;
+static uint32_t lastWifiTry = 0, wifiBackoff = WIFI_ASSOC_WAIT_MS;
+static bool wifiTried = false;
+static uint32_t wifiUpAt = 0;
+static bool wifiWasUp = false;
 static uint32_t lastMqttTry = 0, mqttBackoff = 1000;
 static uint32_t utcNow() {
     const time_t t = time(nullptr);
@@ -116,14 +143,18 @@ static void retrySensors() {
     }
 }
 static void telemetry() {
+    Telemetry t;
+#if HAS_SOIL
     std::array<int, 16> samples{};
     for (auto& sample : samples) sample = analogRead(config::SOIL_PIN);
-    Telemetry t;
     t.raw = trimmedSoil(samples); t.soil = soilPercent(t.raw, config::RAW_DRY, config::RAW_WET);
+#else
+    t.raw = t.soil = NAN;  // No probe wired: encoder emits null, never floating-pin noise.
+#endif
     t.temp = t.humidity = t.light = NAN;
 #if USE_DHT22
     t.temp = dht.readTemperature(); t.humidity = dht.readHumidity();
-    if (!std::isfinite(t.temp) || !std::isfinite(t.humidity)) Serial.println("[W] dht22 read fail");
+    if (!std::isfinite(t.temp) || !std::isfinite(t.humidity)) Serial.println("[W] dht read fail");
 #else
     if (shtReady) {
         if (!sht.readBoth(&t.temp, &t.humidity)) {
@@ -141,7 +172,9 @@ static void telemetry() {
     t.pumpOn = pump.isOn();
     xSemaphoreGive(pumpMutex);
     t.ts = utcNow(); t.seq = sequence++;
-    if (mqttReady.load()) publish("/telemetry", encodeTelemetry(t));
+    const bool sent = mqttReady.load() && publish("/telemetry", encodeTelemetry(t));
+    Serial.printf("[I] telemetry seq=%lu temp_c=%.1f humidity_pct=%.1f mqtt=%s\n",
+                  static_cast<unsigned long>(t.seq), t.temp, t.humidity, sent ? "sent" : "not-connected");
 #if CALIBRATE
     Serial.printf("[I] soil raw=%.2f EXAMPLE dry=%d wet=%d\n", t.raw, config::RAW_DRY, config::RAW_WET);
 #endif
@@ -173,7 +206,12 @@ void setup() {
     WiFi.mode(WIFI_STA);
     wifi.addAP(WIFI_SSID_1, WIFI_PASS_1); wifi.addAP(WIFI_SSID_2, WIFI_PASS_2);
     socketClient.setTimeout(1);  // This pinned WiFiClient API takes seconds.
+#if MQTT_USE_TLS
+    socketClient.setCACert(MQTT_CA_PEM); socketClient.setHandshakeTimeout(5);
+    mqtt.setServer(MQTT_HOST, MQTT_TLS_PORT); mqtt.setCallback(callback);
+#else
     mqtt.setServer(MQTT_HOST, MQTT_PORT); mqtt.setCallback(callback);
+#endif
     if (!mqtt.setBufferSize(512)) { Serial.println("[E] MQTT buffer allocation failed"); abort(); }
     mqtt.setKeepAlive(15); mqtt.setSocketTimeout(1);
     baseTopic = std::string("sg/v1/devices/") + DEVICE_ID;
@@ -185,32 +223,52 @@ void setup() {
     dht.begin();
 #endif
     retrySensors();
-    Serial.println("[I] boot: relay off, safety task active; calibration unverified");
+    Serial.printf("[I] boot: relay off, safety task active; calibration unverified; reset_reason=%d tls=%d\n",
+                  static_cast<int>(esp_reset_reason()), MQTT_USE_TLS);
 }
 void loop() {
+#if WATCHDOG_SELFTEST
+    // Test build only (Phase 11): stop feeding the task watchdog after 60 s; expect a reset within 10 s.
+    if (millis() > 60000) { Serial.println("[E] WATCHDOG_SELFTEST: loop hang"); for (;;) {} }
+#endif
     ESP_ERROR_CHECK(esp_task_wdt_reset());
     uint32_t now = millis();
     if (WiFi.status() != WL_CONNECTED) {
-        mqttReady.store(false); stopIfLost();
-        if (uint32_t(now - lastWifiTry) >= wifiBackoff) {
-            lastWifiTry = now;
+        mqttReady.store(false); stopIfLost(); wifiWasUp = false;
+        // Each WiFiMulti::run() rescans and restarts association, so a retry before ~10 s aborts a
+        // connection that is still in progress (E1 took 40 s with 1/2/4 s retries).
+        if (!wifiTried || uint32_t(now - lastWifiTry) >= wifiBackoff) {
+            wifiTried = true; lastWifiTry = now;
             // WiFiMulti scan/connect can block: output already off and safety task remains runnable.
             wifi.run(100);
             wifiBackoff = std::min(wifiBackoff * 2, uint32_t(30000));
         }
     } else {
-        wifiBackoff = 1000;
+        wifiBackoff = WIFI_ASSOC_WAIT_MS;
+        if (!wifiWasUp) { wifiWasUp = true; wifiUpAt = now; }
+        // TLS: give NTP up to 15 s after WiFi comes up. This Arduino 2.0.17 mbedTLS build has
+        // MBEDTLS_HAVE_TIME_DATE off, so certificate dates are not checked even when it times out.
+        const bool waitNtp = MQTT_USE_TLS && utcNow() == 0 && uint32_t(now - wifiUpAt) < 15000;
         if (!mqtt.connected()) {
             mqttReady.store(false); stopIfLost();
-            if (uint32_t(now - lastMqttTry) >= mqttBackoff) {
+            if (!waitNtp && uint32_t(now - lastMqttTry) >= mqttBackoff) {
                 lastMqttTry = now;
+                const uint32_t started = millis();
                 if (mqtt.connect(DEVICE_ID, MQTT_USER, MQTT_PASS,
                         (baseTopic + "/status").c_str(), 0, true, "{\"online\":false}")) {
+                    const uint32_t connectMs = millis() - started;
                     const bool subscribed = mqtt.subscribe(commandTopic.c_str(), 1);
                     const bool statusSent = publish("/status", encodeStatus(WiFi.localIP().toString().c_str(), WiFi.RSSI()), true);
                     mqttReady.store(subscribed && statusSent);
                     if (!mqttReady.load()) mqtt.disconnect();
-                    else { mqttBackoff = 1000; Serial.println("[I] mqtt connected"); }
+                    else {
+                        mqttBackoff = 1000;
+                        // Publish a reading right away so the app shows real data at (re)connect (E1).
+                        lastTelemetry = millis() - config::TELEMETRY_INTERVAL_S * 1000;
+                        Serial.printf("[I] mqtt connected tls=%d ntp=%d connect_ms=%lu free_heap=%u min_free_heap=%u\n",
+                                      MQTT_USE_TLS, utcNow() != 0, static_cast<unsigned long>(connectMs),
+                                      ESP.getFreeHeap(), ESP.getMinFreeHeap());
+                    }
                 } else mqttBackoff = std::min(mqttBackoff * 2, uint32_t(30000));
             }
         } else {

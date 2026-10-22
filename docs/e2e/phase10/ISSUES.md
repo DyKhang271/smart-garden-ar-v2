@@ -1,0 +1,19 @@
+# Phase 10 — Issues (22/10/2026)
+
+Mỗi mục: mô tả · tái hiện · nguyên nhân · sửa · bằng chứng. Commit: cùng commit Phase 10–12 ngày 22/10.
+
+| # | Mức | Mô tả | Tái hiện | Nguyên nhân | Sửa / xử lý | Bằng chứng |
+|---|---|---|---|---|---|---|
+| I1 | Cao (hạ tầng) | ESP32 không vào được WiFi lab `H3.2LAB` (`WL_CONNECT_FAILED`) | Nạp firmware với SSID lab | Mạng là **WPA3-Personal only**; Arduino-ESP32 2.0.17 bị từ chối | Dùng Windows Mobile hotspot 2.4 GHz WPA2 (ADR-004) | `netsh` scan: H3.2LAB Authentication WPA3-Personal |
+| I2 | Trung bình | Hotspot phát 5 GHz dù đã chọn 2.4 GHz → ESP32 `no matching wifi found` | Bật hotspot lần đầu | Windows giữ băng 5 GHz cũ | Tắt hotspot → Edit → 2.4 GHz → bật lại; kiểm `TetheringWiFiBand` | PowerShell `NetworkOperatorTetheringManager` Band=TwoPointFourGigahertz |
+| I3 | Cao (demo) | ESP32 offline 12:52–13:00 | Để hotspot chạy lâu | Windows Mobile hotspot **Power saving** tự tắt | Tắt Power saving; thêm vào RUNBOOK checklist | `20261022-pump-esp32-PARTIAL-hotspot-off/` (503 DEVICE_OFFLINE ở mẫu 16) |
+| I4 | Trung bình (phần cứng) | Nhiệt độ/độ ẩm `null` 12:20:25–12:29:55 (58 bản ghi) | Chạm dây | Dây jumper DHT11 lỏng | Cắm chặt; RUNBOOK khuyên breadboard/băng keo | soak `esp32.null_temperature_readings=58`; API readings |
+| I5 | Thấp (firmware) | Firmware chỉ hỗ trợ DHT22/SHT31; không có probe đất thì ADC34 trôi ra số rác | Bộ thử chỉ có DHT11 | Thiếu cấu hình | `DHT_MODEL`, `HAS_SOIL=0`, env `esp32dev_dht11`; native 22/22 | `firmware/platformio.ini`, `include/config.h` |
+| I6 | Thấp (UI) | Thẻ Vườn chỉ hiện độ ẩm đất → Cà chua 1 (không probe) hiện "—" | Live mode với ESP32 DHT11 | Thẻ chỉ có 1 chỉ số | `TimeFmt.CardMetric/PinMetric` fallback nhiệt độ·ẩm; EditMode test | `unity/evidence/live/live-garden.png`, EditMode 113/113 |
+| I7 | Cao (công cụ) | Chụp preview Live lần đầu ghi đè 16 asset/scene, **mesh Lesions về 0** | `SceneBuilder.BuildScenes()` trong batch với Library mới | Builder tái tạo scene/mesh | Khôi phục 16 file bằng git; `LiveBackend.CaptureLive` chỉ mở scene đã commit; chạy lại không đổi file | `git status` sạch sau lần chụp 2–3 |
+| I8 | Trung bình (công cụ đo) | ESP32 telemetry offset toàn âm (−169 ms) | `esp32_telemetry_latency.py` lần 1 | `serial.read(256)` chờ timeout 0,2 s rồi mới đóng dấu giờ | `read(in_waiting or 1)`; lượt cũ giữ dưới `*-INVALID-serial-read-bug/` | lượt mới: 100 mẫu, 0 âm |
+| I9 | Trung bình (công cụ đo) | Lượt ESP32 telemetry 0 mẫu sau 18 phút | Chạy bằng `.venv` mới | `pyserial` chưa cài → thread đọc chết im lặng | Cài `pyserial==3.5`; assert thread còn sống | `esp32_telemetry_latency.py` |
+| I10 | Thấp (công cụ test) | `test_db_and_model_server_not_exposed` FAIL giả | `make security-test` | Compose v5 `port` in `invalid IP:0` cho cổng chỉ expose | Đọc `ps --format json` Publishers | `docs/security/security-test-20261022.txt` 16/16 |
+| I11 | Thông tin (đã biết, ADR-003) | E7 mất 2/36 telemetry khi restart api | `resilience.py --scenario e7` | Telemetry QoS0, backend không có session bền trong lúc down | Chấp nhận, ghi hạn chế | `20261022-e7/e7.json` |
+| I12 | Thông tin | E12 trong soak: 20 phút đầu vẫn `warning` | soak drying | Contract §7: **mọi** chẩn đoán bệnh (không uncertain) trong 24 h giới hạn health ≤0,6. Phép đo diagnose 50 ảnh (40 ảnh bệnh) gửi vào plant-02 nên trần kéo dài tới 23/10; drying 1%/phút chỉ tới 35% sau 20 phút | Lượt E12 riêng 32 phút không bơm: kỳ vọng warning→critical + `soil_dry`; trạng thái healthy ban đầu không đạt được trong 24 h theo đúng contract. Lần sau: đo diagnose trên dữ liệu/plant không dùng cho E12 hoặc chạy E12 trước | `20261022-e12-drying/` |
+| I13 | Cao (phụ thuộc) | 83 lỗ hổng đã biết (Pillow 11.2.1, starlette 0.48, python-multipart 0.0.20) | `pip-audit` | Pin cũ | fastapi 0.159.1, starlette 1.3.1, Pillow 13.0.0, python-multipart 0.0.32; backend 138 + model 34 test PASS; 0 lỗ hổng | `docs/security/pip-audit-20261022-*.txt` |

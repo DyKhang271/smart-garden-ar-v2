@@ -1,5 +1,6 @@
 import os
 from contextlib import asynccontextmanager
+from types import SimpleNamespace
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
@@ -9,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import select, text
 
-from . import errors, logging_config
+from . import errors, ip_limit, logging_config
 from .auth import authenticate, valid
 from .config import Settings
 from .db import iso, utcnow
@@ -48,6 +49,11 @@ def create_app(settings=None, runtime=None):
 
     app = FastAPI(title="Smart Garden AR API", version="0.4.0", lifespan=lifespan)
     errors.install(app)
+    limits = settings or SimpleNamespace(
+        rate_limit_per_min=int(os.getenv("RATE_LIMIT_PER_MIN", "120")),
+        diagnose_ip_per_min=int(os.getenv("DIAGNOSE_IP_PER_MIN", "10")),
+    )
+    ip_limit.install(app, ip_limit.IpLimiter(limits.rate_limit_per_min, limits.diagnose_ip_per_min))
     if (settings and settings.dev_cors) or (
         not settings and os.getenv("DEV_CORS", "false").lower() == "true"
     ):
