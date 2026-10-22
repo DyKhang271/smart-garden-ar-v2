@@ -24,8 +24,8 @@ psql_target <<'SQL'
 CREATE EXTENSION IF NOT EXISTS timescaledb;
 SELECT timescaledb_pre_restore();
 SQL
-"${compose[@]}" exec -T db sh -c "exec pg_restore -U \"\$POSTGRES_USER\" -d $target --no-owner" < "$dump" \
-  || echo "pg_restore reported warnings (TimescaleDB catalog notices are expected); verify counts below"
+# Fail on the first error (review PR22-02): a restore that did not fully succeed must never print success.
+"${compose[@]}" exec -T db sh -c "exec pg_restore -U \"\$POSTGRES_USER\" -d $target --no-owner --exit-on-error" < "$dump"
 psql_target <<'SQL'
 SELECT timescaledb_post_restore();
 SQL

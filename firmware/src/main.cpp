@@ -38,10 +38,12 @@ using namespace garden;
 static WiFiMulti wifi;
 #if MQTT_USE_TLS
 // TLS handshake (RSA2048) needs more than the plain 1 s TCP bound; the safety task is unaffected.
+// Do NOT override connect(): WiFiClientSecure::connect(host, port, timeout) sets _timeout and then
+// calls the virtual connect(host, port), so an override that forwards to it recurses until the
+// stack overflows (panic on first MQTT connect, 22/10). Set the protected TCP timeout once instead.
 class BoundedWiFiClient : public WiFiClientSecure {
  public:
-    int connect(const char* host, uint16_t port) override { return WiFiClientSecure::connect(host, port, 3000); }
-    int connect(IPAddress ip, uint16_t port) override { return WiFiClientSecure::connect(ip, port, 3000); }
+    BoundedWiFiClient() { _timeout = 3000; }
 };
 #else
 class BoundedWiFiClient : public WiFiClient {

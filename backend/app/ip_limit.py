@@ -10,7 +10,13 @@ from collections import defaultdict, deque
 
 from fastapi.responses import JSONResponse
 
+import re
+
 EXEMPT = {"/health", "/api/v1/health"}
+# Pump commands never pass through the IP limiter (review PR22-01): contract §3 says a valid OFF must
+# bypass busy/cooldown, and a full IP bucket must not stop anyone from turning a pump off. ON stays
+# bounded by pump_service (auth, 6 ON/min/plant, busy, 60 s cooldown) and firmware max/cooldown.
+PUMP = re.compile(r"^/api/v1/plants/[^/]+/pump$")
 
 
 class IpLimiter:
@@ -35,7 +41,7 @@ def install(app, limiter):
     @app.middleware("http")
     async def limit(request, call_next):
         path = request.url.path
-        if path not in EXEMPT:
+        if path not in EXEMPT and not PUMP.match(path):
             ip = request.client.host if request.client else "unknown"
             buckets = ["all"] + (["diagnose"] if path.endswith("/diagnose") else [])
             for bucket in buckets:

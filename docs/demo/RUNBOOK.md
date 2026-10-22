@@ -24,7 +24,7 @@ Cấu hình đã kiểm 22/10/2026: laptop Windows chạy Docker (api 8002, MQTT
 
 ## 3. Checklist
 
-**T−1 ngày:** sạc đầy điện thoại + pin dự phòng; `bash infra/deploy/demo-lan.sh` PASS; `make security-test` PASS; in marker `pot-01/pot-02` 8 cm và ảnh lá bệnh; quay **video dự phòng** toàn luồng (lưu offline); nếu có relay: thử bằng LED trước rồi mới bơm, chuẩn bị khay hứng nước.
+**T−1 ngày:** sạc đầy điện thoại + pin dự phòng; `bash infra/deploy/demo-lan.sh` PASS; `make security-test` PASS; in marker `pot-01/pot-02` 8 cm và ảnh lá bệnh; nếu có relay: thử bằng LED trước rồi mới bơm, chuẩn bị khay hứng nước.
 **T−1 giờ:** hotspot 2.4 GHz + Power saving OFF; Docker chạy; `smoke` PASS; Cà chua 1 online, nhiệt độ có số (dây DHT11 chặt — sự cố 22/10 12:20 do lỏng dây); model đúng phiên bản (`model_version` `mnv3l-v1-20261016`).
 **T−10 phút:** tắt thông báo điện thoại; độ sáng màn hình max; mở sẵn app ở màn Vườn; đóng Unity Editor nếu không dùng (nặng CPU).
 
@@ -36,7 +36,7 @@ Cấu hình đã kiểm 22/10/2026: laptop Windows chạy Docker (api 8002, MQTT
 | ESP32 offline | Hotspot có đang **On**? Serial `python -m platformio device monitor -p COM9 -b 115200 -d firmware` | Bật lại hotspot (2.4 GHz); ESP32 tự kết nối ≤30 s; nếu không: rút/cắm nguồn ESP32. Chỉ demo Cà chua 2 |
 | Nhiệt độ hiện "—" | Serial có `[W] dht read fail` | Ấn chặt 3 dây DHT11 (3V3, GND, D4); tự hồi phục sau 10 s |
 | AR không nhận marker | Ánh sáng, khoảng cách | Bật thêm đèn, đưa lại gần 40 cm, giữ yên 2 s |
-| Chẩn đoán lỗi | App báo "Dịch vụ chẩn đoán chưa sẵn sàng" | `docker compose ... up -d --wait model-server`; hoặc chiếu video dự phòng phần AR |
+| Chẩn đoán lỗi | App báo "Dịch vụ chẩn đoán chưa sẵn sàng" | `docker compose ... up -d --wait model-server`; nếu chưa được: trình bày kết quả chẩn đoán đã lưu trong lịch sử cây và nói rõ model-server đang lỗi |
 | Bơm không chạy | Chưa có relay (22/10) | Trình diễn chuỗi `accepted→done` + telemetry `pump_on`, giải thích quy tắc an toàn |
 
 ## 5. Câu hỏi hội đồng có thể hỏi

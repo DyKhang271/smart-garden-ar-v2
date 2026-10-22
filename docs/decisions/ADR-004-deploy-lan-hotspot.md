@@ -17,6 +17,6 @@ Prompt Phase 12 khuyến nghị VPS (phương án A) để phần "IoT Cloud" l�
 ## Hệ quả
 
 - Không đạt DoD Phase 12 về "smoke test từ máy bên ngoài", "quét cổng VPS", "ESP32 lên cloud qua TLS ≥1 giờ": ghi **DEFERRED (chờ VPS)**, không giả PASS.
-- Laptop là điểm lỗi duy nhất; runbook có phương án Mock/video dự phòng.
+- Laptop là điểm lỗi duy nhất; runbook có phương án Mock dự phòng (video toàn luồng đã được user miễn 21/10).
 - Windows hotspot phải tắt *Power saving* (sự cố thật 22/10 12:52: hotspot tự tắt, ESP32 offline).
 - Chuyển sang A chỉ cần VPS + domain + `infra/.env` (thêm `API_DOMAIN`, `ACME_EMAIL`); code và contract không đổi.

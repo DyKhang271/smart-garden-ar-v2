@@ -1,0 +1,4 @@
+PARTIAL: E12 run2 crashed at ~24 min (17:52:22) with UnicodeEncodeError when printing the first alert (Vietnamese text to a cp1252 console) - a measurement-script bug, now fixed (ASCII-safe json.dumps prints).
+Before the crash: only state seen = warning (value 0.6, disease_capped=true, contract 24 h cap from the 22/10 diagnose run).
+DB evidence (alerts table, plant-02): soil_dry created 2026-10-22 10:52:21.486 UTC (~24 min after start, soil <30% for 3 readings); an offline alert followed at 10:52:21.504 when the crashed script stopped the simulator.
+Superseded by 20261022-e12-drying-run3.

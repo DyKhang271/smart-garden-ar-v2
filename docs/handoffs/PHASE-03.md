@@ -173,3 +173,11 @@ API đã đối chiếu nguồn cài cùng [ArduinoJson7](https://arduinojson.or
 - WiFi lab H3.2LAB là WPA3-Personal: Arduino2.0.17 bị `WL_CONNECT_FAILED`. Dùng Windows Mobile hotspot 2.4GHz WPA2, broker `192.168.137.1:1884`. Credential chỉ ở `firmware/include/secrets.h` (gitignored).
 - Kết quả thật: boot `relay off, safety task active`; MQTT kết nối, `GET /api/v1/plants/plant-01` trả `device_online:true`, `seq` tăng, temp_c≈23.4, humidity_pct≈59, soil/light null, pump_on false. Stack chạy `mosquitto/db/api/model-server`, không chạy simulator.
 - **Chưa làm:** relay/LED GPIO26, lệnh bơm thật, mất WiFi giữa lúc bơm, watchdog/reset bias, cảm biến đất/hiệu chuẩn, SHT31/BH1750. Health `warning` do cap bệnh từ chẩn đoán cũ 21/10, không phải do ESP32. Phần cứng03 vẫn **DEFERRED một phần**.
+
+## 10. Bench ESP32 thật — 22/10/2026 tối (sau review PROJECT-2026-10-22)
+
+- Board nay ở **COM10** sau khởi động lại máy. Nạp 4 lần (giữ BOOT): `esp32dev_dht11_wdtest` → `esp32dev_dht11_tls` (crash I15) → `esp32dev_dht11_tls` đã sửa → **`esp32dev_dht11` (đang chạy, bản demo)**.
+- **Watchdog thật:** loop treo sau 60 s → `task_wdt: ... loopTask (CPU 1)` → `Rebooting` → `reset_reason=6` (TASK_WDT); task `pump-safety` vẫn chạy. `docs/security/watchdog-test-20261022/serial.log`.
+- **TLS thật:** ESP32 nối MQTT 8883 bằng CA riêng, `connect_ms=750`, heap 198.7 KB (không TLS: 19–754 ms, 237–238 KB); NTP không có (hotspot không Internet). `docs/security/mqtt-tls-esp32-20261022/`.
+- **Sửa I14 (retry WiFi):** E1 từ 26–43 s xuống median 8.0 s/max 9.2 s (n=10); E3 median 22.7 s. Sửa I15 (đệ quy `WiFiClientSecure::connect`).
+- Vẫn chưa: relay/LED GPIO26, cảm biến đất/hiệu chuẩn, BH1750/SHT31. Hardware 03: **một phần**, không full PASS.

@@ -47,3 +47,21 @@ Tiếp tục theo user 22/10 (ESP32 thật đã có; user cho phép gửi lệnh
 4. Unity PlayMode `LiveEsp32Tests` (cần đóng Unity Editor, env `SG_LIVE_API_KEY`).
 5. Viết `docs/e2e/phase10/SUMMARY.md` + `CHECKLIST.md` (E1–E12), handoff PHASE-11/PHASE-12, cập nhật TASKS/AGENTS; review/kiểm lại.
 6. E2 (cảm biến đất), E8–E10 (AR marker/lá thật trên điện thoại), relay vật lý: DEFERRED (chưa có phần cứng/thiết bị).
+
+## Handoff 22/10/2026 tối — sau khởi động lại máy và review PROJECT-2026-10-22
+
+Checkpoint 13:55 phía trên đã được làm tiếp. Tổng hợp: [SUMMARY](../e2e/phase10/SUMMARY.md) · [CHECKLIST E1–E12](../e2e/phase10/CHECKLIST.md) · [ISSUES I1–I18](../e2e/phase10/ISSUES.md).
+
+| Mục pending trong checkpoint | Trạng thái |
+|---|---|
+| E1 sau sửa WiFi | ✅ n=10, bản ghi đầu median 8.0 s / max 9.2 s (giới hạn 15 s); E3 median 22.7 s (45 s) — `20261022-e1e3-esp32/` |
+| Watchdog thật | ✅ reset_reason=6 (Phase 11/03) |
+| TLS ESP32 + RAM/connect | ✅ 750 ms, heap 199 KB vs 237 KB (Phase 11/03) |
+| Unity `LiveEsp32Tests` | ✅ 1/1 PASS: 3 khung WS liên tiếp seq 6→7→8 cách 10 s từ ESP32 thật; key không có trong log — `unity/evidence/live/playmode-live-esp32.xml` |
+| E12 riêng | run2 PARTIAL (script crash I16) nhưng DB có `soil_dry` sau ~24 phút; **run3 đang/đã chạy** — xem CHECKLIST E12 |
+| Handoff 11/12, SUMMARY, CHECKLIST | ✅ |
+| Review PR22-01 / PR22-02 | ✅ sửa + hồi quy (PHASE-11 §7), api image build lại, `security-test` 16/16 sau sửa |
+
+**DoD Phase 10:** 12 kịch bản có kết quả (E2/E8/E9/E10 DEFERRED phần cứng/thiết bị); **E6 PASS** (mức firmware, không relay); đủ CSV + SUMMARY; soak **PARTIAL 82 phút** do user dừng — không gọi là đạt 2 h; bản sửa có test hồi quy hoặc đo lại trên phần cứng.
+
+**Không làm:** không flash khi chưa có user giữ BOOT; không gửi ON tới ESP32 ngoài các kịch bản user cho phép (GPIO26 không tải); không chạy/sửa Task05/ML; không sửa TASKS.md/AGENTS.md/task-threads.json/docs/reviews (của chat quản lý).

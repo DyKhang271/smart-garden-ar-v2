@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import httpx
 
@@ -33,6 +34,26 @@ async def test_middleware_returns_contract_429_before_auth_and_exempts_health(va
         validate("error", limited.json())
         assert limited.json()["error"]["code"] == "RATE_LIMITED" and limited.json()["error"]["retry_after_s"] >= 1
         assert "/health" in __import__("app.ip_limit", fromlist=["EXEMPT"]).EXEMPT
+
+
+async def test_pump_off_is_never_ip_limited_after_bucket_is_full(validate):
+    """Review PR22-01: a full IP bucket (even from unauthenticated noise) must not block a valid OFF."""
+    settings = Settings(database_url="postgresql+asyncpg://unused/unused", mqtt_backend_password="test-only",
+                        api_key="test-api-key-12345678", rate_limit_per_min=1, diagnose_ip_per_min=1)
+    pump = SimpleNamespace(request=AsyncMock(return_value={"cmd_id": "6f1c2b8e-5d4a-4c1e-9b7a-2e3f4a5b6c7d",
+                                                           "status": "sent"}))
+    app = create_app(settings)
+    app.state.runtime = SimpleNamespace(settings=settings, pump=pump)
+    key = {"X-API-Key": settings.api_key.get_secret_value()}
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        assert (await client.get("/api/v1/plants")).status_code == 401  # fills the 1/min bucket
+        assert (await client.get("/api/v1/plants")).status_code == 429
+        off = await client.post("/api/v1/plants/plant-01/pump", json={"action": "off"}, headers=key)
+        assert off.status_code == 202, off.status_code
+        assert pump.request.await_count == 1
+        unauth = await client.post("/api/v1/plants/plant-01/pump", json={"action": "off"})
+        assert unauth.status_code == 401, "pump route is still authenticated"
+        assert pump.request.await_count == 1
 
 
 async def test_diagnose_has_its_own_tighter_bucket(validate):

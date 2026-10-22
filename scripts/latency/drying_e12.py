@@ -36,10 +36,10 @@ async def run(args):
                         timeline.append(row)
                         if not states or states[-1]['state'] != row['state']:
                             states.append(row)
-                            print('state', row, flush=True)
+                            print('state', json.dumps(row), flush=True)
                     elif value['type'] == 'alert':
                         alerts.append(dict(t_s=t, kind=value['kind'], message=value['message']))
-                        print('alert', alerts[-1], flush=True)
+                        print('alert', json.dumps(alerts[-1]), flush=True)
         finally:
             publisher.cancel()
             await asyncio.gather(publisher, return_exceptions=True)
