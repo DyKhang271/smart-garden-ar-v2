@@ -1,3 +1,5 @@
+> **Checkpoint22/10:** Tài liệu bên dưới giữ bối cảnh lúc viết. Trạng thái hiện hành và cách chuyển máy: [START-HERE](../docs/transfer/START-HERE.md). Tất cả feature work PAUSED;05/ML dừng riêng. Backend/model-server đã hiện thực; dùng Compose hiện tại, các câu “chưa triển khai” bên dưới là lịch sử.
+
 # Unity Task 07
 
 Ngày17/10 người dùng đã duyệt bản hình mới nhất (“oke đẹp rồi á”): growth revision02 và condition revision03. Reviewer đã đóng R9/R10 và kiểm source/desktop đạt. APK sau dọn dùng SDK embedded có SHA d8186bb8 đã build/inspect và kiểm Honor/LAN smoke đạt18/10; chờ reviewer nghiệm thu cuối07. Bằng chứng phone ngày17/10 chỉ thuộc APK50ade915 trước dọn; bằng chứng mới ở phone/apk-d8186bb8/. User cho phép08 sau07 đạt; chưa tự mở08 trước nghiệm thu.

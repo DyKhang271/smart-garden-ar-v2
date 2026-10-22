@@ -1,0 +1,19 @@
+{
+  "checked_at_utc": "2026-10-21T15:18:29.642120+00:00",
+  "installed_before_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "old_app_before": [
+    "versionCode=1 targetSdk=36",
+    "lastUpdateTime=2026-10-15 14:07:26",
+    "firstInstallTime=1970-01-01 08:00:00",
+    "firstInstallTime=2026-10-15 13:29:55",
+    "firstInstallTime=2026-10-15 13:29:55"
+  ],
+  "prefs_backup_saved_privately": true,
+  "hardware_pump_sent": false,
+  "installed_at_utc": "2026-10-21T15:19:29.579427+00:00",
+  "installed_sha256": "8a748634706ae97dc216458a56ac01acc4ed10dfb95aa1725eacf4cc5e14b91b",
+  "apk_bytes": 78584760,
+  "install_replace_preserve_data": true,
+  "all_prefs_unchanged": true,
+  "old_app_unchanged": true
+}

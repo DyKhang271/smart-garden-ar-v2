@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-21 15:10:02Z" end-time="2026-10-21 15:10:03Z" duration="0,0986771">
+  <test-suite type="TestSuite" id="1000" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="108" result="Passed" start-time="2026-10-21 15:10:02Z" end-time="2026-10-21 15:10:03Z" duration="0.098677" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1121" name="SmartGarden.Tests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.Tests.dll" runstate="Runnable" testcasecount="108" result="Passed" start-time="2026-10-21 15:10:02Z" end-time="2026-10-21 15:10:03Z" duration="0.085816" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="24720" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1122" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="108" result="Passed" start-time="2026-10-21 15:10:02Z" end-time="2026-10-21 15:10:03Z" duration="0.085028" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1123" name="Tests" fullname="SmartGarden.Tests" runstate="Runnable" testcasecount="108" result="Passed" start-time="2026-10-21 15:10:02Z" end-time="2026-10-21 15:10:03Z" duration="0.084626" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1007" name="ArPoseSmoothingTests" fullname="SmartGarden.Tests.ArPoseSmoothingTests" classname="SmartGarden.Tests.ArPoseSmoothingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-10-21 15:10:02Z" end-time="2026-10-21 15:10:03Z" duration="0.080828" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1009" name="DeliberateMovementSettlesPromptlyAtDifferentFrameRates" fullname="SmartGarden.Tests.ArPoseSmoothingTests.DeliberateMovementSettlesPromptlyAtDifferentFrameRates" methodname="DeliberateMovementSettlesPromptlyAtDifferentFrameRates" classname="SmartGarden.Tests.ArPoseSmoothingTests" runstate="Runnable" seed="1887582160" result="Passed" start-time="2026-10-21 15:10:03Z" end-time="2026-10-21 15:10:03Z" duration="0.024376" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1010" name="EqualElapsedTimeHasEqualSmallMovementResponse" fullname="SmartGarden.Tests.ArPoseSmoothingTests.EqualElapsedTimeHasEqualSmallMovementResponse" methodname="EqualElapsedTimeHasEqualSmallMovementResponse" classname="SmartGarden.Tests.ArPoseSmoothingTests" runstate="Runnable" seed="96519584" result="Passed" start-time="2026-10-21 15:10:03Z" end-time="2026-10-21 15:10:03Z" duration="0.001409" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1012" name="MetricContentFiltersRawParentPreservesScaleAndFreezesWhenLost" fullname="SmartGarden.Tests.ArPoseSmoothingTests.MetricContentFiltersRawParentPreservesScaleAndFreezesWhenLost" methodname="MetricContentFiltersRawParentPreservesScaleAndFreezesWhenLost" classname="SmartGarden.Tests.ArPoseSmoothingTests" runstate="Runnable" seed="595895726" result="Passed" start-time="2026-10-21 15:10:03Z" end-time="2026-10-21 15:10:03Z" duration="0.024444" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1011" name="ResetSnapsToReacquiredMarkerAndInvalidSamplesDoNotPoisonPose" fullname="SmartGarden.Tests.ArPoseSmoothingTests.ResetSnapsToReacquiredMarkerAndInvalidSamplesDoNotPoisonPose" methodname="ResetSnapsToReacquiredMarkerAndInvalidSamplesDoNotPoisonPose" classname="SmartGarden.Tests.ArPoseSmoothingTests" runstate="Runnable" seed="1236206835" result="Passed" start-time="2026-10-21 15:10:03Z" end-time="2026-10-21 15:10:03Z" duration="0.001285" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1008" name="StationaryMarkerNoiseIsReducedWithoutDrift" fullname="SmartGarden.Tests.ArPoseSmoothingTests.StationaryMarkerNoiseIsReducedWithoutDrift" methodname="StationaryMarkerNoiseIsReducedWithoutDrift" classname="SmartGarden.Tests.ArPoseSmoothingTests" runstate="Runnable" seed="1477576291" result="Passed" start-time="2026-10-21 15:10:03Z" end-time="2026-10-21 15:10:03Z" duration="0.003148" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,8 @@
+{
+  "apk_sha256": "75cdd2445c8417c717835fe022ec20eaf1d5fcff59096a7c6127df7d14b8b13c",
+  "user_report": "oke rồi á. mà cho xoay 360 độ đi . canh chỉnh các bộ nút cho phù hợp sát với màn hình giờ nó bị cách xa chân màn hình quá",
+  "scope": "User accepted larger/brighter tree and separation from capture button, then requested a full 360 degree rotation and screen-bottom control placement.",
+  "quantitative_native_measurement": false,
+  "next_revision": "Continuous accumulated yaw with faster drag; screen footer anchored to safe-area bottom rather than top reference coordinates.",
+  "hardware_pump_sent": false
+}

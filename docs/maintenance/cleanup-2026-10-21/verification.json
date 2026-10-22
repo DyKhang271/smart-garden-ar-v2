@@ -1,0 +1,37 @@
+{
+  "protected_files": 2998,
+  "changed_or_missing": [],
+  "same_container_ids": true,
+  "all_project_volumes_preserved": true,
+  "removed_external_image_tags": [
+    "postgres:16-alpine",
+    "linemod-studio:local",
+    "eclipse-mosquitto:2"
+  ],
+  "remaining_image_tags": [
+    "smart-garden-ar-v2-api:latest",
+    "smart-garden-ar-v2-model-server:latest",
+    "eclipse-mosquitto:2.0.22",
+    "timescale/timescaledb:2.17.2-pg16",
+    "smart-garden-ar-v2-simulator:latest"
+  ],
+  "running_health": {
+    "/smart-garden-ar-v2-api-1": "healthy",
+    "/smart-garden-ar-v2-model-server-1": "healthy",
+    "/smart-garden-ar-v2-simulator-1": "exited",
+    "/smart-garden-ar-v2-db-1": "healthy",
+    "/smart-garden-ar-v2-mosquitto-1": "healthy"
+  },
+  "api_health": {
+    "http": 200,
+    "json": {
+      "status": "ok",
+      "db": "connected",
+      "mqtt": "connected"
+    }
+  },
+  "current_apk_sha256": "2a28fd5bf0e05b75a8481d213f18bb9fe5236cc57fa16f8bae5596eb24cf1c6d",
+  "unity_cache_and_superseded_apks_recycled_bytes": 8680689602,
+  "docker_builder_reclaimed_bytes_reported": 2214000000,
+  "permanent_file_delete_blocked": "Automatic review returned blocked by policy; recoverable Windows Recycle Bin used successfully instead."
+}

@@ -1,9 +1,9 @@
 {
   "dependencies": {
     "com.easyar.sense": {
-      "version": "file:D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar/unity-app/SDK/package",
+      "version": "file:com.easyar.sense",
       "depth": 0,
-      "source": "local",
+      "source": "embedded",
       "dependencies": {
         "com.unity.ugui": "1.0.0"
       }

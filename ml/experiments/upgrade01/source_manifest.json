@@ -1,0 +1,21 @@
+{
+  "experiment": "upgrade01",
+  "source_files_sha256": {
+    "protocol.py": "03bb7be59a12e2a20c1c61ba0af2b57c8acd6648a3ed508cf30fa57fb23c1bdd",
+    "data.py": "2e16b2b7de27bf6579cd9b37ea9a1bc5657a4ce50c74e1283824b4dbc4614b4b",
+    "model.py": "d1af926a91819fdca149c87fd0b126dc2b3dbd09c52aab4a3e818710a5a65797",
+    "evaluate_candidate.py": "262a20014cd18733dc596606b1940ec17ea4a15f5e837e743c71bfde3a0a2c37"
+  },
+  "policy_sha256": "b71e3c2545d268d05d274389be2ae7d55a219bdd7d76e12d1bcc86c4931f7686",
+  "generator_sha256": "f14ebac759adbd5bb1acf4b81fbb0a9aa7b35f9c85a28f011c55eef725a18c1a",
+  "documents_sha256": {
+    "README.md": "5b58758ccab259e0d21b3a4eeb71d0eca2d7d8edc9452c0c40c380fa6c927213",
+    "PROVENANCE.md": "bc90cc338c56e8b2534b8a0e5bf74a102157981ecef66ff341525dfe80e4534e"
+  },
+  "metadata_sha256": "b1858358e7754b5279641b7e37a023502c35041208f9ee09724af276213c2b5d",
+  "baseline_model_sha256": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+  "local_full_training": false,
+  "created_date": "2026-10-18",
+  "writable_scope": "ml/experiments/upgrade01 only",
+  "source_id": "572d6bb9925ed7835670484b39971625ebee9f265b69b07fdfe9be292741e4ec"
+}

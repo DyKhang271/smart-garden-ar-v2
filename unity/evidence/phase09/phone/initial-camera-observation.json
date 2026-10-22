@@ -1,0 +1,27 @@
+{
+  "captured_at_utc": "2026-10-19T04:48:40.223101+00:00",
+  "artifact_sha256": "6747ca63cfcca684aa8f21622f967bb5d6cde9ed98e5b9fb6da60a9ca185190d",
+  "device": "HONOR PTP-AN10",
+  "camera_background_observed": true,
+  "sdk_overlay_session": "Running (No Motion)",
+  "camera_configuration_from_sdk_overlay": {
+    "width": 2560,
+    "height": 1440,
+    "nominal_fps": 30
+  },
+  "camera_nominal_fps_is_render_fps_measurement": false,
+  "image_tracker_overlay": "True, (False)",
+  "real_marker_detection_observed": false,
+  "raw_screenshot_git_ignored": true,
+  "raw_screenshot_sha256": "fabd2d280cd35d4f322a90bdaba7182eb7e82a7986bb3612781866fc6c9b8142",
+  "raw_screenshot_not_in_source_snapshot": true,
+  "observed_ui_issues": [
+    "SDK continuous session dump overlaps instructions",
+    "Main detail loading overlay visible in AR"
+  ],
+  "user_marker_readiness": "No printed marker available, confirmed 2026-10-19",
+  "adb_connection_after_initial_observation": "Disconnected",
+  "pump_command_sent": false,
+  "limits": "Initial APK only; no target recognition/capture/diagnosis/pump/latency/Profiler/pause-resume/phone scene-cycle acceptance inferred.",
+  "timestamp_source": "Local screencap file modification time"
+}

@@ -1,0 +1,41 @@
+********************************************************************************
+Obsolete PIO Core v6.1.19 is used (previous was 6.2.0)
+Please remove multiple PIO Cores from a system:
+https://docs.platformio.org/en/latest/core/installation/troubleshooting.html
+********************************************************************************
+Collected 3 tests (test_payload, test_pump, test_soil)
+
+Processing test_payload in native environment
+--------------------------------------------------------------------------------
+Building...
+
+
+Testing...
+test\test_payload\test_main.cpp:61:valid_on_off_and_explicit_length:PASS
+test\test_payload\test_main.cpp:61:invalid_duration_types_and_bounds:PASS
+test\test_payload\test_main.cpp:62:invalid_shape_and_correlation:PASS
+SAMPLE telemetry {"ts":null,"seq":0,"soil_moisture_pct":null,"soil_raw":null,"temp_c":null,"humidity_pct":null,"light_lux":null,"pump_on":false,"fw":"1.0.0"}
+SAMPLE telemetry {"ts":1761900000,"seq":1234,"soil_moisture_pct":41.2,"soil_raw":2310,"temp_c":29.4,"humidity_pct":71,"light_lux":5300,"pump_on":true,"fw":"1.0.0"}
+test\test_payload\test_main.cpp:62:telemetry_null_ranges_and_sample_export:PASS
+SAMPLE pump_ack {"cmd_id":"11111111-2222-4333-8444-555555555555","status":"accepted","ts":1761900000}
+SAMPLE pump_ack {"cmd_id":"11111111-2222-4333-8444-555555555555","status":"rejected","ts":1761900000,"reason":"cooldown","retry_after_s":60}
+SAMPLE pump_ack {"cmd_id":"11111111-2222-4333-8444-555555555555","status":"done","ts":1761900000,"ran_s":3,"stop_reason":"completed"}
+SAMPLE status {"online":true,"ip":"192.168.1.50","rssi":-61,"fw":"1.0.0"}
+test\test_payload\test_main.cpp:63:ack_status_export_and_no_overrun_clamp:PASS
+
+-----------------------
+5 Tests 0 Failures 0 Ignored 
+OK
+
+---------------- native:test_payload [PASSED] Took 3.60 seconds ----------------
+
+=================================== SUMMARY ===================================
+Environment    Test          Status    Duration
+-------------  ------------  --------  ------------
+esp32dev       test_payload  SKIPPED
+esp32dev       test_pump     SKIPPED
+esp32dev       test_soil     SKIPPED
+native         test_payload  PASSED    00:00:03.600
+native         test_pump     SKIPPED
+native         test_soil     SKIPPED
+================== 5 test cases: 5 succeeded in 00:00:03.600 ==================

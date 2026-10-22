@@ -1,0 +1,9 @@
+{
+  "status": "RUNNING",
+  "elapsed_s": 125.625,
+  "required_s": 7200,
+  "received_unique": 13,
+  "ws_connections": 1,
+  "ws_errors": 0,
+  "started_utc": "2026-10-21T16:31:51.002156+00:00"
+}

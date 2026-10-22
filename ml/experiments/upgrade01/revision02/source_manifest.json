@@ -1,0 +1,47 @@
+{
+  "experiment": "upgrade01/revision02",
+  "stage": "CODE_ONLY_NOT_TRAIN_APPROVED",
+  "parent_source_id": "572d6bb9925ed7835670484b39971625ebee9f265b69b07fdfe9be292741e4ec",
+  "base_source_files_sha256": {
+    "protocol.py": "03bb7be59a12e2a20c1c61ba0af2b57c8acd6648a3ed508cf30fa57fb23c1bdd",
+    "data.py": "2e16b2b7de27bf6579cd9b37ea9a1bc5657a4ce50c74e1283824b4dbc4614b4b",
+    "model.py": "d1af926a91819fdca149c87fd0b126dc2b3dbd09c52aab4a3e818710a5a65797",
+    "evaluate_candidate.py": "262a20014cd18733dc596606b1940ec17ea4a15f5e837e743c71bfde3a0a2c37"
+  },
+  "own_files_sha256": {
+    "selection.py": "4ca9b0f2afbecaaa70a90899e8541dc194d42d68782ce1ca7775280a5ce1f06a",
+    "runtime.py": "d60e0235f35387e784784ddea35a1723cd38ca50b292dc65ca3e5cd9b205ae40",
+    "compose.py": "df1df3f170b2bf76bec2a3b040aacbbfb0bb67338d46dbde1c1c5ba06f6811d0",
+    "tests_pure.py": "356ca8c33cf2b523629f358a93cdb5855c1ffefc56dacd965e84ef67424f941c",
+    "README.md": "bfa2f7118ebe48b23c23eb361f3b682635ea5f19a5380f54b3361f08e5bfaf41"
+  },
+  "runtime_source_files_sha256": {
+    "protocol.py": "03bb7be59a12e2a20c1c61ba0af2b57c8acd6648a3ed508cf30fa57fb23c1bdd",
+    "data.py": "2e16b2b7de27bf6579cd9b37ea9a1bc5657a4ce50c74e1283824b4dbc4614b4b",
+    "model.py": "c97a253f22b8e65a86c11ff42236adbbc9d450ef1a5670dea3263cdf0753a95d",
+    "evaluate_candidate.py": "a035deac8c23af1fdb81228aa383174349da90f5b6f0a62e44b285f8832cd42b"
+  },
+  "policy_sha256": "b71e3c2545d268d05d274389be2ae7d55a219bdd7d76e12d1bcc86c4931f7686",
+  "selection_protocol": {
+    "version": "revision02-fine-only-pv-guard-v1",
+    "eligible_stage": "fine",
+    "order": [
+      "pd_select_macro_f1",
+      "pv_val_macro_f1"
+    ],
+    "strict_improvement": true,
+    "identical_score": "keep_earlier_checkpoint_and_increment_bad",
+    "patience": "after_first_eligible_every_nonimproving_fine_epoch_including_guard_failure",
+    "no_eligible": "stop_after_max_fine_without_calibration_test_or_export",
+    "old_tests": "development_and_regression_only_not_blind_field"
+  },
+  "parent_notebook_sha256": "ce5273eaf8fb863acb9cb9e3f072066daa4e0743d3b0bd375213a2d5e704b2f7",
+  "metadata_reference": "../baseline_metadata.zlib",
+  "metadata_zlib_sha256": "4b818fe49b9eb3552cbb455bcae94f62d65953851d823552f01bd2827805f1b9",
+  "metadata_sha256": "b1858358e7754b5279641b7e37a023502c35041208f9ee09724af276213c2b5d",
+  "baseline_model_sha256": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+  "writable_scope": "ml/experiments/upgrade01/revision02 only",
+  "local_ml_execution_authorized": false,
+  "created_date": "2026-10-19",
+  "source_id": "580e274a3eff93db591374b0360089ac707733565ee2809228d7f78ce2d84b82"
+}

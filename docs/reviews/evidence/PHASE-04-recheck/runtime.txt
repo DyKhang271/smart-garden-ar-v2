@@ -1,0 +1,42 @@
+{
+  "observed_at": "2026-10-16T10:01:15.216198+00:00",
+  "project": "smart-garden-ar-v2",
+  "port": 8002,
+  "health": {
+    "status": "ok",
+    "db": "connected",
+    "mqtt": "connected"
+  },
+  "runtime": {
+    "uid": 10001,
+    "python": "3.12.11",
+    "versions": {
+      "fastapi": "0.119.0",
+      "pydantic": "2.12.5",
+      "SQLAlchemy": "2.0.43",
+      "asyncpg": "0.30.0",
+      "aiomqtt": "2.4.0",
+      "uvicorn": "0.37.0"
+    }
+  },
+  "source_sha256": {
+    "alerts.py": "27b3375c69a3ad853b6720a1c65491b5abd6f9d0dcaea66fa175f1dc7b797574",
+    "auth.py": "4c074d950bee5977304d7ee11aaa93935e84f412d47bbfcf22b4a4f4c23bcfc4",
+    "config.py": "857ffee6387b6b659063f025f1fff6b5ebf1466b98548447c3a89926d539142c",
+    "db.py": "e65c53f1827c9a3c7e9143334e4ee7f307ea88bfdec65177e39a6cd51979c02f",
+    "errors.py": "702b954c5e4287df879bd6fc793b0ab61ed97edaa1951d219ce0beceff1fd18b",
+    "health_index.py": "7fdd63443de0bd13ef78429e07afc74adfa533b164a98aab0b65f1f0dc20fb4c",
+    "logging_config.py": "b5d6183696f7486ed57cceb67a863c0b2395e46a681f864c4e29098217727889",
+    "main.py": "b006df3ce357e5b41b9a44919d2b2124ab8faee30261bd0a86bb72d89317129b",
+    "models.py": "1cf4ac04f26bfca06f44ae1ddb90eece44045f2a2d2ff231d05dcf6411b7c810",
+    "mqtt_service.py": "131ffa77d0cc3a07fbd34c34b461787d8b4ceb2004111fbf6a1fa590340c4b05",
+    "pump_service.py": "2b66ed2d30dba311aff9e2c5da6494ec260a44c49d95668ee521db3bc45ffcce",
+    "repository.py": "b3ff5d7677cda33f0e61bfb2d3f170726a3f10be3bea044077b1362bc1d09f8f",
+    "responses.py": "85e106fba268a61e493acd9bc0cbd868e180bbefe61abb567f62a7429322af9b",
+    "runtime.py": "2805512c3839d0037af67d54d4e3857125dc9c8ecba762ed5dd1d9f5a095a92f",
+    "schemas.py": "ff01e5d9df563c2e90e3337be7108459d8d9b571bd329c8c376682d65250cde9",
+    "ws_hub.py": "52b023cf48dfdc50b18b5ceb5eea47e14cfc3487d9881a6b1d7ea1baae0eca91",
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
+

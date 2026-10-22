@@ -1,0 +1,23 @@
+test_all_upgrade_text_io_explicit_utf8 (__main__.ProtocolTests.test_all_upgrade_text_io_explicit_utf8) ... ok
+test_bootstrap_cell_metadata_decode_without_importing_frameworks (__main__.ProtocolTests.test_bootstrap_cell_metadata_decode_without_importing_frameworks) ... ok
+test_completed_resume_checks_identity_and_lock_blocks_new_training (__main__.ProtocolTests.test_completed_resume_checks_identity_and_lock_blocks_new_training) ... ok
+test_conflicting_test_is_error_not_filtered (__main__.ProtocolTests.test_conflicting_test_is_error_not_filtered) ... ok
+test_locked_decision_is_reused_and_mutation_rejected_without_ml (__main__.ProtocolTests.test_locked_decision_is_reused_and_mutation_rejected_without_ml) ... ok
+test_metadata_actual_splits_and_support (__main__.ProtocolTests.test_metadata_actual_splits_and_support) ... ok
+test_native_cells_compile_identity_and_no_training_subprocess (__main__.ProtocolTests.test_native_cells_compile_identity_and_no_training_subprocess) ... ok
+test_no_framework_loaded_in_local_pure_process (__main__.ProtocolTests.test_no_framework_loaded_in_local_pure_process) ... ok
+test_partitions_reproducible_group_disjoint_rare_train_only (__main__.ProtocolTests.test_partitions_reproducible_group_disjoint_rare_train_only) ... ok
+test_same_leaf_grouped_before_new_split (__main__.ProtocolTests.test_same_leaf_grouped_before_new_split) ... ok
+test_sampling_domain_mass_and_expected_repeat_cap (__main__.ProtocolTests.test_sampling_domain_mass_and_expected_repeat_cap) ... ok
+test_softmax_stable_and_argmax_invariant (__main__.ProtocolTests.test_softmax_stable_and_argmax_invariant) ... ok
+test_temperature_only_calibration_grid_and_no_data_mutation (__main__.ProtocolTests.test_temperature_only_calibration_grid_and_no_data_mutation) ... ok
+test_test_duplicate_removes_train_not_test (__main__.ProtocolTests.test_test_duplicate_removes_train_not_test) ... ok
+test_threshold_rejects_cherry_picked_single_correct (__main__.ProtocolTests.test_threshold_rejects_cherry_picked_single_correct) ... ok
+test_threshold_requires_support_and_coverage (__main__.ProtocolTests.test_threshold_requires_support_and_coverage) ... ok
+test_training_label_conflict_quarantined (__main__.ProtocolTests.test_training_label_conflict_quarantined) ... ok
+test_tree_matches_brute_force (__main__.ProtocolTests.test_tree_matches_brute_force) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 5.172s
+
+OK

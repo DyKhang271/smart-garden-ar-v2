@@ -1,22 +1,10 @@
 {
-  "unity_exit_code": 0,
-  "test_report_passed": true,
+  "unity_exit_code": 2,
+  "test_report_passed": false,
   "source": "http://127.0.0.1:8002",
   "read_only": true,
-  "ws_attempts": [
-    8648.14,
-    8649.14,
-    8651.14,
-    8655.156
-  ],
-  "plants_get": [
-    8646.171,
-    8647.89,
-    8649.156,
-    8654.421,
-    8655.187,
-    8663.625
-  ],
-  "forwarded_messages": 2,
+  "ws_attempts": [],
+  "plants_get": [],
+  "forwarded_messages": 0,
   "blocked_mutations": 0
 }

@@ -37,3 +37,25 @@ model-server/models/*.onnx
 # Local tooling
 .vscode/
 .idea/
+
+# Local licensed SDK restored from the user-provided archive; see unity/SETUP.md
+/unity/SmartGardenAR/Packages/com.easyar.sense/
+.utmp/
+*.log
+
+# Portable protection: these must not depend on this machine's .git/info/exclude.
+/unity/evidence/phase08/phone/raw/
+/unity/evidence/review-r11/phone/raw/
+/unity/evidence/phase09/phone/raw/
+/unity/evidence/phase09-license-created.png
+/unity/SmartGardenAR/Assets/_Project/Resources/Phase09LocalLicense.txt*
+/unity/SmartGardenAR/Assets/_Project/Editor/Phase09PhoneProfilerProbe.cs*
+# Private machine-transfer archives and keys never belong in the public repository.
+*.sgbackup
+*.sgbackup.key
+/transfer-private*/
+/.transfer-venv/
+
+# Unity Test Runner recovery scenes
+/unity/SmartGardenAR/Assets/_Recovery/
+/unity/SmartGardenAR/Assets/_Recovery.meta

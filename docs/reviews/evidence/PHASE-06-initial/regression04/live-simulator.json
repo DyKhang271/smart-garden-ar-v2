@@ -1,0 +1,48 @@
+{
+  "input": "real v2 simulator esp32-02, telemetry interval10s; no ESP32",
+  "command": {
+    "cmd_id": "f3b3d654-1fb1-4084-8894-e285fe282abd",
+    "plant_id": "plant-02",
+    "action": "on",
+    "duration_s": 3,
+    "source": "app",
+    "status": "done",
+    "reason": null,
+    "stop_reason": "completed",
+    "ran_s": 3,
+    "requested_at": "2026-10-16T14:10:14.014187Z",
+    "acked_at": "2026-10-16T14:10:14.108820Z",
+    "done_at": "2026-10-16T14:10:17.119688Z"
+  },
+  "accepted": {
+    "type": "pump",
+    "cmd_id": "f3b3d654-1fb1-4084-8894-e285fe282abd",
+    "plant_id": "plant-02",
+    "status": "accepted",
+    "reason": null,
+    "stop_reason": null
+  },
+  "done": {
+    "type": "pump",
+    "cmd_id": "f3b3d654-1fb1-4084-8894-e285fe282abd",
+    "plant_id": "plant-02",
+    "status": "done",
+    "reason": null,
+    "stop_reason": "completed"
+  },
+  "cooldown": {
+    "error": {
+      "code": "PUMP_COOLDOWN",
+      "message": "Bơm đang trong thời gian nghỉ.",
+      "retry_after_s": 60
+    }
+  },
+  "offline": {
+    "type": "device_status",
+    "device_id": "esp32-02",
+    "plant_id": "plant-02",
+    "online": false,
+    "time": "2026-10-16T14:10:20.443353Z"
+  },
+  "offline_elapsed_s": 3.625
+}

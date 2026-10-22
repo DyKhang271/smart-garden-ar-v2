@@ -15,6 +15,8 @@ namespace SmartGarden.Twin
         public string PlantId = "plant-01";
         public float SmoothSeconds = 1.5f;
         public bool AutoBind = true;
+        // Optional view policy. Dashboard/default mapping remains unchanged.
+        public Func<PlantSummary, DateTime, Diagnosis, TwinVisualState> PresentationMapper { get; set; }
         [SerializeField] Transform growth;
         [SerializeField] Transform[] pivots = Array.Empty<Transform>();
         [SerializeField] Vector3[] directions = Array.Empty<Vector3>();
@@ -104,7 +106,9 @@ namespace SmartGarden.Twin
             if (OverrideActive) return;
             var p = store?.Plant(PlantId);
             var detail = store?.Diagnoses(PlantId).FirstOrDefault(d => d.Label == p?.LastDiagnosis?.Label && d.CreatedAt == p.LastDiagnosis.CreatedAt);
-            var state = TwinStateMapper.Map(p, DateTime.UtcNow.AddHours(7), detail);
+            var state = PresentationMapper != null
+                ? PresentationMapper(p, DateTime.UtcNow.AddHours(7), detail)
+                : TwinStateMapper.Map(p, DateTime.UtcNow.AddHours(7), detail);
             if (store?.Connection == ConnectionMode.Offline || store?.Connection == ConnectionMode.Connecting)
             { state.HoldPose = state.Greyed = true; state.Watering = false; }
             Apply(state);

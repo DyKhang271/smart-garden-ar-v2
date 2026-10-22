@@ -1,0 +1,93 @@
+{
+  "checked_at_utc": "2026-10-21T15:05:07.596280+00:00",
+  "phone_mock": 0,
+  "backend_diagnoses": {
+    "plant-01": [
+      {
+        "id": "ea59063a-6c9c-43aa-b931-c3b6adf002f5",
+        "created_at": "2026-10-21T15:03:23.644494Z",
+        "label": "tomato_early_blight",
+        "label_vi": "B\u1ec7nh \u0111\u1ed1m v\u00f2ng",
+        "confidence": 0.6905801892280579,
+        "uncertain": false,
+        "severity": null,
+        "model_version": "mnv3l-v1-20261016",
+        "inference_ms": 4.178147792816162
+      },
+      {
+        "id": "a1897cc9-0b4d-4c87-9450-9d1c5346d937",
+        "created_at": "2026-10-21T15:02:02.906596Z",
+        "label": "tomato_early_blight",
+        "label_vi": "B\u1ec7nh \u0111\u1ed1m v\u00f2ng",
+        "confidence": 0.7015756368637085,
+        "uncertain": false,
+        "severity": null,
+        "model_version": "mnv3l-v1-20261016",
+        "inference_ms": 13.923324584960938
+      },
+      {
+        "id": "59ab3919-d9f4-4fae-9a17-a0f74d335f09",
+        "created_at": "2026-10-19T05:18:57.198962Z",
+        "label": "tomato_yellow_leaf_curl_virus",
+        "label_vi": "Virus xo\u0103n v\u00e0ng l\u00e1",
+        "confidence": 0.36832547187805176,
+        "uncertain": true,
+        "severity": null,
+        "model_version": "mnv3l-v1-20261016",
+        "inference_ms": 5.626133918762207
+      }
+    ],
+    "plant-02": [
+      {
+        "id": "bbf3dafa-e88c-4df6-b526-23a332934c69",
+        "created_at": "2026-10-21T15:03:03.593032Z",
+        "label": "tomato_septoria_leaf_spot",
+        "label_vi": "\u0110\u1ed1m l\u00e1 Septoria",
+        "confidence": 0.5794404149055481,
+        "uncertain": true,
+        "severity": null,
+        "model_version": "mnv3l-v1-20261016",
+        "inference_ms": 4.799811840057373
+      },
+      {
+        "id": "ea68e32c-bad7-4942-87b0-f892c8aaac1a",
+        "created_at": "2026-10-21T15:02:24.147773Z",
+        "label": "tomato_early_blight",
+        "label_vi": "B\u1ec7nh \u0111\u1ed1m v\u00f2ng",
+        "confidence": 0.7142481803894043,
+        "uncertain": false,
+        "severity": null,
+        "model_version": "mnv3l-v1-20261016",
+        "inference_ms": 6.328550815582275
+      },
+      {
+        "id": "fac20189-298f-45fd-9b4c-34641d53cb83",
+        "created_at": "2026-10-19T05:20:53.648330Z",
+        "label": "tomato_yellow_leaf_curl_virus",
+        "label_vi": "Virus xo\u0103n v\u00e0ng l\u00e1",
+        "confidence": 0.28777366876602173,
+        "uncertain": true,
+        "severity": null,
+        "model_version": "mnv3l-v1-20261016",
+        "inference_ms": 7.591782093048096
+      }
+    ]
+  },
+  "jpeg_sha256": "442fd8ea223b69fa0815b2b70331b7c797a105e7b3a7c269880bafa1058412b5",
+  "jpeg_bytes": 36560,
+  "jpeg_size": [
+    512,
+    512
+  ],
+  "jpeg_device_mtime": "-rw-rw---- 1 u0_a225 ext_data_rw 36560 2026-10-21 22:03 /sdcard/Android/data/com.smartgarden.ar.v2/files/debug/last.jpg",
+  "hardware_pump_sent": false,
+  "user_reports_AR_jitter": true,
+  "backend_images_matching_exact_phone_jpeg": [],
+  "subject": "Leaf photograph displayed on a PC monitor; multiple leaves and source viewer header visible. Not a physical leaf.",
+  "ar_hud_panels_twins_sdk_debug_absent_from_jpeg": true,
+  "backend_reencoded_jpeg_sha256": "d46b43276d1be88acc2051043e918da73ea025b28517fa4f020dab3aec83490a",
+  "backend_saved_image_matches_after_documented_jpeg95_reencode": [
+    "ea59063a-6c9c-43aa-b931-c3b6adf002f5"
+  ],
+  "transport_scope": "Original JPEG checksum differs because backend intentionally re-encodes stored RGB JPEG95. Matched stored bytes after reproducing that exact transform in the existing API container; no extra inference."
+}

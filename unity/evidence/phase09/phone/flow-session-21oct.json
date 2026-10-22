@@ -1,0 +1,61 @@
+{
+  "started_at_utc": "2026-10-21T14:24:15.659189+00:00",
+  "artifact_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "mode": "Mock data, real EasyAR native tracking, PC screen markers",
+  "profile_requested": true,
+  "video_adb_pid": 8396,
+  "video_remote": "/sdcard/Android/data/com.smartgarden.ar.v2/files/phase09-flow-21oct.mp4",
+  "video_duration_requested_seconds": 90,
+  "video_accepted_as_complete_demo": false,
+  "hardware_pump_sent": false,
+  "video_bytes": 45560565,
+  "video_sha256": "c0ecca6ea90344e6b1f13bc0fa5b040d182d3e409083fab6b36e083eb39b73f5",
+  "video_duration_seconds": 89.9824,
+  "video_size": [
+    720,
+    1576
+  ],
+  "user_report": "Tried Cancel, watering and Stop",
+  "scope": "Review actual frames before accepting individual states. Physical marker distances, backend and timeout/no-retry are not inferred from this video.",
+  "reviewed_at_utc": "2026-10-21T14:30:32.964565+00:00",
+  "observed_frames": [
+    {
+      "seconds": 22,
+      "observation": "World-space confirmation for plant-02, duration5s, Cancel and confirm visible; V3 from upper overlapping panel draws in front of dialog."
+    },
+    {
+      "seconds": 24,
+      "observation": "Sending HUD and sent command state"
+    },
+    {
+      "seconds": 25,
+      "observation": "Accepted command, watering remaining5s, blue particles at plant-02; other twin has no water particles"
+    },
+    {
+      "seconds": 26,
+      "observation": "Stop success HUD, command done, cooldown60s, ON and OFF disabled"
+    },
+    {
+      "seconds": 28,
+      "observation": "Cooldown59s"
+    },
+    {
+      "seconds": 32,
+      "observation": "Cooldown55s"
+    },
+    {
+      "seconds": 75,
+      "observation": "Cooldown11s, ON still disabled"
+    },
+    {
+      "seconds": 88,
+      "observation": "Cooldown elapsed, ON enabled again; no new pump command inferred"
+    }
+  ],
+  "true_touch_raycast_observed": true,
+  "cancel_scope": "User reports cancel+reopen; no command-count instrumentation in APK, so not independently proving Cancel sent zero commands.",
+  "timeout_no_on_retry_phone_tested": false,
+  "natural_done_phone_tested": false,
+  "video_limits": "Real native tracking/pump subset recording, not full capture/diagnosis flow. Contains screen environment/call bubble: keep raw ignored, do not publish.",
+  "full_flow_video_requirement": "Removed by explicit user request21Oct: video to\u00e0n lu\u1ed3ng kh\u00f4ng c\u1ea7n quay \u0111\u00e2u"
+}

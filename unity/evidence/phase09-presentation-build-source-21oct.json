@@ -1,0 +1,33 @@
+{
+  "recorded_at_utc": "2026-10-21T15:57:23.488700+00:00",
+  "files": [
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArGardenRuntime.cs",
+      "sha256": "c24c39d7254f9421dafe0f7bcfac3caba0db0307b3bfcee35849efa00e58e765"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArAnchorStabilizer.cs",
+      "sha256": "d0b6051376bd73a3a6213bf22ccb96751fcf5b7b5680653b6b0fc4fc744f4482"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArTwinPresentation.cs",
+      "sha256": "2b22e8b6ce089d5cadaf49d7f221b0fc3f961f8f64ef75cefb1ee3aeffa56a08"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArTwinDragHandle.cs",
+      "sha256": "167e9c0df6f094553a8dc11557dc28720a7ba021b4aa0a0850dfd92dadc4feb9"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/Twin/PlantTwinController.cs",
+      "sha256": "567dce4d74dd5dcbae9bcf6e9d0a06513f24fae1f84d493c333c6a08a9fda8b9"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArTwinPresentationTests.cs",
+      "sha256": "69e4d5771dca6705c1c142b9a72475afd0fb9099ca4638493e9d1ab9ddc32f3c"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Tests/PlayMode/NavigationRenderingTests.cs",
+      "sha256": "8dc134d609e1d664486e0322095006c1c0fb4eb2e12516182891862554c1b62c"
+    }
+  ]
+}

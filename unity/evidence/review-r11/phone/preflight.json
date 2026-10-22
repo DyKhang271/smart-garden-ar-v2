@@ -1,0 +1,10 @@
+{
+  "manufacturer": "HONOR",
+  "model": "PTP-AN10",
+  "android": "17",
+  "sdk": "37",
+  "abi": "arm64-v8a",
+  "prior_installed_apk_sha256": "7e09edefb110c08633150a436e6ecc05bb307c1853a5fb19e06434f6a5169677",
+  "original_mock": false,
+  "resolution": "Physical size: 1280x2800"
+}

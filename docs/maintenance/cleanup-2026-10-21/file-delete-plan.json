@@ -1,0 +1,86 @@
+[
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Library",
+    "relative": "unity/SmartGardenAR/Library",
+    "bytes": 8006607187,
+    "files": 33024,
+    "reason": "generated Unity cache/temp"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\.utmp",
+    "relative": "unity/SmartGardenAR/.utmp",
+    "bytes": 4649930,
+    "files": 58,
+    "reason": "generated Unity cache/temp"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Logs",
+    "relative": "unity/SmartGardenAR/Logs",
+    "bytes": 382885,
+    "files": 16,
+    "reason": "generated Unity cache/temp"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-phase07.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase07.apk",
+    "bytes": 59153131,
+    "files": 1,
+    "reason": "superseded APK"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-phase08-7e09edef.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase08-7e09edef.apk",
+    "bytes": 78520923,
+    "files": 1,
+    "reason": "superseded APK"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-phase08-eba164d2.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase08-eba164d2.apk",
+    "bytes": 59978577,
+    "files": 1,
+    "reason": "superseded APK"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-phase08.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase08.apk",
+    "bytes": 78520923,
+    "files": 1,
+    "reason": "superseded APK"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-phase09-footer-0cd8d7e9.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase09-footer-0cd8d7e9.apk",
+    "bytes": 78591903,
+    "files": 1,
+    "reason": "superseded APK"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-phase09-jitter-8a748634.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase09-jitter-8a748634.apk",
+    "bytes": 78584760,
+    "files": 1,
+    "reason": "superseded APK"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-phase09-pre-jitter-af8fc7fa.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase09-pre-jitter-af8fc7fa.apk",
+    "bytes": 78584892,
+    "files": 1,
+    "reason": "superseded APK"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-phase09-presentation-75cdd244.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase09-presentation-75cdd244.apk",
+    "bytes": 78590637,
+    "files": 1,
+    "reason": "superseded APK"
+  },
+  {
+    "absolute": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-review-r11.apk",
+    "relative": "unity/SmartGardenAR/Builds/SmartGarden-v2-review-r11.apk",
+    "bytes": 78523854,
+    "files": 1,
+    "reason": "superseded APK"
+  }
+]

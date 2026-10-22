@@ -1,8 +1,8 @@
 {
   "result": "passed",
   "package": "com.smartgarden.ar.v2",
-  "bytes": 77724376,
-  "sha256": "50ade9152d2962a9c44dd22693f1f1f321056fda717a9cf8c66a911f9e855420",
+  "bytes": 59153131,
+  "sha256": "d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921",
   "abis": [
     "arm64-v8a"
   ],
@@ -17,7 +17,7 @@
   "signature_verified": true,
   "signature_v2": true,
   "phone_tested_by_this_tool": false,
-  "phone_evidence": "phone/verification-summary.json",
+  "phone_evidence": "phone/artifact-index.json",
   "libraries": [
     "lib/arm64-v8a/libAREngineInterop.so",
     "lib/arm64-v8a/libEasyAR.so",

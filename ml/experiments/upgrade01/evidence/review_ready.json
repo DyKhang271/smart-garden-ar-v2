@@ -1,0 +1,38 @@
+{
+  "status": "WORKING_FILES_READY_FOR_MANAGER_REVIEW_NOT_USER_RUN_APPROVAL",
+  "source_id": "572d6bb9925ed7835670484b39971625ebee9f265b69b07fdfe9be292741e4ec",
+  "notebook_sha256": "ce5273eaf8fb863acb9cb9e3f072066daa4e0743d3b0bd375213a2d5e704b2f7",
+  "notebook_bytes": 1647021,
+  "working_files_sha256": {
+    "baseline_metadata.zlib": "4b818fe49b9eb3552cbb455bcae94f62d65953851d823552f01bd2827805f1b9",
+    "build_notebook.py": "f14ebac759adbd5bb1acf4b81fbb0a9aa7b35f9c85a28f011c55eef725a18c1a",
+    "data.py": "2e16b2b7de27bf6579cd9b37ea9a1bc5657a4ce50c74e1283824b4dbc4614b4b",
+    "evaluate_candidate.py": "76e14641273ae2503e4d7006ee7e8b1a9b0541926f71b7492e88257cd89c748a",
+    "HANDOFF.md": "46554c5be4def9cb79bdbdd2707a066bb6d06f97077a3203f6bd35945b625508",
+    "model.py": "d216e60abab12e8d41bad2b9f0ec7abcfe793fb6b765bf78f978019649b09cc0",
+    "policy.json": "b71e3c2545d268d05d274389be2ae7d55a219bdd7d76e12d1bcc86c4931f7686",
+    "protocol.py": "03bb7be59a12e2a20c1c61ba0af2b57c8acd6648a3ed508cf30fa57fb23c1bdd",
+    "PROVENANCE.md": "bc90cc338c56e8b2534b8a0e5bf74a102157981ecef66ff341525dfe80e4534e",
+    "README.md": "5b58758ccab259e0d21b3a4eeb71d0eca2d7d8edc9452c0c40c380fa6c927213",
+    "review_ready.py": "9c1beb3fa771c3821df8e9d7ed444b1afcdcdd0bae60e4a7340bde797befd927",
+    "source_manifest.json": "67de016dc95cc7f3be3318bec9270ba985032ed1ec170138445bcc2870d335d2",
+    "tests_pure.py": "a4adb3d8da92f411140d11d9af8ed9cd3a544ed251cc85fa0face0a516a7a9a0",
+    "train_upgrade01_native.ipynb": "ce5273eaf8fb863acb9cb9e3f072066daa4e0743d3b0bd375213a2d5e704b2f7"
+  },
+  "pure_tests": 18,
+  "pure_test_seconds": 5.172,
+  "code_cells": 13,
+  "stdlib_only_local_checks": true,
+  "local_torch_import": false,
+  "local_gpu_training_or_inference": false,
+  "colab_runtime_executed": false,
+  "accuracy_candidate": null,
+  "new_field_images": 0,
+  "git_stage_or_commit_performed": false,
+  "baseline_release_sha256": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+  "limitations": [
+    "Pure AST/stub tests do not prove PyTorch/ONNX runtime works on Colab",
+    "Source01/contract/release/service unchanged; Phase08 retains shared resources",
+    "Manager reviews notebook before requesting user Run all"
+  ]
+}

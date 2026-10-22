@@ -1,0 +1,12 @@
+{
+  "snapshot": "0ae08c56706c85f5c9cd858f7eb4810e965f7d3d",
+  "native_notebook_sha256": "2ad294d707bbcf7287c42ae8dbae696990696299675cd3f30067899bd84770e3",
+  "native_id": "3e8c8eaa7aad7cc2ae7a806adba4ee0e2edce428dcc8376242d3bd9e1767e1b1",
+  "code_cells": 16,
+  "shipped_matches_generator": true,
+  "all_cells_compile": true,
+  "backend_fresh_interpreter_both_cases": "PASS",
+  "current_secret_matches": 0,
+  "colab_runtime": "NOT VERIFIED",
+  "actual_training": "NOT RUN"
+}

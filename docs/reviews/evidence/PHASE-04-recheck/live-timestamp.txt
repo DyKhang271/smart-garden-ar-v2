@@ -1,0 +1,20 @@
+{
+  "mode": "real v2 MQTT/DB/REST, synthetic esp32-01, no actuator/WebSocket",
+  "input_ts": "10**309",
+  "wire_bytes": 480,
+  "seq": 824550765,
+  "fallback_time": "2026-10-16T10:01:18.582750Z",
+  "observed_age_s": 0.093,
+  "health": {
+    "value": 1.0,
+    "state": "healthy",
+    "components": {
+      "soil": 1.0,
+      "temp": 1.0,
+      "light": 1.0
+    },
+    "disease_capped": false
+  },
+  "schema_and_semantic_valid": true
+}
+

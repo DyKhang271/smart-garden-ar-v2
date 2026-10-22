@@ -1,0 +1,107 @@
+{
+  "counts": {
+    "pv_train": 6673,
+    "pv_val": 1430,
+    "pv_test": 1431,
+    "pd_train": 460,
+    "pd_select": 92,
+    "pd_cal": 92,
+    "plantdoc_test": 68
+  },
+  "support": {
+    "pv_train": {
+      "tomato_bacterial_spot": 369,
+      "tomato_early_blight": 176,
+      "tomato_late_blight": 847,
+      "tomato_leaf_mold": 165,
+      "tomato_septoria_leaf_spot": 714,
+      "tomato_spider_mites": 288,
+      "tomato_target_spot": 982,
+      "tomato_yellow_leaf_curl_virus": 2292,
+      "tomato_mosaic_virus": 260,
+      "tomato_healthy": 580
+    },
+    "pv_val": {
+      "tomato_bacterial_spot": 79,
+      "tomato_early_blight": 38,
+      "tomato_late_blight": 181,
+      "tomato_leaf_mold": 36,
+      "tomato_septoria_leaf_spot": 153,
+      "tomato_spider_mites": 62,
+      "tomato_target_spot": 210,
+      "tomato_yellow_leaf_curl_virus": 491,
+      "tomato_mosaic_virus": 56,
+      "tomato_healthy": 124
+    },
+    "pv_test": {
+      "tomato_bacterial_spot": 79,
+      "tomato_early_blight": 37,
+      "tomato_late_blight": 182,
+      "tomato_leaf_mold": 35,
+      "tomato_septoria_leaf_spot": 153,
+      "tomato_spider_mites": 61,
+      "tomato_target_spot": 211,
+      "tomato_yellow_leaf_curl_virus": 492,
+      "tomato_mosaic_virus": 56,
+      "tomato_healthy": 125
+    },
+    "pd_train": {
+      "tomato_early_blight": 52,
+      "tomato_septoria_leaf_spot": 91,
+      "tomato_bacterial_spot": 69,
+      "tomato_late_blight": 68,
+      "tomato_mosaic_virus": 31,
+      "tomato_yellow_leaf_curl_virus": 48,
+      "tomato_healthy": 39,
+      "tomato_leaf_mold": 60,
+      "tomato_spider_mites": 2
+    },
+    "pd_select": {
+      "tomato_early_blight": 10,
+      "tomato_septoria_leaf_spot": 19,
+      "tomato_bacterial_spot": 14,
+      "tomato_late_blight": 14,
+      "tomato_mosaic_virus": 6,
+      "tomato_yellow_leaf_curl_virus": 9,
+      "tomato_healthy": 8,
+      "tomato_leaf_mold": 12
+    },
+    "pd_cal": {
+      "tomato_early_blight": 10,
+      "tomato_septoria_leaf_spot": 19,
+      "tomato_bacterial_spot": 14,
+      "tomato_late_blight": 14,
+      "tomato_mosaic_virus": 6,
+      "tomato_yellow_leaf_curl_virus": 9,
+      "tomato_healthy": 8,
+      "tomato_leaf_mold": 12
+    },
+    "plantdoc_test": {
+      "tomato_early_blight": 9,
+      "tomato_septoria_leaf_spot": 11,
+      "tomato_bacterial_spot": 8,
+      "tomato_late_blight": 10,
+      "tomato_mosaic_virus": 10,
+      "tomato_yellow_leaf_curl_virus": 6,
+      "tomato_healthy": 8,
+      "tomato_leaf_mold": 6
+    }
+  },
+  "rare_classes": [
+    {
+      "label": "tomato_spider_mites",
+      "groups": 2,
+      "action": "train_only; no PD validation/calibration claim"
+    }
+  ],
+  "splits_sha256": {
+    "pv_train": "684869122527749625e9753a934de7f58ce3a4d38c2535aae6359e5b37eaee02",
+    "pv_val": "9e1a588e213b95e37a9d59a740d8f51d131b10ccf1fc4562a667502fd9b1edf8",
+    "pv_test": "f29703609428fe0a68024a47b2a3b8e30328f46c7cbf9d9e3a13e09954c96da0",
+    "pd_train": "3d8f982205470f623615ad78afe0fbf96cc70d3e82aef9c68e1d9e583bef1871",
+    "pd_select": "1941d1077336971bd8ef7e40904135a8abafa81b98c39a2c0cc67016717c1ca8",
+    "pd_cal": "f8d7561b461bde1df5c96e285234a12fe4e7f6c7563b10be9f3791a102dab60b",
+    "plantdoc_test": "f20cff91099af1a5988f877f50390bbb31276e4b2a3a4447db37240f140bed54"
+  },
+  "label_audit_not_expert_verified": true
+}

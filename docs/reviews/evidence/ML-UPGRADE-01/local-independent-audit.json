@@ -1,0 +1,55 @@
+{
+  "reviewer": "manager",
+  "scope": "Independent stdlib artifact/metric audit; no ML imports, inference, benchmark or training",
+  "checked_at_utc": "2026-10-18T07:04:10.250752+00:00",
+  "baseline_sha256": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+  "notebook_sha256": "ce5273eaf8fb863acb9cb9e3f072066daa4e0743d3b0bd375213a2d5e704b2f7",
+  "source_cells_verified": 4,
+  "lock_sha256": "365c79afd5aa76f5e8b011ca13af3652b3278b8f63cf0118772d99cfd80dbcf9",
+  "selection_locked_before_test": true,
+  "zip_sha256": "5bf8745134308dc84659fb79cccd56c867ff68230bd073de1cd9028be96429f5",
+  "zip_files_verified": 93,
+  "tests": {
+    "pv_test": {
+      "baseline": {
+        "n": 1431,
+        "correct": 1416,
+        "accuracy": 0.989517819706499,
+        "macro_f1_supported": 0.9834049281290513,
+        "supported_labels": 10
+      },
+      "candidate": {
+        "n": 1431,
+        "correct": 1313,
+        "accuracy": 0.9175401816911251,
+        "macro_f1_supported": 0.8392211701243119,
+        "supported_labels": 10
+      },
+      "accepted": 1069,
+      "accepted_correct": 1048
+    },
+    "plantdoc_test": {
+      "baseline": {
+        "n": 68,
+        "correct": 24,
+        "accuracy": 0.35294117647058826,
+        "macro_f1_supported": 0.24012048001018588,
+        "supported_labels": 8
+      },
+      "candidate": {
+        "n": 68,
+        "correct": 36,
+        "accuracy": 0.5294117647058824,
+        "macro_f1_supported": 0.5223283252695018,
+        "supported_labels": 8
+      },
+      "accepted": 17,
+      "accepted_correct": 15
+    }
+  },
+  "pv_drop_percentage_points": 7.197763801537393,
+  "pv_validation_guard_passed": false,
+  "calibration_target_met": false,
+  "decision": "QUALITY REJECTED; DO NOT PROMOTE",
+  "parity_latency_independently_rerun": false
+}

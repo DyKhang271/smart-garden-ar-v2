@@ -1,0 +1,9 @@
+{
+  "status": "STOPPED_BY_USER_FOR_CLEANUP",
+  "stopped_utc": "2026-10-21T16:35:19.3121830Z",
+  "publish_lines": 14,
+  "event_lines": 15,
+  "required_soak_s": 7200,
+  "soak_complete": false,
+  "note": "Progress.json is the last pre-stop sample, not a live worker. No automatic resume."
+}

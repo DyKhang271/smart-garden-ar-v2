@@ -285,6 +285,404 @@ namespace SmartGarden.PlayModeTests
             Debug.Log("MOCK_UI_PASS: confirmation, accepted/done, isolated effect, OFF while busy/cooldown, no duplicate ON, cooldown across AR, rapid plant selection.");
         }
         [UnityTest]
+        public IEnumerator ArPumpButtonsCompleteMockCycleAndStopUncertainWithoutOnRetry()
+        {
+            // Desktop UI/state test only. Disabled SDK controllers provide anchor
+            // identities; explicit synthetic signals are NOT recognition evidence.
+            Button("TabAR").onClick.Invoke(); yield return Ready("AR");
+            var runtime = UnityEngine.Object.FindAnyObjectByType<ArGardenRuntime>();
+            Assert.That(ServiceLocator.App.Api, Is.TypeOf<MockGardenApi>());
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            object Field(string name) => typeof(ArGardenRuntime).GetField(name, flags).GetValue(runtime);
+            void Invoke(string name, params object[] args) => typeof(ArGardenRuntime).GetMethod(name, flags).Invoke(runtime, args);
+            Invoke("RebindStore");
+            var targetType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("easyar.ImageTargetController")).First(t => t != null);
+            var targets = (Array)Field("targets"); var twins = (GameObject[])Field("twins");
+            var anchors = (GameObject[])Field("anchors"); var starts = (Button[])Field("pumpButtons"); var stops = (Button[])Field("stopButtons");
+            var status = (TMP_Text[])Field("anchorStatus"); var modal = (GameObject)Field("pumpDialog"); var duration = (Slider)Field("durationSlider");
+            var store = ServiceLocator.Store; var app = ServiceLocator.App;
+            var events = new List<CommandStatus>();
+            Action<CommandStatus> observe = c => events.Add(Json.Clone(c)); store.OnPumpEvent += observe;
+            var roots = new List<GameObject>();
+            try
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    var root = new GameObject("SYNTHETIC desktop anchor " + i); roots.Add(root);
+                    root.transform.localScale = Vector3.one * .08f;
+                    var controller = (Behaviour)root.AddComponent(targetType); controller.enabled = false;
+                    foreach (var b in root.GetComponents<Behaviour>()) b.enabled = false;
+                    targets.SetValue(controller, i);
+                    var metric = ArMarkerSpace.CreateMetricRoot(root.transform, .08f);
+                    Invoke("BuildAnchor", i, "pot-0" + (i + 1), metric);
+                    twins[i] = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Twins/PlantTwin_LOD"), metric, false);
+                    var twin = twins[i].GetComponent<PlantTwinController>(); twin.AutoBind = false; twin.PlantId = "";
+                    Invoke("OnTracking", i, true);
+                }
+                yield return null;
+                Assert.That(duration.minValue, Is.EqualTo(1)); Assert.That(duration.maxValue, Is.EqualTo(30));
+                starts[0].onClick.Invoke(); Assert.That(modal.activeSelf, Is.True);
+                Assert.That(modal.transform.parent, Is.EqualTo(anchors[0].transform), "Confirmation belongs to the AR world-space panel.");
+                modal.GetComponentsInChildren<Button>().Single(b => b.name == "Button Hủy").onClick.Invoke();
+                Assert.That(events, Is.Empty, "Cancel must not send a command.");
+
+                starts[0].onClick.Invoke(); duration.value = 30;
+                modal.GetComponentsInChildren<Button>().Single(b => b.name == "Button Tưới thử").onClick.Invoke();
+                Assert.That(store.LastCommand("plant-01").Status, Is.EqualTo("sent"));
+                Invoke("SendMockPump"); // Even a duplicate listener invocation cannot retry ON.
+                float until = Time.realtimeSinceStartup + 5;
+                while (store.LastCommand("plant-01")?.Status != "accepted")
+                { Assert.That(Time.realtimeSinceStartup, Is.LessThan(until)); yield return null; }
+                yield return null;
+                Assert.That(twins[0].GetComponent<PlantTwinController>().Watering, Is.True);
+                Assert.That(twins[1].GetComponent<PlantTwinController>().Watering, Is.False);
+                Invoke("RefreshAll"); Assert.That(status[0].text, Does.Contain("Đang tưới"));
+                var uncertain = Json.Clone(store.LastCommand("plant-01")); uncertain.Status = "timeout"; store.Apply(uncertain);
+                Invoke("RefreshAll"); Assert.That(starts[0].interactable, Is.False); Assert.That(stops[0].interactable, Is.True);
+                Invoke("SendMockPump");
+                Assert.That(events.Where(c => c.PlantId == "plant-01" && c.Action == "on").Select(c => c.CommandId).Distinct().Count(), Is.EqualTo(1));
+                int timeoutHold = store.RetryAfter("plant-01");
+                stops[0].onClick.Invoke(); yield return null;
+                Assert.That(store.LastCommand("plant-01").Action, Is.EqualTo("off"));
+                Assert.That(store.LastCommand("plant-01").Status, Is.EqualTo("done"));
+                Assert.That(store.PumpUncertain("plant-01"), Is.False);
+                // The shared store deliberately retains the longer conservative
+                // timeout hold. OFF must still work; it must not unlock ON early.
+                Assert.That(store.RetryAfter("plant-01"), Is.InRange(58, Math.Max(60, timeoutHold)));
+                Assert.That(twins[0].GetComponent<PlantTwinController>().Watering, Is.False);
+
+                starts[1].onClick.Invoke(); duration.value = 1;
+                modal.GetComponentsInChildren<Button>().Single(b => b.name == "Button Tưới thử").onClick.Invoke();
+                until = Time.realtimeSinceStartup + 5;
+                while (store.LastCommand("plant-02")?.Status != "done")
+                { Assert.That(Time.realtimeSinceStartup, Is.LessThan(until)); yield return null; }
+                yield return null; Invoke("RefreshAll");
+                Assert.That(events.Where(c => c.PlantId == "plant-02").Select(c => c.Status), Does.Contain("sent").And.Contain("accepted").And.Contain("done"));
+                Assert.That(store.RetryAfter("plant-02"), Is.InRange(58, 60));
+                Assert.That(starts[1].interactable, Is.False); Assert.That(twins[1].GetComponent<PlantTwinController>().Watering, Is.False);
+                int count = events.Count; app.Config.useMock = false;
+                try { Invoke("RefreshAll"); Invoke("ConfirmPump", 0); Invoke("SendMockPump"); Invoke("StopMockPump", 0); Assert.That(events.Count, Is.EqualTo(count)); }
+                finally { app.Config.useMock = true; }
+                var command = store.LastCommand("plant-02").CommandId;
+                ((Canvas)Field("hud")).GetComponentsInChildren<Button>().Single(b => b.name == "Button Về khu vườn").onClick.Invoke();
+                yield return Ready("Main");
+                Assert.That(ServiceLocator.Store, Is.SameAs(store)); Assert.That(store.LastCommand("plant-02").CommandId, Is.EqualTo(command));
+                Assert.That(store.RetryAfter("plant-02"), Is.GreaterThan(0));
+                Debug.Log("AR_MOCK_DESKTOP_PASS: actual AR confirmation/cancel, sent/accepted/countdown, isolated V3 irrigation, timeout/no-ON-retry/OFF, natural done/cooldown, config guard, scene persistence. SYNTHETIC tracking only; no native camera/phone/hardware acceptance.");
+            }
+            finally
+            {
+                store.OnPumpEvent -= observe;
+                foreach (var root in roots) if (root) UnityEngine.Object.Destroy(root);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ArSmoothedAnchorKeepsButtonsRaycastableAndLocksOnLoss()
+        {
+            var raw = new GameObject("Synthetic noisy marker"); raw.transform.localScale = Vector3.one * .08f;
+            var metric = ArMarkerSpace.CreateMetricRoot(raw.transform, .08f);
+            var cameraObject = new GameObject("Smoothing test camera", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>(); camera.transform.position = new Vector3(0, .12f, -.5f);
+            camera.nearClipPlane = .01f; camera.cullingMask = 1 << 5;
+            var runtimeObject = new GameObject("Smoothing test runtime"); var runtime = runtimeObject.AddComponent<ArGardenRuntime>();
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            typeof(ArGardenRuntime).GetField("font", flags).SetValue(runtime, View.font);
+            typeof(ArGardenRuntime).GetField("arCamera", flags).SetValue(runtime, camera);
+            typeof(ArGardenRuntime).GetMethod("BuildAnchor", flags).Invoke(runtime, new object[] { 0, "pot-01", metric });
+            var smoother = metric.gameObject.AddComponent<ArAnchorStabilizer>(); smoother.Bind(raw.transform, camera.transform);
+            ((ArAnchorStabilizer[])typeof(ArGardenRuntime).GetField("stabilizers", flags).GetValue(runtime))[0] = smoother;
+            var panel = metric.GetComponentInChildren<Canvas>(true); var raycaster = panel.GetComponent<GraphicRaycaster>();
+            var button = panel.GetComponentsInChildren<Button>(true).Single(b => b.name == "Button Chụp lá");
+            foreach (var node in panel.GetComponentsInChildren<Transform>(true)) node.gameObject.layer = 5;
+            var onTracking = typeof(ArGardenRuntime).GetMethod("OnTracking", flags);
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            try
+            {
+                onTracking.Invoke(runtime, new object[] { 0, true });
+                for (int i = 0; i < 20; i++)
+                {
+                    raw.transform.SetPositionAndRotation(new Vector3(i % 2 == 0 ? .003f : -.003f, 0, 0), Quaternion.Euler(0, i % 2 == 0 ? 2 : -2, 0));
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var buttonRect = button.GetComponent<RectTransform>();
+                    var point = camera.WorldToScreenPoint(buttonRect.TransformPoint(buttonRect.rect.center));
+                    var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = point };
+                    hits.Clear(); raycaster.Raycast(pointer, hits);
+                    Assert.That(hits.Any(h => h.gameObject == button.gameObject || h.gameObject.transform.IsChildOf(button.transform)), Is.True, "Noisy marker must retain a usable world-space touch target.");
+                }
+                var stablePosition = metric.position;
+                onTracking.Invoke(runtime, new object[] { 0, false });
+                raw.transform.position = new Vector3(1, 2, 3); yield return null;
+                Assert.That(Vector3.Distance(metric.position, stablePosition), Is.LessThan(.00001f));
+                Assert.That(panel.GetComponent<CanvasGroup>().alpha, Is.EqualTo(.4f));
+                Assert.That(panel.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+                hits.Clear();
+                var rect = button.GetComponent<RectTransform>();
+                raycaster.Raycast(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+                    { position = camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)) }, hits);
+                Assert.That(hits, Is.Empty, "A visually held lost pose must never remain interactive.");
+            }
+            finally { UnityEngine.Object.Destroy(runtimeObject); UnityEngine.Object.Destroy(raw); UnityEngine.Object.Destroy(cameraObject); }
+        }
+
+        [UnityTest]
+        public IEnumerator ArTwinStaysBesidePanelAndUpdatesFromOfflinePhotoDiagnosis()
+        {
+            var raw = new GameObject("AR presentation marker"); raw.transform.localScale = Vector3.one * .08f;
+            var metric = ArMarkerSpace.CreateMetricRoot(raw.transform, .08f);
+            var runtimeObject = new GameObject("AR presentation runtime"); var runtime = runtimeObject.AddComponent<ArGardenRuntime>();
+            var cameraObject = new GameObject("AR presentation camera", typeof(Camera)); var camera = cameraObject.GetComponent<Camera>();
+            camera.transform.position = new Vector3(0, .12f, -.45f); camera.nearClipPlane = .01f;
+            camera.cullingMask = (1 << 5) | (1 << ArTwinPresentation.Layer); camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(.08f, .09f, .08f);
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            typeof(ArGardenRuntime).GetField("font", flags).SetValue(runtime, View.font);
+            typeof(ArGardenRuntime).GetField("arCamera", flags).SetValue(runtime, camera);
+            typeof(ArGardenRuntime).GetMethod("BuildAnchor", flags).Invoke(runtime, new object[] { 0, "pot-01", metric });
+            var panel = metric.GetComponentInChildren<Canvas>(true); panel.gameObject.SetActive(true);
+            foreach (var node in panel.GetComponentsInChildren<Transform>(true)) node.gameObject.layer = 5;
+            var twinObject = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Twins/PlantTwin_LOD"), metric, false);
+            ArTwinPresentation.Configure(twinObject); var twin = twinObject.GetComponent<PlantTwinController>(); twin.SmoothSeconds = .05f;
+            ((GameObject[])typeof(ArGardenRuntime).GetField("twins", flags).GetValue(runtime))[0] = twinObject;
+            typeof(ArGardenRuntime).GetMethod("BuildTwinControl", flags).Invoke(runtime, new object[] { 0 });
+            var drag = panel.GetComponentInChildren<ArTwinDragHandle>();
+            foreach (var node in panel.GetComponentsInChildren<Transform>(true)) node.gameObject.layer = 5;
+            var store = new GardenStore(); store.SetConnection(ConnectionMode.Live);
+            var plant = Json.Read<PlantSummary>(Resources.Load<TextAsset>("Fixtures/plant_summary.online").text);
+            plant.DeviceOnline = false; plant.Health = new Health { State = "unknown" }; plant.LastDiagnosis = null;
+            store.ReplacePlants(new List<PlantSummary> { plant }); twin.Bind(store, plant.Id);
+            ((TMP_Text[])typeof(ArGardenRuntime).GetField("anchorText", flags).GetValue(runtime))[0].text = plant.Name;
+            ArTwinPresentation.AddLighting(runtimeObject.transform, camera.transform);
+            var output = new RenderTexture(1080, 1920, 24); output.Create(); camera.targetTexture = output;
+            try
+            {
+                foreach (float tilt in new[] { 0f, 35f, -35f })
+                {
+                    raw.transform.rotation = Quaternion.Euler(15, tilt, 12);
+                    yield return null;
+                    var renderers = twinObject.GetComponentsInChildren<Renderer>().Where(r => !(r is ParticleSystemRenderer)).ToArray();
+                    float rightmost = float.NegativeInfinity;
+                    foreach (var renderer in renderers)
+                    {
+                        var b = renderer.bounds;
+                        for (int i = 0; i < 8; i++)
+                        {
+                            var p = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                            rightmost = Mathf.Max(rightmost, camera.WorldToScreenPoint(p).x);
+                        }
+                    }
+                    var corners = new Vector3[4]; panel.GetComponent<RectTransform>().GetWorldCorners(corners);
+                    Assert.That(rightmost, Is.LessThan(corners.Min(c => camera.WorldToScreenPoint(c).x)), "Whole V3 silhouette must stay outside panel/buttons at tilt=" + tilt);
+                    Assert.That(rightmost, Is.GreaterThan(0), "Large miniature must remain in the portrait camera view.");
+                }
+                var dragRect = drag.GetComponent<RectTransform>(); var dragPoint = camera.WorldToScreenPoint(dragRect.TransformPoint(dragRect.rect.center));
+                var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = dragPoint, delta = new Vector2(100, 0) };
+                var hits = new List<UnityEngine.EventSystems.RaycastResult>(); panel.GetComponent<GraphicRaycaster>().Raycast(pointer, hits);
+                Assert.That(hits.Any(h => h.gameObject == drag.gameObject), Is.True, "The separate model column must receive touch drags.");
+                UnityEngine.EventSystems.ExecuteEvents.Execute(drag.gameObject, pointer, UnityEngine.EventSystems.ExecuteEvents.dragHandler);
+                Assert.That(Quaternion.Angle(drag.Rotation, Quaternion.Euler(0, 90, 0)), Is.LessThan(.01f)); yield return null;
+                Assert.That(Quaternion.Angle(twinObject.transform.rotation, panel.transform.rotation * Quaternion.Euler(0, 90, 0)), Is.LessThan(.01f));
+                pointer.delta = new Vector2(400, 0); drag.OnDrag(pointer); yield return null;
+                Assert.That(Quaternion.Angle(drag.Rotation, Quaternion.Euler(0, 90, 0)), Is.LessThan(.01f), "Repeated swipes must complete full turns.");
+                Assert.That(Quaternion.Angle(twinObject.transform.rotation, panel.transform.rotation * Quaternion.Euler(0, 90, 0)), Is.LessThan(.01f));
+                pointer.delta = new Vector2(-800, 0); drag.OnDrag(pointer); yield return null;
+                Assert.That(Quaternion.Angle(drag.Rotation, Quaternion.Euler(0, 90, 0)), Is.LessThan(.01f), "Multiple turns must also work in reverse.");
+                var centerBefore = twinObject.transform.TransformPoint(Vector3.Scale(drag.CenterInMeters, new Vector3(1 / drag.BaseModelScale.x, 1 / drag.BaseModelScale.y, 1 / drag.BaseModelScale.z)));
+                var expected = drag.Rotation;
+                foreach (var delta in new[] { new Vector2(0, 100), new Vector2(120, -90), new Vector2(-40, -200) })
+                {
+                    pointer.delta = delta;
+                    expected = Quaternion.AngleAxis(delta.magnitude * .9f, new Vector3(-delta.y, delta.x, 0).normalized) * expected;
+                    drag.OnDrag(pointer); yield return null;
+                    Assert.That(Quaternion.Angle(drag.Rotation, expected), Is.LessThan(.02f), "Vertical/diagonal drags must rotate in 3D, not just around Y.");
+                    Assert.That(Quaternion.Angle(twinObject.transform.rotation, panel.transform.rotation * expected), Is.LessThan(.02f));
+                    var centerAfter = twinObject.transform.TransformPoint(Vector3.Scale(drag.CenterInMeters, new Vector3(1 / drag.BaseModelScale.x, 1 / drag.BaseModelScale.y, 1 / drag.BaseModelScale.z)));
+                    Assert.That(Vector3.Distance(centerBefore, centerAfter), Is.LessThan(.00001f), "Free rotation must pivot around the tree center, not swing around its pot base.");
+                    var panelCorners = new Vector3[4]; panel.GetComponent<RectTransform>().GetWorldCorners(panelCorners);
+                    foreach (var renderer in twinObject.GetComponentsInChildren<Renderer>().Where(r => !(r is ParticleSystemRenderer)))
+                    {
+                        var b = renderer.bounds;
+                        for (int corner = 0; corner < 8; corner++)
+                        {
+                            var point = camera.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1)));
+                            Assert.That(point.x, Is.GreaterThan(0));
+                            Assert.That(point.x, Is.LessThan(panelCorners.Min(c => camera.WorldToScreenPoint(c).x)), "Free 3D rotation must still leave the buttons clear.");
+                        }
+                    }
+                }
+                var heldRotation = drag.Rotation;
+                var group = panel.GetComponent<CanvasGroup>(); group.interactable = group.blocksRaycasts = false;
+                drag.OnDrag(pointer); Assert.That(Quaternion.Angle(drag.Rotation, heldRotation), Is.LessThan(.01f), "Lost tracking must lock model interaction too.");
+                group.interactable = group.blocksRaycasts = true;
+                raw.transform.rotation = Quaternion.identity; yield return null;
+                var diagnosis = Json.Read<Diagnosis>(Resources.Load<TextAsset>("Fixtures/diagnosis.early_blight").text);
+                diagnosis.PlantId = plant.Id; diagnosis.CreatedAt = DateTimeOffset.UtcNow; diagnosis.Advice.Severity = "medium";
+                store.Apply(new DiagnosisEvent { PlantId = plant.Id, Diagnosis = diagnosis });
+                Assert.That(twin.Target.SpotLevel, Is.EqualTo(2)); Assert.That(twin.Target.HoldPose || twin.Target.Greyed, Is.False);
+                Assert.That(twin.Target.Droop, Is.Null); Assert.That(plant.DeviceOnline, Is.False);
+                yield return new WaitForSecondsRealtime(.4f);
+                Assert.That(Vector4.Distance(twin.CurrentLeafColor, TwinStateMapper.Yellow), Is.LessThan(.04f));
+                typeof(ArGardenRuntime).GetMethod("ShowDiagnosis", flags).Invoke(runtime, new object[] { 0, diagnosis });
+                Canvas.ForceUpdateCanvases();
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
+                var disease = ReadPanel(output); File.WriteAllBytes(Path.GetFullPath("../evidence/phase09-ar-layout-disease-21oct.png"), disease.EncodeToPNG()); UnityEngine.Object.Destroy(disease);
+                var healthy = Json.Read<Diagnosis>(Resources.Load<TextAsset>("Fixtures/diagnosis.healthy").text);
+                healthy.PlantId = plant.Id; healthy.CreatedAt = DateTimeOffset.UtcNow;
+                store.Apply(new DiagnosisEvent { PlantId = plant.Id, Diagnosis = healthy });
+                Assert.That(twin.Target.SpotLevel, Is.Zero); yield return new WaitForSecondsRealtime(.4f);
+                Assert.That(Vector4.Distance(twin.CurrentLeafColor, TwinStateMapper.Green), Is.LessThan(.04f));
+                typeof(ArGardenRuntime).GetMethod("ShowDiagnosis", flags).Invoke(runtime, new object[] { 0, healthy }); Canvas.ForceUpdateCanvases();
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
+                var clean = ReadPanel(output); File.WriteAllBytes(Path.GetFullPath("../evidence/phase09-ar-layout-healthy-21oct.png"), clean.EncodeToPNG());
+                Assert.That(clean.GetPixels32().Count(c => c.g > c.r * 1.15f && c.g > c.b * 1.1f && c.g > 45), Is.GreaterThan(100), "Lit V3 leaves must remain visible and green in the AR render."); UnityEngine.Object.Destroy(clean);
+                var uncertain = Json.Clone(healthy); uncertain.Id = Guid.NewGuid().ToString(); uncertain.Uncertain = true; uncertain.CreatedAt = DateTimeOffset.UtcNow;
+                store.Apply(new DiagnosisEvent { PlantId = plant.Id, Diagnosis = uncertain }); Assert.That(twin.Target.SpotLevel, Is.Zero); Assert.That(twin.Target.Greyed, Is.True);
+            }
+            finally
+            {
+                camera.targetTexture = null; output.Release(); UnityEngine.Object.Destroy(output);
+                UnityEngine.Object.Destroy(runtimeObject); UnityEngine.Object.Destroy(raw); UnityEngine.Object.Destroy(cameraObject);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ArWorldPanelUsesMetersAndRendersLabels()
+        {
+            var target = new GameObject("Synthetic normalized target");
+            target.transform.localScale = Vector3.one * .08f;
+            var metric = ArMarkerSpace.CreateMetricRoot(target.transform, .08f);
+            var runtimeObject = new GameObject("World panel visual check");
+            var runtime = runtimeObject.AddComponent<ArGardenRuntime>();
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            typeof(ArGardenRuntime).GetField("font", flags).SetValue(runtime, View.font);
+            typeof(ArGardenRuntime).GetMethod("BuildAnchor", flags).Invoke(runtime, new object[] { 0, "pot-01", metric });
+            var panel = metric.GetComponentInChildren<Canvas>(true);
+            panel.gameObject.SetActive(true);
+            foreach (var node in panel.GetComponentsInChildren<Transform>(true)) node.gameObject.layer = 5;
+            var rect = panel.GetComponent<RectTransform>(); var corners = new Vector3[4]; rect.GetWorldCorners(corners);
+            Assert.That(Vector3.Distance(corners[0], corners[3]), Is.EqualTo(.18f).Within(.00001f));
+            Assert.That(rect.position.y, Is.EqualTo(.12f).Within(.00001f));
+            var cameraObject = new GameObject("World panel preview camera", typeof(Camera)); var camera = cameraObject.GetComponent<Camera>();
+            camera.transform.position = new Vector3(0, .12f, -.45f); camera.cullingMask = 1 << 5;
+            camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = Color.black;
+            camera.nearClipPlane = .01f; panel.worldCamera = camera;
+            var output = new RenderTexture(1080, 1920, 24); output.Create(); camera.targetTexture = output;
+            Texture2D withText = null, withoutText = null;
+            try
+            {
+                Canvas.ForceUpdateCanvases(); yield return null;
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
+                withText = ReadPanel(output);
+                File.WriteAllBytes(Path.GetFullPath("../evidence/phase09-ar-world-panel.png"), withText.EncodeToPNG());
+                foreach (var label in panel.GetComponentsInChildren<TMP_Text>()) label.enabled = false;
+                Canvas.ForceUpdateCanvases(); yield return null;
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
+                withoutText = ReadPanel(output);
+                var a = withText.GetPixels32(); var b = withoutText.GetPixels32(); int changed = 0;
+                for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i].r - b[i].r) + Math.Abs(a[i].g - b[i].g) + Math.Abs(a[i].b - b[i].b) > 60) changed++;
+                Assert.That(changed, Is.GreaterThan(400), "World-space labels must produce visible glyph pixels, not just panel/button backgrounds.");
+            }
+            finally
+            {
+                camera.targetTexture = null; output.Release(); UnityEngine.Object.Destroy(output);
+                if (withText) UnityEngine.Object.Destroy(withText); if (withoutText) UnityEngine.Object.Destroy(withoutText);
+                UnityEngine.Object.Destroy(cameraObject); UnityEngine.Object.Destroy(runtimeObject); UnityEngine.Object.Destroy(target);
+            }
+        }
+
+        static Texture2D ReadPanel(RenderTexture target)
+        {
+            var previous = RenderTexture.active;
+            try
+            {
+                RenderTexture.active = target; var readback = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+                readback.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0); readback.Apply(); return readback;
+            }
+            finally { RenderTexture.active = previous; }
+        }
+
+        [UnityTest]
+        public IEnumerator ArHudReturnsToGardenAndDisposesAcrossTenSceneChanges()
+        {
+            var store = ServiceLocator.Store;
+            for (int cycle = 0; cycle < 10; cycle++)
+            {
+                View.Select("plant-02"); yield return null;
+                Button("TabAR").onClick.Invoke(); yield return Ready("AR");
+                Assert.That(UnityEngine.Object.FindObjectsByType<ArGardenRuntime>(FindObjectsInactive.Include).Length, Is.EqualTo(1));
+                var hud = GameObject.Find("AR Interaction HUD"); Assert.That(hud, Is.Not.Null);
+                Assert.That(View.GetComponentsInChildren<Transform>(true).Single(t => t.name == "ARPanel").gameObject.activeInHierarchy, Is.False, "The former placeholder must not cover the camera or fallback HUD.");
+                Assert.That(Node<Transform>("Loading").gameObject.activeInHierarchy, Is.False, "AR loads details on marker detection; a Main loading overlay must not cover the camera.");
+                if (cycle == 0)
+                {
+                    var controls = hud.GetComponentsInChildren<RectTransform>(true).Single(t => t.name == "Capture controls");
+                    // Batch Editor GameView is landscape; check the Android
+                    // portrait reference layout without depending on that window.
+                    var canvas = hud.GetComponent<Canvas>(); var scaler = hud.GetComponent<CanvasScaler>();
+                    var priorMode = canvas.renderMode; var priorScaler = scaler.enabled;
+                    canvas.renderMode = RenderMode.WorldSpace; scaler.enabled = false;
+                    hud.GetComponent<RectTransform>().sizeDelta = scaler.referenceResolution;
+                    controls.gameObject.SetActive(true); Canvas.ForceUpdateCanvases();
+                    var capture = controls.GetComponentsInChildren<Button>().Single(button => button.name == "Button Chụp ảnh lá");
+                    var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud.transform, capture.transform);
+                    var hudRect = hud.GetComponent<RectTransform>().rect;
+                    Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(hudRect.xMin));
+                    Assert.That(bounds.max.x, Is.LessThanOrEqualTo(hudRect.xMax));
+                    Assert.That(bounds.min.y, Is.GreaterThanOrEqualTo(hudRect.yMin), "Capture button must remain inside the screen, not below a default centered 100x100 controls root.");
+                    Assert.That(bounds.max.y, Is.LessThanOrEqualTo(hudRect.yMax));
+                    var safe = hud.GetComponentsInChildren<RectTransform>().Single(t => t.name == "AR safe controls");
+                    var back = hud.GetComponentsInChildren<Button>().Single(b => b.name == "Button Về khu vườn");
+                    foreach (float screenHeight in new[] { 1920f, 2362.5f })
+                    {
+                        hud.GetComponent<RectTransform>().sizeDelta = new Vector2(1080, screenHeight); Canvas.ForceUpdateCanvases();
+                        var footer = RectTransformUtility.CalculateRelativeRectTransformBounds(safe, back.transform);
+                        var shutter = RectTransformUtility.CalculateRelativeRectTransformBounds(safe, capture.transform);
+                        Assert.That(footer.min.y - safe.rect.yMin, Is.EqualTo(24).Within(.1f), "Footer must stay near the safe bottom on tall Honor screens too.");
+                        Assert.That(shutter.min.y - footer.max.y, Is.EqualTo(24).Within(.1f));
+                    }
+                    hud.GetComponent<RectTransform>().sizeDelta = scaler.referenceResolution;
+                    canvas.renderMode = priorMode; scaler.enabled = priorScaler; Canvas.ForceUpdateCanvases();
+                    yield return RenderArHudPreview(hud.GetComponent<Canvas>());
+                    controls.gameObject.SetActive(false);
+                }
+                hud.GetComponentsInChildren<Button>().Single(button => button.name == "Button Về khu vườn").onClick.Invoke();
+                yield return Ready("Main");
+                Assert.That(View.CurrentPage, Is.EqualTo("Garden"));
+                Assert.That(View.SelectedPlant, Is.EqualTo("plant-02")); Assert.That(ServiceLocator.Store, Is.SameAs(store));
+                Assert.That(UnityEngine.Object.FindObjectsByType<ArGardenRuntime>(FindObjectsInactive.Include), Is.Empty);
+                Assert.That(GameObject.Find("AR Interaction HUD"), Is.Null);
+            }
+            Debug.Log("AR_HUD_LIFECYCLE_PASS: ten actual HUD back-button scene cycles; selection/store retained; AR runtime/HUD removed each cycle. Camera tracking and Profiler remain device checks.");
+        }
+
+        static IEnumerator RenderArHudPreview(Canvas hud)
+        {
+            var camera = Camera.main;
+            var priorTarget = camera.targetTexture; var priorMode = hud.renderMode; var priorCamera = hud.worldCamera; var priorDistance = hud.planeDistance;
+            var output = new RenderTexture(1080, 1920, 24); output.Create();
+            Texture2D image = null;
+            try
+            {
+                camera.targetTexture = output; hud.renderMode = RenderMode.ScreenSpaceCamera; hud.worldCamera = camera; hud.planeDistance = 1;
+                Canvas.ForceUpdateCanvases(); yield return null;
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
+                var priorActive = RenderTexture.active;
+                try
+                {
+                    RenderTexture.active = output; image = new Texture2D(output.width, output.height, TextureFormat.RGB24, false);
+                    image.ReadPixels(new Rect(0, 0, output.width, output.height), 0, 0); image.Apply();
+                }
+                finally { RenderTexture.active = priorActive; }
+                Assert.That(image.GetPixels32().Count(pixel => pixel.r > 180 && pixel.g > 180 && pixel.b > 180), Is.GreaterThan(100), "AR status/back labels must be readable on the unavailable-camera background.");
+                File.WriteAllBytes(Path.GetFullPath("../evidence/phase09-ar-hud.png"), image.EncodeToPNG());
+            }
+            finally
+            {
+                hud.renderMode = priorMode; hud.worldCamera = priorCamera; hud.planeDistance = priorDistance; camera.targetTexture = priorTarget;
+                output.Release(); UnityEngine.Object.Destroy(output); if (image) UnityEngine.Object.Destroy(image);
+            }
+        }
+        [UnityTest]
         public IEnumerator ArTabsReturnToMainWithModelsAndSelection()
         {
             var store = ServiceLocator.Store;

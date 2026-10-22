@@ -1,0 +1,80 @@
+{
+  "captured_at_utc": "2026-10-19T05:20:46.676992+00:00",
+  "artifact_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "mode": "Real EasyAR camera; data-source setting recorded separately in config-restoration.json",
+  "completed_cycles": 10,
+  "pump_command_sent": false,
+  "limits": "Android PSS/RSS are supplementary process measurements, not Unity heap/texture leak proof. No marker/panel/capture acceptance inferred.",
+  "observations": [
+    {
+      "cycle": 1,
+      "pid": 13636,
+      "running_event_epoch": 1792387178.109,
+      "android_total_pss_kib": 555381,
+      "android_total_rss_kib": 711788
+    },
+    {
+      "cycle": 2,
+      "pid": 13636,
+      "running_event_epoch": 1792387187.281,
+      "android_total_pss_kib": 530395,
+      "android_total_rss_kib": 594436
+    },
+    {
+      "cycle": 3,
+      "pid": 13636,
+      "running_event_epoch": 1792387194.46,
+      "android_total_pss_kib": 532143,
+      "android_total_rss_kib": 596220
+    },
+    {
+      "cycle": 4,
+      "pid": 13636,
+      "running_event_epoch": 1792387201.666,
+      "android_total_pss_kib": 532757,
+      "android_total_rss_kib": 596860
+    },
+    {
+      "cycle": 5,
+      "pid": 13636,
+      "running_event_epoch": 1792387207.583,
+      "android_total_pss_kib": 532893,
+      "android_total_rss_kib": 597004
+    },
+    {
+      "cycle": 6,
+      "pid": 13636,
+      "running_event_epoch": 1792387214.031,
+      "android_total_pss_kib": 533457,
+      "android_total_rss_kib": 597576
+    },
+    {
+      "cycle": 7,
+      "pid": 13636,
+      "running_event_epoch": 1792387220.114,
+      "android_total_pss_kib": 539149,
+      "android_total_rss_kib": 603288
+    },
+    {
+      "cycle": 8,
+      "pid": 13636,
+      "running_event_epoch": 1792387226.198,
+      "android_total_pss_kib": 537767,
+      "android_total_rss_kib": 601912
+    },
+    {
+      "cycle": 9,
+      "pid": 13636,
+      "running_event_epoch": 1792387232.049,
+      "android_total_pss_kib": 535707,
+      "android_total_rss_kib": 599868
+    },
+    {
+      "cycle": 10,
+      "pid": 13636,
+      "running_event_epoch": 1792387238.988,
+      "android_total_pss_kib": 528603,
+      "android_total_rss_kib": 592764
+    }
+  ]
+}

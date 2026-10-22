@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0,0815076">
+  <test-suite type="TestSuite" id="1000" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="101" result="Passed" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0.081508" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1113" name="SmartGarden.Tests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.Tests.dll" runstate="Runnable" testcasecount="101" result="Passed" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0.069136" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1612" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1114" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="101" result="Passed" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0.065157" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1115" name="Tests" fullname="SmartGarden.Tests" runstate="Runnable" testcasecount="101" result="Passed" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0.064718" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="ArCaptureCropTests" fullname="SmartGarden.Tests.ArCaptureCropTests" classname="SmartGarden.Tests.ArCaptureCropTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0.061312" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1003" name="TryClamp_ClipsEveryEdgeToTheScreen" fullname="SmartGarden.Tests.ArCaptureCropTests.TryClamp_ClipsEveryEdgeToTheScreen" methodname="TryClamp_ClipsEveryEdgeToTheScreen" classname="SmartGarden.Tests.ArCaptureCropTests" runstate="Runnable" seed="2004624809" result="Passed" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0.026159" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="TryClamp_KeepsAnInteriorSquare" fullname="SmartGarden.Tests.ArCaptureCropTests.TryClamp_KeepsAnInteriorSquare" methodname="TryClamp_KeepsAnInteriorSquare" classname="SmartGarden.Tests.ArCaptureCropTests" runstate="Runnable" seed="1692871030" result="Passed" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0.000484" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1004" name="TryClamp_RejectsAnEmptyIntersection" fullname="SmartGarden.Tests.ArCaptureCropTests.TryClamp_RejectsAnEmptyIntersection" methodname="TryClamp_RejectsAnEmptyIntersection" classname="SmartGarden.Tests.ArCaptureCropTests" runstate="Runnable" seed="938395955" result="Passed" start-time="2026-10-18 06:10:54Z" end-time="2026-10-18 06:10:54Z" duration="0.000582" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

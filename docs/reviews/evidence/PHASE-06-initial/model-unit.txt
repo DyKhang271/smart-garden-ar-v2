@@ -1,0 +1,8 @@
+..................................                                       [100%]
+============================== warnings summary ===============================
+model-server\.venv\Lib\site-packages\starlette\testclient.py:51
+  D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\model-server\.venv\Lib\site-packages\starlette\testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+34 passed, 1 warning in 1.02s

@@ -1,0 +1,20 @@
+{
+  "captured_at_utc": "2026-10-19T05:09:05.641188+00:00",
+  "health": "ok",
+  "authenticated_get_plants_ok": true,
+  "plant_count": 2,
+  "plants": [
+    {
+      "id": "plant-01",
+      "marker_id": "pot-01",
+      "device_online": false
+    },
+    {
+      "id": "plant-02",
+      "marker_id": "pot-02",
+      "device_online": false
+    }
+  ],
+  "pump_request_sent": false,
+  "phone_http_connection_tested_by_this_script": false
+}

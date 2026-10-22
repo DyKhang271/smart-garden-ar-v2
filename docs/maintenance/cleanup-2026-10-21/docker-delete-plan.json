@@ -1,0 +1,47 @@
+{
+  "preserve_container_ids": [
+    "e9080cf56836a89d74204b2fa41a89ad37eae327de291dc8f626858b34324a08",
+    "43f609647329c4795ac72c4de2e70702547b0424af0af53b1b47de54a0295468",
+    "1442cbf78f334b94772aabfe1d50b600bf581d6b678e813a83c7d6f6c8f66eb0",
+    "8fa60baceb6ef8f320d330ed8acec1617df38a6a32f02ecb58b5a35ebf55672a",
+    "649e25a922242b1d8edc61872536d2cfda4efc5ec107e10666947cafc390cc57"
+  ],
+  "preserve_images": [
+    "sha256:11d7c511659786b4a7ed17ca44e5561a70362baff7310a0717a2d0466539e3fe",
+    "sha256:199ea8ef2e35ec2b1b37e59cfd1dbae538ed4dfa4a2251a121a52215a6248a21",
+    "sha256:24e78beb6b93991b0f9d7ed9a255f1428654fa0329c06caafa9b2c8d73456e32",
+    "sha256:4e459e217f00cbb09920c34d245501e63427e6767a495de57ce76823ff280f12",
+    "sha256:c85abf8b8841a431ee80a67c72e8809386856a6c9647073c1517af502a028828",
+    "sha256:deef1c8c86eb38c6f704009cee7923830c51a681705741885905b893b78e3bda"
+  ],
+  "remove_images": [
+    {
+      "id": "sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea",
+      "tags": [
+        "postgres:16-alpine"
+      ],
+      "bytes": 419072015
+    },
+    {
+      "id": "sha256:1b257cacf96bb2612b9ec1a2a332c35f87220711aeefe46e281f9437289c599e",
+      "tags": [
+        "linemod-studio:local"
+      ],
+      "bytes": 550080930
+    },
+    {
+      "id": "sha256:38c0da4f2ef84284d47b3b3eeea1cb3bdeabe81ee10caf0cd5c5ff61ee3ea408",
+      "tags": [
+        "eclipse-mosquitto:2"
+      ],
+      "bytes": 41209343
+    }
+  ],
+  "volumes_preserved": [
+    "smart-garden-ar-v2_images",
+    "smart-garden-ar-v2_mqtt-data",
+    "smart-garden-ar-v2_mqtt-log",
+    "smart-garden-ar-v2_pgdata"
+  ],
+  "build_cache_action": "Remove unused builder cache; preserve every current container/image dependency and all four project volumes."
+}

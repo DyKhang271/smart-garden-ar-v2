@@ -1,27 +1,25 @@
 # Smart Garden AR v2
 
-Bản làm lại theo từng task. Task 01 tạo contract và khung monorepo; trạng thái: **chờ review**.
-Đọc `AGENTS.md`, `TASKS.md`, `docs/contracts/README.md` trước khi triển khai.
-Unity/EasyAR trên Honor và asset cà chua V3 theo ADR-001/002; chưa import trong Task 01.
+Checkpoint chuyển máy ngày22/10/2026. Repository private, nhánh `main`.
 
-## Kiểm chứng
+**Bắt đầu tại [hướng dẫn chuyển máy](docs/transfer/START-HERE.md)** để clone, lấy dữ liệu riêng, khôi phục Docker/SDK và tiếp tục công việc.
 
-Yêu cầu Python 3.12 và Git LFS. Chạy `git lfs install` trên máy phát triển.
+- [Đã làm, còn thiếu, giới hạn](docs/transfer/STATUS-AND-NEXT.md)
+- [Cài máy mới](docs/transfer/MACHINE-SETUP.md) · [Khôi phục dữ liệu riêng](docs/transfer/PRIVATE-FILES.md)
+- [Prompt tiếp tục cho chat mới](docs/transfer/CONTINUE-PROMPT.md)
+- [Task hiện hành](TASKS.md) · [Chỉ dẫn agent](AGENTS.md) · [Contract](docs/contracts/README.md)
+- [Handoff10](docs/handoffs/PHASE-10.md) · [Physical09 deferred](docs/handoffs/PHASE-09-PHYSICAL-CHECKLIST.md) · [Reviews](docs/reviews/)
 
-```sh
-python -m pip install -r scripts/requirements.txt
-python scripts/validate_contracts.py
-python -m unittest discover -s scripts/tests -v
+01/02/04 PASS;03 softwarePASS/hardwareDEFERRED;05/06/07/08 PASS WITH NOTES.09đã có AR/UI nhưng physicaldeferred, không fullPASS.10WIP,11/12chưa bắt đầu. Toàn bộ feature work/heartbeat đang PAUSED theo user; chỉ đóng gói Git được cho phép. **Task05/ML giữ dừng riêng**. Baseline model đã có trong GitLFS; không train lại để chạy app.
+
+Git giữ source, scene/assets, Markdown và evidence đã lọc. Private Release giữ archive mã hóa của SDK/license/config/data/APK/volumes; khóa tách riêng cần mang từ máy cũ. Cache và venv tạo lại. Không chứa token đăng nhập GitHub.
+
+Kiểm clone không khởi chạy dịch vụ:
+
+```powershell
+git lfs install
+git lfs pull
+python scripts/transfer/verify_checkout.py
 ```
 
-Có GNU Make: `make validate`, `make test`. Trên PowerShell có thể chạy Python trực tiếp.
-`up`, `down`, `logs`, `sim`, `lint` hiện in TODO của phase phụ trách.
-Schema Draft 2020-12, registry cục bộ không tải mạng, kiểm tra format và semantic.
-Chạy validator từ bất kỳ working directory nào; đường dẫn được tính từ script.
-
-`scripts/build_contract_assets.py` tái sinh schema, labels, vectors và fixtures **tổng hợp mới**.
-Chỉ chạy khi chủ đích cập nhật tài sản contract; sẽ ghi đè fixtures hiện có.
-Fixtures chẩn đoán/tri thức, model version và thời gian là giả lập; `dummy: true`, chưa train hay đo inference.
-Nguồn advice `example.org` là placeholder cần Phase 06 thay bằng nguồn đã duyệt.
-Không có backend/firmware/Unity/ML runtime, không chạy Docker và không thực hiện Task 02.
-Không tạo báo cáo hoặc slide. Handoff: `docs/handoffs/PHASE-01.md`.
+Unity6000.6.0f1/URP17.6/EasyAR4003.2 trên Honor; không ARCore. Pump chỉ mock/simulator, không kích phần cứng thật. Các kết quả test/performance lịch sử phải đối chiếu đúng artifact, không coi checkpoint này là release đã nghiệm thu.

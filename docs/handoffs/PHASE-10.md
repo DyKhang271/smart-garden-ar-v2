@@ -1,0 +1,35 @@
+# Checkpoint Phase10 — TẠM DỪNG ĐỂ CLEANUP
+
+- Ngày21/10/2026; Codex, cấu hình được yêu cầu gpt-6.1-sol/high; không subagent.
+- Repo `smart-garden-ar-v2`, branch có sẵn `task/04-backend-api`, HEAD `4f6705f3386282069411594a51bda7406ccda629`. Không tạo branch/stage/commit/push/merge.
+- **PARTIAL / STOPPED theo chỉ đạo cleanup mới nhất từ user qua manager. Không tự resume, không tự PASS10 hoặc chuyển11.** Đây là checkpoint đang dở, chưa là handoff nghiệm thu ổn định.
+- Đã bắt đầu10 theo useroverride chuyển task từ09. P09-1…5 tiếp tục **DEFERRED** tại `PHASE-09-PHYSICAL-CHECKLIST.md`; không coi09 toàn phần PASS. ML05/upgrade/revision02 vẫn DỪNG; baseline giữ nguyên.
+
+## Đã lưu
+
+- Thêm sidecar `--publish-log` ở simulator, ghi device/seq và perf_counter_ns trước/sau publish, không thêm trường MQTT. Không có credential trong sidecar.
+- WIP `scripts/latency/`: common, telemetry_to_ws, offline_detection, pump_command_latency, diagnose_latency, soak; regression tại `tests/test_measurements.py`. Chưa coi toàn bộ các script đã được kiểm bằng runtime.
+- Đã chạy `python -m pytest scripts/latency/tests simulator/tests -q`: **115 passed / 4.02s** (111 cũ +4 mới). `python scripts/validate_contracts.py`: **20 schemas/50 valid/15 invalid/8 vectors,0failures**. Không chạy lại Unity/ML suites.
+- `docs/e2e/phase10/20261021-offline/offline.csv` và `summary.json`: **10lượt** kill host simulator→WS offline, median **0.01461955s**, p95 nearest-rank **0.0300775s**, min0.0127957/max0.0300775s. Mỗi lượt kiểm REST offline/health unknown và POST pump bị503 DEVICE_OFFLINE; không có lệnh được actuator nhận. Đây là socket-close trên PC, không phải AP-loss/blackhole hoặc an toàn relay.
+- Soak bắt đầu **16:31:51UTC**, mục tiêu7200s; telemetry interval10s, `esp32-02/drying`, cùng PC với WS collector. Dừng sớm theo user, **KHÔNG ĐẠT soak2giờ**. Raw hiện có `20261021-soak/{publish.jsonl,events.jsonl,containers.csv,progress.json}`; `stop-record.json` ghi lần dừng và số dòng. `progress.json` còn chữ RUNNING là mẫu lịch sử trước dừng, không chứng minh worker còn chạy. Chưa có `summary.json` cuối/đối chiếu DB/mất gói.
+- Phép đo telemetry đang nghe cùng publisher bị dừng trước100mẫu; thư mục `20261021-telemetry/` chưa có CSV/kết luận. Các mẫu WS thô đã nằm trong events.jsonl của soak. Không giả đạt n100.
+- Chưa chạy pump30lượt, diagnose50ảnh, E7 restartAPI hoặc E11 stopmodel; chưa chạy đủ20phút drying, chưa có E12. Không gửi ON thành công, không flash/ESP32/bơm thật, không thao tác điện thoại/Unity/build/prefs.
+
+## Tài nguyên đã trả để manager cleanup
+
+- Host sessions **64383** (soak) và **17577** (telemetry observer) đã nhận Ctrl+C, cả hai exit1. Kiểm cục bộ sau đó: **không còn python process khớp scripts/latency/*.py hoặc simulator.sim**. Không còn child simulator của bài offline10lượt.
+- Task10 **không tạo/rebuild/start/stop/restart container nào**. Bốn service baseline đã healthy trước phép đo: `smart-garden-ar-v2-{api,db,model-server,mosquitto}-1`. API8002, MQTT1884, DBlocalhost5433, model private8001. Trạng thái này là preflight trước dừng, chưa probe lại sau yêu cầu cleanup. Simulator là host worker, đã dừng; Compose simulator không chạy tại preflight.
+- Không có Unity/GPU/ADB/proxy/profiler/server riêng của10. Không listener mới. Manager được quyền cleanup theo chỉ đạo user; Task10 không tự xóa gì.
+- Giữ nguyên mọi dirty có trước, APK09 SHA `2a28fd5bf0e05b75a8481d213f18bb9fe5236cc57fa16f8bae5596eb24cf1c6d` và evidence lịch sử. Không gán capture/profile APKaf8 sang bản2a28.
+
+## Còn làm sau khi được resume
+
+1. Kiểm stack còn gì sau cleanup; xác nhận quyền dùng shared resources trước khi đo lại. Không chạy dựa trên trạng thái process/health cũ.
+2. Hoàn thiện/review các script WIP; thêm cách dừng có checkpoint tự động vì Ctrl+C của tool đã kết thúc process trước khi tạo summary cuối. Không sửa/xóa raw lượt dừng; lần đo mới dùng thư mục mới.
+3. Đo telemetry≥100, pump simulator≥30 với cooldown60s nguyên bản; diagnose≥50ảnh baseline riêng biệt, tôn trọng giới hạn6request/phút. Không inference nhánh ML upgrade. Soak≥7200s thật, đối chiếu publish/WS/DB và CPU/RAM; không coi lượt125s đạt2giờ.
+4. E12 ghi đúng giới hạn đã biết04: drying giảm1%/phút,55→35 sau20phút; healthy/warning/critical còn tùy trọng số ngày/đêm/cap bệnh. Không sửa contract để ép healthy→warning→critical trong20phút. Giữ cửa sổ drying riêng, không pump/diagnose làm nhiễu trước khi kết luận.
+5. Viết checklist đủE1…E12, issue/metrics summary kỹ thuật dưới `docs/e2e/phase10/`, không báo cáo học phần/PPT/Phase13. E1…E6 hardware và E8…E10 native/marker/lá vẫn DEFERRED cho đến có điều kiện/quyền; **E6 chưa PASS, không cho sang12**. P09 backlog giữ nguyên, không hỏi lặp marker/lá/USB/login khi chưa đổi điều kiện; video toàn luồng đã waived.
+
+## CONTRACT CHANGE
+
+Không có. Chỉ sửa2file simulator để thêm sidecar và thêm scripts/evidence/checkpoint10. Không sửa AGENTS/TASKS/task-threads/reviews thuộc manager. Chưa đủ DoD10, còn chờ triển khai tiếp và review độc lập sau resume.

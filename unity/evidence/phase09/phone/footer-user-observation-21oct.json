@@ -1,0 +1,8 @@
+{
+  "apk_sha256": "0cd8d7e9fa4fb27a8e407afc646103a9e7f115318268ff8cbddff04a19908572",
+  "user_report": "Đã ổn cả xoay và vị trí nút",
+  "subsequent_clarification": "tôi muốn xoay 3d áchư skhông phải quanh quanh trục y",
+  "accepted_scope": "Bottom control placement accepted; Y-axis rotation works but does not satisfy clarified free 3D rotation requirement.",
+  "next_revision": "Horizontal, vertical and diagonal drags accumulate quaternion rotation around the tree's center, including viewing top and bottom.",
+  "hardware_pump_sent": false
+}

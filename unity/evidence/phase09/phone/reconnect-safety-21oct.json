@@ -1,0 +1,16 @@
+{
+  "checked_at_utc": "2026-10-21T14:42:52.407104+00:00",
+  "previous_manifest_files": 72,
+  "changed_previous_files": [
+    "docs/handoffs/PHASE-09.md",
+    "unity/CHECKPOINT-09.md"
+  ],
+  "production_runtime_assets_unchanged": true,
+  "new_and_manifest_files_scanned_for_private_values": 81,
+  "private_value_matches": 0,
+  "raw_git_ignored": true,
+  "temporary_editor_script_absent": true,
+  "full_flow_video_removed_from_requirements_by_user": true,
+  "hardware_pump_sent": false,
+  "ml_branch_remains_stopped": true
+}

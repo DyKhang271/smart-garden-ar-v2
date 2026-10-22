@@ -1,0 +1,11 @@
+{
+  "checked_at_utc": "2026-10-21T16:12:58.433208+00:00",
+  "apk_sha256": "0cd8d7e9fa4fb27a8e407afc646103a9e7f115318268ff8cbddff04a19908572",
+  "pid": "15320",
+  "events": [],
+  "native_footer_seen_near_bottom": true,
+  "full_rotation_native_user_trial_pending": true,
+  "hardware_pump_sent": false,
+  "camera_preview_seen": true,
+  "camera_preview_scope": "Camera preview visibly returned after initialization; no marker in view at screenshot."
+}

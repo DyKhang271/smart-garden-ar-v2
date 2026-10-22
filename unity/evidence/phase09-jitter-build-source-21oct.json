@@ -1,0 +1,30 @@
+{
+  "recorded_at_utc": "2026-10-21T15:17:34.154471+00:00",
+  "scope": "Jitter fix source, captured during build. No runtime source edits during build.",
+  "files": [
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArGardenRuntime.cs",
+      "sha256": "f3f75ff4a00cecac763dad3badf29bedcdfd521d6d8da0b84a9cbbf67d5c8f40"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArAnchorStabilizer.cs",
+      "sha256": "d0b6051376bd73a3a6213bf22ccb96751fcf5b7b5680653b6b0fc4fc744f4482"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArAnchorStabilizer.cs.meta",
+      "sha256": "5da64c27bd81e37372d6cdb0fd852fc5b2e8c71ad6b57a237634315275acccc6"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArPoseSmoothingTests.cs",
+      "sha256": "362ba14ec89bb97eb429dbc258c89bd938a988d803d664ef2226a18a02cb7263"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArPoseSmoothingTests.cs.meta",
+      "sha256": "fe8b44404ac7319e86a6cb8134fe81e5fb9b9bbe357c1f9bace733086bb3fa57"
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Tests/PlayMode/NavigationRenderingTests.cs",
+      "sha256": "08653613ead271416f7cba0feb2cc6392f04844fee2f82429caa0ea00bd90701"
+    }
+  ]
+}

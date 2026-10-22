@@ -1,0 +1,73 @@
+{
+  "artifact_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "profile_sha256": "066d3363dfa64becec87509f95abb5f6e36c87a9144a7729668e1e8040b051c1",
+  "conditions": "Mock native EasyAR; both screen markers/panels/V3 twins intermittently visible, user pump+OFF; Android screenrecord active concurrently. No capture/HTTP diagnosis in this run.",
+  "width": 1280,
+  "height": 2800,
+  "samples": 3615,
+  "seconds": 60.004792738000106,
+  "fps": 60.245187676661644,
+  "frame_ms_median": 16.655990002618637,
+  "frame_ms_p95": 20.34721300151432,
+  "frame_ms_max": 25.566301999788266,
+  "draw_counter_valid": true,
+  "draw_values_unique": [
+    0
+  ],
+  "triangles_values_unique": [
+    0,
+    34695,
+    68093,
+    68341,
+    68347,
+    68349,
+    68351,
+    68353,
+    68355,
+    68357,
+    68359,
+    68361,
+    68363,
+    68365,
+    68367,
+    68369,
+    68371,
+    68373,
+    68375,
+    68377,
+    68379,
+    68381,
+    68383,
+    68385,
+    68387
+  ],
+  "render_counter_valid": false,
+  "main_counter_valid": true,
+  "gpu_values_nonzero": 3600,
+  "scope": "End-of-frame callback cadence, not camera FPS. Zero/missing rendering counters are unavailable. This JSON does not measure heap/texture memory or prove no leak.",
+  "cpuMainMs": {
+    "positive_samples": 3613,
+    "median_positive": 16.589896,
+    "p95_positive": 17.4162498
+  },
+  "cpuRenderMs": {
+    "positive_samples": 0,
+    "median_positive": null,
+    "p95_positive": null
+  },
+  "gpuMs": {
+    "positive_samples": 3600,
+    "median_positive": 6.9345835000000005,
+    "p95_positive": 8.62673465
+  },
+  "timingCpuMainMs": {
+    "positive_samples": 3615,
+    "median_positive": 3.803854,
+    "p95_positive": 6.269525599999999
+  },
+  "timingCpuRenderMs": {
+    "positive_samples": 3615,
+    "median_positive": 1.019374,
+    "p95_positive": 1.514272599999999
+  }
+}

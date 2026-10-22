@@ -1,0 +1,10 @@
+{
+  "apk_sha256": "2a28fd5bf0e05b75a8481d213f18bb9fe5236cc57fa16f8bae5596eb24cf1c6d",
+  "user_report": "Đúng kiểu xoay 3D rồi",
+  "scope": "User tried vertical/diagonal rotation on a screen marker and accepted free 3D rotation. Larger/brighter tree, panel separation and bottom control placement were accepted in prior revisions; those remain in this build.",
+  "camera_preview_seen_after_install": true,
+  "footer_seen_near_screen_bottom": true,
+  "quantitative_jitter_or_printed_marker_measurement": false,
+  "hardware_pump_sent": false,
+  "full_phase_09_dod_complete": false
+}

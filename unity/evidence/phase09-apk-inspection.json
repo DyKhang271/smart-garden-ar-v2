@@ -1,0 +1,36 @@
+{
+  "result": "passed",
+  "package": "com.smartgarden.ar.v2",
+  "bytes": 78590057,
+  "sha256": "2a28fd5bf0e05b75a8481d213f18bb9fe5236cc57fa16f8bae5596eb24cf1c6d",
+  "abis": [
+    "arm64-v8a"
+  ],
+  "scripting_backend": "IL2CPP",
+  "min_sdk": 26,
+  "target_sdk": 36,
+  "development_debuggable": true,
+  "development_cleartext": true,
+  "internet_permission": true,
+  "no_arcore_required": true,
+  "no_phone_state_or_legacy_storage_permissions": true,
+  "signature_verified": true,
+  "signature_v2": true,
+  "phone_tested_by_this_tool": false,
+  "phone_evidence": "phase09/phone/",
+  "libraries": [
+    "lib/arm64-v8a/libAREngineInterop.so",
+    "lib/arm64-v8a/libEasyAR.so",
+    "lib/arm64-v8a/lib_burst_generated.so",
+    "lib/arm64-v8a/libarcore_sdk_c.so",
+    "lib/arm64-v8a/libarcore_sdk_jni.so",
+    "lib/arm64-v8a/libc++_shared.so",
+    "lib/arm64-v8a/libgame.so",
+    "lib/arm64-v8a/libhuawei_arengine_jni.so",
+    "lib/arm64-v8a/libhuawei_arengine_ndk.so",
+    "lib/arm64-v8a/libil2cpp.so",
+    "lib/arm64-v8a/libmain.so",
+    "lib/arm64-v8a/libswappywrapper.so",
+    "lib/arm64-v8a/libunity.so"
+  ]
+}

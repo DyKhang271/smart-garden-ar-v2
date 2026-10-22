@@ -1,0 +1,22 @@
+{
+  "captured_at_utc": "2026-10-21T14:20:07.387411+00:00",
+  "device": {
+    "manufacturer": "HONOR",
+    "model": "PTP-AN10",
+    "android": "17",
+    "sdk": "37",
+    "abi": "arm64-v8a",
+    "captured_at_utc": "2026-10-21T14:20:07.670544+00:00"
+  },
+  "installed_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "reinstalled": false,
+  "pid_before_launch": "",
+  "old_app": [
+    "versionCode=1 targetSdk=36",
+    "lastUpdateTime=2026-10-15 14:07:26",
+    "firstInstallTime=1970-01-01 08:00:00",
+    "firstInstallTime=2026-10-15 13:29:55",
+    "firstInstallTime=2026-10-15 13:29:55"
+  ],
+  "scope": "Read-only reconnect verification; historical capture is not relabeled as new."
+}

@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import time
+from pathlib import Path
 
 import aiomqtt
 
@@ -22,7 +23,7 @@ class FlakyOffline(Exception):
 
 class Device:
     def __init__(self, device_id, password, scenario='normal', interval=10, host='localhost', port=1883,
-                 max_s=30, cooldown_s=60):
+                 max_s=30, cooldown_s=60, publish_log=None):
         self.device_id, self.password = device_id, password
         self.host, self.port, self.interval = host, port, interval
         self.base = f'sg/v1/devices/{device_id}'
@@ -30,6 +31,7 @@ class Device:
         self.scenario = Scenario(scenario)
         self.seq = 0
         self.last_step = time.monotonic()
+        self.publish_log = Path(publish_log) if publish_log else None
 
     def advance(self):
         now = time.monotonic()
@@ -78,7 +80,17 @@ class Device:
             now = time.monotonic()
             if now >= next_telemetry:
                 payload = self.scenario.sample(time.time(), self.seq, self.pump.on)
+                started_ns = time.perf_counter_ns()
                 await self.publish(client, 'telemetry', payload)
+                if self.publish_log:
+                    # Local sidecar only: do not extend the MQTT contract. Start time
+                    # includes MQTT enqueue/write; completion is not broker receipt.
+                    row = {'device_id': self.device_id, 'seq': self.seq,
+                           'publish_start_ns': started_ns,
+                           'publish_end_ns': time.perf_counter_ns(),
+                           'utc_ms': time.time_ns() // 1_000_000}
+                    with self.publish_log.open('a', encoding='utf-8') as stream:
+                        stream.write(json.dumps(row) + '\n')
                 self.seq += 1
                 next_telemetry = now + self.interval
             if self.scenario.name == 'flaky' and now >= flaky_at:

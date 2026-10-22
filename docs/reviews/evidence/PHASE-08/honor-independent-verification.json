@@ -1,0 +1,37 @@
+{
+  "garden": {
+    "raw_sha256": "0ea936b365a4600947db5b2bbe961d2f4f280074a98e195a0aa0810b0445c3f9",
+    "frames": 3616,
+    "seconds": 60.01615013300034,
+    "average_fps": 60.25044912055622,
+    "worst_fps": 50.12452687122896,
+    "frames_below30": 0,
+    "counters": {
+      "Standard Draw Calls Count": 354.0,
+      "Null Geometry Draw Calls Count": 1.0
+    }
+  },
+  "detail": {
+    "raw_sha256": "aa7268aafc32de5a1b28f7bb903f9f39f6720b5eb2961e86062cc9eb39f849bc",
+    "frames": 3615,
+    "seconds": 60.01617101900047,
+    "average_fps": 60.233765977098585,
+    "worst_fps": 38.56389741333472,
+    "frames_below30": 0,
+    "counters": {
+      "Standard Draw Calls Count": 178,
+      "Null Geometry Draw Calls Count": 1
+    }
+  },
+  "apk_sha256": "7e09edefb110c08633150a436e6ecc05bb307c1853a5fb19e06434f6a5169677",
+  "apk_bytes": 78520923,
+  "independent_installed_sha256": "7e09edefb110c08633150a436e6ecc05bb307c1853a5fb19e06434f6a5169677",
+  "source_files": 108,
+  "capture_hashes_verified": 19,
+  "lossless_archives_verified": 3,
+  "runtime_errors": 0,
+  "phone_fps_gate": "PASS",
+  "open_findings": [
+    "R11"
+  ]
+}

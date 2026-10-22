@@ -1,0 +1,111 @@
+{
+  "input": "synthetic esp32-02 using simulator.Scenario(drying), no ESP32",
+  "simulated_step_s": 120,
+  "wall_interval_s": 1.1,
+  "transitions": [
+    {
+      "received_at": "2026-10-16T09:49:07.932318+00:00",
+      "seq": 0,
+      "soil": 54.92,
+      "health": {
+        "value": 1.0,
+        "state": "healthy",
+        "components": {
+          "soil": 1.0,
+          "temp": 1.0,
+          "light": 1.0
+        },
+        "disease_capped": false
+      }
+    },
+    {
+      "received_at": "2026-10-16T09:49:26.713785+00:00",
+      "seq": 14,
+      "soil": 26.97,
+      "health": {
+        "value": 0.674,
+        "state": "warning",
+        "components": {
+          "soil": 0.34849996566772456,
+          "temp": 1.0,
+          "light": 1.0
+        },
+        "disease_capped": false
+      }
+    }
+  ],
+  "drying_only_states": [
+    "healthy",
+    "warning"
+  ],
+  "separate_dry_hot_critical": {
+    "id": "plant-02",
+    "name": "Cà chua 2",
+    "species": "tomato",
+    "device_id": "esp32-02",
+    "marker_id": "pot-02",
+    "map": {
+      "x": 0.699999988079071,
+      "y": 0.550000011920929
+    },
+    "device_online": true,
+    "latest": {
+      "time": "2026-10-16T09:49:46Z",
+      "seq": 677222155,
+      "soil_moisture_pct": 0.0,
+      "temp_c": 35.959999084472656,
+      "humidity_pct": 69.30999755859375,
+      "light_lux": 6620.0,
+      "pump_on": false
+    },
+    "health": {
+      "value": 0.277,
+      "state": "critical",
+      "components": {
+        "soil": 0.0,
+        "temp": 0.25500011444091797,
+        "light": 1.0
+      },
+      "disease_capped": false
+    },
+    "last_diagnosis": null
+  },
+  "command": {
+    "cmd_id": "02c94ac4-4740-42de-ad67-0ecafe3c0334",
+    "plant_id": "plant-02",
+    "action": "on",
+    "duration_s": 1,
+    "source": "app",
+    "status": "done",
+    "reason": null,
+    "stop_reason": "mqtt_lost",
+    "ran_s": 4,
+    "requested_at": "2026-10-16T09:49:59.010838Z",
+    "acked_at": null,
+    "done_at": "2026-10-16T09:50:04.717809Z"
+  },
+  "timeout": {
+    "cmd_id": "02c94ac4-4740-42de-ad67-0ecafe3c0334",
+    "plant_id": "plant-02",
+    "action": "on",
+    "duration_s": 1,
+    "source": "app",
+    "status": "timeout",
+    "reason": null,
+    "stop_reason": null,
+    "ran_s": null,
+    "requested_at": "2026-10-16T09:49:59.010838Z",
+    "acked_at": null,
+    "done_at": null
+  },
+  "cooldown_after_timeout": {
+    "error": {
+      "code": "PUMP_COOLDOWN",
+      "message": "Bơm đang trong thời gian nghỉ.",
+      "retry_after_s": 90
+    }
+  },
+  "spoof_ignored": true,
+  "late_ack_ignored": true,
+  "duplicates_idempotent": true
+}

@@ -1,0 +1,95 @@
+{
+  "input": "synthetic esp32-02 using simulator.Scenario(drying), no ESP32",
+  "simulated_step_s": 120,
+  "wall_interval_s": 1.1,
+  "transitions": [
+    {
+      "received_at": "2026-10-16T14:10:26.070707+00:00",
+      "seq": 0,
+      "soil": 54.92,
+      "health": {
+        "value": 1.0,
+        "state": "healthy",
+        "components": {
+          "soil": 1.0,
+          "temp": 1.0,
+          "light": null
+        },
+        "disease_capped": false
+      }
+    },
+    {
+      "received_at": "2026-10-16T14:10:43.453280+00:00",
+      "seq": 13,
+      "soil": 29.1,
+      "health": {
+        "value": 0.659,
+        "state": "warning",
+        "components": {
+          "soil": 0.4550000190734863,
+          "temp": 1.0,
+          "light": null
+        },
+        "disease_capped": false
+      }
+    },
+    {
+      "received_at": "2026-10-16T14:10:50.166121+00:00",
+      "seq": 18,
+      "soil": 19.15,
+      "health": {
+        "value": 0.375,
+        "state": "critical",
+        "components": {
+          "soil": 0.0,
+          "temp": 1.0,
+          "light": null
+        },
+        "disease_capped": false
+      }
+    }
+  ],
+  "drying_only_states": [
+    "healthy",
+    "warning",
+    "critical"
+  ],
+  "command": {
+    "cmd_id": "b000cc14-2ba7-43c3-b163-8736351f23d4",
+    "plant_id": "plant-02",
+    "action": "on",
+    "duration_s": 1,
+    "source": "app",
+    "status": "done",
+    "reason": null,
+    "stop_reason": "mqtt_lost",
+    "ran_s": 4,
+    "requested_at": "2026-10-16T14:11:17.169958Z",
+    "acked_at": null,
+    "done_at": "2026-10-16T14:11:22.621106Z"
+  },
+  "timeout": {
+    "cmd_id": "b000cc14-2ba7-43c3-b163-8736351f23d4",
+    "plant_id": "plant-02",
+    "action": "on",
+    "duration_s": 1,
+    "source": "app",
+    "status": "timeout",
+    "reason": null,
+    "stop_reason": null,
+    "ran_s": null,
+    "requested_at": "2026-10-16T14:11:17.169958Z",
+    "acked_at": null,
+    "done_at": null
+  },
+  "cooldown_after_timeout": {
+    "error": {
+      "code": "PUMP_COOLDOWN",
+      "message": "Bơm đang trong thời gian nghỉ.",
+      "retry_after_s": 90
+    }
+  },
+  "spoof_ignored": true,
+  "late_ack_ignored": true,
+  "duplicates_idempotent": true
+}

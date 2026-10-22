@@ -1,0 +1,28 @@
+{
+  "manufacturer": "HONOR",
+  "model": "PTP-AN10",
+  "android": "17",
+  "sdk": "37",
+  "abi": "arm64-v8a",
+  "captured_at_utc": "2026-10-19T04:52:51.145066+00:00",
+  "old_app_before": [
+    "versionCode=1 minSdk=26 targetSdk=36",
+    "versionName=1.0.0",
+    "lastUpdateTime=2026-10-15 14:07:26",
+    "firstInstallTime=2026-10-15 13:29:55",
+    "firstInstallTime=2026-10-15 13:29:55",
+    "firstInstallTime=2026-10-15 13:29:55"
+  ],
+  "apk_sha256": "7eb25e7fc62634f9d7a4b99a82e3942a17294b5a2a41af474316d10d1392a0ec",
+  "preserve_data_install": true,
+  "installed_sha256": "7eb25e7fc62634f9d7a4b99a82e3942a17294b5a2a41af474316d10d1392a0ec",
+  "old_app_after": [
+    "versionCode=1 minSdk=26 targetSdk=36",
+    "versionName=1.0.0",
+    "lastUpdateTime=2026-10-15 14:07:26",
+    "firstInstallTime=2026-10-15 13:29:55",
+    "firstInstallTime=2026-10-15 13:29:55",
+    "firstInstallTime=2026-10-15 13:29:55"
+  ],
+  "pump_command_sent": false
+}

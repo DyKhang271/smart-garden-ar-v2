@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Passed" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-17 19:00:41Z" end-time="2026-10-17 19:02:04Z" duration="82,4072029">
+  <test-suite type="TestSuite" id="1022" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-10-17 19:00:41Z" end-time="2026-10-17 19:02:04Z" duration="82.407203" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1016" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-10-17 19:00:41Z" end-time="2026-10-17 19:02:04Z" duration="82.390954" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="26208" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1017" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-10-17 19:00:41Z" end-time="2026-10-17 19:02:04Z" duration="82.389716" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1018" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-10-17 19:00:41Z" end-time="2026-10-17 19:02:04Z" duration="82.388975" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="NavigationRenderingTests" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-10-17 19:00:41Z" end-time="2026-10-17 19:00:57Z" duration="15.994989" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1008" name="ArTabsReturnToMainWithModelsAndSelection" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ArTabsReturnToMainWithModelsAndSelection" methodname="ArTabsReturnToMainWithModelsAndSelection" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="2133492988" result="Passed" start-time="2026-10-17 19:00:41Z" end-time="2026-10-17 19:00:44Z" duration="3.085949" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[NAVIGATION_RENDERING_PASS: Main/AR/Garden/Detail/Settings/ARBack; green GPU leaves and both map models; mock only.
+]]></output>
+            </test-case>
+            <test-case id="1007" name="MockPumpConfirmationEffectOffAndCooldownSurviveNavigation" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.MockPumpConfirmationEffectOffAndCooldownSurviveNavigation" methodname="MockPumpConfirmationEffectOffAndCooldownSurviveNavigation" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="1055594717" result="Passed" start-time="2026-10-17 19:00:44Z" end-time="2026-10-17 19:00:49Z" duration="4.054560" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[The character used for Ellipsis is not available in font asset [NotoSans SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+The character used for Ellipsis is not available in font asset [NotoSans SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+MOCK_UI_PASS: confirmation, accepted/done, isolated effect, OFF while busy/cooldown, no duplicate ON, cooldown across AR, rapid plant selection.
+]]></output>
+            </test-case>
+            <test-case id="1006" name="ReviewR10DelayedReplyCannotWriteAnotherPlantStatus" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR10DelayedReplyCannotWriteAnotherPlantStatus" methodname="ReviewR10DelayedReplyCannotWriteAnotherPlantStatus" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="2018670740" result="Passed" start-time="2026-10-17 19:00:49Z" end-time="2026-10-17 19:00:53Z" duration="4.094333" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[The character used for Ellipsis is not available in font asset [NotoSans SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+]]></output>
+            </test-case>
+            <test-case id="1005" name="ReviewR10SelectedPlantStatusRestoredAcrossScenes" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR10SelectedPlantStatusRestoredAcrossScenes" methodname="ReviewR10SelectedPlantStatusRestoredAcrossScenes" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="61230691" result="Passed" start-time="2026-10-17 19:00:53Z" end-time="2026-10-17 19:00:53Z" duration="0.529621" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1004" name="ReviewR9HttpUncertainWarningSurvivesNavigation" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR9HttpUncertainWarningSurvivesNavigation" methodname="ReviewR9HttpUncertainWarningSurvivesNavigation" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="1226691726" result="Passed" start-time="2026-10-17 19:00:53Z" end-time="2026-10-17 19:00:56Z" duration="2.816225" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[The character used for Ellipsis is not available in font asset [NotoSans SDF] or any potential fallbacks. Switching Text Overflow mode to Truncate.
+]]></output>
+            </test-case>
+            <test-case id="1003" name="ReviewR9TimeoutWarningSurvivesRenderAndScene" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ReviewR9TimeoutWarningSurvivesRenderAndScene" methodname="ReviewR9TimeoutWarningSurvivesRenderAndScene" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="691488369" result="Passed" start-time="2026-10-17 19:00:56Z" end-time="2026-10-17 19:00:57Z" duration="1.121401" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1002" name="TwinViewportUsesSelectedPlantAndClampsZoom" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.TwinViewportUsesSelectedPlantAndClampsZoom" methodname="TwinViewportUsesSelectedPlantAndClampsZoom" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="1134854883" result="Passed" start-time="2026-10-17 19:00:57Z" end-time="2026-10-17 19:00:57Z" duration="0.271270" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1011" name="TwinRuntimeTests" fullname="SmartGarden.PlayModeTests.TwinRuntimeTests" classname="SmartGarden.PlayModeTests.TwinRuntimeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-17 19:00:57Z" end-time="2026-10-17 19:02:04Z" duration="66.391458" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1013" name="LowPrefabWorksInEmptySceneAndWaterStopsOffline" fullname="SmartGarden.PlayModeTests.TwinRuntimeTests.LowPrefabWorksInEmptySceneAndWaterStopsOffline" methodname="LowPrefabWorksInEmptySceneAndWaterStopsOffline" classname="SmartGarden.PlayModeTests.TwinRuntimeTests" runstate="Runnable" seed="1253546759" result="Passed" start-time="2026-10-17 19:00:57Z" end-time="2026-10-17 19:00:58Z" duration="0.118590" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1014" name="MockPlant02DriesWatersAndRecoversThroughActualEvents" fullname="SmartGarden.PlayModeTests.TwinRuntimeTests.MockPlant02DriesWatersAndRecoversThroughActualEvents" methodname="MockPlant02DriesWatersAndRecoversThroughActualEvents" classname="SmartGarden.PlayModeTests.TwinRuntimeTests" runstate="Runnable" seed="1172921134" result="Passed" start-time="2026-10-17 19:00:58Z" end-time="2026-10-17 19:01:24Z" duration="26.833240" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1015" name="RenderFourActualMappedStates" fullname="SmartGarden.PlayModeTests.TwinRuntimeTests.RenderFourActualMappedStates" methodname="RenderFourActualMappedStates" classname="SmartGarden.PlayModeTests.TwinRuntimeTests" runstate="Runnable" seed="926619626" result="Passed" start-time="2026-10-17 19:01:24Z" end-time="2026-10-17 19:02:00Z" duration="35.291542" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1012" name="SmoothOfflineFreezeAndPlantIsolation" fullname="SmartGarden.PlayModeTests.TwinRuntimeTests.SmoothOfflineFreezeAndPlantIsolation" methodname="SmoothOfflineFreezeAndPlantIsolation" classname="SmartGarden.PlayModeTests.TwinRuntimeTests" runstate="Runnable" seed="134198760" result="Passed" start-time="2026-10-17 19:02:00Z" end-time="2026-10-17 19:02:04Z" duration="4.133172" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

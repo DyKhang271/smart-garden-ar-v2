@@ -1,0 +1,1 @@
+{"cases": 21, "max_tensor_error": 0.0, "torch": "2.7.1+cu118", "torchvision": "0.22.1+cu118", "oracle": "PIL bilinear Resize + CenterCrop + ToTensor/Normalize"}

@@ -1,0 +1,18 @@
+{
+  "started_at_utc": "2026-10-21T14:23:17.016584+00:00",
+  "checked_at_utc": "2026-10-21T14:23:23.068733+00:00",
+  "artifact_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "mode": "Mock data; real EasyAR camera",
+  "home_background_seconds": 2,
+  "pid_before": "29077",
+  "pid_after": "29077",
+  "same_process": true,
+  "camera_visual_check": "Camera preview and both native target-found events observed after resume; screen markers only",
+  "websocket_reconnection_tested": false,
+  "native_log": [
+    "10-21 21:23:20.016 29077 29127 I Unity   : AR_TRACKING: pot-01; found=False",
+    "10-21 21:23:20.431 29077 29127 I Unity   : AR_TRACKING: pot-01; found=True",
+    "10-21 21:23:20.765 29077 29127 I Unity   : AR_TRACKING: pot-02; found=True"
+  ],
+  "hardware_pump_sent": false
+}

@@ -1,0 +1,14 @@
+{
+  "source_sha256": "066d3363dfa64becec87509f95abb5f6e36c87a9144a7729668e1e8040b051c1",
+  "samples": 3615,
+  "seconds": 60.004792738000106,
+  "fps": 60.245187676661644,
+  "median_ms": 16.655990002618637,
+  "p95_ms": 20.34721300151432,
+  "max_ms": 25.566301999788266,
+  "draw_unique": [
+    0
+  ],
+  "gpu_positive": 3600,
+  "scope": "Independent recomputation of recorded callback cadence; no phone replay, no heap/texture proof."
+}

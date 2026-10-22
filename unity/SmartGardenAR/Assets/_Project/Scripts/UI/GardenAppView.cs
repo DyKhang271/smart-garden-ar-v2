@@ -140,9 +140,18 @@ namespace SmartGarden.UI
         {
             try
             {
-                while (ServiceLocator.App?.Store == null) await Task.Yield();
+                var startToken = lifetime.Token;
+                while (ServiceLocator.App?.Store == null) { startToken.ThrowIfCancellationRequested(); await Task.Yield(); }
+                startToken.ThrowIfCancellationRequested();
+                if (!this) return;
                 app = ServiceLocator.App; app.ServicesChanged += ConnectStore; app.Error += Toast;
                 ConnectStore();
+                if (arPlaceholder)
+                {
+                    Set("Backdrop", false); Set("Header", false); Set("Navigation", false); Set("ARPanel", false);
+                    var ar = gameObject.AddComponent<ArGardenRuntime>();
+                    ar.Initialize(font, () => OpenMainPage("Garden"), id => { selected = id; OpenMainPage("Detail"); });
+                }
                 selected = NavigationState.SelectedPlantId;
                 Bind("TabGarden", () => OpenMainPage("Garden")); Bind("TabDetail", () => OpenMainPage("Detail")); Bind("TabSettings", () => OpenMainPage("Settings"));
                 Bind("TabAR", () => SceneManager.LoadScene("AR"));
@@ -158,7 +167,7 @@ namespace SmartGarden.UI
                 Bind("TestHealth", () => _ = TestHealth()); Bind("SaveSettings", () => _ = SaveSettings());
                 for (int i = 0; i < 5; i++) { int index = i; Bind("Diagnosis" + i, () => ShowDiagnosis(index)); }
                 Navigate(arPlaceholder ? "ARPanel" : NavigationState.MainPage);
-                await RefreshDetail();
+                if (!arPlaceholder) await RefreshDetail();
             }
             catch (OperationCanceledException) { }
         }
@@ -198,7 +207,7 @@ namespace SmartGarden.UI
             if (!arPlaceholder && name != "ARPanel" && Application.isPlaying) NavigationState.MainPage = name;
             Set("Header", name == "Garden");
             C<RectTransform>("Pages").offsetMax = new Vector2(0, name == "Garden" ? -185 : 0);
-            page = name; foreach (string panel in new[] { "Garden", "Detail", "Settings", "ARPanel" }) Set(panel, panel == name);
+            page = name; foreach (string panel in new[] { "Garden", "Detail", "Settings", "ARPanel" }) Set(panel, panel == name && !arPlaceholder);
             foreach (string tab in new[] { "Garden", "Detail", "AR", "Settings" })
             {
                 bool active = tab == name || tab == "AR" && name == "ARPanel";

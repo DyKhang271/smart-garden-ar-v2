@@ -1,0 +1,87 @@
+{
+    "unity": "6000.6.0f1",
+    "wrapper": "4003.2.0+5332.a9f798278",
+    "nativeVersion": "4.11.0.12415-960954aa1",
+    "nativeName": "EasyAR Sense CommunityFull (Windows-x86_64)",
+    "nativeVariant": "community",
+    "configuredPackage": "com.smartgarden.ar.v2",
+    "nativeValidationState": "Pending",
+    "nativeError": "",
+    "nativeSchema": 21320620,
+    "wrapperExpectedSchema": 21320620,
+    "nativeInitializeOnWindows": true,
+    "matches": [
+        {
+            "stage": "beforeInitialize",
+            "package": "com.smartgarden.ar.v2",
+            "platform": "Android",
+            "matched": false
+        },
+        {
+            "stage": "beforeInitialize",
+            "package": "com.smartgarden.ar.v2",
+            "platform": "Windows",
+            "matched": true
+        },
+        {
+            "stage": "beforeInitialize",
+            "package": "com.smartgarden.ar",
+            "platform": "Android",
+            "matched": true
+        },
+        {
+            "stage": "beforeInitialize",
+            "package": "com.smartgarden.ar",
+            "platform": "Windows",
+            "matched": true
+        },
+        {
+            "stage": "beforeInitialize",
+            "package": "",
+            "platform": "Android",
+            "matched": false
+        },
+        {
+            "stage": "beforeInitialize",
+            "package": "",
+            "platform": "Windows",
+            "matched": true
+        },
+        {
+            "stage": "afterInitialize",
+            "package": "com.smartgarden.ar.v2",
+            "platform": "Android",
+            "matched": false
+        },
+        {
+            "stage": "afterInitialize",
+            "package": "com.smartgarden.ar.v2",
+            "platform": "Windows",
+            "matched": true
+        },
+        {
+            "stage": "afterInitialize",
+            "package": "com.smartgarden.ar",
+            "platform": "Android",
+            "matched": true
+        },
+        {
+            "stage": "afterInitialize",
+            "package": "com.smartgarden.ar",
+            "platform": "Windows",
+            "matched": true
+        },
+        {
+            "stage": "afterInitialize",
+            "package": "",
+            "platform": "Android",
+            "matched": false
+        },
+        {
+            "stage": "afterInitialize",
+            "package": "",
+            "platform": "Windows",
+            "matched": true
+        }
+    ]
+}

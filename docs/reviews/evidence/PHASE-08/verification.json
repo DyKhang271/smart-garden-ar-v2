@@ -1,0 +1,47 @@
+{
+  "source_snapshot_files_verified": 108,
+  "apk_sha256": "eba164d24dec8e191e0b1d7cb6c0e9534ee7065d343fb45732bb8ee23e317548",
+  "reviewer_generated_previews": [
+    {
+      "path": "unity/evidence/phase08/mock-cycle.json",
+      "reviewer_sha256": "c3421ed1752020e330adae9e95e3383c291a04f1c06d110e0b94f13c4824a8ee",
+      "handoff_sha256": "aa0f5d979e0c22828c1f21e4dfdb3ee4df34d2fd3159d25bf7bc8135cd0ae140"
+    },
+    {
+      "path": "unity/evidence/phase08/twin-fresh.png",
+      "reviewer_sha256": "6acf3a3f2729e31a8b138893c307b32524870fac0a4bcf38dde33811ecd8a164",
+      "handoff_sha256": "c4a0ab80e89bdb98c8ea4b972e35206eb4e8cea5be67feb0f1a934d38335c0f2"
+    },
+    {
+      "path": "unity/evidence/phase08/twin-dry.png",
+      "reviewer_sha256": "1d9489746fdd76d23fb72ed01e8154cce3b8b6df56e55dd531d2e01b9acd449c",
+      "handoff_sha256": "949c0f105e873f6fb8cf9e5e2ee9790b920ccc9cf80785dea07e7d8da32b3639"
+    },
+    {
+      "path": "unity/evidence/phase08/twin-disease.png",
+      "reviewer_sha256": "0ddd78fc0ffae9f74601c0b1bd6397761656cda9a505c45da9a73e3d5513fdf3",
+      "handoff_sha256": "ddbb25bad1643b923379285ccd4852635bc012713fb25494e96905e60d500e28"
+    },
+    {
+      "path": "unity/evidence/phase08/twin-offline.png",
+      "reviewer_sha256": "83ff977a14ef58228e47c75baf387c6b2f873518ff0ad69b5c940d7585abeb61",
+      "handoff_sha256": "83892a7e0ebd9efb8ab64a78dbf68a111f8c66604f70acc4c9602d31e99cca10"
+    },
+    {
+      "path": "unity/evidence/phase08/twin-lod-fresh.png",
+      "reviewer_sha256": "9de419eeeaa95003b7b0cd2fa4fe99282dbb6bbd69de2403be309702d3ce6f8c",
+      "handoff_sha256": "9de419eeeaa95003b7b0cd2fa4fe99282dbb6bbd69de2403be309702d3ce6f8c"
+    },
+    {
+      "path": "unity/evidence/phase08/twin-lod-dry.png",
+      "reviewer_sha256": "100dc17ec5bb34a61f10e84729593d9851b9c4f762a7c1c5bdcce51663ebfaa1",
+      "handoff_sha256": "cb9fb3a006fc9806f2281ccae9aaa52c9aeab6e6a4c777909ca8abc7e5adfe35"
+    },
+    {
+      "path": "unity/evidence/phase08/twin-lod-disease.png",
+      "reviewer_sha256": "1ddeaac6b5945208a725bc82bf898bc27e7b7f49efa5d69d9262e6b3e725bd13",
+      "handoff_sha256": "f2136b6ee77e2ab3abdbfb8c36488ee4c1cd7dbeabe69988fdb3b6d2bda5baf1"
+    }
+  ],
+  "original_implementer_evidence_restored": true
+}

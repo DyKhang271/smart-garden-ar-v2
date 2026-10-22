@@ -1,0 +1,16 @@
+{
+  "captured_at_utc": "2026-10-21T12:44:57.499053+00:00",
+  "apk_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "apk_bytes": 78584892,
+  "adb_device_present": false,
+  "adb_devices_output": "List of devices attached",
+  "prior_snapshot_files": 68,
+  "changed_since_handoff": [
+    "unity/SmartGardenAR/Assets/_Project/Tests/PlayMode/NavigationRenderingTests.cs"
+  ],
+  "expected_change": "New desktop-only AR Mock UI test in NavigationRenderingTests.cs; production runtime unchanged",
+  "rebuilt_apk": false,
+  "phone_probes_run": false,
+  "ml05_or_upgrade_actions": false,
+  "hardware_pump_commands": false
+}

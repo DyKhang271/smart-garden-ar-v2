@@ -1,0 +1,9 @@
+{
+  "input": "dummy credentials only, isolated localhost Uvicorn, no DB or MQTT",
+  "encoded_name_parsed_as_api_key": true,
+  "authorized_websocket_accepted": true,
+  "dummy_key_visible_in_uvicorn_log": true,
+  "log_excerpt": [
+    "127.0.0.1:56049 - \"WebSocket /ws?api%5Fkey=[DUMMY_KEY_VISIBLE]\" [accepted]"
+  ]
+}

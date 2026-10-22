@@ -1,0 +1,454 @@
+{
+  "captured_at_utc": "2026-10-19T16:59:42.374947+00:00",
+  "head": "4f6705f3386282069411594a51bda7406ccda629",
+  "status": "AWAITING_PHYSICAL_DOD_AND_INDEPENDENT_REVIEW",
+  "ownership": "Shared probes/GPU/Unity/network/ADB released to manager; no phase10 authorization inferred",
+  "final_apk": {
+    "path": "unity/SmartGardenAR/Builds/SmartGarden-v2-phase09.apk",
+    "sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+    "bytes": 78584892,
+    "installed_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+    "installed_at_utc": "2026-10-19T05:16:55.223131+00:00"
+  },
+  "historical_artifacts": [
+    {
+      "install_evidence": "initial-install.json",
+      "sha256": "6747ca63cfcca684aa8f21622f967bb5d6cde9ed98e5b9fb6da60a9ca185190d",
+      "installed_at_utc": "2026-10-19T04:47:53.509237+00:00"
+    },
+    {
+      "install_evidence": "pre-metric-install.json",
+      "sha256": "7eb25e7fc62634f9d7a4b99a82e3942a17294b5a2a41af474316d10d1392a0ec",
+      "installed_at_utc": "2026-10-19T04:52:51.145066+00:00"
+    },
+    {
+      "install_evidence": "pre-capture-install.json",
+      "sha256": "593323d8e3fd6c8cf43e20079da3334a0ef7201f40565cb3248a2c7d9b370442",
+      "installed_at_utc": "2026-10-19T05:03:07.041270+00:00"
+    },
+    {
+      "install_evidence": "pre-clean-install.json",
+      "sha256": "8393e63969a4dc4da4d90bef2d6a11afa01af766cf12967f7d42dd7486965961",
+      "installed_at_utc": "2026-10-19T05:11:21.063348+00:00"
+    }
+  ],
+  "test_scope_note": "XMLs retain timestamps and test only their source-at-run. Final SDK diagnostics/capture-connectivity changes compiled and clean capture/real-backend/10 phone cycles verified; earlier profile and pause/resume are not reassigned to final APK. No full-phase PASS asserted.",
+  "tests": [
+    {
+      "file": "phase09-capture-controls-playmode.xml",
+      "result": "Passed",
+      "total": "1",
+      "passed": "1",
+      "failed": "0",
+      "start-time": "2026-10-19 05:08:06Z",
+      "end-time": "2026-10-19 05:08:10Z"
+    },
+    {
+      "file": "phase09-editmode-current.xml",
+      "result": "Passed",
+      "total": "5",
+      "passed": "5",
+      "failed": "0",
+      "start-time": "2026-10-18 06:18:04Z",
+      "end-time": "2026-10-18 06:18:04Z"
+    },
+    {
+      "file": "phase09-editmode.xml",
+      "result": "Passed",
+      "total": "3",
+      "passed": "3",
+      "failed": "0",
+      "start-time": "2026-10-18 06:10:54Z",
+      "end-time": "2026-10-18 06:10:54Z"
+    },
+    {
+      "file": "phase09-final-hud-playmode.xml",
+      "result": "Passed",
+      "total": "1",
+      "passed": "1",
+      "failed": "0",
+      "start-time": "2026-10-18 06:31:06Z",
+      "end-time": "2026-10-18 06:31:11Z"
+    },
+    {
+      "file": "phase09-full-editmode.xml",
+      "result": "Passed",
+      "total": "103",
+      "passed": "103",
+      "failed": "0",
+      "start-time": "2026-10-18 06:25:25Z",
+      "end-time": "2026-10-18 06:25:26Z"
+    },
+    {
+      "file": "phase09-navigation-playmode.xml",
+      "result": "Passed",
+      "total": "11",
+      "passed": "11",
+      "failed": "0",
+      "start-time": "2026-10-18 06:26:38Z",
+      "end-time": "2026-10-18 06:27:04Z"
+    },
+    {
+      "file": "phase09-phone-fixes-playmode.xml",
+      "result": "Passed",
+      "total": "1",
+      "passed": "1",
+      "failed": "0",
+      "start-time": "2026-10-19 04:50:05Z",
+      "end-time": "2026-10-19 04:50:10Z"
+    },
+    {
+      "file": "phase09-world-panel-playmode.xml",
+      "result": "Passed",
+      "total": "1",
+      "passed": "1",
+      "failed": "0",
+      "start-time": "2026-10-19 05:00:43Z",
+      "end-time": "2026-10-19 05:00:45Z"
+    }
+  ],
+  "manifest_digest_algorithm": "SHA256 of sorted path + NUL + file SHA256 + LF, UTF-8; excludes this snapshot itself",
+  "manifest_sha256": "b6b25bfae66bf1353ceffc414b040bf3fcff77c12aa037e312d8c5bb667253d1",
+  "files": [
+    {
+      "path": "docs/handoffs/PHASE-09.md",
+      "sha256": "e08e026b1d8f6b9801274486be1b3bfd82f287dfdd8b173aa7240d47d59afa4c",
+      "bytes": 13046
+    },
+    {
+      "path": "unity/CHECKPOINT-09.md",
+      "sha256": "7f016f35f4da409386ba7682fe6e6bee347c2a5601ec3f78445bf6e3b318ddd3",
+      "bytes": 15182
+    },
+    {
+      "path": "unity/MARKERS.md",
+      "sha256": "ed92b0584909b7143b0fecff5250dbe4b21a93264443e3c6161b1030365bc4f7",
+      "bytes": 2123
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/XR/Settings/EasyAR Settings.asset",
+      "sha256": "0a1ebc71f2fbb8948bfbcb4d7335dc60e8e4e57d3a7d79d151021d412a9afede",
+      "bytes": 1665
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Editor/AR.meta",
+      "sha256": "59c4c880de3c5afd111f0d8923f2fc734c3e05b1c08545e378da36de04dd15cd",
+      "bytes": 172
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Editor/AR/EasyARLicenseAudit.cs",
+      "sha256": "686d830ab2d11994a710c92c01b2d1a52f14e72f10bcc86166b96c2aa8896f9a",
+      "bytes": 3675
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Editor/AR/EasyARLicenseAudit.cs.meta",
+      "sha256": "38285cd4cc5aa7893144f493bc6083d442c590b6e6907b62cf419274ab979f6b",
+      "bytes": 59
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Editor/AR/EasyARRendererSetup.cs",
+      "sha256": "33f240c19273922cee8eda880aaecb58693bb7c635edb0e6ee3df96e9ba81ae8",
+      "bytes": 2400
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Editor/AR/EasyARRendererSetup.cs.meta",
+      "sha256": "442d689e1926fff602a7d9421cd9954d533ba322ef7654691979616069c6d874",
+      "bytes": 59
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Editor/AR/Phase09Build.cs",
+      "sha256": "3a1e31a4919e675b7d20b747ff013b197483648ae9e52f01fab8c81a246ec498",
+      "bytes": 6012
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Editor/AR/Phase09Build.cs.meta",
+      "sha256": "40a5ea8b23dd37e59f533f144cf19a2d2c42eac1c8ff10b177e46be866c73e44",
+      "bytes": 59
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Editor/SmartGarden.Editor.asmdef",
+      "sha256": "4aa9cd95e98d6e0d271eca23d9f8aaaed3511940aa99f3d9bf2a074fb99b369d",
+      "bytes": 263
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Resources/Markers.meta",
+      "sha256": "089db3b03553d74563482728516d0c13dfcd116fbea9c2858af31a4cf33ffd64",
+      "bytes": 172
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Resources/Markers/pot-01.png",
+      "sha256": "a8d6de355f6059c7a5de51e0211556b2bbe111a1b082facc42bd5cea3d229338",
+      "bytes": 60149
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Resources/Markers/pot-01.png.meta",
+      "sha256": "f4c1868debda68e24cc75688ffa9832349af502a000a91b1cc20763cd8828839",
+      "bytes": 3071
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Resources/Markers/pot-02.png",
+      "sha256": "1960f55c9a5059b586f2c5dd8e5c29d7ffa6a9454ba11a27f1806ac31ab796db",
+      "bytes": 62464
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Resources/Markers/pot-02.png.meta",
+      "sha256": "b76e614d5129868b8237d3e9871159a406835941e1b5f2c99c99da91c0ad0d45",
+      "bytes": 3071
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR.meta",
+      "sha256": "dcb6f7cff63862e06c79704a136166043df93a674c85326bd12c1e88a9134e9f",
+      "bytes": 172
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArDiagnosisLinks.cs",
+      "sha256": "530e2255433e4041851075d08205a7316bdd9d85ffd20ed5b7ef67aa24751c6b",
+      "bytes": 1374
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArDiagnosisLinks.cs.meta",
+      "sha256": "f6364c315c28a2c0657455a893b616a0f7ee3b656cecd98955d0a230bafcdbdd",
+      "bytes": 59
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArGardenRuntime.cs",
+      "sha256": "ad4809421aa0aa4853a38421719e9259b7306997d28f98339f8a78ca946d6de3",
+      "bytes": 51493
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/AR/ArGardenRuntime.cs.meta",
+      "sha256": "a4a80cffc50a493ced6b2fd03a0e834bd4df29a86068bb43eacbd8df99974d37",
+      "bytes": 59
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/SmartGarden.Runtime.asmdef",
+      "sha256": "3045c8b9b31eb4a35494dd8a3fc08c9957c8238f85f247a89d46617112cc05f2",
+      "bytes": 152
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Scripts/UI/GardenAppView.cs",
+      "sha256": "08060d4d537a6fe2e65912d3389e739924764acaba6fe9ec184b91ebb279aa88",
+      "bytes": 30303
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Settings/GardenRenderer.asset",
+      "sha256": "63a9cfb87686a91053f917ef39cdc2ac8927d9bafbc568697e5de0b26ddfdbf5",
+      "bytes": 2365
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArCaptureCropTests.cs",
+      "sha256": "e522c10d47dd7f32fc18dfdca2cfb696a7340b20f94ec57d1daaa690969d3e2c",
+      "bytes": 1459
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArCaptureCropTests.cs.meta",
+      "sha256": "5dae78aa5b109fba17e9afeb899bb54fa1b11323e0f3f32c26bb7ef3a84f14a8",
+      "bytes": 59
+    },
+    {
+      "path": "unity/SmartGardenAR/Assets/_Project/Tests/PlayMode/NavigationRenderingTests.cs",
+      "sha256": "ff5cbb9e9a4ee6d9aa7da4e88717c080ef858b1210d33c7f4675e43502ebae3e",
+      "bytes": 32879
+    },
+    {
+      "path": "unity/evidence/phase09-apk-inspection.json",
+      "sha256": "bf42306dbfeced40b92066c7af0d36d2016c9136fc665bf08438c8d2a2b761a8",
+      "bytes": 1145
+    },
+    {
+      "path": "unity/evidence/phase09-ar-hud.png",
+      "sha256": "7afb2358787803e3ffaf9ecb5d91a05ec578c313a8127480135b0c8ade0a6363",
+      "bytes": 57989
+    },
+    {
+      "path": "unity/evidence/phase09-ar-world-panel.png",
+      "sha256": "e9980d6958112b0341f4bc24e7f5e683f75ddc729acd4d53fa92862ce6d23d96",
+      "bytes": 50189
+    },
+    {
+      "path": "unity/evidence/phase09-build.json",
+      "sha256": "4f58b3df2a4c240952e945a834188d92910ea55102dcb4b5e0e93092752e8ca7",
+      "bytes": 305
+    },
+    {
+      "path": "unity/evidence/phase09-capture-controls-playmode.xml",
+      "sha256": "291e7bb7f938e3d9657fd8239f8c1d9839840811724c544486d6a4210db8602f",
+      "bytes": 3759
+    },
+    {
+      "path": "unity/evidence/phase09-editmode-current.xml",
+      "sha256": "2f778cc4ca17b41d91d7dfe4f276a69c27196ffe3bd7c10c1a75968fbb725af3",
+      "bytes": 5958
+    },
+    {
+      "path": "unity/evidence/phase09-editmode.xml",
+      "sha256": "1b961bef445f22641bca8114e61f1be9a6874663417cafd4d832f950c210836d",
+      "bytes": 4586
+    },
+    {
+      "path": "unity/evidence/phase09-final-hud-playmode.xml",
+      "sha256": "6f1bbfd0a91f846b2dfdbc2ec1208cb3554bcaa0620b456fb4312a52c44fa878",
+      "bytes": 3758
+    },
+    {
+      "path": "unity/evidence/phase09-full-editmode.xml",
+      "sha256": "4c9e04753ea826afbebae270ba070e0212b281b246918740cc7e4c624cc82dca",
+      "bytes": 73897
+    },
+    {
+      "path": "unity/evidence/phase09-license-audit.json",
+      "sha256": "46f89f965cd17180c9fed8496a828d8262edec78a2a7ca97704505d43550f3c3",
+      "bytes": 2439
+    },
+    {
+      "path": "unity/evidence/phase09-license-created.png",
+      "sha256": "4e718649758b2d1c0f9f1b4b3843c1587e2d929a96fe9909e9e5e225dc95e839",
+      "bytes": 37501
+    },
+    {
+      "path": "unity/evidence/phase09-markers.json",
+      "sha256": "ac7ccd08bda86c77f8e53d1cfaa9fcbf58af7961fb05b7909ede8af82c2fe697",
+      "bytes": 443
+    },
+    {
+      "path": "unity/evidence/phase09-navigation-playmode.xml",
+      "sha256": "0793b152409e27ff4e5b3cc4ba67a4e581158ba469ca827504ac385908cd5528",
+      "bytes": 12547
+    },
+    {
+      "path": "unity/evidence/phase09-phone-fixes-playmode.xml",
+      "sha256": "5b98f63934dbe94b2c1aacd40b9e2f40e45f0af19e2327c5fddae7beb502b4e4",
+      "bytes": 3760
+    },
+    {
+      "path": "unity/evidence/phase09-phone-preflight.json",
+      "sha256": "e696c58f44f0c0f0c169e6763782f10784be4954978610cc82e67b6ea858d323",
+      "bytes": 530
+    },
+    {
+      "path": "unity/evidence/phase09-private-safety.json",
+      "sha256": "c93d4fa4fa8fbcb0c10c4335a8b08d48e276df6c75a840c7de0cb7f942aade01",
+      "bytes": 380
+    },
+    {
+      "path": "unity/evidence/phase09-sdk-version-audit.json",
+      "sha256": "6cb5a16d3545d51b40d7fd6e0f34cadee6f8d47b84e643cb33e9e0951f247cf0",
+      "bytes": 880
+    },
+    {
+      "path": "unity/evidence/phase09-world-panel-playmode.xml",
+      "sha256": "d581c9e94a432a14d2fd967254ab5f99ead36d249c86096be48e7a7e506ba752",
+      "bytes": 3540
+    },
+    {
+      "path": "unity/evidence/phase09/phone/ar-empty-profile-summary.json",
+      "sha256": "eb98a6fb662a0f936f7acc97dec0c468730fa080521d1e07963cfaf115a15fe6",
+      "bytes": 1195
+    },
+    {
+      "path": "unity/evidence/phase09/phone/ar-empty-profile.json",
+      "sha256": "120492cf80c9a5284fbe6d4cdc7d85ed43eaae4e666996879727d5641df82ecf",
+      "bytes": 1830791
+    },
+    {
+      "path": "unity/evidence/phase09/phone/ar-runtime.log",
+      "sha256": "a3dfb8abbe81fbb30172b3612da1ac9453e1bfa576fc977c16f98dbc52e379d8",
+      "bytes": 3543
+    },
+    {
+      "path": "unity/evidence/phase09/phone/backend-readiness.json",
+      "sha256": "e95d08904a308ecc92ad2d20b5d282b0377cfa56b9e96bf68f04fb7dfa676539",
+      "bytes": 451
+    },
+    {
+      "path": "unity/evidence/phase09/phone/clean-capture-backend-observation.json",
+      "sha256": "427a86f7943c4aa978ccca3076c0c105121e7a12e90ed45a17c74d9b8fa39af2",
+      "bytes": 1702
+    },
+    {
+      "path": "unity/evidence/phase09/phone/config-restoration.json",
+      "sha256": "df8f7cb11b20c1d2285bcd6c5981eeaea8275dfdfcaeb995f4a9ff05b8f6c424",
+      "bytes": 197
+    },
+    {
+      "path": "unity/evidence/phase09/phone/initial-camera-observation.json",
+      "sha256": "b89eea3233d6eab15e72ab6db215174d2c4ad7b3bc13c9565ad579bf5ac620b4",
+      "bytes": 1248
+    },
+    {
+      "path": "unity/evidence/phase09/phone/initial-install.json",
+      "sha256": "694f9cf0dea96051ee155a2435e5bf4015463e42f2e020868590588a1e52a248",
+      "bytes": 968
+    },
+    {
+      "path": "unity/evidence/phase09/phone/install.json",
+      "sha256": "f6f2b097711b7252446deaf9cd553dedd7b8c53dfe8bda4674525aa3d6bfc079",
+      "bytes": 968
+    },
+    {
+      "path": "unity/evidence/phase09/phone/lifecycle.json",
+      "sha256": "bbe0a5426891d1b3364a977348c1947aec33cc3d8169db6d4a749c225def7fda",
+      "bytes": 2290
+    },
+    {
+      "path": "unity/evidence/phase09/phone/pre-capture-apk-inspection.json",
+      "sha256": "8dfd1c78c0a5775152339f48228ed256675b85c13402c2fbfe4c479217c6bd47",
+      "bytes": 1145
+    },
+    {
+      "path": "unity/evidence/phase09/phone/pre-capture-install.json",
+      "sha256": "4b561a6ae7b6930a9401302fd7df789990eb762703c4592c951f3c43f512d3c7",
+      "bytes": 968
+    },
+    {
+      "path": "unity/evidence/phase09/phone/pre-clean-apk-inspection.json",
+      "sha256": "75b2c77cdda8a6bda21cc92fc1749e223ccd1829f2260982b53970a09db6ea1a",
+      "bytes": 1145
+    },
+    {
+      "path": "unity/evidence/phase09/phone/pre-clean-capture-observation.json",
+      "sha256": "6f38c953ffff9d30c5a8fbd08b3d6212269c53a66e8510f64d5cf57239ac58de",
+      "bytes": 1367
+    },
+    {
+      "path": "unity/evidence/phase09/phone/pre-clean-install.json",
+      "sha256": "1ee90f73d45e61eadb3d8f61111af4767f7b2c01be0e7cdb2e877856353904d5",
+      "bytes": 968
+    },
+    {
+      "path": "unity/evidence/phase09/phone/pre-metric-apk-inspection.json",
+      "sha256": "c82277058d332b24a40894e7b3e4c700fcdc0028b20aca3037793643237c7916",
+      "bytes": 1145
+    },
+    {
+      "path": "unity/evidence/phase09/phone/pre-metric-install.json",
+      "sha256": "6d51a130184d9f7e8970d9ed05998f849c9f216ba70af40088f22f8b75d1ed36",
+      "bytes": 968
+    },
+    {
+      "path": "unity/evidence/phase09/phone/pre-metric-lifecycle.json",
+      "sha256": "0cb07b74ff61a81fa2158773741726ea2504b057a735608dee94437a688cd26b",
+      "bytes": 2463
+    },
+    {
+      "path": "unity/markers-preview.html",
+      "sha256": "c3bb4877c6c58ebb292e17a0fe020c44190a91b1ce3cc4a3ad78a781c8f9a349",
+      "bytes": 1294
+    },
+    {
+      "path": "unity/tools/generate_markers.py",
+      "sha256": "6a6bfb1f7b08d152fcd81cf30c9a11ce80f1ca054706e96bc032494eb5927812",
+      "bytes": 2558
+    },
+    {
+      "path": "unity/tools/inspect_apk.py",
+      "sha256": "db7ae2bfb61919debdce93d15405c954808750506a57a6b485c59a0b7333edea",
+      "bytes": 4434
+    },
+    {
+      "path": "unity/tools/phone_ar09.py",
+      "sha256": "614194dccb746d3229bb668d4381122ff3a58a4d976f503535a76511bad841f3",
+      "bytes": 8015
+    }
+  ]
+}

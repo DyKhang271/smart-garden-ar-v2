@@ -1,0 +1,68 @@
+{
+  "input": "synthetic esp32-01 (no actuator), real MQTT/DB/API/WS",
+  "online_all_null": {
+    "type": "reading",
+    "plant_id": "plant-01",
+    "latest": {
+      "time": "2026-10-16T14:11:24.526013Z",
+      "seq": 104000,
+      "soil_moisture_pct": null,
+      "temp_c": null,
+      "humidity_pct": null,
+      "light_lux": null,
+      "pump_on": false
+    },
+    "health": {
+      "value": null,
+      "state": "unknown",
+      "components": {
+        "soil": null,
+        "temp": null,
+        "light": null
+      },
+      "disease_capped": true
+    },
+    "device_online": true
+  },
+  "out_of_range_normalized": true,
+  "out_of_order_does_not_regress_latest": true,
+  "on_stopped": {
+    "cmd_id": "5cd8eb0f-8bc5-41c9-a7d1-9cec408ad946",
+    "plant_id": "plant-01",
+    "action": "on",
+    "duration_s": 10,
+    "source": "app",
+    "status": "done",
+    "reason": null,
+    "stop_reason": "off_cmd",
+    "ran_s": 1,
+    "requested_at": "2026-10-16T14:11:25.208624Z",
+    "acked_at": "2026-10-16T14:11:25.260585Z",
+    "done_at": "2026-10-16T14:11:25.321286Z"
+  },
+  "off_command": {
+    "cmd_id": "b6dc0203-7634-4629-a6ad-c632286a8eb1",
+    "plant_id": "plant-01",
+    "action": "off",
+    "duration_s": null,
+    "source": "app",
+    "status": "done",
+    "reason": null,
+    "stop_reason": "off_cmd",
+    "ran_s": 0,
+    "requested_at": "2026-10-16T14:11:25.268240Z",
+    "acked_at": null,
+    "done_at": "2026-10-16T14:11:25.325598Z"
+  },
+  "offline_watcher": {
+    "event": {
+      "type": "device_status",
+      "device_id": "esp32-01",
+      "plant_id": "plant-01",
+      "online": false,
+      "time": "2026-10-16T14:12:15.546791Z"
+    },
+    "elapsed_s": 50.047,
+    "observed_at": "2026-10-16T14:12:15.552231+00:00"
+  }
+}

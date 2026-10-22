@@ -1,5 +1,5 @@
 {
   "name": "SmartGarden.Runtime",
-  "references": ["Unity.ugui", "Unity.TextMeshPro", "Unity.InputSystem"],
+  "references": ["Unity.ugui", "Unity.TextMeshPro", "Unity.InputSystem", "EasyAR.Sense"],
   "autoReferenced": true
 }

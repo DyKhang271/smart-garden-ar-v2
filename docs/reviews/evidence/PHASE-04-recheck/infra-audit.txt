@@ -1,0 +1,18 @@
+PASS Compose config: project v2, API default/health/one worker, model stub private, sim profile, DB loopback
+PASS schema SQL and ACL match contract (§6, §10); no contract change
+PASS .env/passwd ignored and untracked
+PASS password file regenerated twice: exactly 3 accounts; no hashes/passwords logged
+Docker client=29.8.2 server=29.8.2
+Docker Compose version v5.5.1
+NAME                             IMAGE                               COMMAND                  SERVICE     CREATED             STATUS                       PORTS
+smart-garden-ar-v2-api-1         smart-garden-ar-v2-api              "uvicorn app.main:ap…"   api         5 minutes ago       Up 5 minutes (healthy)       0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp
+smart-garden-ar-v2-db-1          timescale/timescaledb:2.17.2-pg16   "docker-entrypoint.s…"   db          3 hours ago         Up About an hour (healthy)   127.0.0.1:5433->5432/tcp
+smart-garden-ar-v2-mosquitto-1   eclipse-mosquitto:2.0.22            "/bin/sh /bootstrap/…"   mosquitto   3 hours ago         Up About an hour (healthy)   0.0.0.0:1884->1883/tcp
+smart-garden-ar-v2-simulator-1   smart-garden-ar-v2-simulator        "python -u sim.py --…"   simulator   About an hour ago   Up 11 minutes
+eclipse-mosquitto:2.0.22: eclipse-mosquitto@sha256:199ea8ef2e35ec2b1b37e59cfd1dbae538ed4dfa4a2251a121a52215a6248a21
+timescale/timescaledb:2.17.2-pg16: timescale/timescaledb@sha256:4e459e217f00cbb09920c34d245501e63427e6767a495de57ce76823ff280f12
+3.12.11 (main, Sep 30 2025, 00:38:52) [GCC 14.2.0]
+aiomqtt=2.4.0 paho-mqtt=2.1.0
+v2 pgdata created=2026-10-16T07:22:18Z
+RESULT PASS: configuration/runtime audit
+

@@ -1,0 +1,12 @@
+{
+  "unit": "s",
+  "mode": "hard process kill/socket close, not network blackhole or AP loss",
+  "telemetry_interval_s": 2,
+  "statistics": {
+    "n": 10,
+    "median": 0.01461955,
+    "p95": 0.0300775,
+    "min": 0.0127957,
+    "max": 0.0300775
+  }
+}

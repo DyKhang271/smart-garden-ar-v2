@@ -1,0 +1,43 @@
+{
+  "captured_at_utc": "2026-10-21T12:49:15.069274+00:00",
+  "test_name": "SmartGarden.PlayModeTests.NavigationRenderingTests.ArPumpButtonsCompleteMockCycleAndStopUncertainWithoutOnRetry",
+  "result": "Passed",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "duration_seconds": 5.3854571,
+  "start_utc": "2026-10-21 12:44:47Z",
+  "end_utc": "2026-10-21 12:44:52Z",
+  "runtime_sha256": "ad4809421aa0aa4853a38421719e9259b7306997d28f98339f8a78ca946d6de3",
+  "runtime_matches_reviewed_19oct": true,
+  "test_source_sha256": "e18e23c718f9af83c74bcfcd7250bbbc36231b3178bd726dba96f4fecbca71fe",
+  "xml_sha256": "cbdfe0f85a65e78ecb0f29989896950d0ba96dd8f14ebf62ed43d6c4660706d9",
+  "apk_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "apk_rebuilt": false,
+  "execution": "Unity Editor PlayMode; MockGardenApi only; disabled SDK controllers; synthetic tracking; Button.onClick listener invocations",
+  "covered": [
+    "confirmation world-space parent and cancel without command",
+    "duration bounds1..30",
+    "sent and accepted/countdown",
+    "V3 irrigation isolated by plant",
+    "timeout locks ON and duplicate callbacks do not retry",
+    "OFF works despite uncertain hold and stops irrigation",
+    "natural done and60s cooldown",
+    "config.useMock=false blocks requests",
+    "command/store/cooldown persist when leaving AR"
+  ],
+  "not_proven": [
+    "native recognition",
+    "phone touch or raycast",
+    "phone pause/resume",
+    "Unity native heap/texture leak",
+    "physical marker distance",
+    "camera/leaf/ML accuracy",
+    "ten-sample e2e latency",
+    "video demo"
+  ],
+  "timeout_cooldown_note": "First harness expectation of60s after timeout/OFF was corrected: shared store preserves longer conservative timeout hold; no runtime changed. Natural completion still asserts58..60s.",
+  "hardware_pump_sent": false,
+  "http_api_used": false,
+  "ml05_or_upgrade_actions": false
+}

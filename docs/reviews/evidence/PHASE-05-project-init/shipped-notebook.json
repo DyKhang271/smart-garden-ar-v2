@@ -1,0 +1,9 @@
+{
+  "snapshot": "a68e889",
+  "notebook_sha256": "364dff44568daa08965dde022036f8b271b19501ce2f1673174d8f7db60dcd36",
+  "source_files": 27,
+  "shipped_run_cell_guard_without_state": true,
+  "stale_source_recovers": true,
+  "source_manifest_matches": true,
+  "colab_runtime": "NOT VERIFIED"
+}

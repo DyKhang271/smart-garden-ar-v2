@@ -19,6 +19,7 @@ def configuration(argv=None):
     parser.add_argument('--devices', nargs='+', default=['esp32-02'])
     parser.add_argument('--scenario', choices=NAMES, default='normal')
     parser.add_argument('--interval', type=float, default=10)
+    parser.add_argument('--publish-log', help='Append local JSONL timing sidecar; payload unchanged')
     parser.add_argument('--host', default=os.getenv('MQTT_HOST', 'localhost'))
     parser.add_argument('--port', type=int, default=int(os.getenv('MQTT_PORT', '1883')))
     args = parser.parse_args(argv)
@@ -47,7 +48,8 @@ async def main(args, specs):
     async with asyncio.TaskGroup() as group:
         for name, password, scenario in specs:
             device = Device(name, password, scenario, args.interval, args.host, args.port,
-                            int(os.getenv('PUMP_MAX_S', '30')), int(os.getenv('PUMP_COOLDOWN_S', '60')))
+                            int(os.getenv('PUMP_MAX_S', '30')), int(os.getenv('PUMP_COOLDOWN_S', '60')),
+                            args.publish_log)
             group.create_task(device.run())
 
 

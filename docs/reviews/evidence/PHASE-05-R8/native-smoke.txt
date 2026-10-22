@@ -1,0 +1,48 @@
+Notebook native: D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\native-smoke-of0wbgxj\smart-garden-native-3e8c8eaa7aad7cc2
+GPU: NVIDIA GeForce RTX 3050 Laptop GPU | PyTorch: 2.7.1+cu118 | torchvision: 0.22.1+cu118
+BẮT ĐẦU: train-A
+A {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 1.011084700000083}
+A {"epoch": 2, "stage": "head", "loss": 2.302900195121765, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.16445799999974042}
+A {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.18299740000020392}
+A {"epoch": 4, "stage": "fine", "loss": 2.30478298664093, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.0001, "seconds": 0.5767055999999684}
+XONG: train-A
+BẮT ĐẦU: train-B
+B {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.28657860000021174}
+B {"epoch": 2, "stage": "head", "loss": 2.302900195121765, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.2851973000001635}
+B {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.2792954000001373}
+B {"epoch": 4, "stage": "fine", "loss": 2.312380790710449, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.0001, "seconds": 0.4499144999999771}
+XONG: train-B
+BẮT ĐẦU: train-A-repeat
+A-repeat {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.1657869999999093}
+A-repeat {"epoch": 2, "stage": "head", "loss": 2.302900195121765, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.24406069999986357}
+A-repeat {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.18911200000002282}
+A-repeat {"epoch": 4, "stage": "fine", "loss": 2.30478298664093, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.0001, "seconds": 0.3629982000002201}
+XONG: train-A-repeat
+BẮT ĐẦU: reproducibility
+Chênh macro-F1 cùng seed: 0.0
+XONG: reproducibility
+BẮT ĐẦU: train-A
+A already complete
+XONG: train-A
+BẮT ĐẦU: evaluate-A
+A {'pv_test': {'n': 200, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'plantdoc_test': {'n': 20, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'threshold': {}, 'latency_cpu': {}}
+XONG: evaluate-A
+BẮT ĐẦU: evaluate-B
+B {'pv_test': {'n': 200, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'plantdoc_test': {'n': 20, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'threshold': {}, 'latency_cpu': {}}
+XONG: evaluate-B
+BẮT ĐẦU: export
+RELEASE mnv3l-v1-20261016 A 270fa1d80aa7034e40a5c5bd9f22e33d07d86e0acfb092fad5ba35c1ac075014 200 7.450580596923828e-09
+XONG: export
+# Kết quả thật — notebook native
+
+|Config|PV Acc|PV F1|PlantDoc Acc|PlantDoc F1|PT CPU ms|ORT CPU ms|
+|---|---|---|---|---|---|---|
+|A|0.1000|0.0182|0.1000|0.0182|23.914|9.793|
+|B|0.1000|0.0182|0.1000|0.0182|24.859|11.740|
+
+Field chưa có. PlantDoc-test dùng chọn model/ngưỡng nên score có selection bias; không phải đánh giá cuối độc lập sau tune.
+
+COMPLETED_NEEDS_INDEPENDENT_REVIEW ZIP: D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\native-smoke-of0wbgxj\smart-garden-native-3e8c8eaa7aad7cc2\smart-garden-ml-results.zip SHA256: 637a550a897c76c36f0920e6ecb7a4746b1a4d5482a5bfcd20a6a094fe5f0504
+SYNTHETIC ZIP (do not use as release): D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\native-smoke-of0wbgxj\smart-garden-native-3e8c8eaa7aad7cc2\smart-garden-ml-results.zip
+Gửi smart-garden-ml-results.zip về chat Task05 để kiểm tra và review độc lập.
+NATIVE SYNTHETIC SMOKE PASSED (not model release) D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\native-smoke-of0wbgxj

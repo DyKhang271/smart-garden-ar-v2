@@ -1,0 +1,133 @@
+ M .gitignore
+ M AGENTS.md
+ M TASKS.md
+ M simulator/device.py
+ M simulator/sim.py
+ M task-threads.json
+ M "unity/SmartGardenAR/Assets/XR/Settings/EasyAR Settings.asset"
+ M "unity/SmartGardenAR/Assets/_Project/Art/Fonts/NotoSans SDF.asset"
+ M unity/SmartGardenAR/Assets/_Project/Editor/SmartGarden.Editor.asmdef
+ M unity/SmartGardenAR/Assets/_Project/Resources/Twins/PlantTwin_LOD.prefab
+ M unity/SmartGardenAR/Assets/_Project/Scenes/AR.unity
+ M unity/SmartGardenAR/Assets/_Project/Scenes/Bootstrap.unity
+ M unity/SmartGardenAR/Assets/_Project/Scenes/Main.unity
+ M unity/SmartGardenAR/Assets/_Project/Scripts/SmartGarden.Runtime.asmdef
+ M unity/SmartGardenAR/Assets/_Project/Scripts/Twin/PlantTwinController.cs
+ M unity/SmartGardenAR/Assets/_Project/Scripts/UI/GardenAppView.cs
+ M unity/SmartGardenAR/Assets/_Project/Settings/GardenRenderer.asset
+ M unity/SmartGardenAR/Assets/_Project/Tests/PlayMode/NavigationRenderingTests.cs
+ M unity/SmartGardenAR/Packages/manifest.json
+ M unity/SmartGardenAR/Packages/packages-lock.json
+ M unity/evidence/android-build.json
+ M unity/evidence/apk-inspection.json
+ M unity/evidence/network-playmode.xml
+ M unity/evidence/network-proxy.json
+ M unity/evidence/phase08/apk-inspection.json
+ M unity/evidence/phase08/build.json
+ M unity/evidence/phase08/mock-cycle.json
+ M unity/evidence/phase08/twin-disease.png
+ M unity/evidence/phase08/twin-dry.png
+ M unity/evidence/phase08/twin-fresh.png
+ M unity/evidence/phase08/twin-lod-disease.png
+ M unity/evidence/phase08/twin-lod-dry.png
+ M unity/evidence/phase08/twin-lod-fresh.png
+ M unity/evidence/phase08/twin-offline.png
+ M unity/tools/inspect_apk.py
+?? docs/e2e/
+?? docs/handoffs/PHASE-09-PHYSICAL-CHECKLIST.md
+?? docs/handoffs/PHASE-09.md
+?? docs/handoffs/PHASE-10.md
+?? docs/maintenance/
+?? docs/reviews/ML-UPGRADE-01-local-review.md
+?? docs/reviews/ML-UPGRADE-01-plan.md
+?? docs/reviews/ML-UPGRADE-01-review.md
+?? docs/reviews/ML-UPGRADE-01-revision02-code-review.md
+?? docs/reviews/PHASE-01-review.md
+?? docs/reviews/PHASE-02-review.md
+?? docs/reviews/PHASE-03-review.md
+?? docs/reviews/PHASE-04-review.md
+?? docs/reviews/PHASE-05-review.md
+?? docs/reviews/PHASE-06-review.md
+?? docs/reviews/PHASE-07-review.md
+?? docs/reviews/PHASE-08-review.md
+?? docs/reviews/PHASE-09-review.md
+?? docs/reviews/evidence/
+?? ml/experiments/
+?? scripts/latency/common.py
+?? scripts/latency/diagnose_latency.py
+?? scripts/latency/offline_detection.py
+?? scripts/latency/pump_command_latency.py
+?? scripts/latency/soak.py
+?? scripts/latency/telemetry_to_ws.py
+?? scripts/latency/tests/
+?? unity/CHECKPOINT-09.md
+?? unity/MARKERS.md
+?? unity/SmartGardenAR/Assets/_Project/Editor/AR.meta
+?? unity/SmartGardenAR/Assets/_Project/Editor/AR/
+?? unity/SmartGardenAR/Assets/_Project/Resources/Markers.meta
+?? unity/SmartGardenAR/Assets/_Project/Resources/Markers/
+?? unity/SmartGardenAR/Assets/_Project/Scripts/AR.meta
+?? unity/SmartGardenAR/Assets/_Project/Scripts/AR/
+?? unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArCaptureCropTests.cs
+?? unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArCaptureCropTests.cs.meta
+?? unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArPoseSmoothingTests.cs
+?? unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArPoseSmoothingTests.cs.meta
+?? unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArTwinPresentationTests.cs
+?? unity/SmartGardenAR/Assets/_Project/Tests/EditMode/ArTwinPresentationTests.cs.meta
+?? unity/evidence/phase09-apk-inspection.json
+?? unity/evidence/phase09-ar-hud.png
+?? unity/evidence/phase09-ar-layout-disease-21oct.png
+?? unity/evidence/phase09-ar-layout-healthy-21oct.png
+?? unity/evidence/phase09-ar-pump-desktop-21oct.json
+?? unity/evidence/phase09-ar-pump-desktop-21oct.xml
+?? unity/evidence/phase09-ar-world-panel.png
+?? unity/evidence/phase09-build.json
+?? unity/evidence/phase09-capture-controls-playmode.xml
+?? unity/evidence/phase09-editmode-current.xml
+?? unity/evidence/phase09-editmode.xml
+?? unity/evidence/phase09-final-hud-playmode.xml
+?? unity/evidence/phase09-footer-apk-inspection.json
+?? unity/evidence/phase09-footer-build-source-21oct.json
+?? unity/evidence/phase09-footer-build.json
+?? unity/evidence/phase09-footer-playmode-21oct.xml
+?? unity/evidence/phase09-free-rotation-build-source-21oct.json
+?? unity/evidence/phase09-free-rotation-playmode-21oct.xml
+?? unity/evidence/phase09-full-editmode.xml
+?? unity/evidence/phase09-jitter-apk-inspection.json
+?? unity/evidence/phase09-jitter-build-source-21oct.json
+?? unity/evidence/phase09-jitter-build.json
+?? unity/evidence/phase09-jitter-editmode-21oct.xml
+?? unity/evidence/phase09-jitter-playmode-21oct.xml
+?? unity/evidence/phase09-jitter-playmode-emptyfilter-21oct.xml
+?? unity/evidence/phase09-license-audit.json
+?? unity/evidence/phase09-license-created.png
+?? unity/evidence/phase09-markers.json
+?? unity/evidence/phase09-navigation-playmode.xml
+?? unity/evidence/phase09-phone-fixes-playmode.xml
+?? unity/evidence/phase09-phone-preflight.json
+?? unity/evidence/phase09-pre-jitter-apk-inspection.json
+?? unity/evidence/phase09-pre-jitter-build.json
+?? unity/evidence/phase09-presentation-apk-inspection.json
+?? unity/evidence/phase09-presentation-before-large-playmode-21oct.xml
+?? unity/evidence/phase09-presentation-build-source-21oct.json
+?? unity/evidence/phase09-presentation-build.json
+?? unity/evidence/phase09-presentation-editmode-21oct.xml
+?? unity/evidence/phase09-presentation-playmode-21oct.xml
+?? unity/evidence/phase09-private-safety.json
+?? unity/evidence/phase09-resume-21oct-preflight.json
+?? unity/evidence/phase09-sdk-version-audit.json
+?? unity/evidence/phase09-source-snapshot-19oct.json
+?? unity/evidence/phase09-source-snapshot-21oct-before-footer.json
+?? unity/evidence/phase09-source-snapshot-21oct-before-phone.json
+?? unity/evidence/phase09-source-snapshot-21oct-pre-jitter.json
+?? unity/evidence/phase09-source-snapshot.json
+?? unity/evidence/phase09-world-panel-playmode.xml
+?? unity/evidence/phase09/
+?? unity/evidence/review-r11/independent-editmode.xml
+?? unity/evidence/review-r11/independent-playmode.xml
+?? unity/evidence/review-r11/phone/old-app-before.json
+?? unity/evidence/review-r11/phone/preflight.json
+?? unity/markers-preview.html
+?? unity/tools/Phase09PhoneProfiler.cs
+?? unity/tools/generate_markers.py
+?? unity/tools/phone_ar09.py

@@ -1,0 +1,28 @@
+{
+  "captured_at_utc": "2026-10-19T05:13:16.009668+00:00",
+  "artifact_sha256": "8393e63969a4dc4da4d90bef2d6a11afa01af766cf12967f7d42dd7486965961",
+  "mode": "MockGardenApi; real EasyAR camera viewing PC marker page",
+  "two_markers_found_on_screen": true,
+  "tracking_log_pid": 9638,
+  "tracking_log_found_events": [
+    "pot-02 True at 12:12:33.448",
+    "pot-01 True at 12:12:34.046"
+  ],
+  "physical_print_distance_detection_measured": false,
+  "world_panel_text_readable_observed": true,
+  "capture_jpeg_size": [
+    512,
+    512
+  ],
+  "capture_jpeg_bytes": 40823,
+  "capture_jpeg_sha256": "8f4b21f225dcb5aaea299ee8055d64c4ddfa5aab804c3d0c224b6ba32cc7f8e3",
+  "device_file_hash_matches_exec_out": true,
+  "upright_pc_text_and_marker_observed": true,
+  "private_debug_file_git_ignored": true,
+  "sdk_developer_ui_inside_crop_observed": true,
+  "diagnosis_ui_done_button_and_thumbnail_observed": true,
+  "disease_healthy_uncertain_body_all_verified": false,
+  "real_leaf_or_model_accuracy_verified": false,
+  "pump_hardware_request_sent": false,
+  "limits": "Screen target functional check only. SDK developer UI was accidentally opened by repeated taps; final build replaces that entrance with an explicit opt-in file and still needs a clean capture check. shell cat altered binary readback; only exec-out JPEG matches device SHA."
+}

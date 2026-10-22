@@ -1,12 +1,24 @@
+> **Ưu tiên22/10/2026 — bàn giao Git:** User cho phép tạo/chuyển repo PRIVATE và commit/push toàn bộ công việc phục vụ chuyển máy. Quyền này thay hạn chế push của template cho đúng lần bàn giao này. Mọi feature task/services/heartbeat vẫn PAUSED theo lệnh21/10; Task05/ML dừng riêng đến khi user cho phép. Current phase10WIP;09physicalDEFERRED theo user, videoWAIVED, khôngfullPASS09. Đọc [docs/transfer/START-HERE.md](docs/transfer/START-HERE.md) và STATUS-AND-NEXT trước các ghi chép lịch sử bên dưới. Không tự resume khi clone.
+
 # AGENTS.md — Smart Garden AR
 
 ## Chỉ dẫn ưu tiên cho bản làm lại ngày 16/10/2026
+
+Chỉ đạo trực tiếp21/10/2026: tiếp tục Task09 và các task kế tiếp khi đủ review/DoD; Task05 và toàn bộ ML upgrade/revision02 GIỮ DỪNG đến khi user cho phép riêng. Không giao task05 cho agent khác hoặc chạy test/smoke/train/inference của nhánh ML. Mọi chat triển khai/sửa lỗi/resume và agent con dùng gpt-6.1-sol với reasoning high. Chỉ đạo này thay các trạng thái ML active trong lịch sử.
+
+Chỉ đạo trực tiếp ngày18/10/2026: mọi lượt triển khai, sửa lỗi và tiếp tục các task phải dùng model `gpt-6.1-sol` với reasoning `high`. Manager phải truyền cấu hình này khi gửi lệnh sang chat task; không tự fallback sang model khác nếu model bị từ chối. Task chưa đến lượt vẫn chờ đúng thứ tự, không khởi chạy chỉ để đổi model.
 
 Đọc TASKS.md trước khi thực hiện. Đây là repo mới smart-garden-ar-v2; mọi lệnh sửa file phải chạy trong repo này. Không sửa ../smart-garden-ar, ../project/project hoặc các ZIP gốc khi chưa tới task được giao. Bản cũ chỉ để tham khảo; không dùng test/log cũ để đánh dấu đạt cho bản mới.
 
 Người dùng yêu cầu làm lại theo từng task và không làm báo cáo hay slide. Không triển khai Phase 13; chỉ giữ tài liệu kỹ thuật tối thiểu, contract, test và handoff phục vụ chuyển task.
 
-Người dùng đã cung cấp asset cây tại ../SmartGardenAR_Tomato_Unity_V3_RealModel.zip, được giải nén tại ../asset-sources/SmartGarden_Tomato_Unity_V3. Phase 08 bắt buộc dùng model/controller đó, sửa và tối ưu nếu cần; không dựng lại cây primitive thay cho asset đã cung cấp. Tách rõ bản dashboard và LOD AR, kiểm tra hình ảnh thực tế trong Unity.
+Người dùng đã cung cấp asset cây tại ../resources/archives/SmartGardenAR_Tomato_Unity_V3_RealModel.zip, được giải nén tại ../asset-sources/SmartGarden_Tomato_Unity_V3. Phase 08 bắt buộc dùng model/controller đó, sửa và tối ưu nếu cần; không dựng lại cây primitive thay cho asset đã cung cấp. Tách rõ bản dashboard và LOD AR, kiểm tra hình ảnh thực tế trong Unity.
+
+Cập nhật trực tiếp từ người dùng trong chat07 ngày16/10/2026 (message01a1455b-2168-7fd2-95f9-14f241300588): giao diện đầu chưa được duyệt, cần thiết kế lại bớt thô và thay hình cây bằng model trong ZIP đã cung cấp. Cho phép import/hiển thị model V3 ngay trong Task07 để làm preview UI; logic digital twin theo cảm biến, controller/LOD và nghiệm thu đầy đủ model vẫn thuộc Task08. Không coi preview đầu hoặc EditMode tests là duyệt UI; gửi preview Unity mới cho người dùng kiểm tra trước khi chốt UI/APK.
+
+Phản hồi UI tiếp theo của người dùng (message01a14572-aaa6-7211-9d04-6eb7a788bf2d): bỏ tên cây bằng tiếng Anh, đặt model ở giữa, bỏ các nội dung kiểu dành cho developer trong giao diện, thêm hiệu ứng khi cây đang tưới và chỉnh tổng thể bớt cảm giác nhựa. Hiệu ứng tưới là phản hồi trực quan từ trạng thái/mock, không phải quyền tự kích bơm thật. Preview V3 lần hai vẫn chưa được duyệt; giữ thông tin an toàn và giới hạn chẩn đoán cần cho người dùng bằng ngôn ngữ sản phẩm dễ hiểu.
+
+Ngày17/10 người dùng yêu cầu xem các trường hợp cây héo, cây khô, cây con, cây tươi và từ nhỏ tới lớn (chat07 message01a149ab-dfec-7b40-94e2-3da2f9d7ce02). Cho phép làm preview thị giác các biến thể/giai đoạn bằng asset V3 ngay trong07. Giai đoạn sinh trưởng cần dữ liệu/ngày trồng riêng; không suy tuổi cây từ cảm biến hoặc giả đây là diễn tiến sinh học đã kiểm chứng. Mapping dữ liệu/controller/LOD và nghiệm thu digital twin đầy đủ vẫn ở08; không tự mở phase08 hoặc đổi contract để minh họa UI.
 
 Thiết bị mục tiêu là Honor Magic 7 Pro PTP-AN10; phiên trước đã dùng EasyAR thành công, không có ARCore khả dụng. Phase 07 và 09 dùng Unity 6000.6.0f1, URP 17.6 và EasyAR 4003.2 theo SDK người dùng có sẵn. Giữ chức năng marker pot-01/pot-02 của hướng dẫn mới, hiện thực bằng EasyAR image tracking thay API AR Foundation/ARCore. Không tự chuyển lại cơ chế đặt mặt bàn của bản cũ. Ghi ADR cho hai thay đổi công nghệ/asset này; không đổi schema/API nếu không cần.
 
@@ -15,6 +27,10 @@ Làm TUẦN TỰ Task 01→12; không dùng sơ đồ lane song song để tự 
 Trước khi kết luận Task 07/08 hoàn tất, có preview giao diện/model để đánh giá hình ảnh; test logic không thay cho kiểm tra thị giác. Không tạo báo cáo/PPT để thay cho việc hoàn thiện sản phẩm.
 
 Các chỉ dẫn bên trên ưu tiên hơn phần template bên dưới và các prompt sao chép khi có khác biệt.
+
+### Task quản lý và kiểm tra
+
+Theo yêu cầu người dùng, có một chat quản lý riêng ngoài 12 task triển khai. Chat này được cập nhật TASKS.md, task-threads.json, bảng trạng thái phase trong AGENTS.md và các file docs/reviews/. Vai trò là kiểm tra tiến độ, đối chiếu handoff với mã nguồn, chạy lại kiểm chứng và review độc lập theo prompt 90-review.md. Không sửa implementation để tự làm review PASS; lỗi được ghi cụ thể để task triển khai sửa. Task idle/đang chờ không được coi là đã triển khai xong. Không tự merge, push, chạy task sau, thao tác phần cứng hoặc tạo báo cáo/PPT. Đọc trạng thái các chat được phép; gửi yêu cầu sang chat khác chỉ khi người dùng cho phép rõ việc nhắn chat đó.
 
 > Bối cảnh chung cho MỌI agent làm việc trên repo này. Đọc hết file này trước khi làm bất kỳ phase nào.
 > Chi tiết hợp đồng giao tiếp (MQTT, REST, WebSocket, DB, health index, nhãn model) nằm ở `docs/contracts/README.md`
@@ -144,18 +160,49 @@ cd firmware && pio run && pio test -e native
 
 | Phase | Tên | Trạng thái | Handoff | Ghi chú |
 |---|---|---|---|---|
-| 01 | Bootstrap + hợp đồng | 🟨 Chờ review | docs/handoffs/PHASE-01.md | Chưa review độc lập |
-| 02 | Hạ tầng Docker + simulator | ⬜ | | |
-| 03 | Firmware ESP32 | ⬜ | | |
-| 04 | Backend API | ⬜ | | |
-| 05 | Huấn luyện ML | ⬜ | | |
-| 06 | Model server + chẩn đoán | ⬜ | | |
-| 07 | Unity nền tảng + 2D | ⬜ | | |
-| 08 | Unity 3D digital twin | ⬜ | | |
-| 09 | Unity AR | ⬜ | | |
-| 10 | Tích hợp E2E + đo đạc | ⬜ | | |
-| 11 | Bảo mật + độ tin cậy | ⬜ | | |
-| 12 | Deploy + runbook demo | ⬜ | | |
+| 01 | Bootstrap + hợp đồng | ✅ Review PASS | docs/handoffs/PHASE-01.md | e2bdcd9; R1 đã sửa, 43 valid/15 invalid/8 vectors/15 tests |
+| 02 | Hạ tầng Docker + simulator | ✅ Review PASS | docs/handoffs/PHASE-02.md | 8351599; R2/R3 đóng,111 tests và Docker/MQTT đạt |
+| 03 | Firmware ESP32 | 🟨 Software PASS; hardware DEFERRED | docs/handoffs/PHASE-03.md | ed6cff6; review03 xác minh22native/6samples/2builds, chưa nghiệm thu phần cứng |
+| 04 | Backend API | ✅ Review PASS | docs/handoffs/PHASE-04.md | 3db47fb; R4/R5 đóng,107 tests +3 integration bản trước + smoke image/live đạt |
+| 05 | Huấn luyện ML | ✅ Review PASS WITH NOTES | docs/handoffs/PHASE-05.md | aeac415; train/eval/parity thật đạt, PlantDoc35,29%/thresholdchưađạt giữgiớihạnN1/N2 |
+| 06 | Model server + chẩn đoán | ✅ Review PASS WITH NOTES | docs/handoffs/PHASE-06.md | 82b974d; reviewer135+34tests/4integration/20parity/12URL/runtimeđạt;giữN1/N2 |
+| 07 | Unity nền tảng + 2D | ✅ Review PASS WITH NOTES | docs/handoffs/PHASE-07.md | 414833c; R9/R10 CLOSED;79EditMode/6PlayMode/1network và APKd8186bb8 Honor/LAN đạt;giữN1/N2 |
+| 08 | Unity 3D digital twin | ✅ Review PASS WITH NOTES | docs/handoffs/PHASE-08.md | 4f6705f; APK R11 5bef36b0… verified installed Honor; 98 Edit/14 of15 Play pass, R11 CLOSED; N5 offline placeholder count minor; SG07_API_KEY absent prevented unrelated live-network test in reviewer process |
+| 09 | Unity AR | 🟨 Handoff đã review; chờ DoD vật lý | docs/handoffs/PHASE-09.md | APKaf8fc7fa…/68SHA/cleanJPEG/records audit; reviewer103Edit+12NavPlayPASS. Marker8cm/láthật/latency/Profiler/video thiếu; không mở10. Đã trảresources |
+| 10 | Tích hợp E2E + đo đạc | ⬜ Chờ | | Chưa triển khai; chờ 09 review PASS |
+| 11 | Bảo mật + độ tin cậy | ⬜ Chờ | | Chưa triển khai; chờ 10 review PASS |
+| 12 | Deploy + runbook demo | ⬜ Chờ | | Chưa triển khai; chờ 11 review PASS |
 | 13 | Báo cáo + slide | Loại khỏi phạm vi | | Theo yêu cầu người dùng ngày 16/10/2026 |
 
 Ký hiệu: ⬜ chưa làm · 🟨 đang làm · 🟥 bị chặn · ✅ đã review PASS
+
+
+## Chỉ đạo mới17/10/2026 — dọn bản cũ, giữ task08
+
+Người dùng yêu cầu khoan làm08 và xóa bản cũ cùng rác dự án, với điều kiện v2 vẫn chạy. Chỉ đạo này cho phép manager tách phụ thuộc SDK và dọn các thư mục/dịch vụ cũ; các câu giữ nguyên bản cũ phía trên là lịch sử đã được yêu cầu mới thay thế. Không tự start08 cho đến khi user cho phép. SDK EasyAR được copy nguyên byte vào Packages/com.easyar.sense, dữ liệu/model/credentials v2 và asset nguồn được bảo toàn. Kết quả kiểm sau dọn ghi docs/maintenance/legacy-cleanup-2026-10-17.md.
+
+## Cho phép tiếp tục18/10/2026
+
+User xác nhận “Cho phép tiếp tục08 sau khi07 đạt”. Hold08 trước đây đã được gỡ; chỉ start08 sau nghiệm thu07, gồm Honor/LAN cho APK sau dọn. Không coi cho phép tiếp tục là miễn DoD hoặc duyệt artifact chưa thử.
+
+## Nghiệm thu08 và chuyển09 — 18/10/2026
+
+R11 đã được UI07 sửa ở commit `4f6705f3386282069411594a51bda7406ccda629`. Reviewer độc lập xác nhận regressions 2→0, 2→1 và Mock→unavailable Live đều pass, 98/98 EditMode pass, 14/15 PlayMode pass; một bài live-network không chạy vì tiến trình reviewer thiếu `SG07_API_KEY` (network/LAN đã xác minh ở07). APK `5bef36b097ed84d9cea85acbb72e01790a712237f91c4bf91e9666d481d17aea` khớp installed Honor. Phase08 kết luận PASS WITH NOTES; R11 đóng, N5 placeholder-count và N1/N2 ML vẫn ghi rõ. Chat09 đã được start theo đăng ký sau khi cập nhật review; dùng EasyAR, không ARCore, không pump thật. Xem `docs/reviews/PHASE-08-review.md`.
+
+## Mở rộng ML riêng theo user18/10/2026
+
+User yêu cầu nâng độ đúng model đồng thời08 tiếp tục build, trước mắt dùng dữ liệu công khai. Cho phép chat05 chuẩn bị ứng viên/notebook riêng trong ml/experiments/upgrade01/, không đổi release/backend/config/Unity đang dùng; manager.current_phase vẫn08. Không fulltrain/probe/inference chung trên PC cạnhUnity. Xem docs/reviews/ML-UPGRADE-01-plan.md; chỉ thay model sau train thật, review độc lập và kiểm tương thích. Đây là ngoại lệ user cho phép cho nghiên cứu ứng viên, không tự mở phase09 hoặc nghiệm thu song song các phase khác.
+
+## Review độc lập18/10/2026 —08 PC và notebookML
+
+08 đã có handoff f1e32f5/09b1277; reviewer chạy98EditMode/11PlayMode82,407s, kiểm7previewUnity/assets/108sourceSHA/contract/APK eba164d2 đạt. Chưa có Honor08/FPS/drawcalls; user chọn “Để sau, hoàn tất phần PC trước”, không nhắc thiết bị lặp, không mở09. Xem docs/reviews/PHASE-08-review.md.
+
+Notebook upgrade01 source572d6bb9925ed783 được review CODE PASS WITH NOTES sau18puretests và smokeCPU1step/ONNX batch1-2 thực, khôngfulltrain. User có thể chạy đúng notebook trên ColabGPU rồi gửiZIPcandidate; chưa có accuracy mới/chưa thayrelease. Baseline e2a20d86 nguyên byte, N1/N2 vẫn áp dụng. Xem docs/reviews/ML-UPGRADE-01-review.md. Giữ cùng heartbeatACTIVE3phút, không resume/rebuild/tests lặp khi nguồn không đổi.
+
+## Chỉ đạo chuyển10 trực tiếp21/10/2026
+
+User chat09 message01a15f47-da5f-70d3-917f-1f3d80e1a5d7 hoãn P09-1…5 và yêu cầu chuyển10. Các dòng khôngmở10trước09fullDoD được ngoại lệ trực tiếp này thay thế; không giả09fullPASS. Checklist docs/handoffs/PHASE-09-PHYSICAL-CHECKLIST.md giữ đầyđủ. Task10 active, độcquyềnprobes; modelgpt-6.1-sol/high. Task05/ML giữ dừng.
+
+## Cleanup theo user21/10
+
+User cho dọn drafts/cache và Docker kể cả ngoài dự án. Đã chuyển cacheUnity/9APK cũ vàoRecycleBin, xóa3imageDocker thừa vàbuildercache; giữcurrentAPK2a28fd5b,source/model/data/SDK/credentials/assets và4volumes. 2998hash nguyên,4servicehealthy. Xem docs/maintenance/cleanup-2026-10-21/README.md. Chỉ đạo tránhcleanuptrùng trước đây không cấm lượt dọn cụ thể đãđượcusercho này; khôngtựlặp hoặc khôi phụcAPKs cũ/cache vôích. Task05 vẫn dừng.

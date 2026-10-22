@@ -1,0 +1,207 @@
+{
+  "input": "release sample images + synthetic MQTT esp32-01; no ESP32/relay",
+  "requests": [
+    {
+      "diagnosis": {
+        "label": "tomato_bacterial_spot",
+        "confidence": 0.9786835312843323,
+        "top_k": [
+          {
+            "label": "tomato_bacterial_spot",
+            "p": 0.9786835312843323
+          },
+          {
+            "label": "tomato_healthy",
+            "p": 0.005767501890659332
+          },
+          {
+            "label": "tomato_late_blight",
+            "p": 0.0034424238838255405
+          }
+        ],
+        "model_version": "mnv3l-v1-20261016",
+        "inference_ms": 14.139499999828331,
+        "id": "d4645dce-c45a-4d10-88b1-fac46554b9db",
+        "plant_id": "plant-01",
+        "created_at": "2026-10-16T14:12:16.058786Z",
+        "label_vi": "Đốm vi khuẩn",
+        "uncertain": false,
+        "advice": {
+          "summary": "Đốm vi khuẩn gây tổn thương trên lá và quả, thuận lợi khi ấm và ẩm. Cần đối chiếu thêm triệu chứng trước khi xử lý.",
+          "actions": [
+            "Hạn chế chạm cây khi lá ướt.",
+            "Tưới vào gốc, tránh bắn nước lên lá.",
+            "Loại bỏ lá bệnh nhẹ và thu gom tàn dư.",
+            "Nếu lan rộng, tham khảo cán bộ khuyến nông hoặc bảo vệ thực vật địa phương."
+          ],
+          "prevention": [
+            "Dùng hạt và cây giống sạch bệnh.",
+            "Vệ sinh dụng cụ và luân canh ngoài họ cà."
+          ],
+          "severity": "medium",
+          "sources": [
+            {
+              "title": "UC IPM — Bacterial Spot of Tomato",
+              "url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/"
+            }
+          ]
+        }
+      },
+      "elapsed_ms": 62.900699998863274
+    },
+    {
+      "diagnosis": {
+        "label": "tomato_late_blight",
+        "confidence": 0.46510186791419983,
+        "top_k": [
+          {
+            "label": "tomato_late_blight",
+            "p": 0.46510186791419983
+          },
+          {
+            "label": "tomato_septoria_leaf_spot",
+            "p": 0.21431109309196472
+          },
+          {
+            "label": "tomato_leaf_mold",
+            "p": 0.08779798448085785
+          }
+        ],
+        "model_version": "mnv3l-v1-20261016",
+        "inference_ms": 5.849997999803236,
+        "id": "56ac2836-e70c-4724-87e2-5cac10889bfe",
+        "plant_id": "plant-01",
+        "created_at": "2026-10-16T14:12:16.088577Z",
+        "label_vi": "Bệnh mốc sương",
+        "uncertain": true,
+        "advice": null
+      },
+      "elapsed_ms": 28.042599999025697
+    }
+  ],
+  "plant_capped": {
+    "id": "plant-01",
+    "name": "Cà chua 1",
+    "species": "tomato",
+    "device_id": "esp32-01",
+    "marker_id": "pot-01",
+    "map": {
+      "x": 0.25,
+      "y": 0.4000000059604645
+    },
+    "device_online": true,
+    "latest": {
+      "time": "2026-10-16T14:12:15.810731Z",
+      "seq": 647321136,
+      "soil_moisture_pct": 55.0,
+      "temp_c": 25.0,
+      "humidity_pct": 70.0,
+      "light_lux": 20000.0,
+      "pump_on": false
+    },
+    "health": {
+      "value": 0.6,
+      "state": "warning",
+      "components": {
+        "soil": 1.0,
+        "temp": 1.0,
+        "light": null
+      },
+      "disease_capped": true
+    },
+    "last_diagnosis": {
+      "label": "tomato_late_blight",
+      "label_vi": "Bệnh mốc sương",
+      "confidence": 0.46510186791419983,
+      "uncertain": true,
+      "created_at": "2026-10-16T14:12:16.088577Z"
+    }
+  },
+  "history": [
+    {
+      "label": "tomato_late_blight",
+      "confidence": 0.46510186791419983,
+      "top_k": [
+        {
+          "label": "tomato_late_blight",
+          "p": 0.46510186791419983
+        },
+        {
+          "label": "tomato_septoria_leaf_spot",
+          "p": 0.21431109309196472
+        },
+        {
+          "label": "tomato_leaf_mold",
+          "p": 0.08779798448085785
+        }
+      ],
+      "model_version": "mnv3l-v1-20261016",
+      "inference_ms": 5.8499979972839355,
+      "id": "56ac2836-e70c-4724-87e2-5cac10889bfe",
+      "plant_id": "plant-01",
+      "created_at": "2026-10-16T14:12:16.088577Z",
+      "label_vi": "Bệnh mốc sương",
+      "uncertain": true,
+      "advice": null
+    },
+    {
+      "label": "tomato_bacterial_spot",
+      "confidence": 0.9786835312843323,
+      "top_k": [
+        {
+          "label": "tomato_bacterial_spot",
+          "p": 0.9786835312843323
+        },
+        {
+          "label": "tomato_healthy",
+          "p": 0.005767501890659332
+        },
+        {
+          "label": "tomato_late_blight",
+          "p": 0.0034424238838255405
+        }
+      ],
+      "model_version": "mnv3l-v1-20261016",
+      "inference_ms": 14.13949966430664,
+      "id": "d4645dce-c45a-4d10-88b1-fac46554b9db",
+      "plant_id": "plant-01",
+      "created_at": "2026-10-16T14:12:16.058786Z",
+      "label_vi": "Đốm vi khuẩn",
+      "uncertain": false,
+      "advice": {
+        "summary": "Đốm vi khuẩn gây tổn thương trên lá và quả, thuận lợi khi ấm và ẩm. Cần đối chiếu thêm triệu chứng trước khi xử lý.",
+        "actions": [
+          "Hạn chế chạm cây khi lá ướt.",
+          "Tưới vào gốc, tránh bắn nước lên lá.",
+          "Loại bỏ lá bệnh nhẹ và thu gom tàn dư.",
+          "Nếu lan rộng, tham khảo cán bộ khuyến nông hoặc bảo vệ thực vật địa phương."
+        ],
+        "prevention": [
+          "Dùng hạt và cây giống sạch bệnh.",
+          "Vệ sinh dụng cụ và luân canh ngoài họ cà."
+        ],
+        "severity": "medium",
+        "sources": [
+          {
+            "title": "UC IPM — Bacterial Spot of Tomato",
+            "url": "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/"
+          }
+        ]
+      }
+    }
+  ],
+  "outage": {
+    "diagnose": {
+      "error": {
+        "code": "MODEL_UNAVAILABLE",
+        "message": "Dịch vụ chẩn đoán chưa sẵn sàng."
+      }
+    },
+    "health": {
+      "status": "ok",
+      "db": "connected",
+      "mqtt": "connected"
+    },
+    "other_routes_alive": true
+  }
+}

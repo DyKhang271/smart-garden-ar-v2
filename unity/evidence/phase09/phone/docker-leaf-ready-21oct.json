@@ -1,0 +1,51 @@
+{
+  "checked_at_utc": "2026-10-21T15:01:32.868545+00:00",
+  "user_request": "Start Docker for phone leaf-photo diagnosis test",
+  "services_started": [
+    "db",
+    "mosquitto",
+    "model-server",
+    "api"
+  ],
+  "existing_containers_started_without_build_or_recreate": true,
+  "all_four_services_healthy": true,
+  "api_health": {
+    "status": "ok",
+    "db": "connected",
+    "mqtt": "connected"
+  },
+  "model_version": "mnv3l-v1-20261016",
+  "dummy_model": false,
+  "phone_http_health_confirmed_visually": true,
+  "phone_mock": 0,
+  "url_and_key_unchanged": true,
+  "app_opened_to_AR": true,
+  "diagnosis_before_user_capture": {
+    "plant-01": [
+      {
+        "id": "59ab3919-d9f4-4fae-9a17-a0f74d335f09",
+        "created_at": "2026-10-19T05:18:57.198962Z",
+        "label": "tomato_yellow_leaf_curl_virus",
+        "confidence": 0.36832547187805176,
+        "uncertain": true,
+        "model_version": "mnv3l-v1-20261016"
+      }
+    ],
+    "plant-02": [
+      {
+        "id": "fac20189-298f-45fd-9b4c-34641d53cb83",
+        "created_at": "2026-10-19T05:20:53.648330Z",
+        "label": "tomato_yellow_leaf_curl_virus",
+        "confidence": 0.28777366876602173,
+        "uncertain": true,
+        "model_version": "mnv3l-v1-20261016"
+      }
+    ]
+  },
+  "hardware_pump_sent": false,
+  "ml_upgrade_branch_restarted": false,
+  "services_left_running_for_user": true,
+  "phone_camera_preview": "Camera preview and native marker panels visible after initial startup black frame",
+  "phone_ready_for_capture_not_yet_confirmed": false,
+  "phone_capture_button_visible_enabled": true
+}

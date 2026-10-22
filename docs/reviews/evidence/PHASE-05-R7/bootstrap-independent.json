@@ -1,0 +1,9 @@
+{
+  "fault_injected_before": true,
+  "bootstrap_without_ensurepip": "PASS",
+  "partial_env_marker_preserved": true,
+  "isolated_prefix": "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\ml\\data\\review-r7-env-_jvf2z71\\venv",
+  "pip": "25.0.1",
+  "host": "Windows Python3.12, not actualColab",
+  "snapshot": "d830401"
+}

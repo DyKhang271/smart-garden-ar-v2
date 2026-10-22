@@ -1,0 +1,67 @@
+{
+  "result": "passed",
+  "fixtures_byte_equal": 50,
+  "source_assets_verified": 51,
+  "implementer_xml_metadata_only_not_reviewer_runtime": {
+    "editmode-final.xml": {
+      "result": "Passed",
+      "total": "79",
+      "passed": "79",
+      "failed": "0",
+      "start-time": "2026-10-17 11:35:29Z",
+      "end-time": "2026-10-17 11:35:29Z"
+    },
+    "editmode-post-apk.xml": {
+      "result": "Passed",
+      "total": "79",
+      "passed": "79",
+      "failed": "0",
+      "start-time": "2026-10-17 12:35:41Z",
+      "end-time": "2026-10-17 12:35:41Z"
+    },
+    "mock-navigation-resume.xml": {
+      "result": "Passed",
+      "total": "2",
+      "passed": "2",
+      "failed": "0",
+      "start-time": "2026-10-17 11:36:24Z",
+      "end-time": "2026-10-17 11:36:30Z"
+    },
+    "network-playmode.xml": {
+      "result": "Passed",
+      "total": "1",
+      "passed": "1",
+      "failed": "0",
+      "start-time": "2026-10-17 11:39:25Z",
+      "end-time": "2026-10-17 11:39:44Z"
+    }
+  },
+  "apk_bytes": 59194205,
+  "apk_sha256": "ba85b988ba326a58950f23378ded3c7ba89d64aed957b2c34d964f82b7a46db6",
+  "reviewer_apk_signature_manifest_abi": "passed",
+  "phone_tested": false,
+  "unity_runtime_rerun": false,
+  "source_sha256": {
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Core\\AppBootstrap.cs": "0b06d3757ad86b061d005dfd1fe62d01e9c8bbffc29d6589d17bc8178cb1e8e5",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Core\\AppConfig.cs": "db9f144b3b4a1e094b8279f6cfaa58bb470ad4930467d4fb105ec9a90f6b60f7",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Core\\NavigationState.cs": "cabfd972b82c3ffd626d77653e11185558087dfa1673be104729419ba04e08eb",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Data\\Contracts.cs": "dcf76d61ee22f73861aeaec192c55d70ace8760f4a3a1a7081e9613c90cb8323",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Net\\HttpGardenApi.cs": "d4e157843690c55d9a1e587efce4540b177ed6db61f498eea330e1f1093b96c2",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Net\\IGardenApi.cs": "191876c4d5cc22b8889c4bba8a4ad2a955fcb8872c3ff05ff43e6758397815fc",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Net\\MockGardenApi.cs": "da4db18a7d6924a59abbe3ca036f04239810c8f725cdaa0c3b8d54379afe77fa",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Net\\RealtimeClient.cs": "9b8c4eeb3909b6b5ac8c1faf0fdb656b0b9a101451c8caa190f290d3bd5f23ba",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\State\\GardenStore.cs": "14bf5aa6139b1e6cb32ec92e7072f85f23ca8b1068dce89200d98bc16033ac1d",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\GardenAppView.cs": "70b37ab3816480cd725f55ae6cfc4cb14d52f5fd6c610b9aac035feb8d66ed64",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\GardenAppView.Layout.cs": "a9d54ec62cba1460214543c93925cd906a4f458fc533a02f40b6af0831120e44",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\GardenGraphic.cs": "967c2a98ac474b00357b712f23037b56b999bd86061b60ad7e3f7f39ebc46a6b",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\IconGraphic.cs": "67484e793d49b1df863eeeabddef380c0bae438cff248caeb8d9ebb042fec898",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\IconKind.cs": "0a07163a146b556904bae163c4ccb69efc71590422cecd51cba6d95dea36acbd",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\MeshUtil.cs": "c01d0b0bb640c7b33668d05d172f50be7d9270dd54ad91d52f18320aa5372389",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\SafeArea.cs": "1ee8a2dfd88422ea7a9630336e36ea1dbc050e6f3bdc0b4206e5a001cba2fdb5",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\SparklineGraphic.cs": "c895c18c0f2d6f7d065ccf570fe6b54570e32815e32bcf022ba7d2ba6229da1b",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\SurfaceGraphic.cs": "f574e63648448cf7133b95eaf3a79bb70c22db03b6ba0b2302a1b5bf4710d67a",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\UI\\WateringEffect.cs": "a01873460eec4c0069d1bd04aa32629d8694646de1d2a75fe48970ef83f377ce",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Util\\MainThreadDispatcher.cs": "ee7b7c04f36819e02ec0303edc42263667b698a3caa2f4047ca507ea365099dd",
+    "unity\\SmartGardenAR\\Assets\\_Project\\Scripts\\Util\\Presentation.cs": "79c547f4b9d6424f6b97536e8c813a5e494e20f275b02da0d2b9afcc0a6d2264"
+  }
+}

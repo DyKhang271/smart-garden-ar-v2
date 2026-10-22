@@ -1,3 +1,5 @@
+> **Checkpoint22/10:** Tài liệu bên dưới giữ bối cảnh lúc viết. Trạng thái hiện hành và cách chuyển máy: [START-HERE](../docs/transfer/START-HERE.md). Tất cả feature work PAUSED;05/ML dừng riêng. Backend/model-server đã hiện thực; dùng Compose hiện tại, các câu “chưa triển khai” bên dưới là lịch sử.
+
 # Hạ tầng phát triển — Phase 02
 
 Compose project mặc định `smart-garden-ar-v2`, network `sg-net` và volumes có prefix project riêng.

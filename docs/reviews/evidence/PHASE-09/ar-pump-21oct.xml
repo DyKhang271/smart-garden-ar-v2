@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-21 12:52:57Z" end-time="2026-10-21 12:53:04Z" duration="6,0970102">
+  <test-suite type="TestSuite" id="1028" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-10-21 12:52:57Z" end-time="2026-10-21 12:53:04Z" duration="6.097010" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1022" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-10-21 12:52:57Z" end-time="2026-10-21 12:53:04Z" duration="6.064061" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29292" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1023" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-10-21 12:52:58Z" end-time="2026-10-21 12:53:04Z" duration="6.061971" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1024" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-10-21 12:52:58Z" end-time="2026-10-21 12:53:04Z" duration="6.060552" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="NavigationRenderingTests" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-10-21 12:52:58Z" end-time="2026-10-21 12:53:04Z" duration="6.056510" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1011" name="ArPumpButtonsCompleteMockCycleAndStopUncertainWithoutOnRetry" fullname="SmartGarden.PlayModeTests.NavigationRenderingTests.ArPumpButtonsCompleteMockCycleAndStopUncertainWithoutOnRetry" methodname="ArPumpButtonsCompleteMockCycleAndStopUncertainWithoutOnRetry" classname="SmartGarden.PlayModeTests.NavigationRenderingTests" runstate="Runnable" seed="1486730161" result="Passed" start-time="2026-10-21 12:52:58Z" end-time="2026-10-21 12:53:04Z" duration="6.010301" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[AR_TRACKING: pot-01; found=True
+AR_TRACKING: pot-02; found=True
+AR_MOCK_DESKTOP_PASS: actual AR confirmation/cancel, sent/accepted/countdown, isolated V3 irrigation, timeout/no-ON-retry/OFF, natural done/cooldown, config guard, scene persistence. SYNTHETIC tracking only; no native camera/phone/hardware acceptance.
+Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

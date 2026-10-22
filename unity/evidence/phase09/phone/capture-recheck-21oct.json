@@ -1,0 +1,17 @@
+{
+  "checked_at_utc": "2026-10-21T14:20:37.172283+00:00",
+  "artifact_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "jpeg_sha256": "5da0a7fd5ab82525b069d7453aa17eb30fe3a82a41f76690ff70ad7be2e6edcb",
+  "jpeg_bytes": 48056,
+  "jpeg_size": [
+    512,
+    512
+  ],
+  "matches_verified_19oct_capture": false,
+  "app_currently_running": false,
+  "new_capture_claimed": false,
+  "scope": "Read-only check of later19Oct file, different from the earlier verified JPEG. No new capture or corresponding backend diagnosis is inferred. Backend unavailable on21Oct because Docker daemon is stopped.",
+  "device_file_mtime": "2026-10-19 12:20 device local time",
+  "subject": "Leaf image displayed on a PC screen, not a physical leaf",
+  "visual_observation": "Upright 512x512 JPEG; no AR HUD/panel/twin/SDK debug, but source webpage overlays remain"
+}

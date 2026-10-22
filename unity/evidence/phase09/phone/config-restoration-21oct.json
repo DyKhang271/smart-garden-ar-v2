@@ -1,0 +1,14 @@
+{
+  "checked_at_utc": "2026-10-21T14:40:50.841661+00:00",
+  "artifact_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "restored_mock_setting": 0,
+  "url_unchanged": true,
+  "api_key_unchanged": true,
+  "all_prefs_match_before_task_backup": true,
+  "temporary_private_transfer_file_removed": true,
+  "old_app_unchanged": true,
+  "hardware_pump_request_sent": false,
+  "new_backend_or_ml_inference_run": false,
+  "app_left_stopped": true,
+  "restoration_method": "Stopped v2 before restoration. exec-out stdin attempt did not transfer XML and was terminated; external app-files transfer could not be read by run-as and was removed. Recovered original XML via shell -T run-as tee with private stdin and suppressed stdout, verified all parsed preferences equal before-task backup. App was not launched with invalid preferences."
+}

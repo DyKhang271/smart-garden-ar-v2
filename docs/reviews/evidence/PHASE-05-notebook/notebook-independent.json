@@ -1,0 +1,13 @@
+{
+  "snapshot": "d5caeeaf2bd79d3b623e9209fa842cd56d54dcfd",
+  "notebook_sha256": "3d90d3b988be737fa1caf8c8ae61b942af7301332d1af56abd47dd6b403bcd35",
+  "embedded_sha256": "dcd06dbf8af72c4bd2edaabcb3b980c6aacb841d69bd3312050b3d9b81b536db",
+  "source_files": 25,
+  "source_matches_workspace": true,
+  "shipped_cells_compile_and_bootstrap": true,
+  "bash_syntax": true,
+  "current_secret_matches": 0,
+  "changed_blobs_scanned": 45,
+  "actual_colab_execution": "NOT VERIFIED",
+  "full_training": "NOT RUN"
+}

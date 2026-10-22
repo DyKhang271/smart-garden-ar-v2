@@ -3,90 +3,517 @@
   "created": "2026-10-16",
   "execution": "sequential",
   "report_slides": false,
+  "manager": {
+    "title": "Quản lý và kiểm tra 12 task Smart Garden AR",
+    "threadId": "01a1438a-cd6a-7b50-bc00-3eebae7dc0e0",
+    "hostId": "local",
+    "role": "progress_and_independent_review",
+    "monitor_automation_id": "theo-d-i-task-02-v-chuy-n-task-03",
+    "monitor_status": "all_activity_paused_by_user_until_explicit_resume",
+    "monitor_automation_status": "PAUSED",
+    "monitor_scope": "Continue monitoring/review/repair and start the next registered task after acceptance, sequentially through12; keep one heartbeat active across transitions",
+    "task03_wait_cursor": "d39e7a51-2bdb-4cdb-9a05-0c810acc9f37:1",
+    "last_monitor_check": "2026-10-19T17:11:46Z",
+    "task04_wait_cursor": "cbba14fe-fd58-4da8-bcfc-47b60651b354:23",
+    "current_phase": 10,
+    "task05_wait_cursor": "26186d59-756c-4706-8195-e1b7314cd616:11",
+    "pause_evidence": {
+      "instruction": "User: tam nghi di mai lam. Pause current task/monitor, retain checkpoint; resume on user request tomorrow.",
+      "at": "2026-10-16T23:32:06.784255+07:00"
+    },
+    "resume_evidence": {
+      "instruction": "User: chay tiep thoi. Both08/MLprior turns confirmedfailed usage-limit; resumed existing files/build/notebook with no reimplementation.",
+      "at": "2026-10-18T01:46:23.011411+07:00"
+    },
+    "task06_wait_cursor": "f98449c8-b39b-4bab-85c9-f0761b4a019b:11",
+    "task07_wait_cursor": "c635f63e-1d7f-4575-807f-dceb1fbeb87f:12",
+    "phase08_user_hold": {
+      "active": false,
+      "reason": "User explicitly: khoan lam task08; audit/delete old version and clean project junk while preserving v2 operation",
+      "at": "2026-10-17T21:04:39.112947+07:00",
+      "released_at": "2026-10-18T00:14:52.120448+07:00",
+      "release_evidence": "Direct user reply: Cho phep tiep tuc08 sau khi07 dat"
+    },
+    "cleanup": {
+      "status": "completed",
+      "owner": "manager",
+      "shared_probes": "09 returned ownership after finalhandoff; manager finaldesktoptests ended; ML driver code-only active, no actualML resourcegrant yet. 09 no new probes until coordinated.",
+      "completed_at": "2026-10-17T21:26:32.734328+07:00",
+      "evidence": "docs/maintenance/legacy-cleanup-2026-10-17.md",
+      "legacy_paths_removed": true,
+      "easyar": "embedded;1370files hash verified",
+      "verification": "135backend/34model/79EditMode/6PlayMode/1network; fresh ARM64IL2CPP APK signature/manifest PASS",
+      "deletion_method": "Windows Recycle Bin for files; exact legacy Docker services/volumes/images removed"
+    },
+    "task08_wait_cursor": "241564d5-04d7-4f3b-91c5-73f37d713dbb:66",
+    "phone_availability": "19Oct implementer09 reports Honor ADB authorized again, final APK build0errors/signature/ARM64 pass; installing/verifying lifecycle. Do not ask USB again. Physical8cm printed marker DoD pending.",
+    "ml_upgrade": {
+      "id": "upgrade01",
+      "status": "stopped_by_user_no_resume",
+      "authorization": "User requests higher model accuracy while existing build continues; public data first, no labeled own field photos.",
+      "at": "2026-10-18T00:43:03.348843+07:00",
+      "owner_thread": "01a1437f-9071-7ca1-90ff-62584b4bbe1a",
+      "path": "ml/experiments/upgrade01/",
+      "plan": "docs/reviews/ML-UPGRADE-01-plan.md",
+      "production_release_frozen": true,
+      "shared_probe_policy": "Task05 stopped by explicit user21Oct; no source work/tests/model imports/smoke/train/inference or resource grant.",
+      "baseline_sha256": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+      "app_status": "idle",
+      "active_turn": "01a15526-b85b-7f11-905f-02731e8653cc",
+      "wait_cursor": "db0a0a78-3732-422a-a63f-d37279b5853c:2",
+      "confirmed_at": "2026-10-18T00:43:37.230146+07:00",
+      "verification_progress": "Localtraining directly authorized by user in chat05. Independent stdlib manager audit confirms ZIP93/source/notebook/baseline/lock-before-test and recomputed PV91.7540%(-7.1978pp)/PD52.9412%; QUALITY REJECTED, guard/cal false. Revision02 protocol approved code-only; no retraining or release change.",
+      "review": "docs/reviews/ML-UPGRADE-01-review.md",
+      "source_id": "572d6bb9925ed7835670484b39971625ebee9f265b69b07fdfe9be292741e4ec",
+      "notebook_sha256": "ce5273eaf8fb863acb9cb9e3f072066daa4e0743d3b0bd375213a2d5e704b2f7",
+      "latest_dispatch": "STOP remains effective. User21Oct explicitly excludes task05 from continuation.",
+      "local_result_review": "docs/reviews/ML-UPGRADE-01-local-review.md",
+      "revision02": {
+        "source_id": "580e274a3eff93db591374b0360089ac707733565ee2809228d7f78ce2d84b82",
+        "code_review": "docs/reviews/ML-UPGRADE-01-revision02-code-review.md",
+        "result": "CODE PASS WITH NOTES",
+        "independent_pure_tests": "32/32 PASS 5.446s",
+        "actual_ml_smoke": false,
+        "training_resource_granted": false,
+        "stage": "waiting09resources"
+      }
+    },
+    "ui_repair": {
+      "id": "R11",
+      "owner_phase": 7,
+      "owner_thread": "01a1437f-a75a-7441-bf78-63f52b94e1f1",
+      "status": "r11_closed_independent_review_pass",
+      "review": "docs/reviews/PHASE-08-review.md",
+      "authorization": "User automatic review/fix coordination and connectedHonor autonomous operation",
+      "wait_cursor": "c635f63e-1d7f-4575-807f-dceb1fbeb87f:12",
+      "active_turn": "01a14cfa-93ca-7c31-9586-814cd587d120",
+      "verification_progress": "R11 fix final 4f6705f; three source-change regressions pass; reviewer independently reran 98/98 EditMode and R11/navigation/Twin PlayMode cases; installed Honor APK SHA 5bef36b097ed84d9cea85acbb72e01790a712237f91c4bf91e9666d481d17aea verified and visuals reviewed. Phase08 PASS WITH NOTES; one unrelated live-network test could not run because protected SG07_API_KEY was absent in reviewer process."
+    },
+    "task09_wait_cursor": "efaaa193-94f3-4198-8069-bd7eb0e50e0b:36",
+    "task_model_policy": {
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "high",
+      "source": "Direct user instruction 18Oct2026: all tasks use 6.1 Sol High",
+      "fallback_allowed": false,
+      "scope": "All implementation, repair and resume turns; preserve sequential gates"
+    },
+    "repair_authorization": "User18Oct: full authority to assign and fix project errors autonomously. Investigate configuration/root cause before claiming external license action required; no bypass or real pump.",
+    "user_resume_2026_10_21": "Continue09 and sequential eligible tasks; task05/ML remains stopped until separately authorized; all implementation agents gpt-6.1-sol/high.",
+    "phone_resume_authorization": "21Oct user confirms phone connected and asks run; task09 exclusively owns probes until handoff, task05 stays stopped.",
+    "phase09_video_waiver": {
+      "date": "2026-10-21",
+      "user_text": "video toàn luồng không cần quay đâu",
+      "threadId": "01a1437f-cd78-7a41-811f-6e25f6d3267b",
+      "message_id": "01a15ee5-436a-78d2-9b49-019915b7c608",
+      "effect": "Full-flow video requirement waived by direct user; do not request more video or block acceptance solely on video. Other physical/evidence gates remain."
+    },
+    "phase09_tracking_feedback": {
+      "user_text": "xongggg , mà cái ar rung lắc quá",
+      "status": "Free3D horizontal/vertical/diagonal rotation build ready; implementer waiting USB reconnect before install. User USB requirement already surfaced; do not repeat or restart build.",
+      "threadId": "01a1437f-cd78-7a41-811f-6e25f6d3267b",
+      "message_id": "01a15efd-f3dd-7cf3-a099-8a6ce8d76ca8"
+    },
+    "task10_wait_cursor": "300763de-ccdc-42bb-b435-00740014e647:7",
+    "phase09_deferral_authorization": {
+      "date": "2026-10-21",
+      "message_id": "01a15f47-da5f-70d3-917f-1f3d80e1a5d7",
+      "threadId": "01a1437f-cd78-7a41-811f-6e25f6d3267b",
+      "effect": "User explicitly defers P09-1..5 and authorizes10; not full09PASS.",
+      "user_text": "mấy cái thực tế lưu lại làm sao . chuyển task10 đi",
+      "checklist": "docs/handoffs/PHASE-09-PHYSICAL-CHECKLIST.md"
+    },
+    "cleanup_2026_10_21": {
+      "note": "Permanent filesystem delete blocked by automatic review; recovered via safer RecycleBin; do not empty user globalRecycleBin.",
+      "runtime": "4 healthy services, all4volumes preserved, currentAPK2a28fd5b retained",
+      "scope": "Explicit user cleanup drafts and Docker including outside project",
+      "protected_hashes": 2998,
+      "record": "docs/maintenance/cleanup-2026-10-21/verification.json",
+      "files_recycled_bytes": 8680689602,
+      "docker_build_cache_reclaimed": "2.214GB",
+      "docker_extra_images_removed": 3
+    },
+    "latest_pause_authorization": {
+      "scope": "All task agents/workers/automation and projectDocker services stopped; preserve data/checkpoints; resume only on new user request, no automatic tomorrow schedule.",
+      "user_text": "tạm dừng tất cả hoạt động nha mai làm tiếp",
+      "date": "2026-10-21"
+    },
+    "portable_handoff": {
+      "date": "2026-10-22",
+      "repository": "https://github.com/DyKhang271/smart-garden-ar-v2",
+      "visibility": "private",
+      "branch": "main",
+      "entrypoint": "docs/transfer/START-HERE.md",
+      "scope": "packaging_and_git_only; feature work and heartbeat remain paused; Task05 requires separate explicit resume",
+      "old_thread_ids": "historical local references, not portable execution state"
+    }
+  },
   "tasks": [
     {
       "phase": 1,
       "threadId": "01a1437e-e7da-7573-ab69-50346b97ca6b",
       "hostId": "local",
       "title": "01 — Khởi tạo lại Smart Garden AR và hợp đồng",
-      "status": "running"
+      "status": "review_pass",
+      "app_status": "idle",
+      "implementation_status": "implemented",
+      "implementation_commit": "e1dfdabd0eb4d1b5cef066d75aee20635f70c4b2",
+      "reviewed_snapshot": "e2bdcd9b2e179b14b09cd16246876bd37e54af1e",
+      "review": {
+        "result": "PASS",
+        "path": "docs/reviews/PHASE-01-review.md",
+        "open_findings": [],
+        "closed_findings": [
+          "R1"
+        ]
+      },
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 2,
       "title": "02 — Docker, broker và simulator",
       "threadId": "01a1437f-776b-7c23-aefb-fa11ca8ea8ea",
       "hostId": "local",
-      "status": "queued"
+      "status": "review_pass",
+      "app_status": "idle",
+      "implementation_status": "implemented",
+      "depends_on": 1,
+      "start_gate": "dependency_review_pass_and_explicit_start",
+      "implementation_commit": "d01a3d59442000311c692f013d434a09750b4dfc",
+      "reviewed_snapshot": "83515996609f05d8f23bd338c7e02cbeff4a27c5",
+      "review": {
+        "result": "PASS",
+        "final": true,
+        "path": "docs/reviews/PHASE-02-review.md",
+        "open_findings": [],
+        "closed_findings": [
+          "R2",
+          "R3"
+        ],
+        "notes": [
+          "N1: documented aiomqtt callback warning; live reconnect/LWT verified"
+        ]
+      },
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 3,
       "title": "03 — Firmware ESP32 và an toàn bơm",
       "threadId": "01a1437f-7f13-7621-a7d6-af840531b819",
       "hostId": "local",
-      "status": "queued"
+      "status": "software_accepted_hardware_pending",
+      "app_status": "idle",
+      "implementation_status": "implemented",
+      "depends_on": 2,
+      "start_gate": "dependency_review_pass_and_explicit_start",
+      "hardware_status": "deferred_user_has_no_esp32",
+      "software_status": "review_pass",
+      "verification_progress": "Reviewer reran22 native tests,6 C++ samples,2 ESP32 validation builds,111 simulator tests,15 bootstrap tests,validator43/15/8; production secrets intentionally absent",
+      "implementation_commit": "f663e729c6fb3a47e647a60d72e1d9a080934729",
+      "reviewed_snapshot": "ed6cff6ccbc13e2ad09cdc30d4abfc3fa3b231ef",
+      "review": {
+        "result": "SOFTWARE PASS; HARDWARE DEFERRED",
+        "software_result": "PASS",
+        "hardware_result": "NOT VERIFIED",
+        "path": "docs/reviews/PHASE-03-review.md",
+        "open_findings": [],
+        "hardware_checklist": "docs/handoffs/PHASE-03.md#6-blocked--cần-con-người-deferred-theo-yêu-cầu-mới",
+        "notes": [
+          "H1 hardware pending",
+          "N1 actual timing/watchdog measurement pending",
+          "N2 Backend must handle ackts0 explicitly",
+          "N3 bounded outbox and timeout limits"
+        ]
+      },
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 4,
       "title": "04 — Backend API và health index",
       "threadId": "01a1437f-872c-7070-b1a5-3f5374348959",
       "hostId": "local",
-      "status": "queued"
+      "status": "review_pass",
+      "app_status": "idle",
+      "implementation_status": "implemented",
+      "depends_on": 3,
+      "start_gate": "phase03_software_review_pass_hardware_deferred_by_user",
+      "verification_progress": "Independent107unit/lint/20schemas50valid15invalid8vectors PASS;3fullintegration on pre-fix snapshot; final image hash/nonroot/health,7dummy Uvicorn cases and live huge-ts MQTT/DB/REST smoke PASS.",
+      "implementation_commit": "0844054",
+      "reviewed_snapshot": "3db47fbf5b213ef7fd35716cce3c0e06870d3706",
+      "review": {
+        "result": "PASS",
+        "path": "docs/reviews/PHASE-04-review.md",
+        "open_findings": [],
+        "final": true,
+        "closed_findings": [
+          "R4",
+          "R5"
+        ]
+      },
+      "fix_commits": [
+        "47ec81b",
+        "c8c1726"
+      ],
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 5,
       "title": "05 — Huấn luyện và đánh giá AI cà chua",
       "threadId": "01a1437f-9071-7ca1-90ff-62584b4bbe1a",
       "hostId": "local",
-      "status": "queued"
+      "status": "review_pass_with_notes",
+      "app_status": "idle",
+      "implementation_status": "implemented_real_colab_artifacts",
+      "depends_on": 4,
+      "start_gate": "dependency_independent_review_accepted_and_sequential_manager_start",
+      "start_dispatched_at": "2026-10-16T17:03:11.406199+07:00",
+      "start_confirmed_at": "2026-10-16T17:03:33.557231+07:00",
+      "active_turn": "01a144ee-0a71-7512-9146-be65b560e30f",
+      "verification_progress": "RevieweractualZIP/metricsA-B/fullONNXtests/parity200real/sample20/repeatweightidentity/plots/LFS/hash/CPU100runs PASS; technicalDoD met with disclosed lowfieldaccuracy.",
+      "user_training_preference": "Latest user inTask05 explicitly asks training via notebook instead of failing .py/shell runner. Implementer adapting direct kernel step cells; preserve Run-all/reproducibility/contracts, no laptop fulltrain.",
+      "review": {
+        "result": "PASS WITH NOTES",
+        "final": true,
+        "path": "docs/reviews/PHASE-05-review.md",
+        "open_findings": [],
+        "closed_findings": [
+          "R6",
+          "R7",
+          "R8"
+        ],
+        "notebook_local_checks": "PASS",
+        "actual_colab_runtime": "VERIFIED REAL COLAB ZIP",
+        "real_training_release": "VERIFIED TECHNICAL ARTIFACT; FIELD QUALITY NOT ACCEPTED",
+        "r7_local_checks": "22tests/lint/bashsyntax, actual ensurepip-fault bootstrap isolatedpip25.0.1 and shipped27source notebook match PASS",
+        "r8_local_checks": "28tests/lint/exact backend+invalidsentinel/shipped16cells/synthetic nativeA-B-repeat-eval-export-package PASS",
+        "notes": [
+          "N1: PlantDoc24/68=35.29%; threshold0.6target_metfalse,21accepted10correct; notvalidatedfielddiagnosis",
+          "N2: small/missinglabelPlantDoc,testselectionbias,noField/Honoraccuracy"
+        ]
+      },
+      "checkpoint_commit": "0375400",
+      "handoff": "docs/handoffs/PHASE-05.md",
+      "resume_confirmed_at": "2026-10-16T19:01:20.310498+07:00",
+      "reviewed_snapshot": "aeac415",
+      "r7_fix_request_at": "2026-10-16T19:23:36.797067+07:00",
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 6,
       "title": "06 — Model server và chẩn đoán bệnh",
       "threadId": "01a1437f-98e7-76d3-87ac-4fe5723add8e",
       "hostId": "local",
-      "status": "queued"
+      "status": "review_pass_with_notes",
+      "app_status": "idle",
+      "implementation_status": "implemented",
+      "depends_on": 5,
+      "start_gate": "dependency_independent_review_accepted_and_sequential_manager_start",
+      "start_dispatched_at": "2026-10-16T20:46:30.423854+07:00",
+      "active_turn": "01a144f6-d582-7e12-8745-c3c5fdff3872",
+      "start_confirmed_at": "2026-10-16T20:47:21.691589+07:00",
+      "verification_progress": "Reviewer135backend/34modeltests,4realintegrations163.93s,20HTTPparity,21preprocesscases0error,12URL200,4healthy/nonroot/sourcehash/DBimage/missing503,100HTTPmedian8.54/p959.76ms PASS",
+      "implementation_commit": "7118f94",
+      "reviewed_snapshot": "82b974d8c4bb992c4be846408b58aa44829a651d",
+      "review": {
+        "result": "PASS WITH NOTES",
+        "final": true,
+        "path": "docs/reviews/PHASE-06-review.md",
+        "open_findings": [],
+        "notes": [
+          "N1/N2 inherited model05 lowfieldaccuracy/thresholdunvalidated",
+          "InternalHTTP latency excludes Honor/WiFi",
+          "Hardware03DEFERRED"
+        ]
+      },
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 7,
       "title": "07 — Giao diện mới và dashboard Unity",
       "threadId": "01a1437f-a75a-7441-bf78-63f52b94e1f1",
       "hostId": "local",
-      "status": "queued"
+      "status": "review_pass_with_notes",
+      "app_status": "idle",
+      "implementation_status": "implemented_and_honor_verified_r11_repair_complete",
+      "depends_on": 6,
+      "start_gate": "dependency_independent_review_accepted_and_sequential_manager_start",
+      "start_dispatched_at": "2026-10-16T21:15:30.282831+07:00",
+      "active_turn": "01a14cb5-8ebc-7dd0-8148-98155e629eae",
+      "start_confirmed_at": "2026-10-16T21:16:08.624002+07:00",
+      "verification_progress": "Accepted414833c for current APKd8186bb8; reviewer runtime/build79/6/1 and artifact-specific Honor evidence16captureSHA/7WSframes/5.281s fallback/0runtimeerrors verified; R9/R10CLOSED",
+      "ui_approval": {
+        "status": "user_approved_latest_visuals",
+        "evidence_message_id": "01a14572-aaa6-7211-9d04-6eb7a788bf2d",
+        "requirements": "Remove English plant name; center V3 model; remove developer-oriented content from product UI; watering-state effect; less plastic appearance. User attached two annotated reference screenshots. Preserve user-facing safety/ML limitations.",
+        "scope_override": "Allow static V3 import/display during07; digital-twin/controller/LOD DoD stays08.",
+        "latest_feedback_message_id": "01a149bf-c36b-7f52-ad15-67a8da7cfaff",
+        "additional_requirements": "User asks previews for wilted/dry/seedling/fresh and small-to-large growth. Allow V3 visual variants in07; no inferred plant age from sensors, no unverified biological claims. Mapping/controller/LOD stays08.",
+        "approval_message_id": "01a149cd-77f3-74f1-a6dd-62beb17722a1",
+        "approval_text": "oke dep roi a"
+      },
+      "resume_dispatched_at": "2026-10-17T18:32:24.813964+07:00",
+      "resume_confirmed_at": "2026-10-18T00:15:04.622333+07:00",
+      "review": {
+        "result": "PASS WITH NOTES",
+        "final": true,
+        "path": "docs/reviews/PHASE-07-review.md",
+        "open_findings": [],
+        "runtime_retest": "PASS79EditMode/6PlayMode/1realnetwork; final source/contract/scope audit complete; current APK Honor/LAN pending",
+        "implementer_before_fix_reproduction": "4 PlayMode tests failed with expected R9/R10 symptoms in unity/evidence/review-r9-r10-before.xml; reviewer read evidence, not independently rerun Unity",
+        "r9_fix_candidate": {
+          "commit": "b2f8112",
+          "implementer_xml": {
+            "path": "unity/evidence/review-r9-after.xml",
+            "result": "Passed",
+            "passed": "2",
+            "failed": "0"
+          },
+          "independent_runtime_retest": "PASS; docs/maintenance/unity-clean-playmode.xml; finding CLOSED"
+        },
+        "r10_fix_candidate": {
+          "commit": "823e3fb",
+          "implementer_xml": {
+            "path": "unity/evidence/review-r10-after.xml",
+            "result": "Passed",
+            "passed": "6",
+            "failed": "0"
+          },
+          "independent_runtime_retest": "PASS; docs/maintenance/unity-clean-playmode.xml; finding CLOSED"
+        },
+        "independent_cleanup_runtime_verification": "PASS79EditMode/6PlayMode/1network; final414833c source/evidence audit complete",
+        "closed_findings": [
+          "R9",
+          "R10"
+        ],
+        "current_apk_phone": "VERIFIED d8186bb8 HonorPTP-AN10 install hash/UI/LAN/WS/fallback/outage/recovery/mock; reviewer artifact/capture/proxy audit complete",
+        "source_audit": "Completed17Oct: contract unchanged, scope docs/unity, git-log credential keyword inspection; no additional source finding",
+        "notes": [
+          "N1/N2 model limitations retained",
+          "PlayerPrefs MVP unencrypted",
+          "Full URL/key IME typing not fully tested; Settings health/toggle/Save and actual LAN verified",
+          "FPS/LOD/mapping08 and tracking09 outside07"
+        ]
+      },
+      "implementation_commit": "414833c",
+      "reviewed_snapshot": "414833c",
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 8,
       "title": "08 — Cây cà chua V3 và digital twin",
       "threadId": "01a1437f-b46c-7c61-bf0e-6e83bfc631ba",
       "hostId": "local",
-      "status": "queued"
+      "status": "review_pass_with_notes",
+      "app_status": "idle",
+      "implementation_status": "implemented_r11_fixed_and_honor_verified",
+      "depends_on": 7,
+      "start_gate": "phase07_independent_review_accepted_user_release_verified",
+      "start_dispatched_at": "2026-10-18T00:29:56.203961+07:00",
+      "active_turn": "01a14ca0-1f29-7532-9b89-f92ca64fb68a",
+      "start_confirmed_at": "2026-10-18T00:30:25.529437+07:00",
+      "verification_progress": "Final R11 repair 4f6705f. Independent 98/98 EditMode; 14/15 PlayMode with sole failure being precondition due missing SG07_API_KEY at NetworkIntegrationTests.cs:42; R11/navigation/Twin suites pass. Five source snapshot hashes match. Exact Honor-installed APK SHA 5bef36b097ed84d9cea85acbb72e01790a712237f91c4bf91e9666d481d17aea matches local artifact; data preserved, old app unchanged. 2→0, 2→1/recovery, Mock→unavailable live regressions pass. No pump command.",
+      "implementation_commit": "4f6705f3386282069411594a51bda7406ccda629",
+      "reviewed_snapshot": "4f6705f3386282069411594a51bda7406ccda629",
+      "handoff": "docs/handoffs/PHASE-08.md",
+      "review": {
+        "result": "PASS WITH NOTES",
+        "final": true,
+        "path": "docs/reviews/PHASE-08-review.md",
+        "open_findings": [],
+        "phone_status": "VERIFIED exact installed R11 APK and source-switch offline visuals on Honor",
+        "next_phase_allowed": true,
+        "closed_findings": [
+          "R11"
+        ],
+        "notes": [
+          "NetworkIntegrationTests could not run because SG07_API_KEY was absent in reviewer process; this is an environment precondition, not an R11 regression; network was verified on Honor in Phase07.",
+          "N5 MINOR: offline dashboard count says 00 plants while two missing-data placeholder slots remain visible.",
+          "N1/N2 ML limitations retained; no real pump actuation."
+        ]
+      },
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 9,
       "title": "09 — EasyAR marker và camera chẩn đoán",
       "threadId": "01a1437f-cd78-7a41-811f-6e25f6d3267b",
       "hostId": "local",
-      "status": "queued"
+      "status": "ui_accepted_physical_deferred_by_user",
+      "app_status": "idle",
+      "implementation_status": "handoff_complete_desktop_checks_not_phone_accepted",
+      "depends_on": 8,
+      "start_gate": "dependency_independent_review_accepted_and_sequential_manager_start",
+      "start_dispatched_at": "2026-10-18T03:26:00Z",
+      "start_confirmed_at": "2026-10-18T03:26:00Z",
+      "active_turn": "01a15f24-e59c-7013-aa0f-2c02aad0ce66",
+      "verification_progress": "User accepted free3D2a28fd5b; manager142SHA/exactlocalAPK match. New implementation independent runtime review pending coordinated resources; P09-1..5 deferred by user, not fullPASS09.",
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high",
+      "model_override_dispatch": "gpt-6.1-sol/high accepted by send_message_to_thread; subsequent turn observed active",
+      "external_blocker": "Licensev2 nativepreflight passed and Android build started before usage limit. Resume19Oct to inspect existing build/provenance then phone DoD; no final acceptance.",
+      "handoff": "docs/handoffs/PHASE-09.md",
+      "review": {
+        "result": "PARTIAL; PHYSICAL P09-1..5 DEFERRED BY USER; new implementation review pending",
+        "final": false,
+        "path": "docs/reviews/PHASE-09-review.md",
+        "next_phase_allowed": true,
+        "independent_runtime_retest": "Finalsource103EditMode/12NavigationPlayMode PASS;68SHA match; localfinalAPK/JPEG hash verified; phone records audited, not independently replayed",
+        "snapshot_hash_check": "142/142 matched21Oct"
+      }
     },
     {
       "phase": 10,
       "title": "10 — Tích hợp E2E và APK trên máy thật",
       "threadId": "01a1437f-ef1c-7451-94e2-e2d28cab7d2f",
       "hostId": "local",
-      "status": "queued"
+      "status": "paused_by_user",
+      "app_status": "idle",
+      "implementation_status": "not_started",
+      "depends_on": 9,
+      "start_gate": "explicit_user21Oct_defer09physical_and_start10",
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high",
+      "active_turn": "01a15f4a-8546-7b42-aa40-22028dddc344",
+      "verification_progress": "Stopped2 owned measurementworkers for cleanup, checkpoint saved;115tests/offline10samples claimed, soak interrupted and not2hPASS. Cleanupverified2998hashes/currentAPK/services/data unchanged."
     },
     {
       "phase": 11,
       "title": "11 — Bảo mật và độ tin cậy",
       "threadId": "01a14380-077b-7b03-b9b2-be015c52196e",
       "hostId": "local",
-      "status": "queued"
+      "status": "queued",
+      "app_status": "idle",
+      "implementation_status": "not_started",
+      "depends_on": 10,
+      "start_gate": "dependency_independent_review_accepted_and_sequential_manager_start",
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     },
     {
       "phase": 12,
       "title": "12 — Triển khai và hướng dẫn chạy demo",
       "threadId": "01a14380-1d25-7c62-abf0-53199d6e0a98",
       "hostId": "local",
-      "status": "queued"
+      "status": "queued",
+      "app_status": "idle",
+      "implementation_status": "not_started",
+      "depends_on": 11,
+      "start_gate": "dependency_independent_review_accepted_and_sequential_manager_start",
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning_effort": "high"
     }
-  ]
+  ],
+  "last_status_check": "2026-10-18T03:26:00Z",
+  "status_evidence": "docs/reviews/PHASE-08-review.md",
+  "continuation_authorization": {
+    "date": "2026-10-16",
+    "scope": "User explicitly requested automatic checking and ongoing monitoring whenever switching to a new task. Authorized to message existing implementation chats for repair and sequentially start next task after independent review through12 without asking at every transition. Retain software-first exception for unavailable ESP32; no fabricated hardware/ML evidence, public deployment, merge/push or unauthorized actuation."
+  }
 }

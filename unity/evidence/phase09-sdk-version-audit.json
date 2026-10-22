@@ -1,0 +1,26 @@
+[
+  {
+    "path": "unity/SmartGardenAR/Packages/com.easyar.sense/Editor/Build/BuildProcessor.cs",
+    "matches_preserved_source": true
+  },
+  {
+    "path": "unity/SmartGardenAR/Packages/com.easyar.sense/Runtime/Binding/csapi.cs",
+    "matches_preserved_source": true
+  },
+  {
+    "path": "unity/SmartGardenAR/Packages/com.easyar.sense/Runtime/Binding/Lib/Android/EasyAR.aar",
+    "matches_preserved_source": true
+  },
+  {
+    "path": "unity/SmartGardenAR/Packages/com.easyar.sense/Runtime/Binding/LibFull/Android/EasyAR.aar",
+    "matches_preserved_source": true
+  },
+  {
+    "path": "unity/SmartGardenAR/Packages/com.easyar.sense/Runtime/Binding/LibFull/Windows/x64/EasyAR.dll",
+    "matches_preserved_source": true
+  },
+  {
+    "path": "unity/SmartGardenAR/Packages/com.easyar.sense/Runtime/UnityPackage.cs",
+    "matches_preserved_source": true
+  }
+]

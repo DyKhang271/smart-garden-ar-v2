@@ -1,0 +1,39 @@
+A {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.7406384000000799}
+A {"epoch": 2, "stage": "head", "loss": 2.302900195121765, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.22551620000012917}
+A {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.13166590000014367}
+A {"epoch": 4, "stage": "fine", "loss": 2.30478298664093, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.0001, "seconds": 0.46575140000004467}
+A {"epoch": 5, "stage": "fine", "loss": 2.306072235107422, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 5e-05, "seconds": 0.31205420000014783}
+ 
+resume-head {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.5303980999999567}
+ Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\synthetic-smoke-9iw30cn8\ml\train.py", line 174, in main
+    os.replace(tmp, latest)
+  File "<string>", line 9, in interrupt_after_checkpoint
+RuntimeError: INJECTED_SMOKE_INTERRUPTION
+
+resume-head {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.60476349999999}
+resume-head {"epoch": 4, "stage": "fine", "loss": 2.30478298664093, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.0001, "seconds": 0.41657600000007733}
+resume-head {"epoch": 5, "stage": "fine", "loss": 2.306072235107422, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 5e-05, "seconds": 0.24020099999984268}
+ 
+resume-fine {"epoch": 1, "stage": "head", "loss": 2.303798794746399, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.9092289000000164}
+resume-fine {"epoch": 2, "stage": "head", "loss": 2.302900195121765, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.14806820000012522}
+resume-fine {"epoch": 3, "stage": "head", "loss": 2.303068161010742, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 0.001, "seconds": 0.13424880000002304}
+ Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+  File "D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\synthetic-smoke-9iw30cn8\ml\train.py", line 174, in main
+    os.replace(tmp, latest)
+  File "<string>", line 9, in interrupt_after_checkpoint
+RuntimeError: INJECTED_SMOKE_INTERRUPTION
+
+resume-fine {"epoch": 5, "stage": "fine", "loss": 2.306072235107422, "val_accuracy": 0.1, "val_macro_f1": 0.01818181818181818, "lr": 5e-05, "seconds": 0.9633810000000267}
+ 
+A already complete
+ 
+A {'pv_test': {'n': 200, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'plantdoc_test': {'n': 20, 'accuracy': 0.1, 'macro_f1': 0.01818181818181818}, 'threshold': {}, 'latency_cpu': {}}
+ 
+RELEASE mnv3l-v1-20261016 A 270fa1d80aa7034e40a5c5bd9f22e33d07d86e0acfb092fad5ba35c1ac075014 200 7.450580596923828e-09
+ 
+SYNTHETIC_SMOKE_ONLY OUTPUT D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\synthetic-smoke-9iw30cn8\smart-garden-ml-results.zip SHA256 f79e94e85c8f0111039eea5f308cd54e9cffce7d99d8cb74c41d0bffdac0c5b2
+ 
+SYNTHETIC SMOKE PASSED, outputs isolated under D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\ml\data\synthetic-smoke-9iw30cn8

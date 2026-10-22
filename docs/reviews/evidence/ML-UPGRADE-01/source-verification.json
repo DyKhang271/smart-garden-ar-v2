@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "source_id": "572d6bb9925ed7835670484b39971625ebee9f265b69b07fdfe9be292741e4ec",
+  "notebook_sha256": "ce5273eaf8fb863acb9cb9e3f072066daa4e0743d3b0bd375213a2d5e704b2f7",
+  "working_files_verified": 14,
+  "baseline_actual_sha256": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+  "baseline_actual_bytes": 16849378,
+  "pure_tests": 18
+}

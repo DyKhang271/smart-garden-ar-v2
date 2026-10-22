@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 963aaa1ae868b0140b6456db09120440, type: 3}
   m_Name: EasyAR Settings
   m_EditorClassIdentifier: EasyAR.Sense::easyar.EasyARSettings
-  InitializeOnStartup: 1
+  InitializeOnStartup: 0
   LicenseKey: 
   VerifyLicenseWhenBuild: 1
   UnityXR:

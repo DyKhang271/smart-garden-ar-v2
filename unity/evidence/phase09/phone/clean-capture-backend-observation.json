@@ -1,0 +1,43 @@
+{
+  "captured_at_utc": "2026-10-19T05:19:02.855590+00:00",
+  "artifact_sha256": "af8fc7fad5525090bcac2f88fd716ae4900f11c6076f8e9c44556145e5c11387",
+  "mode": "Live backend; sensor source for plant-02 is simulator, plant-01 offline",
+  "jpeg_width": 512,
+  "jpeg_height": 512,
+  "jpeg_bytes": 49375,
+  "jpeg_sha256": "554a7421b84301ebe622b877624ba31c6838cff7b4a3182f0487d255885e9769",
+  "device_file_sha_matches": true,
+  "upright_screen_text_observed": true,
+  "ar_hud_panels_twins_and_sdk_debug_absent_from_crop": true,
+  "subject": "PC monitor showing pot markers; not a leaf",
+  "backend_diagnoses": [
+    {
+      "id": "59ab3919-d9f4-4fae-9a17-a0f74d335f09",
+      "diagnosis_id": null,
+      "plant_id": "plant-01",
+      "created_at": "2026-10-19T05:18:57.198962Z",
+      "label": "tomato_yellow_leaf_curl_virus",
+      "label_vi": "Virus xoăn vàng lá",
+      "confidence": 0.36832547187805176,
+      "uncertain": true,
+      "model_version": "mnv3l-v1-20261016",
+      "inference_ms": 5.626133918762207,
+      "image_url": null
+    },
+    {
+      "id": "ea0acfb6-2b8a-4a35-a90c-ce93c3145e3a",
+      "diagnosis_id": null,
+      "plant_id": "plant-01",
+      "created_at": "2026-10-19T05:18:02.533602Z",
+      "label": "tomato_early_blight",
+      "label_vi": "Bệnh đốm vòng",
+      "confidence": 0.35528698563575745,
+      "uncertain": true,
+      "model_version": "mnv3l-v1-20261016",
+      "inference_ms": 21.170225143432617,
+      "image_url": null
+    }
+  ],
+  "pump_hardware_request_sent": false,
+  "limits": "Clean transport/crop smoke only. Not a plant diagnosis accuracy test, no physical marker timing, no ten-sample latency claim."
+}

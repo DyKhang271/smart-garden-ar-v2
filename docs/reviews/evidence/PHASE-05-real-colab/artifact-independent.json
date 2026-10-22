@@ -1,0 +1,17 @@
+{
+  "zip_sha256": "6b337b04e9e7cf314d3e0075dffffd4e148ef08dccefd34dc9a9411420510730",
+  "tracked_artifact_matches_zip": true,
+  "plot_png_verified": {
+    "ml/artifacts/runs/A/pv_test_confusion.png": "0edaff75ff896a6afd2a9ad9a534b97dac0c84df10ab9d36f1b2fee9f95e6f5b",
+    "ml/artifacts/runs/A/pv_test_coverage_accuracy.png": "b241d2e8bde86426227054efb908f4865d3a0bdde479d72b16c68245ac9a8d01",
+    "ml/artifacts/runs/A/plantdoc_test_confusion.png": "38665c289e8ddff4e26637bb3c24fc92ae0d749db7792e97c9e8623547fd73fa",
+    "ml/artifacts/runs/A/plantdoc_test_coverage_accuracy.png": "4c63c41936fa6070da96ac801ccd5fbf4dd2ac6eaa283103ba9d5e4a77a830ca",
+    "ml/artifacts/runs/B/pv_test_confusion.png": "d1d307941dde31091b4762494b696d7e2baefe84d7b6092a6f3f56295521b932",
+    "ml/artifacts/runs/B/pv_test_coverage_accuracy.png": "67d578a1db4c04c369a888ed217cd21754696929987c3c1055dd75afec29a6e0",
+    "ml/artifacts/runs/B/plantdoc_test_confusion.png": "18587df1e90104cbac1e49be8ea5cc4a0797a6e75cd6c7e2f371cf1dc8873a6a",
+    "ml/artifacts/runs/B/plantdoc_test_coverage_accuracy.png": "0993d152178e9cd04b125bc60bdf0d30c15ff47d86d623414b6c4b213c3bcd3f"
+  },
+  "release_onnx_lfs_pointer_matches": true,
+  "actual_model_sha256": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+  "epoch_log_source": "actual returned ColabZIP"
+}

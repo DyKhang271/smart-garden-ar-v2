@@ -1,0 +1,417 @@
+{
+  "status": "COMPLETED",
+  "task08_user_hold": true,
+  "legacy": {
+    "method": "Windows Recycle Bin; junctions detached non-recursively, targets preserved",
+    "removed_legacy_roots": [
+      "../smart-garden-ar",
+      "../project"
+    ],
+    "legacy_original_and_quarantine_paths_absent": true,
+    "sdk_preserved_inside_v2": true
+  },
+  "docker": {
+    "legacyContainers": [
+      {
+        "name": "/sg-backend",
+        "id": "b1950eb823d37c88825e9c8a1c0e80b0f80d42b31b3aad0dbcb6334eed847bc9",
+        "image": "smartgarden-backend"
+      },
+      {
+        "name": "/sg-db",
+        "id": "090cdb365c2282ff61684057eda55184be933e520f10c2083e4c437b10727164",
+        "image": "postgres:16-alpine"
+      },
+      {
+        "name": "/sg-mosquitto",
+        "id": "c6f6711dae830f1c873838efb75f9c3f74aa5f6d614644c00e19a92eeabaf47c",
+        "image": "eclipse-mosquitto:2"
+      },
+      {
+        "name": "/sg-simulator",
+        "id": "45c29d94c627832e299fececd2caca3f155cbf62a86502739a683b25938bac0c",
+        "image": "smartgarden-simulator"
+      }
+    ],
+    "legacyVolumes": [
+      "508c98447fbb6292d3bfd446838328aa74489ac41698e711dd2624dd2a869724",
+      "smartgarden_mosquitto_data",
+      "smartgarden_pg_data",
+      "smartgarden_uploads"
+    ],
+    "v2Containers": [
+      {
+        "name": "/smart-garden-ar-v2-api-1",
+        "id": "e9080cf56836a89d74204b2fa41a89ad37eae327de291dc8f626858b34324a08",
+        "image": "smart-garden-ar-v2-api"
+      },
+      {
+        "name": "/smart-garden-ar-v2-model-server-1",
+        "id": "43f609647329c4795ac72c4de2e70702547b0424af0af53b1b47de54a0295468",
+        "image": "smart-garden-ar-v2-model-server"
+      },
+      {
+        "name": "/smart-garden-ar-v2-simulator-1",
+        "id": "1442cbf78f334b94772aabfe1d50b600bf581d6b678e813a83c7d6f6c8f66eb0",
+        "image": "smart-garden-ar-v2-simulator"
+      },
+      {
+        "name": "/smart-garden-ar-v2-db-1",
+        "id": "8fa60baceb6ef8f320d330ed8acec1617df38a6a32f02ecb58b5a35ebf55672a",
+        "image": "timescale/timescaledb:2.17.2-pg16"
+      },
+      {
+        "name": "/smart-garden-ar-v2-mosquitto-1",
+        "id": "649e25a922242b1d8edc61872536d2cfda4efc5ec107e10666947cafc390cc57",
+        "image": "eclipse-mosquitto:2.0.22"
+      }
+    ],
+    "v2Volumes": [
+      "smart-garden-ar-v2_images",
+      "smart-garden-ar-v2_mqtt-data",
+      "smart-garden-ar-v2_mqtt-log",
+      "smart-garden-ar-v2_pgdata"
+    ]
+  },
+  "ml_temporary_folders": [
+    {
+      "path": "ml/data/downloads",
+      "bytes": 2955426801.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/mpl-repro-yxpy_h3y",
+      "bytes": 53.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/native-smoke-82qv45ej",
+      "bytes": 490302684.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/native-smoke-a8afo8xq",
+      "bytes": 490302704.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/native-smoke-kxtwthnk",
+      "bytes": 490302735.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/native-smoke-of0wbgxj",
+      "bytes": 490302692.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/portable-check",
+      "bytes": 224929.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/portable-check-final",
+      "bytes": 227658.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/r7-bootstrap-smoke",
+      "bytes": 12010473.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/r7-ensurepip-disabled",
+      "bytes": 12011739.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/review-notebook-6r4kxtp7",
+      "bytes": 103177.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/review-notebook-nqwqau1f",
+      "bytes": 103177.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/review-project-init-28r0n1w9",
+      "bytes": 108256.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/review-r7-env-_jvf2z71",
+      "bytes": 12543416.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/review-r7-notebook-4afisntu",
+      "bytes": 107041.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/synthetic-smoke-4bfboumg",
+      "bytes": 4187023.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/synthetic-smoke-9iw30cn8",
+      "bytes": 459887738.0,
+      "method": "Windows Recycle Bin"
+    },
+    {
+      "path": "ml/data/synthetic-smoke-yyvwm5y9",
+      "bytes": 459884636.0,
+      "method": "Windows Recycle Bin"
+    }
+  ],
+  "small_files": {
+    "untracked_verbose_logs": [
+      "ml\\benchmark.log",
+      "ml\\colab-import-verification.log",
+      "ml\\download.log",
+      "ml\\install.log",
+      "ml\\lint.log",
+      "ml\\native-final-portable.log",
+      "ml\\native-lint-final.log",
+      "ml\\native-lint.log",
+      "ml\\native-mpl-repro.log",
+      "ml\\native-smoke-delivered.log",
+      "ml\\native-smoke-final.log",
+      "ml\\native-smoke.log",
+      "ml\\native-tests-final.log",
+      "ml\\native-tests.log",
+      "ml\\plantdoc-download.log",
+      "ml\\portable-tests-final.log",
+      "ml\\portable-tests.log",
+      "ml\\prepare.log",
+      "ml\\project-init-lint.log",
+      "ml\\project-init-tests.log",
+      "ml\\r7-bootstrap.log",
+      "ml\\r7-fault-smoke.log",
+      "ml\\r7-lint.log",
+      "ml\\r7-tests.log",
+      "ml\\smoke.log",
+      "ml\\tests.log",
+      "unity\\evidence\\android-build-manifest.log",
+      "unity\\evidence\\android-build-with-unused-inference.log",
+      "unity\\evidence\\android-build.log",
+      "unity\\evidence\\appearance-review.log",
+      "unity\\evidence\\appearance-revision02.log",
+      "unity\\evidence\\create-project.log",
+      "unity\\evidence\\editmode-final.log",
+      "unity\\evidence\\editmode-post-apk.log",
+      "unity\\evidence\\editmode-resume.log",
+      "unity\\evidence\\editmode.log",
+      "unity\\evidence\\editor.log",
+      "unity\\evidence\\interactive-appearance-revision02.log",
+      "unity\\evidence\\interactive-appearance.log",
+      "unity\\evidence\\interactive-navigation-fixed.log",
+      "unity\\evidence\\interactive-preview-revision3.log",
+      "unity\\evidence\\interactive-preview.log",
+      "unity\\evidence\\interactive-review04.log",
+      "unity\\evidence\\mock-navigation-resume.log",
+      "unity\\evidence\\navigation-playmode-fix1.log",
+      "unity\\evidence\\navigation-playmode.log",
+      "unity\\evidence\\network-playmode.log",
+      "unity\\evidence\\playmode-post-apk.log",
+      "unity\\evidence\\preview-fix1.log",
+      "unity\\evidence\\preview-fix2.log",
+      "unity\\evidence\\preview-polish.log",
+      "unity\\evidence\\preview-v3-final.log",
+      "unity\\evidence\\preview-v3-redesign.log",
+      "unity\\evidence\\preview.log",
+      "unity\\evidence\\review-final-android.log",
+      "unity\\evidence\\review-final-editmode.log",
+      "unity\\evidence\\review-r10-after.log",
+      "unity\\evidence\\review-r9-after.log",
+      "unity\\evidence\\review-r9-r10-before.log",
+      "unity\\evidence\\scenes.log",
+      "unity\\evidence\\v3-material-probe.log"
+    ],
+    "untracked_phone_captures": [
+      "unity\\evidence\\phone\\final-ar-placeholder.png",
+      "unity\\evidence\\phone\\final-health-lan.png",
+      "unity\\evidence\\phone\\final-live-garden-a.png",
+      "unity\\evidence\\phone\\final-live-settings.png",
+      "unity\\evidence\\phone\\final-mock-garden-after-pump.png",
+      "unity\\evidence\\phone\\final-mock-garden.png",
+      "unity\\evidence\\phone\\final-mock-off-before.png",
+      "unity\\evidence\\phone\\final-mock-off-result.png",
+      "unity\\evidence\\phone\\final-mock-pump-controls.png",
+      "unity\\evidence\\phone\\final-polling-fallback.png",
+      "unity\\evidence\\phone\\final-polling-refresh.png",
+      "unity\\evidence\\phone\\final-polling-state.png",
+      "unity\\evidence\\phone\\final-ws-recovered.png",
+      "unity\\evidence\\phone\\health-lan.png",
+      "unity\\evidence\\phone\\initial-mock.png",
+      "unity\\evidence\\phone\\keyboard-input-check.png",
+      "unity\\evidence\\phone\\settings-after-input.png",
+      "unity\\evidence\\phone\\settings-before-live.png",
+      "unity\\evidence\\phone\\settings-lan-seeded.png",
+      "unity\\evidence\\phone\\url-edit-state.png",
+      "unity\\evidence\\phone\\url-entered.png",
+      "unity\\evidence\\phone\\url-focused.png",
+      "unity\\evidence\\phone\\url-selection.png"
+    ],
+    "bytes": 16253205
+  },
+  "source_archives_locations": {
+    "easyar-license.txt": "resources\\private\\easyar-license.txt",
+    "EasyARSenseUnityPlugin_4003.2.0+5332.a9f798278.7z": "resources\\archives\\EasyARSenseUnityPlugin_4003.2.0+5332.a9f798278.7z",
+    "smart-garden-ml-results (1).zip": "resources\\archives\\smart-garden-ml-results (1).zip",
+    "SmartGardenAR_Tomato_Unity_V3_RealModel.zip": "resources\\archives\\SmartGardenAR_Tomato_Unity_V3_RealModel.zip",
+    "SmartGardenAR-handoff.zip": "resources\\archives\\SmartGardenAR-handoff.zip"
+  },
+  "verification": {
+    "unity-clean-editmode.xml": {
+      "result": "Passed",
+      "total": "79",
+      "passed": "79",
+      "failed": "0"
+    },
+    "unity-clean-playmode.xml": {
+      "result": "Passed",
+      "total": "6",
+      "passed": "6",
+      "failed": "0"
+    },
+    "network-playmode.xml": {
+      "result": "Passed",
+      "total": "1",
+      "passed": "1",
+      "failed": "0"
+    },
+    "backend_unit_passed": 135,
+    "backend_integration_not_run": 4,
+    "model_server_tests_passed": 34,
+    "real_dataset_files_hash_verified": 10246,
+    "sdk_file_hashes_verified": 1370,
+    "legacy_sdk_absolute_path_absent": true,
+    "easyar_source": "embedded"
+  },
+  "service_smoke": {
+    "api_health": {
+      "status": "ok",
+      "db": "connected",
+      "mqtt": "connected"
+    },
+    "plant_count": 2,
+    "readings_points": 22,
+    "v2_container_ids_unchanged": true,
+    "protected_configuration_model_hashes_unchanged": 11,
+    "legacy_services_removed": true,
+    "api_actions": "GET only; no pump command"
+  },
+  "android_build": {
+    "result": "Succeeded",
+    "size": "885575616",
+    "unity": "6000.6.0f1",
+    "seconds": 397.8292197,
+    "errors": 0
+  },
+  "apk": {
+    "result": "passed",
+    "package": "com.smartgarden.ar.v2",
+    "bytes": 59153131,
+    "sha256": "d8186bb8dabb5e1a68753491e0a02dce4a429a2d84e1426ca95949f6fe941921",
+    "abis": [
+      "arm64-v8a"
+    ],
+    "scripting_backend": "IL2CPP",
+    "min_sdk": 26,
+    "target_sdk": 36,
+    "development_debuggable": true,
+    "development_cleartext": true,
+    "internet_permission": true,
+    "no_arcore_required": true,
+    "no_phone_state_or_legacy_storage_permissions": true,
+    "signature_verified": true,
+    "signature_v2": true,
+    "phone_tested_by_this_tool": false,
+    "phone_evidence": "phone/verification-summary.json",
+    "libraries": [
+      "lib/arm64-v8a/libAREngineInterop.so",
+      "lib/arm64-v8a/libEasyAR.so",
+      "lib/arm64-v8a/lib_burst_generated.so",
+      "lib/arm64-v8a/libarcore_sdk_c.so",
+      "lib/arm64-v8a/libarcore_sdk_jni.so",
+      "lib/arm64-v8a/libc++_shared.so",
+      "lib/arm64-v8a/libgame.so",
+      "lib/arm64-v8a/libhuawei_arengine_jni.so",
+      "lib/arm64-v8a/libhuawei_arengine_ndk.so",
+      "lib/arm64-v8a/libil2cpp.so",
+      "lib/arm64-v8a/libmain.so",
+      "lib/arm64-v8a/libswappywrapper.so",
+      "lib/arm64-v8a/libunity.so"
+    ]
+  },
+  "network_proxy": {
+    "unity_exit_code": 0,
+    "test_report_passed": true,
+    "source": "http://127.0.0.1:8002",
+    "read_only": true,
+    "ws_attempts": [
+      10014.968,
+      10015.968,
+      10017.968,
+      10021.968
+    ],
+    "plants_get": [
+      10012.562,
+      10014.671,
+      10015.968,
+      10021.328,
+      10022.015,
+      10028.906
+    ],
+    "forwarded_messages": 2,
+    "blocked_mutations": 0
+  },
+  "source_archive_sha256": {
+    "EasyARSenseUnityPlugin_4003.2.0+5332.a9f798278.7z": "fbc1124337b6c217778b16d4f7a4f136de9ca4ad01edfe5308b53b87668f77e8",
+    "smart-garden-ml-results (1).zip": "6b337b04e9e7cf314d3e0075dffffd4e148ef08dccefd34dc9a9411420510730",
+    "SmartGardenAR_Tomato_Unity_V3_RealModel.zip": "9744669a791f47e1b7030211729602559e062a2308472adda3fe4213843f9b03",
+    "SmartGardenAR-handoff.zip": "3af167254a75907e7aec734676d45ced2dc53b7fe15cfc1c1bdc8940beb7d56a"
+  },
+  "license_file_moved_without_content_change": true,
+  "protected_configuration_and_model_hashes_rechecked": 11,
+  "final_cache_sweep": [
+    {
+      "path": "Library\\Bee",
+      "bytes": 5952748201.0,
+      "method": "Recycle Bin"
+    },
+    {
+      "path": "Library\\BurstCache",
+      "bytes": 125862790.0,
+      "method": "Recycle Bin"
+    },
+    {
+      "path": "Logs",
+      "bytes": 2467577.0,
+      "method": "Recycle Bin"
+    },
+    {
+      "path": ".utmp",
+      "bytes": 4649409.0,
+      "method": "Recycle Bin"
+    },
+    {
+      "path": "build",
+      "bytes": 38.0,
+      "method": "Recycle Bin"
+    },
+    {
+      "path": "Assets\\_Recovery",
+      "bytes": 612424.0,
+      "method": "Recycle Bin"
+    }
+  ],
+  "generated_python_caches_recycled": 17,
+  "completed_utc": "2026-10-17T14:26:32.734328+00:00",
+  "new_apk_phone_test": "Not rerun: Honor disconnected; prior phone evidence remains tied to SHA50ade915 and is not reassigned to the new APK.",
+  "final_service_and_protected_file_check": "PASS",
+  "final_records_consolidated": true,
+  "recycle_bin_files_recoverable": true
+}

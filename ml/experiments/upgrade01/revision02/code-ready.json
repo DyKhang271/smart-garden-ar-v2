@@ -1,0 +1,28 @@
+{
+  "status": "CODE_READY_FOR_MANAGER_REVIEW_NOT_RUNTIME_APPROVED",
+  "source_id": "580e274a3eff93db591374b0360089ac707733565ee2809228d7f78ce2d84b82",
+  "pure_tests": 32,
+  "test_seconds": 5.968,
+  "ml_imports": false,
+  "model_smoke_run": false,
+  "fulltrain_run": false,
+  "new_accuracy": null,
+  "runtime_driver_created": false,
+  "coordination_granted": false,
+  "git_stage_commit": false,
+  "writable_scope": "ml/experiments/upgrade01/revision02 only",
+  "parent_sources_notebook_policy_verified_unchanged": true,
+  "files_sha256": {
+    "compose.py": "df1df3f170b2bf76bec2a3b040aacbbfb0bb67338d46dbde1c1c5ba06f6811d0",
+    "HANDOFF.md": "40aa29bad25cb8dbb20ec86f8bf467782b29702f7eea41d84305c167ff747d6b",
+    "policy.json": "b71e3c2545d268d05d274389be2ae7d55a219bdd7d76e12d1bcc86c4931f7686",
+    "pure-checks.log": "9cd96e1b569aa84ef4151fbf85a1fa28b8dc39bc0cc1a1e27a802d6c528eb110",
+    "README.md": "bfa2f7118ebe48b23c23eb361f3b682635ea5f19a5380f54b3361f08e5bfaf41",
+    "runtime.py": "d60e0235f35387e784784ddea35a1723cd38ca50b292dc65ca3e5cd9b205ae40",
+    "runtime_sources.json": "8bd5bfba69b1302f7757f66f8cc7d716584d4ce4a790200d54c6f95b74c4d68e",
+    "selection.py": "4ca9b0f2afbecaaa70a90899e8541dc194d42d68782ce1ca7775280a5ce1f06a",
+    "source_manifest.json": "21eceee55abd6b6614c32e43afdd53d0d06fb8410d0b0c62b7d80952851089b1",
+    "tests_pure.py": "356ca8c33cf2b523629f358a93cdb5855c1ffefc56dacd965e84ef67424f941c",
+    "write_ready.py": "2b119524c551726fe210de91361504f48fe4bb8213b3c22ad9c47d88b4de571c"
+  }
+}

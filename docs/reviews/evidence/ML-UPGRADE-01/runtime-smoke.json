@@ -1,0 +1,26 @@
+{
+  "status": "PASS_SMOKE_NOT_RELEASE",
+  "notebook_sha256": "ce5273eaf8fb863acb9cb9e3f072066daa4e0743d3b0bd375213a2d5e704b2f7",
+  "source_id": "572d6bb9925ed7835670484b39971625ebee9f265b69b07fdfe9be292741e4ec",
+  "actual_shipped_definition_cells": true,
+  "cpu_only": true,
+  "optimizer_steps": 1,
+  "batch": 2,
+  "images": "2 synthetic RGB PNG, portrait/landscape",
+  "pretrained_download": false,
+  "full_training": false,
+  "quality_accuracy_claim": false,
+  "transforms_inference_metrics_plot_checkpoint_weights_only": true,
+  "onnx_opset": 17,
+  "dynamic_batches": [
+    1,
+    2
+  ],
+  "max_softmax_abs_error": 0.0,
+  "torch": "2.7.1+cu118",
+  "torchvision": "0.22.1+cu118",
+  "onnx": "1.19.1",
+  "onnxruntime": "1.23.1",
+  "colab_gpu_runtime_verified": false,
+  "temporary_artifacts_removed": true
+}
