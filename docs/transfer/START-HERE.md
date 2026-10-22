@@ -17,7 +17,7 @@ git lfs pull
 python scripts/transfer/verify_checkout.py
 ```
 
-4. Tải asset `smart-garden-state-2026-10-22.sgbackup` tại [Release bàn giao](https://github.com/DyKhang271/smart-garden-ar-v2/releases/tag/transfer-2026-10-22). Lấy file khóa `.sgbackup.key` từ máy cũ bằng kênh riêng. Git không chứa khóa này. Xem [cách khôi phục](PRIVATE-FILES.md).
+4. Tải đủ3part và `smart-garden-state-2026-10-22.parts.json` tại [Release bàn giao](https://github.com/DyKhang271/smart-garden-ar-v2/releases/tag/transfer-2026-10-22), rồi ghép bằng script theo [cách khôi phục](PRIVATE-FILES.md). Lấy file khóa `.sgbackup.key` từ máy cũ bằng kênh riêng; Git không chứa khóa này.
 5. Khôi phục SDK, cấu hình, APK, dữ liệu và volumes trước khi chạy Docker/Unity. [MACHINE-SETUP](MACHINE-SETUP.md) có lệnh và phiên bản cụ thể.
 6. Chỉ khi user yêu cầu tiếp tục triển khai: dùng [CONTINUE-PROMPT](CONTINUE-PROMPT.md), tiếp tục Task10 từ checkpoint; 11/12 còn chờ. Không chạy lại Task05.
 

@@ -4,7 +4,14 @@ Git chứa source, MD, contract, tests, evidence đã lọc và model baseline q
 
 Archive gồm `workspace/resources` (archive SDK/guides/license gốc vàv2), `workspace/asset-sources`, SDK EasyAR embedded, `infra/.env`, mật khẩu broker, ML data/checkpoints/outputs hiện có, APK cuối, raw phone evidence hiện có và `volumes/*.tar.gz` của4volumes. Không gồm venv/cache/UnityLibrary/thùng rác/token GitHub. Đây là bản sao dữ liệu, không phải quyền chạy lại ML.
 
-Trong một thư mục cha mới, ví dụ `D:\GardenTransfer`, đặt repo đã clone cạnh file archive và khóa. Từ root repo:
+Archive lớn2,412,753,469bytes được chia3part để tải qua Release. Trong một thư mục cha mới, ví dụ `D:\GardenTransfer`, đặt repo đã clone cạnh3file `.sgbackup.part01`/02/03, manifest `.parts.json` và khóa. Từ root repo, ghép file trước (stdlib, không cần cài thêm):
+
+```powershell
+python scripts/transfer/join_backup.py --manifest ..\smart-garden-state-2026-10-22.parts.json --output ..\smart-garden-state-2026-10-22.sgbackup
+```
+
+Script đối chiếu SHA từng part và archive hoàn chỉnh, từ chối ghi đè file hiện có. SHA archive: `1005f43c45b3eccc0f4f29253399f9788a8c93dfbad538d65a478f4863d28add`.
+Sau đó xác thực và giải nén:
 
 ```powershell
 python -m venv .transfer-venv
