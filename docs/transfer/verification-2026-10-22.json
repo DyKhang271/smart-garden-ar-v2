@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-22",
+  "scope": "portability only; no application/ML/Unity/hardware execution",
+  "private_repository_verified_via_github_api": true,
+  "remote_branches_preserved": 5,
+  "fresh_authenticated_clone_completed": true,
+  "fresh_clone_lfs_fsck": "PASS",
+  "fresh_clone_worktree_clean": true,
+  "baseline_onnx_hash_verified_in_fresh_clone": true,
+  "encrypted_backup_gcm_authenticated": true,
+  "backup_files_verified_after_real_extraction": 21586,
+  "backup_bytes": 2412753469,
+  "restored_easyar_files": 1370,
+  "postgres_volume_major": "16",
+  "docker_volume_archives": [
+    "pgdata",
+    "images",
+    "mqtt-data",
+    "mqtt-log"
+  ],
+  "restore_combined_with_fresh_git_checkout": {
+    "required_missing": [],
+    "baseline_onnx_hash_ok": true,
+    "easyar_sdk_restored": true,
+    "private_config_restored": true,
+    "private_license_restored": true,
+    "note": "SDK/config/license need the private backup; Git alone intentionally excludes secrets."
+  },
+  "transfer_crypto_tests": {
+    "roundtrip": true,
+    "tamper_rejected_before_extraction": true,
+    "wrong_key_rejected": true,
+    "existing_destination_preserved": true,
+    "multipart_join_roundtrip": true,
+    "corrupt_part_rejected": true
+  },
+  "remote_assets": "remote-backup-verification.json",
+  "private_key_uploaded": false,
+  "docker_desktop_stopped_after_backup": true,
+  "limitations": [
+    "Did not start services or perform a DB recovery boot on a second physical machine while user pause is active.",
+    "Did not rebuild Unity or repeat runtime DoD; task10 WIP, physical09 deferred, Task05 separately stopped.",
+    "Fresh clone verification used code commit9597bfc; later transfer-only documentation and join helper were pushed separately."
+  ]
+}

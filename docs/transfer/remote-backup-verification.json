@@ -1,0 +1,32 @@
+{
+  "release_url": "https://github.com/DyKhang271/smart-garden-ar-v2/releases/tag/transfer-2026-10-22",
+  "private": true,
+  "assets": [
+    {
+      "name": "smart-garden-state-2026-10-22.sgbackup.part01",
+      "bytes": 900000000,
+      "sha256": "344ca6e31072764e9b03217701246d7786b364ed11a2f2365d6660fd1aa9e22f",
+      "github_digest_verified": true
+    },
+    {
+      "name": "smart-garden-state-2026-10-22.sgbackup.part02",
+      "bytes": 900000000,
+      "sha256": "e1a59f6437358aa074da9d78d87f314776bbaa53e0343e4b719413b6331e74eb",
+      "github_digest_verified": true
+    },
+    {
+      "name": "smart-garden-state-2026-10-22.sgbackup.part03",
+      "bytes": 612753469,
+      "sha256": "6693427e74ee6addffdb56ded212165adf567b6a163769f9b004b11290827c98",
+      "github_digest_verified": true
+    },
+    {
+      "name": "smart-garden-state-2026-10-22.parts.json",
+      "bytes": 837,
+      "sha256": "89fd4a8c6e757ed5eca2adc75127b806619f5630ea154f24f75e286dad5531c9",
+      "github_digest_verified": true
+    }
+  ],
+  "encrypted_archive_sha256": "1005f43c45b3eccc0f4f29253399f9788a8c93dfbad538d65a478f4863d28add",
+  "key_uploaded": false
+}

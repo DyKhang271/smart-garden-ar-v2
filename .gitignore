@@ -53,6 +53,8 @@ model-server/models/*.onnx
 # Private machine-transfer archives and keys never belong in the public repository.
 *.sgbackup
 *.sgbackup.key
+*.sgbackup.part*
+*.sgbackup.json
 /transfer-private*/
 /.transfer-venv/
 
