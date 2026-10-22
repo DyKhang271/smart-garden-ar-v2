@@ -23,3 +23,5 @@ python scripts/transfer/verify_checkout.py
 
 Không copy `Library`, `.venv`, Docker cache hoặc token GitHub từ máy cũ. Chúng được tạo lại. Không dùng `docker compose down -v` với dữ liệu cần giữ.
 Các đường dẫn `D:\...`, UUID chat và kết quả test cũ trong hồ sơ là lịch sử của máy cũ; dùng đường dẫn clone mới và bằng chứng đúng artifact.
+
+Kiểm chứng bàn giao: [verification-2026-10-22.json](verification-2026-10-22.json), [hash asset trên GitHub](remote-backup-verification.json). Đã clone Git/LFS mới và ghép với dữ liệu giải nén để kiểm SDK/config/license/model; chưa boot dịch vụ/Unity trên máy thứ hai. Máy nhận cần đăng nhập GitHub có quyền repo, không mang token từ máy cũ.
