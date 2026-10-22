@@ -69,3 +69,5 @@
 {"device_id": "esp32-02", "seq": 1792651570, "publish_start_ns": 25645218539900, "publish_end_ns": 25645219105500, "utc_ms": 1792652183906}
 {"device_id": "esp32-02", "seq": 1792651571, "publish_start_ns": 25655242623300, "publish_end_ns": 25655243149800, "utc_ms": 1792652193930}
 {"device_id": "esp32-02", "seq": 1792651572, "publish_start_ns": 25665246500900, "publish_end_ns": 25665247007300, "utc_ms": 1792652203934}
+{"device_id": "esp32-02", "seq": 1792651573, "publish_start_ns": 25675260883600, "publish_end_ns": 25675261397500, "utc_ms": 1792652213949}
+{"device_id": "esp32-02", "seq": 1792651574, "publish_start_ns": 25685266886500, "publish_end_ns": 25685267407500, "utc_ms": 1792652223954}
