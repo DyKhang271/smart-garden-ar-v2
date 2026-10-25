@@ -11,6 +11,12 @@
 - Cooldown sau done tính từ giờ nhận done. Timeout chưa accepted dùng bound requested_at+ack_timeout+30s; đã accepted dùng acked_at+duration+10s; thêm cooldown60s. Late done cập nhật bound theo giờ nhận. Không tự retry ON timeout.
 - API health có alias `/health` và `/api/v1/health`; các endpoint dữ liệu cần API key. Alerts GET trả array `{id, plant_id, kind, message, created_at, resolved_at}`; các trường time UTC `Z`.
 
+## Làm rõ v1.2 (ADR-005, 25/10/2026) — cảnh báo môi trường và hành động tự động
+
+- `kind` của alert/WS `alert` ∈ `heat, night_heat, cold, chill, humid, blight_risk, dry_air, soil_dry, soil_wet, low_light, offline`. Ngưỡng/thời gian/lời khuyên: `backend/app/kb/tomato_conditions.json` (nguồn: `docs/knowledge/tomato-growing-conditions.md`). Mỗi loại tối đa một alert mở/cây; bật ở `on`, resolve khi vượt `off`; giá trị null không đổi trạng thái. `soil_dry` giữ đúng quy tắc Phase 04 (3 mẫu <30 %, resolve >40 %).
+- **Ngừng tưới tự động** (`AUTO_STOP_ENABLED=true` mặc định): telemetry `pump_on=true` và đất ≥75 % ⇒ backend gửi OFF `source=auto`.
+- **Tưới tự động** (`AUTO_WATER_ENABLED=false` mặc định): khi `soil_dry` bật, ON 5 s nguồn `auto`, chặn 10 phút; hoãn nếu không có số đo đất, đất ≥70 %, đang ẩm cao/nguy cơ mốc sương và đất ≥25 %, hoặc 11–15 h >35 °C và đất ≥20 %. Mọi lệnh vẫn qua guard backend (§3, ADR-003) và firmware.
+
 > Phase 01 chép file này thành `docs/contracts/README.md` và sinh JSON Schema cùng fixtures từ đó.
 > Kể từ Phase 01, `docs/contracts/` là **nguồn sự thật**. Mọi thay đổi phải đi kèm ADR (xem AGENTS.md §5).
 
@@ -290,6 +296,7 @@ DEVICE_OFFLINE_AFTER_S=45
 APP_TZ=Asia/Ho_Chi_Minh
 IMAGE_STORE_DIR=/data/images
 AUTO_WATER_ENABLED=false
+AUTO_STOP_ENABLED=true
 ```
 
 | Dịch vụ | Cổng | Mở ra ngoài khi dev | Mở ra ngoài khi deploy |

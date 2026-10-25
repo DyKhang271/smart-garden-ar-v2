@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     pump_ack_timeout_s: int = Field(default=5, ge=1)
     device_offline_after_s: int = Field(default=45, ge=1)
     auto_water_enabled: bool = False
+    auto_stop_enabled: bool = True  # ADR-005: send OFF when soil is already moist while the pump runs
     app_tz: str = "Asia/Ho_Chi_Minh"
     dev_cors: bool = False
     image_store_dir: str = "/data/images"

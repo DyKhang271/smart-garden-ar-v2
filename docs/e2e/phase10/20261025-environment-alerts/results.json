@@ -1,0 +1,12 @@
+{
+  "chill": "Dưới 5°C: nguy cơ tổn thương lạnh. Che phủ, giữ ấm gốc.",
+  "heat": "Nóng trên 35°C: cà chua dễ rụng hoa. Che lưới, tưới sáng sớm/chiều mát.",
+  "auto_stop": {
+    "action": "off",
+    "source": "auto",
+    "status": "sent"
+  },
+  "soil_dry": "Đất khô dưới 30% trong 3 bản ghi liên tiếp.",
+  "auto_on_commands_while_disabled": 0,
+  "open_after": []
+}

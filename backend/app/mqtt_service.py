@@ -108,7 +108,7 @@ class MqttService:
             await self.rt.pump.on_ack(device_id, payload)
             return
         now = utcnow()
-        dry, plant_id = False, None
+        context, plant_id = None, None
         async with self.rt.locks[device_id]:
             async with self.rt.db.sessions() as session, session.begin():
                 before = await session.get(Device, device_id)
@@ -162,11 +162,11 @@ class MqttService:
                                 **{k: state[k] for k in ("latest", "health", "device_online")},
                             }
                         )
-                    alert_events, dry = await alerts.update(session, plant, now, current_online)
+                    alert_events, context = await alerts.update(session, plant, now, current_online)
                     events.extend(alert_events)
                 else:
                     log.info("unmapped device=%s", device_id)
             for item in events:
                 self.rt.hub.broadcast(item)
-        if kind == "telemetry" and dry and plant_id:
-            await alerts.auto_water(self.rt, plant_id)
+        if kind == "telemetry" and context and plant_id:
+            await alerts.act(self.rt, plant_id, context)

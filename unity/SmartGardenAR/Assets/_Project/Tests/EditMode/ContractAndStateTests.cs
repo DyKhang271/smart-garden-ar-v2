@@ -38,9 +38,16 @@ namespace SmartGarden.Tests
             if (result is Readings readings) Assert.That(readings.Points.Count, Is.EqualTo(96));
             if (result is PumpAccepted accepted) Assert.That(Guid.TryParse(accepted.CommandId, out _), Is.True);
         }
+        [Test] public void EnvironmentAlertKindsParseAndKeepMessages()
+        {
+            var alerts = Fixture<List<Alert>>("alerts.environment");
+            Assert.That(alerts.Select(a => a.Kind), Is.EquivalentTo(new[] { "night_heat", "cold", "chill", "humid", "blight_risk", "dry_air", "soil_wet", "low_light" }));
+            Assert.That(alerts.All(a => !string.IsNullOrEmpty(a.Message) && a.Message.Length <= 90), Is.True);
+        }
         [Test] public void FixtureInventoryIncludesAllFiftyAndNoInvalid()
         {
-            Assert.That(Resources.LoadAll<TextAsset>("Fixtures").Length, Is.EqualTo(50));
+            // 51 since contract v1.2 (ADR-005) added alerts.environment.json.
+            Assert.That(Resources.LoadAll<TextAsset>("Fixtures").Length, Is.EqualTo(51));
             Assert.That(Resources.Load<TextAsset>("Fixtures/invalid/health.invalid"), Is.Null);
         }
         [TestCase("plant_summary.no_data")]

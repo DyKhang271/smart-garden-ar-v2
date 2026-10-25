@@ -137,7 +137,10 @@ class CommandStatus(Output):
 class AlertResponse(Output):
     id: int
     plant_id: str
-    kind: Literal["soil_dry", "heat", "offline"]
+    kind: Literal[
+        "heat", "night_heat", "cold", "chill", "humid", "blight_risk", "dry_air",
+        "soil_dry", "soil_wet", "low_light", "offline",
+    ]
     message: str
     created_at: str
     resolved_at: str | None

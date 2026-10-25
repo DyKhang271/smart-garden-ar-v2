@@ -1,0 +1,31 @@
+[
+  {
+    "type": "alert",
+    "plant_id": "plant-02",
+    "kind": "chill",
+    "message": "Dưới 5°C: nguy cơ tổn thương lạnh. Che phủ, giữ ấm gốc.",
+    "time": "2026-10-25T12:11:24.408513Z"
+  },
+  {
+    "type": "alert",
+    "plant_id": "plant-02",
+    "kind": "heat",
+    "message": "Nóng trên 35°C: cà chua dễ rụng hoa. Che lưới, tưới sáng sớm/chiều mát.",
+    "time": "2026-10-25T12:11:24.470027Z"
+  },
+  {
+    "type": "pump",
+    "cmd_id": "63aa86a2-da04-456c-8ff6-bd54964718e5",
+    "plant_id": "plant-02",
+    "status": "sent",
+    "reason": null,
+    "stop_reason": null
+  },
+  {
+    "type": "alert",
+    "plant_id": "plant-02",
+    "kind": "soil_dry",
+    "message": "Đất khô dưới 30% trong 3 bản ghi liên tiếp.",
+    "time": "2026-10-25T12:11:24.763134Z"
+  }
+]

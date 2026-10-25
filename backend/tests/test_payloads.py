@@ -5,7 +5,7 @@ import pytest
 from conftest import ROOT
 from pydantic import ValidationError
 
-from app.alerts import rules
+from app.alerts import RULES, decide, sustained
 from app.mqtt_service import ACK, reading_time
 from app.schemas import PumpRequest, Status, Telemetry
 
@@ -74,13 +74,15 @@ def test_ack_fixtures(path):
 
 
 def test_alert_rules():
+    """Phase 04 semantics kept for soil_dry (3 samples <30, resolve >40) and heat (>35) under ADR-005."""
+    rule = {r["kind"]: r for r in RULES}
     dry = dict(soil_moisture_pct=29, temp_c=36)
-    assert rules([dry] * 3, True) == dict(soil_dry=True, heat=True, offline=False)
-    assert rules([dry] * 2, False)["soil_dry"] is None
-    assert rules([dict(soil_moisture_pct=None, temp_c=None)] * 3, True)["soil_dry"] is None
-    assert rules([dict(soil_moisture_pct=41, temp_c=35)], True) == dict(
-        soil_dry=False, heat=False, offline=False
-    )
+    assert decide(rule["soil_dry"], dry, 10, sustained(rule["soil_dry"], [dry] * 3, None, 0)) is True
+    assert decide(rule["soil_dry"], dry, 10, sustained(rule["soil_dry"], [dry] * 2, None, 0)) is None
+    assert decide(rule["soil_dry"], dict(soil_moisture_pct=None), 10, False) is None
+    assert decide(rule["soil_dry"], dict(soil_moisture_pct=41), 10, False) is False
+    assert decide(rule["heat"], dry, 10, True) is True
+    assert decide(rule["heat"], dict(temp_c=32), 10, False) is False
 
 
 @pytest.mark.parametrize(
