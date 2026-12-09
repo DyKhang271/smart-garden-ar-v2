@@ -1,0 +1,36 @@
+{
+  "status": "PARTIAL_STOPPED_BY_USER",
+  "reason": "User stopped at ~82 min (22/10 13:36 local): 'chạy nãy giờ được rồi, vậy là đủ tốt'. NOT a 2 h soak.",
+  "started_utc": "2026-10-22T05:14:19.560306+00:00",
+  "last_progress_elapsed_s": 4914.516,
+  "last_stats_elapsed_s": 4914.516,
+  "last_publish_utc": "2026-10-22T06:36:50.745000+00:00",
+  "required_s": 7200,
+  "publisher": "host simulator esp32-02/drying; interval 10 s",
+  "published": 494,
+  "db_unique": 493,
+  "db_missing_seqs": [
+    1792646059
+  ],
+  "db_loss_fraction": 0.0020242914979757085,
+  "ws_unique": 494,
+  "ws_missing_seqs": [],
+  "ws_connections": 1,
+  "ws_errors": 0,
+  "container_peak_mib": {
+    "smart-garden-ar-v2-api-1": 81.2,
+    "smart-garden-ar-v2-db-1": 50.0,
+    "smart-garden-ar-v2-model-server-1": 130.9,
+    "smart-garden-ar-v2-mosquitto-1": 5.5
+  },
+  "esp32": {
+    "readings": 448,
+    "online_events": 1,
+    "offline_events": 1,
+    "null_temperature_readings": 58
+  },
+  "notes": [
+    "Concurrent load during soak: telemetry/pump/diagnose measurements on the same PC.",
+    "ESP32 incidents: DHT11 loose wire 12:20-12:30 (null temp), Windows hotspot power-saving off 12:52-13:00."
+  ]
+}

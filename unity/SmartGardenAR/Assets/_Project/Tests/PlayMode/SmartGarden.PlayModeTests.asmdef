@@ -1,6 +1,6 @@
 {
   "name": "SmartGarden.PlayModeTests",
-  "references": ["SmartGarden.Runtime", "Unity.ugui", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "references": ["SmartGarden.Runtime", "EasyAR.Sense", "Unity.ugui", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
   "optionalUnityReferences": ["TestAssemblies"],
   "overrideReferences": true,
   "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"]

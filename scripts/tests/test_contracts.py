@@ -98,10 +98,10 @@ class ContractBoundaryTests(unittest.TestCase):
             self.assertEqual(expected, self.oracle(last_diagnosis=diagnosis)['value'])
 
     def test_confidence_threshold(self):
-        c.check_uncertainty({'confidence': .6, 'uncertain': False})
-        c.check_uncertainty({'confidence': .599, 'uncertain': True})
+        c.check_uncertainty({'model_version': 'mnv3s-a4-v1-20261204', 'confidence': .6, 'uncertain': False})
+        c.check_uncertainty({'model_version': 'mnv3s-a4-v1-20261204', 'confidence': .599, 'uncertain': True})
         with self.assertRaises(ValueError):
-            c.check_uncertainty({'confidence': .6, 'uncertain': True})
+            c.check_uncertainty({'model_version': 'mnv3s-a4-v1-20261204', 'confidence': .6, 'uncertain': True})
 
     def test_top_k_duplicate_sort_and_sum(self):
         base = c.load(c.CONTRACTS / 'fixtures/predict_response.ok.json')

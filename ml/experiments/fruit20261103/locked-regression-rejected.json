@@ -1,0 +1,32 @@
+[
+  {
+    "id": "agrob-positive-unriped-0",
+    "sha256": "d16f251d3a067bd01de0cfc0de92f32f329accc5e77fe88a86378c39fa6669de",
+    "reason": "Excluded before model scores: independent visual review could not resolve exhaustive count/extent of occluded or clipped fruit"
+  },
+  {
+    "id": "agrob-positive-unriped-1",
+    "sha256": "3381c5f4530ee62e7601ec5cdba5bda01ca92270ee67616bcc80cf8b35e9351e",
+    "reason": "Excluded before model scores: independent visual review could not resolve exhaustive count/extent of occluded or clipped fruit"
+  },
+  {
+    "id": "agrob-positive-breaking-0",
+    "sha256": "910ee0016f9cdca109fa35efd1f06ed23317f691bbf161f908bd1c5eac131884",
+    "reason": "Excluded before model scores: independent visual review could not resolve exhaustive count/extent of occluded or clipped fruit"
+  },
+  {
+    "id": "agrob-positive-breaking-1",
+    "sha256": "00f4d33693d661cfa1a44ef8b732eee195013fca6b68eca123dd3857dd1c79d1",
+    "reason": "Excluded before model scores: independent visual review could not resolve exhaustive count/extent of occluded or clipped fruit"
+  },
+  {
+    "id": "agrob-positive-green-supplement-2",
+    "sha256": "61e780a3f1fff282fd87c398814effc22a55808258c3ae9d3421bf05a65552ab",
+    "reason": "Excluded before model scores: independent visual review could not resolve exhaustive count/extent of occluded or clipped fruit"
+  },
+  {
+    "id": "agrob-positive-green-supplement-3",
+    "sha256": "be334d7a8ab3658c0e43c06ce3588dd46bf5825c871f4ba4c5a11971eb0e195c",
+    "reason": "Excluded before model scores: independent visual review could not resolve exhaustive count/extent of occluded or clipped fruit"
+  }
+]

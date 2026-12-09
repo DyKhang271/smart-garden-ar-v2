@@ -1,0 +1,142 @@
+{
+  "method": "Manager visually inspected original raw photographs and upstream instance-mask gallery; approximate centers in full949x1231 image, top-left origin. Not model inference. Stage labels unavailable in gallery; no asserted per-stage ground truth.",
+  "fixture_use": "Development examples, not blind accuracy benchmark. Do not tune to total or claim field accuracy from these two photographs.",
+  "images": [
+    {
+      "file": "raw_IMG_1066.png",
+      "visible_reference_count": 6,
+      "centers_xy": [
+        [
+          588,
+          339
+        ],
+        [
+          339,
+          456
+        ],
+        [
+          537,
+          617
+        ],
+        [
+          327,
+          733
+        ],
+        [
+          566,
+          834
+        ],
+        [
+          315,
+          960
+        ]
+      ],
+      "stage_ground_truth": null,
+      "notes": "Six gallery-annotated fruit; varying lighting and overlapping calyx.",
+      "image_size": [
+        949,
+        1231
+      ]
+    },
+    {
+      "file": "raw_IMG_1246.png",
+      "visible_reference_count": 22,
+      "centers_xy": [
+        [
+          596,
+          134
+        ],
+        [
+          388,
+          269
+        ],
+        [
+          294,
+          372
+        ],
+        [
+          180,
+          448
+        ],
+        [
+          613,
+          416
+        ],
+        [
+          422,
+          469
+        ],
+        [
+          462,
+          542
+        ],
+        [
+          277,
+          553
+        ],
+        [
+          600,
+          564
+        ],
+        [
+          155,
+          620
+        ],
+        [
+          196,
+          690
+        ],
+        [
+          274,
+          713
+        ],
+        [
+          404,
+          717
+        ],
+        [
+          450,
+          663
+        ],
+        [
+          578,
+          753
+        ],
+        [
+          223,
+          785
+        ],
+        [
+          447,
+          824
+        ],
+        [
+          388,
+          854
+        ],
+        [
+          278,
+          905
+        ],
+        [
+          571,
+          872
+        ],
+        [
+          475,
+          997
+        ],
+        [
+          579,
+          1025
+        ]
+      ],
+      "stage_ground_truth": null,
+      "notes": "22 gallery-annotated fruit, including partly leaf/stem-occluded fruit. A clipped red fragment at loweredge around(549,1200) is outside upstream instance gallery count; report boundary ambiguity instead of forcing count.",
+      "image_size": [
+        949,
+        1231
+      ]
+    }
+  ]
+}

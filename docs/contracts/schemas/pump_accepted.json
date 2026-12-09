@@ -8,6 +8,9 @@
     },
     "status": {
       "const": "sent"
+    },
+    "binding": {
+      "$ref": "common.json#/$defs/pump_binding"
     }
   },
   "required": [

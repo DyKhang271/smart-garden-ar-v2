@@ -43,7 +43,9 @@ class Runtime:
                     if not device.online or device.last_seen >= cutoff:
                         continue
                     device.online = False
-                    plant = await session.scalar(select(Plant).where(Plant.device_id == device_id))
+                    plant = await session.scalar(
+                        select(Plant).where(Plant.device_id == device_id, Plant.archived_at.is_(None))
+                    )
                     events = []
                     if plant:
                         now = utcnow()
@@ -52,6 +54,7 @@ class Runtime:
                                 type="device_status",
                                 device_id=device_id,
                                 plant_id=plant.id,
+                                device_bound_at=iso(plant.device_bound_at),
                                 online=False,
                                 time=iso(now),
                             )
@@ -71,6 +74,9 @@ class Runtime:
 
     async def ping(self):
         self.hub.broadcast({"type": "ping"})
+
+    async def prepare(self):
+        await self.db.migrate()
 
     def start(self):
         self.tasks = [

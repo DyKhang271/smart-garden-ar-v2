@@ -1,0 +1,66 @@
+[
+  {
+    "id": 10,
+    "plant_id": "plant-02",
+    "kind": "night_heat",
+    "message": "Đêm nóng trên 24°C kéo dài: đậu quả kém. Thông gió, phủ gốc giữ mát.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "id": 11,
+    "plant_id": "plant-02",
+    "kind": "cold",
+    "message": "Lạnh dưới 10°C: thụ phấn kém, quả dễ méo. Che chắn gió lạnh.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": "2026-10-25T04:00:00Z"
+  },
+  {
+    "id": 12,
+    "plant_id": "plant-02",
+    "kind": "chill",
+    "message": "Dưới 5°C: nguy cơ tổn thương lạnh. Che phủ, giữ ấm gốc.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "id": 13,
+    "plant_id": "plant-02",
+    "kind": "humid",
+    "message": "Ẩm trên 85% kéo dài: dễ nấm lá. Thông gió, không tưới lên lá.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": "2026-10-25T04:00:00Z"
+  },
+  {
+    "id": 14,
+    "plant_id": "plant-02",
+    "kind": "blight_risk",
+    "message": "Ẩm trên 90% gần 10 giờ ở 10–26°C: nguy cơ mốc sương. Kiểm tra lá.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "id": 15,
+    "plant_id": "plant-02",
+    "kind": "dry_air",
+    "message": "Không khí khô dưới 40%: cây mất nước nhanh. Theo dõi độ ẩm đất.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": "2026-10-25T04:00:00Z"
+  },
+  {
+    "id": 16,
+    "plant_id": "plant-02",
+    "kind": "soil_wet",
+    "message": "Đất quá ướt trên 85%: rễ dễ úng. Ngừng tưới, kiểm tra thoát nước.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": null
+  },
+  {
+    "id": 17,
+    "plant_id": "plant-02",
+    "kind": "low_light",
+    "message": "Thiếu sáng ban ngày dưới 5000 lux kéo dài: cây vươn yếu, ít hoa.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": "2026-10-25T04:00:00Z"
+  }
+]

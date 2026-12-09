@@ -33,3 +33,35 @@
 ## CONTRACT CHANGE
 
 Không có. Chỉ sửa2file simulator để thêm sidecar và thêm scripts/evidence/checkpoint10. Không sửa AGENTS/TASKS/task-threads/reviews thuộc manager. Chưa đủ DoD10, còn chờ triển khai tiếp và review độc lập sau resume.
+
+## Checkpoint 22/10/2026 13:55 — tạm dừng theo user ("tắt xíu về làm")
+
+Tiếp tục theo user 22/10 (ESP32 thật đã có; user cho phép gửi lệnh bơm tới ESP32 không nối relay; Task 10→11→12 "vừa build vừa check"; deploy phương án B — ADR-004). Bằng chứng mới ở `docs/e2e/phase10/20261022-*`, sự cố ở `docs/e2e/phase10/ISSUES.md`.
+
+**Đã có kết quả (22/10):** telemetry simulator n=100 median 22.9 ms/p95 35.3; ESP32 telemetry (WS − serial, cùng đồng hồ PC) n=100 median 42.7/p95 112.2 ms, 0 mẫu âm; bơm simulator n=30 median 128.9/p95 204.7 ms; bơm **ESP32 thật** n=30 median 222.2/p95 515.4 ms (GPIO26 không tải); diagnose n=50 client 70.3/inference 14.7 ms; E4 (5 s và 15 s, 2 khung `pump_on`) + E5 PASS; **E6 PASS** (broker dừng ở giây 5 → `mqtt_lost`, `ran_s=5`, done sau reconnect 13.6 s); E7 (api lại sau 2.5 s, WS reconnect, mất 2/36 QoS0); E11 PASS (502 MODEL_UNAVAILABLE, chức năng khác chạy); soak **PARTIAL_STOPPED_BY_USER** 82 phút (494 publish, WS 494, DB 493, RAM ổn định, ESP32 448 bản ghi/1 lần offline do hotspot).
+
+**Đang dở / còn lại khi resume:**
+1. Bật hotspot DyK 2.4 GHz (Power saving OFF), Docker, `bash infra/deploy/demo-lan.sh` (stack đã rebuild bản vá + TLS 8883).
+2. **E1 FAIL trước sửa** (26–43 s, mẫu 4 >60 s; `20261022-e1e3-esp32-before-wifi-fix/`). Firmware đã sửa retry WiFi + telemetry ngay khi MQTT nối — **chưa nạp**. Nạp (user giữ BOOT, `chunk_flash.py --app-only`, FW_ENV): (a) `esp32dev_dht11_wdtest` → xác nhận task watchdog reset sau 60 s + log `connect_ms/free_heap` không TLS; (b) `esp32dev_dht11_tls` → log TLS 8883 `connect_ms/free_heap` (hotspot không có Internet ⇒ chờ NTP 15 s, ghi rõ); (c) `esp32dev_dht11` bản demo → chạy lại `esp32_power_cycle.py --n 10` vào `20261022-e1e3-esp32/`.
+3. E12 riêng (`drying_e12.py`, 32 phút, không bơm/diagnose) bị dừng do tắt máy → chạy lại. Lưu ý trần bệnh 24 h đến ~23/10 13:10 (diagnose 50 ảnh vào plant-02).
+4. Unity PlayMode `LiveEsp32Tests` (cần đóng Unity Editor, env `SG_LIVE_API_KEY`).
+5. Viết `docs/e2e/phase10/SUMMARY.md` + `CHECKLIST.md` (E1–E12), handoff PHASE-11/PHASE-12, cập nhật TASKS/AGENTS; review/kiểm lại.
+6. E2 (cảm biến đất), E8–E10 (AR marker/lá thật trên điện thoại), relay vật lý: DEFERRED (chưa có phần cứng/thiết bị).
+
+## Handoff 22/10/2026 tối — sau khởi động lại máy và review PROJECT-2026-10-22
+
+Checkpoint 13:55 phía trên đã được làm tiếp. Tổng hợp: [SUMMARY](../e2e/phase10/SUMMARY.md) · [CHECKLIST E1–E12](../e2e/phase10/CHECKLIST.md) · [ISSUES I1–I18](../e2e/phase10/ISSUES.md).
+
+| Mục pending trong checkpoint | Trạng thái |
+|---|---|
+| E1 sau sửa WiFi | ✅ n=10, bản ghi đầu median 8.0 s / max 9.2 s (giới hạn 15 s); E3 median 22.7 s (45 s) — `20261022-e1e3-esp32/` |
+| Watchdog thật | ✅ reset_reason=6 (Phase 11/03) |
+| TLS ESP32 + RAM/connect | ✅ 750 ms, heap 199 KB vs 237 KB (Phase 11/03) |
+| Unity `LiveEsp32Tests` | ✅ 1/1 PASS: 3 khung WS liên tiếp seq 6→7→8 cách 10 s từ ESP32 thật; key không có trong log — `unity/evidence/live/playmode-live-esp32.xml` |
+| E12 riêng | run3 32 phút: `soil_dry` ở 25.4 phút, đất 54.9→22.9 %; state warning suốt do trần bệnh 24 h — PASS một phần (CHECKLIST E12) |
+| Handoff 11/12, SUMMARY, CHECKLIST | ✅ |
+| Review PR22-01 / PR22-02 | ✅ sửa + hồi quy (PHASE-11 §7), api image build lại, `security-test` 16/16 sau sửa |
+
+**DoD Phase 10:** 12 kịch bản có kết quả (E2/E8/E9/E10 DEFERRED phần cứng/thiết bị); **E6 PASS** (mức firmware, không relay); đủ CSV + SUMMARY; soak **PARTIAL 82 phút** do user dừng — không gọi là đạt 2 h; bản sửa có test hồi quy hoặc đo lại trên phần cứng.
+
+**Không làm:** không flash khi chưa có user giữ BOOT; không gửi ON tới ESP32 ngoài các kịch bản user cho phép (GPIO26 không tải); không chạy/sửa Task05/ML; không sửa TASKS.md/AGENTS.md/task-threads.json/docs/reviews (của chat quản lý).

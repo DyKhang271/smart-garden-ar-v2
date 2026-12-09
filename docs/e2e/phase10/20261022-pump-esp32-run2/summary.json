@@ -1,0 +1,14 @@
+{
+  "unit": "ms",
+  "source": "real ESP32 esp32-01 over hotspot; GPIO26 unloaded, no relay/pump wired",
+  "cooldown_s": 60,
+  "duration_s": 1,
+  "overrides": "none",
+  "statistics": {
+    "n": 30,
+    "median": 222.21615,
+    "p95": 515.4299,
+    "min": 133.1991,
+    "max": 560.6633
+  }
+}

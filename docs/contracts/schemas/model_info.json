@@ -11,8 +11,6 @@
       "items": {
         "$ref": "common.json#/$defs/label"
       },
-      "minItems": 10,
-      "maxItems": 10,
       "uniqueItems": true
     },
     "input_size": {
@@ -32,5 +30,28 @@
     "preprocess",
     "dummy"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "model_version": {
+        "pattern": "^mnv3s-a4-"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "labels": {
+        "minItems": 4,
+        "maxItems": 4
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "labels": {
+        "minItems": 10,
+        "maxItems": 10
+      }
+    }
+  }
 }

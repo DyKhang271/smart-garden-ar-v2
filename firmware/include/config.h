@@ -22,6 +22,22 @@ constexpr const char* FW = "1.0.0";
 #ifndef USE_DHT22
 #define USE_DHT22 0
 #endif
+// DHT sensor model used when USE_DHT22=1; set DHT_MODEL=DHT11 for a DHT11 module.
+#ifndef DHT_MODEL
+#define DHT_MODEL DHT22
+#endif
+// HAS_SOIL=0 reports soil fields as null instead of reading a floating ADC pin.
+#ifndef HAS_SOIL
+#define HAS_SOIL 1
+#endif
 #ifndef CALIBRATE
 #define CALIBRATE 0
+#endif
+// MQTT_USE_TLS=1: WiFiClientSecure + private CA (include/mqtt_ca.h), port MQTT_TLS_PORT (default 8883).
+#ifndef MQTT_USE_TLS
+#define MQTT_USE_TLS 0
+#endif
+// WATCHDOG_SELFTEST=1: test-only build that hangs loop() after 60 s to prove the task watchdog resets.
+#ifndef WATCHDOG_SELFTEST
+#define WATCHDOG_SELFTEST 0
 #endif

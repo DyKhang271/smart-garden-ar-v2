@@ -38,9 +38,16 @@ namespace SmartGarden.Tests
             if (result is Readings readings) Assert.That(readings.Points.Count, Is.EqualTo(96));
             if (result is PumpAccepted accepted) Assert.That(Guid.TryParse(accepted.CommandId, out _), Is.True);
         }
+        [Test] public void EnvironmentAlertKindsParseAndKeepMessages()
+        {
+            var alerts = Fixture<List<Alert>>("alerts.environment");
+            Assert.That(alerts.Select(a => a.Kind), Is.EquivalentTo(new[] { "night_heat", "cold", "chill", "humid", "blight_risk", "dry_air", "soil_wet", "low_light" }));
+            Assert.That(alerts.All(a => !string.IsNullOrEmpty(a.Message) && a.Message.Length <= 90), Is.True);
+        }
         [Test] public void FixtureInventoryIncludesAllFiftyAndNoInvalid()
         {
-            Assert.That(Resources.LoadAll<TextAsset>("Fixtures").Length, Is.EqualTo(50));
+            // 51 since contract v1.2 (ADR-005) added alerts.environment.json.
+            Assert.That(Resources.LoadAll<TextAsset>("Fixtures").Length, Is.EqualTo(51));
             Assert.That(Resources.Load<TextAsset>("Fixtures/invalid/health.invalid"), Is.Null);
         }
         [TestCase("plant_summary.no_data")]
@@ -58,6 +65,15 @@ namespace SmartGarden.Tests
         [TestCase("unknown", "Thiếu dữ liệu", "?")]
         public void HealthHasTextAndShape(string state, string label, string shape)
         { Assert.That(HealthBadge.Label(state), Is.EqualTo(label)); Assert.That(HealthBadge.Shape(state), Is.EqualTo(shape)); }
+        [Test] public void CardFallsBackToAirWhenNoSoilProbe()
+        {
+            Assert.That(TimeFmt.CardMetric(new Latest { Soil = 52.8f, Temperature = 23.4f, Humidity = 59 }), Is.EqualTo(("Độ ẩm đất", "52.8%")));
+            Assert.That(TimeFmt.CardMetric(new Latest { Temperature = 23.4f, Humidity = 59 }), Is.EqualTo(("Nhiệt độ · ẩm 59%", "23.4°C")));
+            Assert.That(TimeFmt.CardMetric(new Latest { Temperature = 23.4f }), Is.EqualTo(("Nhiệt độ", "23.4°C")));
+            Assert.That(TimeFmt.CardMetric(null), Is.EqualTo(("Độ ẩm đất", "—")));
+            Assert.That(TimeFmt.PinMetric(new Latest { Temperature = 23.4f }), Is.EqualTo("23.4°C"));
+            Assert.That(TimeFmt.PinMetric(new Latest { Soil = 40, Temperature = 23.4f }), Is.EqualTo("40% đất"));
+        }
         [Test] public void VietnamDateRollover()
         { Assert.That(TimeFmt.Vietnam(DateTimeOffset.Parse("2026-10-16T20:35:00Z")), Is.EqualTo("03:35 · 17/10/2026")); }
         [Test] public void MissingAndFutureAge()
@@ -100,7 +116,8 @@ namespace SmartGarden.Tests
         [Test] public void StoreRejectsRegressionAndDuplicateButAcceptsLateDone()
         {
             var store = new GardenStore(); int events = 0; store.OnPumpEvent += _ => events++;
-            CommandStatus C(string status) => new CommandStatus { CommandId = "id", PlantId = "plant-02", Action = "on", Status = status };
+            store.ReplacePlants(Fixture<List<PlantSummary>>("plant_list.demo"));
+            CommandStatus C(string status) => new CommandStatus { CommandId = "id", PlantId = "plant-02", Action = "on", Status = status, Binding = PumpBinding.From(store.Plant("plant-02")), DoneAt = status == "done" ? DateTimeOffset.UtcNow : null };
             store.Apply(C("sent")); store.Apply(C("accepted")); store.Apply(C("sent")); store.Apply(C("accepted"));
             Assert.That(events, Is.EqualTo(2));
             store.Apply(C("timeout")); store.Apply(C("accepted")); Assert.That(store.LastCommand("plant-02").Status, Is.EqualTo("timeout"));
@@ -119,12 +136,13 @@ namespace SmartGarden.Tests
         [Test] public void PumpDisplayIsIsolatedAndTimeoutDoesNotClaimOff()
         {
             var store = new GardenStore(); store.ReplacePlants(Fixture<List<PlantSummary>>("plant_list.demo"));
-            store.Apply(new CommandStatus { CommandId = "isolated", PlantId = "plant-02", Action = "on", Status = "accepted" });
+            store.Plant("plant-02").Latest.ReceivedAt = DateTimeOffset.UtcNow;
+            store.Apply(new CommandStatus { CommandId = "isolated", PlantId = "plant-02", Action = "on", Status = "accepted", Binding = PumpBinding.From(store.Plant("plant-02")), AckedAt = DateTimeOffset.UtcNow });
             Assert.That(store.Plant("plant-02").Latest.PumpOn, Is.True);
             Assert.That(store.Plant("plant-01").Latest.PumpOn, Is.False);
             store.Apply(new CommandStatus { CommandId = "isolated", PlantId = "plant-02", Action = "on", Status = "timeout" });
             Assert.That(store.Plant("plant-02").Latest.PumpOn, Is.True);
-            store.Apply(new CommandStatus { CommandId = "isolated", PlantId = "plant-02", Action = "on", Status = "done" });
+            store.Apply(new CommandStatus { CommandId = "isolated", PlantId = "plant-02", Action = "on", Status = "done", DoneAt = DateTimeOffset.UtcNow });
             Assert.That(store.Plant("plant-02").Latest.PumpOn, Is.False);
         }
         [Test] public void PumpHoldsAndPendingArePerPlantAndSurviveUiLifetime()
@@ -139,12 +157,13 @@ namespace SmartGarden.Tests
         [Test] public void WsCommandCannotChangeDifferentPlantAndLateDonePreservesStop()
         {
             var store = new GardenStore(); store.ReplacePlants(Fixture<List<PlantSummary>>("plant_list.demo"));
-            store.Apply(new CommandStatus { CommandId = "correlation", PlantId = "plant-02", Action = "on", Status = "sent", RequestedAt = DateTimeOffset.UtcNow, Duration = 30 });
+            store.Plant("plant-02").Latest.ReceivedAt = DateTimeOffset.UtcNow;
+            store.Apply(new CommandStatus { CommandId = "correlation", PlantId = "plant-02", Action = "on", Status = "sent", RequestedAt = DateTimeOffset.UtcNow, Duration = 30, Binding = PumpBinding.From(store.Plant("plant-02")) });
             store.Apply(new PumpEvent { PlantId = "plant-01", CommandId = "correlation", Status = "accepted" });
             Assert.That(store.LastCommand("plant-02").Status, Is.EqualTo("sent"));
-            store.Apply(new PumpEvent { PlantId = "plant-02", CommandId = "correlation", Status = "accepted" });
+            store.Apply(new PumpEvent { PlantId = "plant-02", CommandId = "correlation", Status = "accepted", AckedAt = DateTimeOffset.UtcNow });
             Assert.That(store.LastCommand("plant-02").AckedAt, Is.Not.Null);
-            store.Apply(new PumpEvent { PlantId = "plant-02", CommandId = "correlation", Status = "done" });
+            store.Apply(new PumpEvent { PlantId = "plant-02", CommandId = "correlation", Status = "done", DoneAt = DateTimeOffset.UtcNow });
             Assert.That(store.Plant("plant-02").Latest.PumpOn, Is.False); Assert.That(store.RetryAfter("plant-02"), Is.InRange(59, 60));
         }
         [TestCase(1, 1000)] [TestCase(2, 2000)] [TestCase(3, 4000)] [TestCase(10, 30000)]

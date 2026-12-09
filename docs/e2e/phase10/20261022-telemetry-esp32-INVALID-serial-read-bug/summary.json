@@ -1,0 +1,16 @@
+{
+  "unit": "ms",
+  "quantity": "WS receive minus USB-serial line receive, same PC clock",
+  "publisher": "real ESP32 esp32-01 over Windows hotspot 2.4GHz WPA2",
+  "meaning": "serial line is printed after publish() returned and then crosses UART (~6.5 ms/line at 115200) + CH340 USB buffering. Negative = WS frame beat the serial line, i.e. the WiFi->broker->backend->WS path is faster than the serial path. This is NOT a one-way latency; real-hardware round trip is measured by esp32 pump accept latency.",
+  "serial_lines": 101,
+  "ws_readings": 101,
+  "statistics": {
+    "n": 101,
+    "median": -169.0566,
+    "p95": -111.5422,
+    "min": -198.1521,
+    "max": -67.0734,
+    "negative": 101
+  }
+}

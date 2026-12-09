@@ -33,6 +33,12 @@
     },
     "layout": {
       "const": "NCHW"
+    },
+    "resize_mode": {
+      "enum": [
+        "center_crop",
+        "stretch"
+      ]
     }
   },
   "required": [

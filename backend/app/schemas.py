@@ -1,4 +1,5 @@
 import math
+from datetime import datetime
 from ipaddress import IPv4Address
 from typing import Annotated, Literal
 from uuid import UUID
@@ -8,6 +9,39 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 class Payload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class PlantPosition(Payload):
+    x: float = Field(default=0.5, ge=0, le=1, allow_inf_nan=False)
+    y: float = Field(default=0.5, ge=0, le=1, allow_inf_nan=False)
+
+
+class PlantEdit(Payload):
+    name: str = Field(min_length=1, max_length=80)
+    device_id: str | None = Field(default=None, pattern=r"^[a-z0-9-]{3,32}$")
+    map: PlantPosition = Field(default_factory=PlantPosition)
+
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, value):
+        if any(ord(c) < 32 or ord(c) == 127 for c in value):
+            raise ValueError("control characters forbidden")
+        value = value.strip()
+        if not value:
+            raise ValueError("name is blank")
+        return value
+
+
+class PlantCreate(PlantEdit):
+    request_id: str
+
+    @field_validator("request_id")
+    @classmethod
+    def request_uuid(cls, value):
+        parsed = UUID(value)
+        if parsed.version != 4 or str(parsed) != value:
+            raise ValueError("UUID v4 required")
+        return parsed
 
 
 class Telemetry(Payload):
@@ -51,16 +85,39 @@ class Status(Payload):
         return self
 
 
+class PumpBinding(Payload):
+    device_id: str = Field(pattern=r"^[a-z0-9-]{3,32}$")
+    device_bound_at: str | None = Field(
+        pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$",
+        description="Binding timestamp in UTC, or null for an unchanged seed binding.",
+    )
+
+    @field_validator("device_bound_at")
+    @classmethod
+    def utc_timestamp(cls, value):
+        if value is not None:
+            datetime.fromisoformat(value)
+        return value
+
+
 class PumpRequest(Payload):
     action: Literal["on", "off"]
     duration_s: int | None = Field(default=None, ge=1, le=30)
+    expected_binding: PumpBinding | None = Field(
+        default=None,
+        description="ON only. Copy both fields from the confirmed plant summary for a binding with a date.",
+    )
 
     @model_validator(mode="after")
-    def duration(self):
+    def shape(self):
         if (self.action == "on") != (self.duration_s is not None):
             raise ValueError("on requires duration; off forbids duration")
         if self.action == "off" and "duration_s" in self.model_fields_set:
             raise ValueError("off forbids duration field")
+        if "expected_binding" in self.model_fields_set and (
+            self.action != "on" or self.expected_binding is None
+        ):
+            raise ValueError("expected_binding must be an object and is only accepted for on")
         return self
 
 

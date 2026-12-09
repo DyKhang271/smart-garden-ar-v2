@@ -8,12 +8,14 @@ namespace SmartGarden.UI
         CanvasGroup group;
         public Quaternion Rotation { get; private set; } = Quaternion.identity;
         public Vector3 CenterInMeters { get; private set; }
+        public Vector3 FootInMeters { get; private set; }
         public Vector3 BaseModelScale { get; private set; }
 
         public void Bind(Transform model, CanvasGroup trackingGroup)
         {
             group = trackingGroup; BaseModelScale = model.localScale;
             CenterInMeters = ArTwinPresentation.CenterInMeters(model);
+            FootInMeters = ArTwinPresentation.FootInMeters(model);
             Rotation = Quaternion.identity;
         }
         public void OnBeginDrag(PointerEventData eventData) { }

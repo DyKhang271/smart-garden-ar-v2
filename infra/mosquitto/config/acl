@@ -1,6 +1,9 @@
 user backend
-topic readwrite sg/v1/#
-topic read $SYS/#
+topic read sg/v1/devices/+/telemetry
+topic read sg/v1/devices/+/status
+topic read sg/v1/devices/+/cmd/pump/ack
+topic write sg/v1/devices/+/cmd/pump
+topic read $SYS/broker/uptime
 
 pattern write sg/v1/devices/%u/telemetry
 pattern write sg/v1/devices/%u/status

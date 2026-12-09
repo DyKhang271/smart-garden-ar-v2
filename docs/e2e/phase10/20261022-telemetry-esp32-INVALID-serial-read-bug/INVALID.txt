@@ -1,0 +1,1 @@
+Invalid: serial reader used read(256) with 0.2 s timeout, so serial stamps were up to 200 ms late (all 101 offsets negative). Kept as evidence of the tool bug; superseded by a rerun with read(in_waiting or 1).

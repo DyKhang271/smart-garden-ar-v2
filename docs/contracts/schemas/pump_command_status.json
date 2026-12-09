@@ -9,6 +9,9 @@
     "plant_id": {
       "$ref": "common.json#/$defs/plant_id"
     },
+    "binding": {
+      "$ref": "common.json#/$defs/nullable_pump_binding"
+    },
     "action": {
       "enum": [
         "on",

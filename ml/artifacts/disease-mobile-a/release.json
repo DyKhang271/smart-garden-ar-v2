@@ -1,0 +1,10 @@
+{
+  "model_version": "mnv3s-a4-v1-20261204",
+  "model_sha256": "b3de84fb17161119c311599364c4b855a481e31d237c9821c7f84f57bacec2bb",
+  "temperature": 1.369780155580111,
+  "confidence_threshold": 0.6,
+  "source_bundle": "Smart_Garden_4_state_AB.zip",
+  "source_bundle_sha256": "ea48f21c4eece17db7ed2d73641393f65e2d98eca3fd641c84474abe58bd6593",
+  "source_model": "A/tomato_disease_four_A.onnx",
+  "calibrated_threshold": 0.9790379405021667
+}

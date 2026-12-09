@@ -1,0 +1,33 @@
+{
+  "model": "Laboro Tomato YOLOv8",
+  "publisher": "DavidAtRedpine",
+  "revision": "2ae85999b9db203a6403549d991d7e9123fea2fe",
+  "source": "https://huggingface.co/DavidAtRedpine/sentis-LaboroTomatoYoloV8",
+  "source_file": "laboro_tomato_yolov8.onnx",
+  "bundled_file": "LaboroTomato.onnx",
+  "bytes": 44739449,
+  "sha256": "0de233be5f31b89ab1482268ff7e72aca0ebb5917bf92afb500de79c0476a86a",
+  "weight_modifications": "none; imported by Unity AI Inference 2.6.1",
+  "model_metadata_license": "AGPL-3.0",
+  "upstream_card_license": "GPLv3",
+  "dataset": {
+    "name": "Laboro Tomato",
+    "creator": "Laboro.AI Inc.",
+    "source": "https://github.com/laboroai/LaboroTomato",
+    "license": "CC BY-NC-SA 4.0"
+  },
+  "input": "RGB float32 NCHW 1x3x640x640 letterbox114/255",
+  "output": "1x10x8400 xywh plus six class scores",
+  "classes": [
+    "b_fully_ripened",
+    "b_half_ripened",
+    "b_green",
+    "l_fully_ripened",
+    "l_half_ripened",
+    "l_green"
+  ],
+  "score_threshold": 0.45,
+  "class_agnostic_nms_iou": 0.45,
+  "new_training": false,
+  "external_inference_service": false
+}

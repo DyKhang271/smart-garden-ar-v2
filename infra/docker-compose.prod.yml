@@ -1,0 +1,53 @@
+# Phase 12 production override (phương án A: VPS). Usage on the VPS:
+#   docker compose --env-file infra/.env -f infra/docker-compose.yml -f infra/docker-compose.prod.yml up -d --build --wait
+# Public surface: Caddy 80/443 (HTTPS API + WS) and Mosquitto 8883 (TLS). api/db/model-server publish nothing.
+# Provision broker certificates under infra/mosquitto/certs before deployment; see infra/README.md.
+services:
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+    mem_limit: 128m
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in infra/.env for production}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in infra/.env for production}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api: {condition: service_healthy}
+    networks:
+      proxy:
+        ipv4_address: 172.29.241.2
+  mosquitto:
+    # Mount server credentials, never the CA signing key or client credentials.
+    volumes: !override
+      - ./mosquitto/config:/bootstrap:ro
+      - ./mosquitto/passwd:/bootstrap-passwd:ro
+      - ./mosquitto/certs/ca.crt:/bootstrap-certs/ca.crt:ro
+      - ./mosquitto/certs/server.crt:/bootstrap-certs/server.crt:ro
+      - ./mosquitto/certs/server.key:/bootstrap-certs/server.key:ro
+      - mqtt-data:/mosquitto/data
+      - mqtt-log:/mosquitto/log
+    ports: !override
+      - "8883:8883"
+  api:
+    ports: !reset []
+    networks: [sg-net, proxy]
+    # Only Caddy can assert the remote client address.
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "1", --no-access-log,
+              --proxy-headers, --forwarded-allow-ips, "172.29.241.2", --ws-max-size, "4096", --ws-max-queue, "4"]
+  db:
+    ports: !reset []
+  simulator:
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+networks:
+  proxy:
+    ipam:
+      config: [{subnet: 172.29.241.0/29}]
+volumes:
+  caddy-data: {}
+  caddy-config: {}

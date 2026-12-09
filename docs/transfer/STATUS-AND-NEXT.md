@@ -1,3 +1,7 @@
+> **Cập nhật24/10:** Bản vá đồng bộ Unity đã qua review độc lập132 EditMode và19 PlayMode; APK mới `SmartGarden-v2-ui-state-24oct.apk`, SHA4ad6439a…, chưa cài Honor. Xem [review24Oct](../reviews/PROJECT-2026-10-24-review.md). Các thay đổi24/10 chưa commit/push và không mặc nhiên có trong archive bàn giao22/10; cần đồng bộ source/APK khi bàn giao lần tới. ML05 và heartbeat giữ dừng.
+
+> **Bổ sung22/10 sau review/sửa:** User đã cho phép recheck/repairlocal bằng6.1sol/high. API đã cập nhật, APKmới6e60d70f buildđạt/chưacài. Task03 đã có ESP32+DHT11/E1/TLS/watchdog evidence;10–12đã có implementation, không còn trạng thái chưabắtđầu. Xem [review hiện tại](../reviews/PROJECT-2026-10-22-recheck.md) và [handoff sửa](../handoffs/REPAIR-2026-10-22.md) để tiếp tục. Bảng dưới giữ mốc bàn giao trước sửa; physical/cloud/soakđủ2giờ vẫn chưafullPASS. Task05ML và heartbeat giữdừng.
+
 # Trạng thái bàn giao 22/10/2026
 
 **Tất cả hoạt động triển khai và heartbeat PAUSED theo user ngày21/10.** Chỉ chuẩn bị Git/bàn giao được mở lại ngày22/10. Task05/ML có lệnh dừng riêng, không tự tiếp tục khi mở lại Task10.

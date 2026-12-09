@@ -14,8 +14,16 @@
       },
       "kind": {
         "enum": [
-          "soil_dry",
           "heat",
+          "night_heat",
+          "cold",
+          "chill",
+          "humid",
+          "blight_risk",
+          "dry_air",
+          "soil_dry",
+          "soil_wet",
+          "low_light",
           "offline"
         ]
       },

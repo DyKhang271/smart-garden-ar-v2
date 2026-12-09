@@ -165,3 +165,19 @@ API đã đối chiếu nguồn cài cùng [ArduinoJson7](https://arduinojson.or
 - Quản lý quyết định lộ trình phần mềm03→04 sau review; Task03 không tự mở04. Phần cứng tiếp tục DEFERRED cho tới người dùng báo có ESP32 và checklist đạt.
 - Phase04: giữ max30/cooldown60/timeout5s và duration+10s,correlation choOFF/ON,nhận queued done sau reconnect; xét ackts0,reset mất outbox,command flood timeout và network blackhole. Không dùng successful native/build để gán device_online hoặc tạo telemetry thật.
 - OTA/BLE/deep sleep ngoài phạm vi,không triển khai. Không có số liệu báo cáo/PPT; chỉ tài liệu kỹ thuật phục vụ chuyển task.
+
+## 9. Bench ESP32 thật — 22/10/2026 (một phần, chưa nghiệm thu phần cứng)
+
+- Board ESP32-D0WD-V3 rev3.1, MAC d8:13:2a:c2:42:84, USB CH340 COM9, flash 4MB. Auto-reset không kéo IO0 nên nạp bằng tay giữ BOOT; cổng USB chập chờn nên nạp từng mảnh128KB, mỗi mảnh `Hash of data verified`.
+- Bộ thử chỉ có DHT11 ở GPIO4. Thêm env `esp32dev_dht11` (`DHT_MODEL=DHT11`, `HAS_SOIL=0` → soil null thay vì ADC trôi); không có BH1750 nên light null, log `bh1750 init fail` là đúng. Thêm Serial log mỗi telemetry. Native vẫn **22/22 PASS** (MinGW của PlatformIO trên PATH).
+- WiFi lab H3.2LAB là WPA3-Personal: Arduino2.0.17 bị `WL_CONNECT_FAILED`. Dùng Windows Mobile hotspot 2.4GHz WPA2, broker `192.168.137.1:1884`. Credential chỉ ở `firmware/include/secrets.h` (gitignored).
+- Kết quả thật: boot `relay off, safety task active`; MQTT kết nối, `GET /api/v1/plants/plant-01` trả `device_online:true`, `seq` tăng, temp_c≈23.4, humidity_pct≈59, soil/light null, pump_on false. Stack chạy `mosquitto/db/api/model-server`, không chạy simulator.
+- **Chưa làm:** relay/LED GPIO26, lệnh bơm thật, mất WiFi giữa lúc bơm, watchdog/reset bias, cảm biến đất/hiệu chuẩn, SHT31/BH1750. Health `warning` do cap bệnh từ chẩn đoán cũ 21/10, không phải do ESP32. Phần cứng03 vẫn **DEFERRED một phần**.
+
+## 10. Bench ESP32 thật — 22/10/2026 tối (sau review PROJECT-2026-10-22)
+
+- Board nay ở **COM10** sau khởi động lại máy. Nạp 4 lần (giữ BOOT): `esp32dev_dht11_wdtest` → `esp32dev_dht11_tls` (crash I15) → `esp32dev_dht11_tls` đã sửa → **`esp32dev_dht11` (đang chạy, bản demo)**.
+- **Watchdog thật:** loop treo sau 60 s → `task_wdt: ... loopTask (CPU 1)` → `Rebooting` → `reset_reason=6` (TASK_WDT); task `pump-safety` vẫn chạy. `docs/security/watchdog-test-20261022/serial.log`.
+- **TLS thật:** ESP32 nối MQTT 8883 bằng CA riêng, `connect_ms=750`, heap 198.7 KB (không TLS: 19–754 ms, 237–238 KB); NTP không có (hotspot không Internet). `docs/security/mqtt-tls-esp32-20261022/`.
+- **Sửa I14 (retry WiFi):** E1 từ 26–43 s xuống median 8.0 s/max 9.2 s (n=10); E3 median 22.7 s. Sửa I15 (đệ quy `WiFiClientSecure::connect`).
+- Vẫn chưa: relay/LED GPIO26, cảm biến đất/hiệu chuẩn, BH1750/SHT31. Hardware 03: **một phần**, không full PASS.

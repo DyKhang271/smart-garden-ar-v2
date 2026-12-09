@@ -1,0 +1,45 @@
+{
+  "dataset": "Laboro Tomato",
+  "creator": "Laboro.AI Inc.",
+  "source": "https://github.com/laboroai/LaboroTomato",
+  "commit": "1afeb891086dedde0f2ee153d4df125a21852b13",
+  "license": "CC BY-NC-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "license_source": "https://github.com/laboroai/LaboroTomato#license",
+  "downloaded_at_utc": "2026-10-30T14:21:34.158836+00:00",
+  "purpose": "Non-commercial educational Smart Garden feature verification; fixture only, not bundled into Android app, no training/model upgrade",
+  "files": [
+    {
+      "file": "raw_IMG_1066.png",
+      "url": "https://raw.githubusercontent.com/laboroai/LaboroTomato/1afeb891086dedde0f2ee153d4df125a21852b13/examples/raw_IMG_1066.png",
+      "bytes": 1915759,
+      "sha256": "dfdc36cd65f8f9e1d0919181472989297e077d2a3d547af0c96956a3007d8c81",
+      "modifications": "none",
+      "use": "raw input fixture"
+    },
+    {
+      "file": "ann_IMG_1066.png",
+      "url": "https://raw.githubusercontent.com/laboroai/LaboroTomato/1afeb891086dedde0f2ee153d4df125a21852b13/examples/ann_IMG_1066.png",
+      "bytes": 1847815,
+      "sha256": "765bd9bf19a9a1be04c745df16cd99e5dcdbda0d195c2926d150a5111daf1dbb",
+      "modifications": "none",
+      "use": "upstream annotated visualization for reference; not detector input"
+    },
+    {
+      "file": "raw_IMG_1246.png",
+      "url": "https://raw.githubusercontent.com/laboroai/LaboroTomato/1afeb891086dedde0f2ee153d4df125a21852b13/examples/raw_IMG_1246.png",
+      "bytes": 1808293,
+      "sha256": "0c10464d90185652eaf95e3d8116b3537cad70b211053e3bf3d7f5f4615d4178",
+      "modifications": "none",
+      "use": "raw input fixture"
+    },
+    {
+      "file": "ann_IMG_1246.png",
+      "url": "https://raw.githubusercontent.com/laboroai/LaboroTomato/1afeb891086dedde0f2ee153d4df125a21852b13/examples/ann_IMG_1246.png",
+      "bytes": 1768894,
+      "sha256": "98941fa4ff18a3c47541a71ad618a7609e1f363537ce886558ed4d19371ef0b7",
+      "modifications": "none",
+      "use": "upstream annotated visualization for reference; not detector input"
+    }
+  ]
+}

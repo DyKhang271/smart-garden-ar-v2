@@ -69,6 +69,16 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -99,6 +109,26 @@
               }
             }
           },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -119,8 +149,8 @@
               }
             }
           },
-          "501": {
-            "description": "Not Implemented",
+          "502": {
+            "description": "Bad Gateway",
             "content": {
               "application/json": {
                 "schema": {
@@ -181,6 +211,16 @@
               }
             }
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -211,6 +251,26 @@
             },
             "description": "Conflict"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -231,7 +291,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -239,7 +299,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
@@ -339,6 +399,16 @@
               }
             }
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -369,6 +439,26 @@
             },
             "description": "Conflict"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -389,7 +479,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -397,7 +487,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
@@ -456,6 +546,16 @@
               }
             }
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -486,6 +586,26 @@
             },
             "description": "Conflict"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -506,7 +626,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -514,7 +634,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
@@ -564,6 +684,16 @@
               }
             }
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -594,6 +724,26 @@
             },
             "description": "Conflict"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -614,7 +764,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -622,7 +772,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
@@ -685,6 +835,16 @@
               }
             }
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -715,6 +875,26 @@
             },
             "description": "Conflict"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -735,7 +915,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -743,7 +923,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
@@ -761,10 +941,10 @@
     "/api/v1/plants/{plant_id}/diagnose": {
       "post": {
         "tags": [
-          "Phase 06"
+          "diagnosis"
         ],
-        "summary": "Plant Stub",
-        "operationId": "plant_stub_api_v1_plants__plant_id__diagnose_post",
+        "summary": "Diagnose",
+        "operationId": "diagnose_api_v1_plants__plant_id__diagnose_post",
         "security": [
           {
             "APIKeyHeader": []
@@ -781,14 +961,36 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_diagnose_api_v1_plants__plant_id__diagnose_post"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
+          "201": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosisResponse"
+                }
               }
             }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
           },
           "401": {
             "content": {
@@ -820,6 +1022,26 @@
             },
             "description": "Conflict"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -840,7 +1062,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -848,7 +1070,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
@@ -866,10 +1088,10 @@
     "/api/v1/plants/{plant_id}/diagnoses": {
       "get": {
         "tags": [
-          "Phase 06"
+          "diagnosis"
         ],
-        "summary": "Plant Stub",
-        "operationId": "plant_stub_api_v1_plants__plant_id__diagnoses_get",
+        "summary": "Diagnoses",
+        "operationId": "diagnoses_api_v1_plants__plant_id__diagnoses_get",
         "security": [
           {
             "APIKeyHeader": []
@@ -884,6 +1106,18 @@
               "type": "string",
               "title": "Plant Id"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
           }
         ],
         "responses": {
@@ -891,9 +1125,25 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiagnosisResponse"
+                  },
+                  "title": "Response Diagnoses Api V1 Plants  Plant Id  Diagnoses Get"
+                }
               }
             }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
           },
           "401": {
             "content": {
@@ -925,6 +1175,26 @@
             },
             "description": "Conflict"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -945,7 +1215,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -953,7 +1223,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
@@ -971,10 +1241,10 @@
     "/api/v1/diseases/{label}": {
       "get": {
         "tags": [
-          "Phase 06"
+          "diagnosis"
         ],
-        "summary": "Disease Stub",
-        "operationId": "disease_stub_api_v1_diseases__label__get",
+        "summary": "Get Disease",
+        "operationId": "get_disease_api_v1_diseases__label__get",
         "security": [
           {
             "APIKeyHeader": []
@@ -996,9 +1266,21 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/Disease"
+                }
               }
             }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
           },
           "401": {
             "content": {
@@ -1030,6 +1312,26 @@
             },
             "description": "Conflict"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -1050,7 +1352,7 @@
             },
             "description": "Too Many Requests"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1058,7 +1360,7 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Bad Gateway"
           },
           "503": {
             "content": {
@@ -1076,6 +1378,55 @@
   },
   "components": {
     "schemas": {
+      "Advice": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "prevention": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Prevention"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary",
+          "actions",
+          "prevention",
+          "severity",
+          "sources"
+        ],
+        "title": "Advice"
+      },
       "AlertResponse": {
         "properties": {
           "id": {
@@ -1089,8 +1440,16 @@
           "kind": {
             "type": "string",
             "enum": [
-              "soil_dry",
               "heat",
+              "night_heat",
+              "cold",
+              "chill",
+              "humid",
+              "blight_risk",
+              "dry_air",
+              "soil_dry",
+              "soil_wet",
+              "low_light",
               "offline"
             ],
             "title": "Kind"
@@ -1127,6 +1486,20 @@
         ],
         "title": "AlertResponse"
       },
+      "Body_diagnose_api_v1_plants__plant_id__diagnose_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "Body_diagnose_api_v1_plants__plant_id__diagnose_post"
+      },
       "CommandStatus": {
         "properties": {
           "cmd_id": {
@@ -1136,6 +1509,16 @@
           "plant_id": {
             "type": "string",
             "title": "Plant Id"
+          },
+          "binding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PumpBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "action": {
             "type": "string",
@@ -1298,6 +1681,85 @@
         ],
         "title": "Components"
       },
+      "DiagnosisResponse": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "top_k": {
+            "items": {
+              "$ref": "#/components/schemas/TopItem"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Top K"
+          },
+          "model_version": {
+            "type": "string",
+            "pattern": "^(mnv3l|mnv3s-a4)-v[1-9][0-9]*-[0-9]{8}$",
+            "title": "Model Version"
+          },
+          "inference_ms": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Inference Ms"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "plant_id": {
+            "type": "string",
+            "title": "Plant Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "label_vi": {
+            "type": "string",
+            "title": "Label Vi"
+          },
+          "uncertain": {
+            "type": "boolean",
+            "title": "Uncertain"
+          },
+          "advice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Advice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "confidence",
+          "top_k",
+          "model_version",
+          "inference_ms",
+          "id",
+          "plant_id",
+          "created_at",
+          "label_vi",
+          "uncertain",
+          "advice"
+        ],
+        "title": "DiagnosisResponse"
+      },
       "DiagnosisSummary": {
         "properties": {
           "label": {
@@ -1331,6 +1793,68 @@
           "created_at"
         ],
         "title": "DiagnosisSummary"
+      },
+      "Disease": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actions"
+          },
+          "prevention": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Prevention"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "label_vi": {
+            "type": "string",
+            "title": "Label Vi"
+          },
+          "symptoms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Symptoms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary",
+          "actions",
+          "prevention",
+          "severity",
+          "sources",
+          "label_vi",
+          "symptoms"
+        ],
+        "title": "Disease"
       },
       "ErrorDetail": {
         "properties": {
@@ -1696,15 +2220,48 @@
             "type": "string",
             "const": "sent",
             "title": "Status"
+          },
+          "binding": {
+            "$ref": "#/components/schemas/PumpBinding"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "cmd_id",
-          "status"
+          "status",
+          "binding"
         ],
         "title": "PumpAccepted"
+      },
+      "PumpBinding": {
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{3,32}$",
+            "title": "Device Id"
+          },
+          "device_bound_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Bound At",
+            "description": "Binding timestamp in UTC, or null for an unchanged seed binding."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "device_id",
+          "device_bound_at"
+        ],
+        "title": "PumpBinding"
       },
       "PumpRequest": {
         "properties": {
@@ -1728,6 +2285,17 @@
               }
             ],
             "title": "Duration S"
+          },
+          "expected_binding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PumpBinding"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ON only. Copy both fields from the confirmed plant summary for a binding with a date."
           }
         },
         "additionalProperties": false,
@@ -1771,6 +2339,46 @@
           "points"
         ],
         "title": "ReadingSeries"
+      },
+      "Source": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "Source"
+      },
+      "TopItem": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "p": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "P"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "p"
+        ],
+        "title": "TopItem"
       }
     },
     "securitySchemes": {

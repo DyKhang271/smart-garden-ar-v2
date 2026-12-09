@@ -1,0 +1,126 @@
+[
+  {
+    "id": "agrob-positive-green-supplement-0",
+    "path": "data/canonical512/agrob-positive-green-supplement-0.png",
+    "sha256": "686c867d1d999fa96b0a7d26bc809ac053ae145c35d9df7ffd7bc444d79bc3dc",
+    "raw_path": "data/raw-regression/agrob-positive-green-supplement-0.jpg",
+    "raw_sha256": "2519b107f9a34007c1db8a7203adcee8c5daa1f101983fd588c4ac6f073e62df",
+    "crop_xyxy_pixels": [
+      280,
+      4,
+      644,
+      368
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomates_2020-08-06-11-35-15_side_0068.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomates_2020-08-06-11-35-15_side_0068.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": null,
+    "annotation_status": "AWAITING_MANUAL_EXHAUSTIVE_GT"
+  },
+  {
+    "id": "agrob-positive-green-supplement-1",
+    "path": "data/canonical512/agrob-positive-green-supplement-1.png",
+    "sha256": "20d52bebda610bd67e2973ef1ddbf714eab79dbafe35cff366503933642048f5",
+    "raw_path": "data/raw-regression/agrob-positive-green-supplement-1.jpg",
+    "raw_sha256": "a9c6aa0b27ca35ff84dd0ea95c92a540ea737d88b95ad9df798ee648d406b492",
+    "crop_xyxy_pixels": [
+      36,
+      407,
+      246,
+      617
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomates_2020-08-06-11-35-15_side_0088.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomates_2020-08-06-11-35-15_side_0088.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": null,
+    "annotation_status": "AWAITING_MANUAL_EXHAUSTIVE_GT"
+  },
+  {
+    "id": "agrob-positive-green-supplement-2",
+    "path": "data/canonical512/agrob-positive-green-supplement-2.png",
+    "sha256": "61e780a3f1fff282fd87c398814effc22a55808258c3ae9d3421bf05a65552ab",
+    "raw_path": "data/raw-regression/agrob-positive-green-supplement-2.jpg",
+    "raw_sha256": "f01f94f39a48d808c55a7dedace46e009ef1b8eb5f080e35dacbe02db2be8dd3",
+    "crop_xyxy_pixels": [
+      644,
+      204,
+      836,
+      396
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomates_2020-08-06-11-35-15_side_0128.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomates_2020-08-06-11-35-15_side_0128.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": null,
+    "annotation_status": "AWAITING_MANUAL_EXHAUSTIVE_GT"
+  },
+  {
+    "id": "agrob-positive-green-supplement-3",
+    "path": "data/canonical512/agrob-positive-green-supplement-3.png",
+    "sha256": "be334d7a8ab3658c0e43c06ce3588dd46bf5825c871f4ba4c5a11971eb0e195c",
+    "raw_path": "data/raw-regression/agrob-positive-green-supplement-3.jpg",
+    "raw_sha256": "67136b3c9fd664394336f9ff9ac3b411ad958192a11a0654836036f958f22ee2",
+    "crop_xyxy_pixels": [
+      206,
+      178,
+      530,
+      502
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomates_2020-08-06-11-35-15_side_0239.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomates_2020-08-06-11-35-15_side_0239.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": null,
+    "annotation_status": "AWAITING_MANUAL_EXHAUSTIVE_GT"
+  }
+]

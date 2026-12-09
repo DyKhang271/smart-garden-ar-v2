@@ -1,0 +1,10 @@
+[
+  {
+    "id": 10,
+    "plant_id": "plant-02",
+    "kind": "frost",
+    "message": "Đêm nóng trên 24°C kéo dài: đậu quả kém. Thông gió, phủ gốc giữ mát.",
+    "created_at": "2026-10-25T03:00:00Z",
+    "resolved_at": null
+  }
+]

@@ -1,0 +1,20 @@
+﻿{
+    "finalPath":  "D:\\Tailieuhoc\\Nam_4\\CNM\\project\\smart-garden-ar-v2\\unity\\SmartGardenAR\\Builds\\SmartGarden-v2-main-0.7.19-20261208.apk",
+    "filename":  "SmartGarden-v2-main-0.7.19-20261208.apk",
+    "sha256":  "5f3da96474887b0bed772e0bbea058dd5c38adc091afa124c6995d6ac11a6a32",
+    "bytes":  132905538,
+    "package":  "com.smartgarden.ar.v2",
+    "versionName":  "0.7.19",
+    "versionCode":  26,
+    "signatureMatchesPrevious":  true,
+    "usesCleartextTraffic":  true,
+    "zipEntriesChecked":  730,
+    "independentlyReviewed":  "PASS",
+    "previousApksPreserved":  19,
+    "totalApksInBuilds":  20,
+    "sourceManifestSha256":  "bc07a992b5dc3e6ff234e0c6eaec1cebb3438c462cd67dfbdd8025a9e2754f92",
+    "canonicalSettingsSha256":  "4aae0558546ff6b13e4cb39c1b3944948824d7f368f5f54b2e9552fe8b5b09e3",
+    "destinationCreatedNew":  true,
+    "reviewedCandidateUnchanged":  true,
+    "utc":  "2026-12-08T09:56:38.5217991Z"
+}

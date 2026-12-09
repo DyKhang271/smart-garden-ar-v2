@@ -1,0 +1,48 @@
+[
+  {
+    "file": "examples/fixture_0.jpg",
+    "bundled": true,
+    "sha256": "f49f63a7b96096e488a5e019c5434e4bdbe4faec99a239781b918212d9781825",
+    "source": "synthetic_integration_only",
+    "ground_truth": "__ood__",
+    "original_member": "self-generated color grid and orientation fixture",
+    "max_abs_logit_diff": 8.344650268554688e-06,
+    "mean_abs_logit_diff": 3.6656856536865234e-06,
+    "torch_argmax": 3,
+    "ort_argmax": 3,
+    "torch_accept": false,
+    "ort_accept": false,
+    "ort_logits": [
+      1.5331220626831055,
+      -1.9932990074157715,
+      -2.7920877933502197,
+      2.807319402694702
+    ],
+    "torch_confidence": 0.6938192844390869,
+    "ort_confidence": 0.6938182711601257,
+    "class_code": "Tomato___healthy"
+  },
+  {
+    "file": "examples/fixture_1.jpg",
+    "bundled": true,
+    "sha256": "dd430a1c35d198f12e2dc93763e85da0ed43d80c05ac63782d17188ab45419d0",
+    "source": "synthetic_integration_only",
+    "ground_truth": "__ood__",
+    "original_member": "self-generated color grid and orientation fixture",
+    "max_abs_logit_diff": 2.1457672119140625e-06,
+    "mean_abs_logit_diff": 1.1920928955078125e-06,
+    "torch_argmax": 0,
+    "ort_argmax": 0,
+    "torch_accept": false,
+    "ort_accept": false,
+    "ort_logits": [
+      2.728753089904785,
+      -2.8296124935150146,
+      -2.374251365661621,
+      1.6083602905273438
+    ],
+    "torch_confidence": 0.6744309663772583,
+    "ort_confidence": 0.674431324005127,
+    "class_code": "Tomato___Bacterial_spot"
+  }
+]

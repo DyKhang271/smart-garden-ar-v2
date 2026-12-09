@@ -1,0 +1,3 @@
+INTERRUPTED: E12 drying run stopped at 73 readings (~12 min) because the user shut the PC down (22/10 ~13:58).
+No timeline/summary was written. State seen: warning (value 0.6, disease_capped=true from the 24 h cap).
+Rerun into a NEW directory, e.g. docs/e2e/phase10/20261023-e12-drying.

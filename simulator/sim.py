@@ -22,6 +22,8 @@ def configuration(argv=None):
     parser.add_argument('--publish-log', help='Append local JSONL timing sidecar; payload unchanged')
     parser.add_argument('--host', default=os.getenv('MQTT_HOST', 'localhost'))
     parser.add_argument('--port', type=int, default=int(os.getenv('MQTT_PORT', '1883')))
+    parser.add_argument('--tls-ca', default=os.getenv('MQTT_TLS_CA') or None,
+                        help='CA file: connect with TLS (use the 8883 listener port)')
     args = parser.parse_args(argv)
     if not math.isfinite(args.interval) or args.interval <= 0:
         parser.error('--interval must be a positive finite number')
@@ -49,7 +51,7 @@ async def main(args, specs):
         for name, password, scenario in specs:
             device = Device(name, password, scenario, args.interval, args.host, args.port,
                             int(os.getenv('PUMP_MAX_S', '30')), int(os.getenv('PUMP_COOLDOWN_S', '60')),
-                            args.publish_log)
+                            args.publish_log, args.tls_ca)
             group.create_task(device.run())
 
 

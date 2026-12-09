@@ -2,6 +2,7 @@
   "type": "device_status",
   "plant_id": "plant-01",
   "device_id": "esp32-01",
+  "device_bound_at": null,
   "online": false,
   "time": "2026-11-01T03:00:00Z"
 }

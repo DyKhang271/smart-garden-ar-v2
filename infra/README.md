@@ -1,5 +1,16 @@
 > **Checkpoint22/10:** Tài liệu bên dưới giữ bối cảnh lúc viết. Trạng thái hiện hành và cách chuyển máy: [START-HERE](../docs/transfer/START-HERE.md). Tất cả feature work PAUSED;05/ML dừng riêng. Backend/model-server đã hiện thực; dùng Compose hiện tại, các câu “chưa triển khai” bên dưới là lịch sử.
 
+## Đưa Smart Garden lên VPS
+
+Cấu hình online dùng một VPS Linux, một tên miền trỏ về VPS và một email đăng ký chứng chỉ. Caddy phục vụ HTTPS cho app, Mosquitto nhận dữ liệu ESP32 qua TLS trên cổng 8883. PostgreSQL và model-server chạy trong mạng Docker. Bản A bốn nhãn nằm tại `ml/artifacts/disease-mobile-a` và là mặc định của Compose.
+
+1. Chuyển mã nguồn hiện tại và model đã tải đủ bằng Git LFS lên VPS. Chuẩn bị `infra/.env` riêng cho VPS với `API_DOMAIN`, `ACME_EMAIL` và thông tin đăng nhập mới. Tạo tệp mật khẩu MQTT bằng `python3 infra/manage.py passwd`.
+2. Chuẩn bị chứng chỉ MQTT từ CA công cộng cho hostname mà ESP32 sẽ kết nối. Đặt chứng chỉ cùng chuỗi trung gian vào `infra/mosquitto/certs/server.crt`, khóa vào `server.key` và CA vào `ca.crt`. Dùng CA phù hợp với chứng chỉ đã cấp. Sau khi gia hạn, cập nhật các tệp rồi khởi động lại broker để nạp chứng chỉ.
+3. Dùng `bash infra/deploy/deploy.sh` để nạp cấu hình và chạy kiểm tra HTTPS, WebSocket và MQTT TLS. Đổi địa chỉ Live trên Honor sang HTTPS và cấu hình lại hostname MQTT trên ESP32. Thử bằng một kết nối ngoài Wi-Fi của chậu cây.
+4. Khi cần dữ liệu mẫu, bật simulator riêng. Các phép thử online cơ bản kiểm tra API và broker mà không yêu cầu hai chậu mặc định hoặc gửi lệnh tưới.
+
+Cấu hình sẽ tạo dữ liệu mới nếu dùng bộ nhớ Docker mới. Nếu cần giữ vườn và lịch sử hiện có, hãy chuyển dữ liệu theo hướng dẫn sao lưu trước khi dùng VPS làm máy chủ chính.
+
 # Hạ tầng phát triển — Phase 02
 
 Compose project mặc định `smart-garden-ar-v2`, network `sg-net` và volumes có prefix project riêng.

@@ -1,0 +1,29 @@
+{
+  "unit": "s",
+  "device": "real ESP32 esp32-01; EN held low via CH340 RTS, equivalent to power loss for the network",
+  "e3_offline": {
+    "n": 10,
+    "median": 22.654030249999998,
+    "p95": 22.9997409,
+    "min": 14.5709576,
+    "max": 22.9997409
+  },
+  "e1_online": {
+    "n": 10,
+    "median": 7.93631285,
+    "p95": 9.0152512,
+    "min": 7.1703336,
+    "max": 9.0152512
+  },
+  "e1_first_reading": {
+    "n": 10,
+    "median": 8.0143327,
+    "p95": 9.2100786,
+    "min": 7.32535,
+    "max": 9.2100786
+  },
+  "limits": {
+    "e3_s": 45,
+    "e1_s": 15
+  }
+}

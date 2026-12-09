@@ -6,6 +6,7 @@ import json
 import re
 import time
 import warnings
+from typing import Literal
 
 import numpy as np
 import onnxruntime as ort
@@ -28,6 +29,7 @@ class Preprocess(BaseModel):
     color: str = Field(pattern="^RGB$")
     mean: list[float] = Field(min_length=3, max_length=3)
     std: list[float] = Field(min_length=3, max_length=3)
+    resize_mode: Literal["center_crop", "stretch"] = "center_crop"
     layout: str = Field(pattern="^NCHW$")
 
 
@@ -58,14 +60,17 @@ def decode(data, content_type):
 
 
 def preprocess(image, spec):
-    w, h = image.size
-    short = spec.resize
-    # torchvision Resize(int): floor the long edge; CenterCrop uses round (ties to even).
-    size = (short, int(short * h / w)) if w <= h else (int(short * w / h), short)
-    image = image.resize(size, Image.Resampling.BILINEAR)
     crop = spec.center_crop
-    left, top = round((size[0] - crop) / 2), round((size[1] - crop) / 2)
-    image = image.crop((left, top, left + crop, top + crop))
+    if spec.resize_mode == "stretch":
+        image = image.resize((crop, crop), Image.Resampling.BILINEAR)
+    else:
+        w, h = image.size
+        short = spec.resize
+        # Match torchvision's aspect-preserving resize and center-crop rounding.
+        size = (short, int(short * h / w)) if w <= h else (int(short * w / h), short)
+        image = image.resize(size, Image.Resampling.BILINEAR)
+        left, top = round((size[0] - crop) / 2), round((size[1] - crop) / 2)
+        image = image.crop((left, top, left + crop, top + crop))
     array = np.asarray(image, dtype=np.float32) / np.float32(255)
     array = (array - np.asarray(spec.mean, dtype=np.float32)) / np.asarray(spec.std, dtype=np.float32)
     return np.ascontiguousarray(array.transpose(2, 0, 1)[None], dtype=np.float32)
@@ -83,15 +88,31 @@ class Engine:
         ):
             raise ValueError("Invalid preprocessing metadata")
         self.labels = json.loads((directory / "labels.json").read_text())
-        if (
-            len(self.labels) != 10
-            or len(set(self.labels)) != 10
-            or any(not re.fullmatch(r"tomato_[a-z_]+", label) for label in self.labels)
-        ):
-            raise ValueError("Invalid model labels")
         release = json.loads((directory / "release.json").read_text())
         self.version = release["model_version"]
-        if not re.fullmatch(r"mnv3l-v[1-9][0-9]*-[0-9]{8}", self.version):
+        mobile = re.fullmatch(r"mnv3s-a4-v[1-9][0-9]*-[0-9]{8}", self.version)
+        legacy = re.fullmatch(r"mnv3l-v[1-9][0-9]*-[0-9]{8}", self.version)
+        self.temperature = 1.0
+        self.confidence_threshold = None
+        if mobile:
+            if self.labels != ["tomato_bacterial_spot", "tomato_early_blight", "tomato_late_blight", "tomato_healthy"]:
+                raise ValueError("Invalid four-class model labels")
+            if self.spec.resize_mode != "stretch" or self.spec.resize != 224:
+                raise ValueError("Invalid mobile model preprocessing")
+            self.temperature = release["temperature"]
+            self.confidence_threshold = release["confidence_threshold"]
+            if not np.isfinite(self.temperature) or self.temperature <= 0:
+                raise ValueError("Invalid calibration temperature")
+            if not 0 < self.confidence_threshold <= 1:
+                raise ValueError("Invalid calibration threshold")
+        elif legacy:
+            if (
+                len(self.labels) != 10
+                or len(set(self.labels)) != 10
+                or any(not re.fullmatch(r"tomato_[a-z_]+", label) for label in self.labels)
+            ):
+                raise ValueError("Invalid ten-class model labels")
+        else:
             raise ValueError("Invalid model version")
         model = directory / "model.onnx"
         digest = hashlib.sha256(model.read_bytes()).hexdigest()
@@ -111,7 +132,8 @@ class Engine:
             or inputs[0].type != "tensor(float)"
             or len(outputs) != 1
             or outputs[0].name != "logits"
-            or outputs[0].shape[1:] != [10]
+            or outputs[0].shape[1:] != [len(self.labels)]
+            or outputs[0].type != "tensor(float)"
         ):
             raise ValueError("Unexpected ONNX interface")
 
@@ -120,7 +142,7 @@ class Engine:
             model_version=self.version,
             labels=self.labels,
             input_size=self.spec.center_crop,
-            preprocess=self.spec.model_dump(),
+            preprocess=self.spec.model_dump(exclude_defaults=True),
             dummy=False,
         )
 
@@ -129,15 +151,18 @@ class Engine:
         start = time.perf_counter()
         logits = self.session.run(["logits"], {"input": tensor})[0][0]
         elapsed = (time.perf_counter() - start) * 1000
-        if logits.shape != (10,) or not np.isfinite(logits).all():
+        if logits.shape != (len(self.labels),) or not np.isfinite(logits).all():
             raise ValueError("Non-finite or malformed logits")
-        probabilities = np.exp(logits - logits.max())
+        probabilities = np.exp((logits - logits.max()) / self.temperature)
         probabilities /= probabilities.sum()
         indices = np.argsort(-probabilities, kind="stable")[:3]
-        return dict(
+        result = dict(
             label=self.labels[indices[0]],
             confidence=float(probabilities[indices[0]]),
             top_k=[dict(label=self.labels[i], p=float(probabilities[i])) for i in indices],
             model_version=self.version,
             inference_ms=elapsed,
         )
+        if self.confidence_threshold is not None:
+            result["confidence_threshold"] = self.confidence_threshold
+        return result

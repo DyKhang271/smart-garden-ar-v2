@@ -1,8 +1,10 @@
 {
   "type": "reading",
-  "plant_id": "plant-01",
+  "plant_id": "plant-03",
+  "device_bound_at": "2026-11-01T03:00:01Z",
   "latest": {
     "time": "2026-11-01T03:00:00Z",
+    "received_at": "2026-11-01T03:00:02Z",
     "seq": 1234,
     "soil_moisture_pct": 55,
     "temp_c": 25,

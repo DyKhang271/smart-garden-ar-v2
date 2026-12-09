@@ -1,0 +1,98 @@
+{
+  "kind": "Existing verified Unity Editor captures copied byte-for-byte; not new Android screenshots",
+  "release_source": "unity/SmartGardenAR",
+  "identity_check": "Runtime and layout source equivalence must be checked against release source manifest and independent source review; release metadata version changes do not redraw UI",
+  "images": [
+    {
+      "source": "unity/evidence/detail-watering-20261208/final-suite/runtime/detail-watering/320dp-1600-light-normal-idle-entry.png",
+      "release_copy": "images/detail-320-entry.png",
+      "sha256": "3d45aeec72c6775ba32483ea020ee0d0211c460627fd061b251ae5fe493bda46",
+      "bytes": 268075,
+      "context": "Unity Editor / mock; 1080x1600; 320dp profile; light; font100%; fixed readings; prior verified detail-watering capture"
+    },
+    {
+      "source": "unity/evidence/detail-watering-20261208/final-suite/runtime/detail-watering/320dp-1600-light-normal-idle-order.png",
+      "release_copy": "images/detail-320-order.png",
+      "sha256": "9ab0819c445d9e20599af7c9867c587f196eca88ec224f55fcd3957a7cca0a37",
+      "bytes": 307302,
+      "context": "Unity Editor / mock; 1080x1600; 320dp profile; light; font100%; fixed readings; prior verified detail-watering capture"
+    },
+    {
+      "source": "unity/evidence/detail-watering-20261208/final-suite/runtime/detail-watering/320dp-1600-light-normal-idle-scrolled.png",
+      "release_copy": "images/detail-320-scrolled.png",
+      "sha256": "91e18f6de161988701138bc14f2bc144eebc4c4eb55b7d7791de37706fb5b8e4",
+      "bytes": 253925,
+      "context": "Unity Editor / mock; 1080x1600; 320dp profile; light; font100%; fixed readings; prior verified detail-watering capture"
+    },
+    {
+      "source": "unity/evidence/detail-watering-20261208/final-suite/runtime/detail-watering/360dp-1600-light-normal-idle-entry.png",
+      "release_copy": "images/detail-360-entry.png",
+      "sha256": "132b188f17433a6b780eac7005fdb48a272a0d1c5e08218f3973e71f282fb070",
+      "bytes": 281095,
+      "context": "Unity Editor / mock; 1080x1600; 360dp profile; light; font100%; fixed readings; prior verified detail-watering capture"
+    },
+    {
+      "source": "unity/evidence/detail-watering-20261208/final-suite/runtime/detail-watering/360dp-1600-light-normal-idle-order.png",
+      "release_copy": "images/detail-360-order.png",
+      "sha256": "8e4b2d74f61df8531d38a94ffd132758a96afecc524d505e12855e0299069a4b",
+      "bytes": 303966,
+      "context": "Unity Editor / mock; 1080x1600; 360dp profile; light; font100%; fixed readings; prior verified detail-watering capture"
+    },
+    {
+      "source": "unity/evidence/detail-watering-20261208/final-suite/runtime/detail-watering/360dp-1600-light-normal-idle-scrolled.png",
+      "release_copy": "images/detail-360-scrolled.png",
+      "sha256": "40bb423bf9a00438391fb153b4e92320df8810b238c350e83d28d38f7a4b7202",
+      "bytes": 281401,
+      "context": "Unity Editor / mock; 1080x1600; 360dp profile; light; font100%; fixed readings; prior verified detail-watering capture"
+    },
+    {
+      "source": "unity/evidence/detail-watering-20261208/final-suite/runtime/detail-watering/320dp-1600-light-large-uncertain-scrolled.png",
+      "release_copy": "images/detail-320-stop-uncertain.png",
+      "sha256": "f8e3ce66f8ea47b4908952cc6e3e7b33a84779cbd43a8e79054399a45994f175",
+      "bytes": 267344,
+      "context": "Unity Editor / mock; 1080x1600;320dp;light;font130%; STOP unresolved; prior verified detail-watering capture"
+    },
+    {
+      "source": "unity/evidence/qa-0718-20261208/roster/after-r2/runtime/mobile-foundation/qa0718-garden-unknown-light.png",
+      "release_copy": "images/garden-unknown-light.png",
+      "sha256": "de02746d64296635f6e95c5da0e11a2aee80c373901f6cf55f92c10e9b102e33",
+      "bytes": 235858,
+      "context": "Unity Editor / read-only HTTP fixture;1080x1920; unknown; light; exact QA roster source"
+    },
+    {
+      "source": "unity/evidence/qa-0718-20261208/roster/after-r2/runtime/mobile-foundation/qa0718-garden-confirmed-empty-light.png",
+      "release_copy": "images/garden-confirmed-empty-light.png",
+      "sha256": "c749dd0ca7ccc1caaedeb95b56770b8bdd5d6c9170e46ead4a78960d9b4b3965",
+      "bytes": 247404,
+      "context": "Unity Editor / read-only HTTP fixture;1080x1920; confirmed-empty; light; exact QA roster source"
+    },
+    {
+      "source": "unity/evidence/qa-0718-20261208/roster/after-r2/runtime/mobile-foundation/qa0718-garden-unknown-dark.png",
+      "release_copy": "images/garden-unknown-dark.png",
+      "sha256": "3c454275fb4b39777df877305498f202ae8c0a8b5eaa5c95d9e07548cbe89885",
+      "bytes": 302630,
+      "context": "Unity Editor / read-only HTTP fixture;1080x1920; unknown; dark; exact QA roster source"
+    },
+    {
+      "source": "unity/evidence/qa-0718-20261208/roster/after-r2/runtime/mobile-foundation/qa0718-garden-confirmed-empty-dark.png",
+      "release_copy": "images/garden-confirmed-empty-dark.png",
+      "sha256": "d516c6a8c6ca035a6fe41df02dbc09a672279717a96fb7711af99bdeaf98f43f",
+      "bytes": 316441,
+      "context": "Unity Editor / read-only HTTP fixture;1080x1920; confirmed-empty; dark; exact QA roster source"
+    },
+    {
+      "source": "unity/evidence/qa-0718-20261208/roster/after-r2/runtime/self-service/qa0718-ar-unknown-dark.png",
+      "release_copy": "images/ar-unknown-dark.png",
+      "sha256": "b029963827dc482192c9c86795e2219a057190fca819d8e71689f2483050ee22",
+      "bytes": 365192,
+      "context": "Unity Editor / mock AR + read-only HTTP fixture;1080x1920; unknown;dark; exact QA roster source; no real camera"
+    },
+    {
+      "source": "unity/evidence/qa-0718-20261208/roster/after-r2/runtime/self-service/qa0718-ar-confirmed-empty-dark.png",
+      "release_copy": "images/ar-confirmed-empty-dark.png",
+      "sha256": "f084c8a9bea2d64ad47133a48c02d835a99fe454e4872ffe59a478c85f741918",
+      "bytes": 360661,
+      "context": "Unity Editor / mock AR + read-only HTTP fixture;1080x1920; confirmed-empty;dark; exact QA roster source; no real camera"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "manifest_sha256": "1b20a24924d0a0603c9390dda6cefb38ecc95cfce726b3956ad30ffe35d4a79f",
+  "manifest_file_sha256": "7b8eb8d9592dc374951e704d6962ca0cfc61bee8cae756b6c40e0993d50329d6",
+  "images": 40,
+  "positive_images": 6,
+  "reference_fruit": 20,
+  "negative_images": 34,
+  "rejected_ambiguous_positive_crops": 6,
+  "all_split": "development",
+  "source_groups": [
+    "agrob-farm-sequences-date-ambiguous",
+    "pv-packaged-capture-unknown"
+  ],
+  "holdout_available": false,
+  "tuning_or_promotion_authorized_by_this_lock": false,
+  "scores_seen_at_lock": false,
+  "limitations": "Diagnostic regression only; two source groups, adjacent video frames, six positive crops/20 visible-fruit references, no field generalization or Unity capture resize parity proof"
+}

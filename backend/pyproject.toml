@@ -7,20 +7,20 @@ name = "smart-garden-backend"
 version = "0.4.0"
 requires-python = ">=3.12"
 dependencies = [
-  "fastapi==0.119.0", "uvicorn[standard]==0.37.0", "pydantic==2.12.5",
+  "fastapi==0.159.1", "starlette==1.3.1", "uvicorn[standard]==0.37.0", "pydantic==2.12.5",
   "pydantic-settings==2.11.0", "SQLAlchemy[asyncio]==2.0.43", "asyncpg==0.30.0",
   "aiomqtt==2.4.0", "paho-mqtt==2.1.0", "tzdata==2025.2",
-  "httpx==0.28.1", "python-multipart==0.0.20", "Pillow==11.2.1"
+  "httpx==0.28.1", "python-multipart==0.0.32", "Pillow==13.0.0"
 ]
 
 [project.optional-dependencies]
-test = ["pytest==8.4.2", "pytest-asyncio==1.2.0", "httpx==0.28.1", "jsonschema==4.25.1", "ruff==0.13.3", "websockets==15.0.1"]
+test = ["pytest==9.0.3", "pytest-asyncio==1.3.0", "httpx==0.28.1", "jsonschema==4.25.1", "ruff==0.13.3", "websockets==15.0.1"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["kb/*.json"]
+app = ["kb/*.json", "marker_assets/*", "migrations/*.sql"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

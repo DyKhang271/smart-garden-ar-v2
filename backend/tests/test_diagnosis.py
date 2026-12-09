@@ -34,7 +34,7 @@ class Database:
         yield self
 
     async def get(self, model, identity):
-        return SimpleNamespace(id=identity) if identity == "plant-02" else None
+        return SimpleNamespace(id=identity, archived_at=None) if identity == "plant-02" else None
 
     def add(self, row):
         self.rows.append(row)
@@ -97,6 +97,35 @@ async def test_threshold_storage_ws(runtime, tmp_path, validate, confidence):
         assert image.format == "JPEG" and image.mode == "RGB" and not image.getexif()
 
 
+@pytest.mark.parametrize(("confidence", "uncertain"), [(0.59, True), (0.60, False), (0.95, False)])
+async def test_mobile_a_respects_its_threshold_and_preserves_external_response(runtime, validate, confidence, uncertain):
+    release = json.loads((ROOT / "ml/artifacts/disease-mobile-a/release.json").read_text())
+    prediction = {
+        "label": "tomato_early_blight",
+        "confidence": confidence,
+        "top_k": [
+            {"label": "tomato_early_blight", "p": confidence},
+            {"label": "tomato_late_blight", "p": 0.005},
+            {"label": "tomato_healthy", "p": 0.002},
+        ],
+        "model_version": release["model_version"],
+        "confidence_threshold": release["confidence_threshold"],
+        "inference_ms": 5.0,
+    }
+    with pytest.raises(ValueError, match="threshold"):
+        validate_prediction({key: value for key, value in prediction.items() if key != "confidence_threshold"})
+    service = DiagnosisService(runtime, model_client(lambda _: httpx.Response(200, json=prediction)))
+    try:
+        result = await service.diagnose("plant-02", DATA, "image/jpeg")
+    finally:
+        await service.close()
+    validate("diagnosis", result)
+    validate("ws_event", runtime.events[0])
+    assert result["uncertain"] is uncertain
+    assert (result["advice"] is None) is uncertain
+    assert "confidence_threshold" not in result
+
+
 @pytest.mark.parametrize("failure", ["connect", "timeout", "500", "400", "json", "shape", "label"])
 async def test_model_failure_cleanup(runtime, tmp_path, validate, failure):
     def handler(request):
@@ -141,6 +170,30 @@ async def test_commit_failure_cleans_image(runtime, tmp_path):
     finally:
         await service.close()
     assert not runtime.events and not list(tmp_path.rglob("*.jpg"))
+
+
+@pytest.mark.parametrize("color", [(0, 0, 0), (255, 255, 255), (31, 101, 51)])
+async def test_flat_capture_requests_retake_without_running_model(runtime, tmp_path, validate, color):
+    payload = io.BytesIO()
+    Image.new("RGB", (192, 192), color).save(payload, format="PNG")
+    calls = []
+    runtime.diagnosis = DiagnosisService(runtime, model_client(lambda request: calls.append(request)))
+    app = create_app(runtime.settings)
+    app.state.runtime = runtime
+    try:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://api") as api:
+            response = await api.post(
+                "/api/v1/plants/plant-02/diagnose",
+                headers={"X-API-Key": runtime.settings.api_key.get_secret_value()},
+                files={"image": ("flat.png", payload.getvalue(), "image/png")},
+            )
+    finally:
+        await runtime.diagnosis.close()
+    assert response.status_code == 400
+    validate("error", response.json())
+    assert response.json()["error"]["code"] == "INVALID_IMAGE"
+    assert not calls and not runtime.events and not runtime.db.rows
+    assert not list(tmp_path.rglob("*.jpg"))
 
 
 async def test_unknown_plant_before_model(runtime):

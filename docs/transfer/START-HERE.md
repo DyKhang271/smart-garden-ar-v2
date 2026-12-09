@@ -1,6 +1,6 @@
 # Chuyển máy và tiếp tục — 22/10/2026
 
-Đây là điểm bắt đầu hiện hành. Repo **private**: https://github.com/DyKhang271/smart-garden-ar-v2, nhánh `main`.
+Để chạy bản chính 0.7.19, xem [hướng dẫn hiện hành](../../README.md). Phần dưới là checkpoint lịch sử tháng 10. Repo **private**: https://github.com/DyKhang271/smart-garden-ar-v2, nhánh `main`.
 Snapshot này là checkpoint công việc, **không phải nghiệm thu tất cả các phase**.
 User đang dừng toàn bộ triển khai/heartbeat. Việc đóng gói và đẩy Git không mở lại các task.
 Task05/ML phải được user cho phép riêng mới chạy lại.
@@ -25,3 +25,5 @@ Không copy `Library`, `.venv`, Docker cache hoặc token GitHub từ máy cũ. 
 Các đường dẫn `D:\...`, UUID chat và kết quả test cũ trong hồ sơ là lịch sử của máy cũ; dùng đường dẫn clone mới và bằng chứng đúng artifact.
 
 Kiểm chứng bàn giao: [verification-2026-10-22.json](verification-2026-10-22.json), [hash asset trên GitHub](remote-backup-verification.json). Đã clone Git/LFS mới và ghép với dữ liệu giải nén để kiểm SDK/config/license/model; chưa boot dịch vụ/Unity trên máy thứ hai. Máy nhận cần đăng nhập GitHub có quyền repo, không mang token từ máy cũ.
+
+Hướng dẫn sử dụng hằng ngày, chạy app qua Wi-Fi không cần cáp điện thoại: [HUONG-DAN-CHAY-WIFI.md](../HUONG-DAN-CHAY-WIFI.md).

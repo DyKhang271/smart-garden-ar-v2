@@ -5,5 +5,6 @@ namespace SmartGarden.Core
     {
         public static string MainPage = "Garden";
         public static string SelectedPlantId = "plant-01";
+        internal static bool ReturningFromAr;
     }
 }

@@ -35,7 +35,7 @@ curl.exe -H $apiHeader "$apiBase/api/v1/plants"
 curl.exe -H $apiHeader "$apiBase/api/v1/plants/plant-02"
 curl.exe -H $apiHeader "$apiBase/api/v1/plants/plant-02/readings?bucket=15m"
 curl.exe -H $apiHeader "$apiBase/api/v1/plants/plant-02/readings?from=2026-10-16T00:00:00Z&to=2026-10-17T00:00:00Z&bucket=raw"
-'{"action":"on","duration_s":3}' | curl.exe -H $apiHeader -H 'Content-Type: application/json' --data-binary '@-' "$apiBase/api/v1/plants/plant-02/pump"
+'{"action":"on","duration_s":3,"expected_binding":{"device_id":"esp32-02","device_bound_at":null}}' | curl.exe -H $apiHeader -H 'Content-Type: application/json' --data-binary '@-' "$apiBase/api/v1/plants/plant-02/pump"
 '{"action":"off"}' | curl.exe -H $apiHeader -H 'Content-Type: application/json' --data-binary '@-' "$apiBase/api/v1/plants/plant-02/pump"
 curl.exe -H $apiHeader "$apiBase/api/v1/pump-commands/<cmd_id-từ-202>"
 curl.exe -H $apiHeader "$apiBase/api/v1/plants/plant-02/alerts?open=true"
@@ -45,7 +45,9 @@ curl.exe -H $apiHeader "$apiBase/api/v1/plants/plant-02/diagnoses?limit=10"
 curl.exe -H $apiHeader "$apiBase/api/v1/diseases/tomato_healthy"
 ```
 
-OpenAPI ở `/docs`, JSON `/openapi.json`; bản xuất `docs/contracts/openapi.generated.json` chỉ tham khảo. Schema/fixtures và README contracts là nguồn sự thật. WS: `ws://<PC-LAN-IP>:8002/ws?api_key=<key-local>`, mọi cây được broadcast; client tự lọc plant_id. Không log URL chứa key. Android cần cùng mạng và URL LAN củaPC, không dùng127.0.0.1 trên điện thoại. Android chặn HTTP cleartext theo mặc định: Phase07 cấu hình dev network security hoặc Phase12 HTTPS/WSS qua Caddy; Task04 chưa tạo manifest Unity.
+Ví dụ ON dùng binding seed. Khi xác nhận trên hồ sơ thực tế, lấy cả `device_id` và `device_bound_at` từ summary của cây đã chọn.
+
+OpenAPI ở `/docs`, JSON `/openapi.json`; bản xuất `docs/contracts/openapi.generated.json` chỉ tham khảo. Schema/fixtures và README contracts là nguồn sự thật. WS: `/ws` với header `X-API-Key` (APK 0.7.9 còn dùng query); tối đa 32 kết nối mỗi worker, mọi cây được broadcast; client tự lọc plant_id. Không log URL chứa key. Android cần cùng mạng và URL LAN củaPC, không dùng127.0.0.1 trên điện thoại. Android chặn HTTP cleartext theo mặc định: Phase07 cấu hình dev network security hoặc Phase12 HTTPS/WSS qua Caddy; Task04 chưa tạo manifest Unity.
 
 ## An toàn và chẩn đoán Phase06
 

@@ -1,6 +1,10 @@
 {
   "cmd_id": "7b0c1111-2222-4333-8444-555555555555",
   "plant_id": "plant-01",
+  "binding": {
+    "device_id": "esp32-01",
+    "device_bound_at": null
+  },
   "action": "on",
   "duration_s": 10,
   "source": "app",

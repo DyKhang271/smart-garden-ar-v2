@@ -1,17 +1,28 @@
 name: smart-garden-ar-v2
 
+# Phase 11 reliability: restart policy, rotated JSON logs, memory caps (peaks from the 22/10 soak:
+# api 81 MiB, db 50 MiB, model-server 130 MiB, mosquitto 6 MiB).
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 services:
   mosquitto:
-    image: eclipse-mosquitto:2.0.22
+    image: eclipse-mosquitto:2.0.23
     entrypoint: ["/bin/sh", "/bootstrap/start.sh"]
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 64m
     environment:
       MQTT_BACKEND_USER: ${MQTT_BACKEND_USER:?configure infra/.env}
       MQTT_BACKEND_PASSWORD: ${MQTT_BACKEND_PASSWORD:?configure infra/.env}
     ports:
       - "${MQTT_BIND_ADDRESS:-0.0.0.0}:${MQTT_PUBLISHED_PORT:-1883}:1883"
+      - "${MQTT_BIND_ADDRESS:-0.0.0.0}:${MQTT_TLS_PUBLISHED_PORT:-8883}:8883"
     volumes:
       - ./mosquitto/config:/bootstrap:ro
       - ./mosquitto/passwd:/bootstrap-passwd:ro
+      - ./mosquitto/certs:/bootstrap-certs:ro
       - mqtt-data:/mosquitto/data
       - mqtt-log:/mosquitto/log
     tmpfs:
@@ -25,6 +36,9 @@ services:
     networks: [sg-net]
   db:
     image: timescale/timescaledb:2.17.2-pg16
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?configure infra/.env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?configure infra/.env}
@@ -43,8 +57,33 @@ services:
     networks: [sg-net]
   api:
     build: ../backend
-    env_file: .env
-    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "1", --no-access-log]
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 256m
+    read_only: true
+    tmpfs: ["/tmp"]  # multipart uploads spool here; images go to the named volume
+    environment:
+      DATABASE_URL: "${DATABASE_URL:?configure infra/.env}"
+      MQTT_HOST: "${MQTT_HOST:-mosquitto}"
+      MQTT_PORT: "${MQTT_PORT:-1883}"
+      MQTT_BACKEND_USER: "${MQTT_BACKEND_USER:-backend}"
+      MQTT_BACKEND_PASSWORD: "${MQTT_BACKEND_PASSWORD:?configure infra/.env}"
+      API_KEY: "${API_KEY:?configure infra/.env}"
+      MQTT_TLS_CA: "${MQTT_TLS_CA:-}"
+      PUMP_MAX_S: "${PUMP_MAX_S:-30}"
+      PUMP_COOLDOWN_S: "${PUMP_COOLDOWN_S:-60}"
+      PUMP_ACK_TIMEOUT_S: "${PUMP_ACK_TIMEOUT_S:-5}"
+      DEVICE_OFFLINE_AFTER_S: "${DEVICE_OFFLINE_AFTER_S:-45}"
+      APP_TZ: "${APP_TZ:-Asia/Ho_Chi_Minh}"
+      IMAGE_STORE_DIR: "${IMAGE_STORE_DIR:-/data/images}"
+      AUTO_WATER_ENABLED: "${AUTO_WATER_ENABLED:-false}"
+      AUTO_STOP_ENABLED: "${AUTO_STOP_ENABLED:-true}"
+      DEV_CORS: "${DEV_CORS:-false}"
+      MODEL_SERVER_URL: "${MODEL_SERVER_URL:-http://model-server:8001}"
+      CONF_THRESHOLD: "${CONF_THRESHOLD:-0.6}"
+      RATE_LIMIT_PER_MIN: "${RATE_LIMIT_PER_MIN:-120}"
+      DIAGNOSE_IP_PER_MIN: "${DIAGNOSE_IP_PER_MIN:-10}"
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "1", --no-access-log, --ws-max-size, "4096", --ws-max-queue, "4"]
     ports: ["${API_PUBLISHED_PORT:-8000}:8000"]
     volumes: ["images:/data/images"]
     healthcheck:
@@ -59,11 +98,16 @@ services:
     networks: [sg-net]
   model-server:
     build: ../model-server
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    read_only: true
+    tmpfs: ["/tmp"]
     environment:
       MODEL_DIR: /models
       ORT_THREADS: ${ORT_THREADS:-2}
     volumes:
-      - ../ml/artifacts/release:/models:ro
+      - "${DIAGNOSIS_MODEL_DIR:-../ml/artifacts/disease-mobile-a}:/models:ro"
     expose: ["8001"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
@@ -87,7 +131,7 @@ services:
     networks: [sg-net]
   passwd:
     profiles: [tools]
-    image: eclipse-mosquitto:2.0.22
+    image: eclipse-mosquitto:2.0.23
     entrypoint: ["/bin/sh", "/make-passwd-container.sh"]
     environment:
       MQTT_BACKEND_USER: ${MQTT_BACKEND_USER:?configure infra/.env}

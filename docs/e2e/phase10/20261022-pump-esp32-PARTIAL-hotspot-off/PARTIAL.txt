@@ -1,0 +1,1 @@
+PARTIAL: 15/30 samples; run stopped at sample 16 with 503 DEVICE_OFFLINE because Windows Mobile hotspot switched off at 12:52 (power saving). Superseded by 20261022-pump-esp32-run2.

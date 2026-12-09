@@ -1,0 +1,11 @@
+{
+  "status": "AWAITING_INDEPENDENT_REVIEW_BEFORE_SCORE",
+  "coordinate_system": "canonical512 top-left pixel xyxy; visible fruit extent",
+  "policy": "Same policy as manual-positive-labels-draft.json. Conservative exclusion of ambiguous crop before score is allowed; no maturity ground truth asserted.",
+  "images": {
+    "agrob-positive-green-supplement-0": [[160, 140, 329, 368], [65, 207, 184, 352], [0, 324, 123, 483]],
+    "agrob-positive-green-supplement-1": [[162, 153, 327, 349], [344, 377, 484, 512], [210, 465, 339, 512]],
+    "agrob-positive-green-supplement-2": [[0, 246, 159, 379], [96, 125, 180, 266], [137, 154, 311, 360], [58, 389, 166, 512], [0, 451, 75, 512], [347, 63, 454, 155], [328, 115, 443, 187]],
+    "agrob-positive-green-supplement-3": [[0, 243, 63, 358], [38, 188, 132, 309], [81, 130, 177, 234], [111, 155, 299, 335], [267, 64, 382, 171], [297, 145, 422, 287], [360, 185, 490, 353], [469, 278, 512, 406]]
+  }
+}

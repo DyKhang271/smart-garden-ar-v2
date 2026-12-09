@@ -11,16 +11,42 @@
 - Cooldown sau done tính từ giờ nhận done. Timeout chưa accepted dùng bound requested_at+ack_timeout+30s; đã accepted dùng acked_at+duration+10s; thêm cooldown60s. Late done cập nhật bound theo giờ nhận. Không tự retry ON timeout.
 - API health có alias `/health` và `/api/v1/health`; các endpoint dữ liệu cần API key. Alerts GET trả array `{id, plant_id, kind, message, created_at, resolved_at}`; các trường time UTC `Z`.
 
+## Làm rõ v1.2 (ADR-005, 25/10/2026) — cảnh báo môi trường và hành động tự động
+
+- `kind` của alert/WS `alert` ∈ `heat, night_heat, cold, chill, humid, blight_risk, dry_air, soil_dry, soil_wet, low_light, offline`. Ngưỡng/thời gian/lời khuyên: `backend/app/kb/tomato_conditions.json` (nguồn: `docs/knowledge/tomato-growing-conditions.md`). Mỗi loại tối đa một alert mở/cây; bật ở `on`, resolve khi vượt `off`; giá trị null không đổi trạng thái. `soil_dry` giữ đúng quy tắc Phase 04 (3 mẫu <30 %, resolve >40 %).
+- **Ngừng tưới tự động** (`AUTO_STOP_ENABLED=true` mặc định): telemetry `pump_on=true` và đất ≥75 % ⇒ backend gửi OFF `source=auto`.
+- **Tưới tự động** (`AUTO_WATER_ENABLED=false` mặc định): khi `soil_dry` bật, ON 5 s nguồn `auto`, chặn 10 phút; hoãn nếu không có số đo đất, đất ≥70 %, đang ẩm cao/nguy cơ mốc sương và đất ≥25 %, hoặc 11–15 h >35 °C và đất ≥20 %. Mọi lệnh vẫn qua guard backend (§3, ADR-003) và firmware.
+
 > Phase 01 chép file này thành `docs/contracts/README.md` và sinh JSON Schema cùng fixtures từ đó.
 > Kể từ Phase 01, `docs/contracts/` là **nguồn sự thật**. Mọi thay đổi phải đi kèm ADR (xem AGENTS.md §5).
+
+## Bổ sung v1.3 — cây tự phục vụ (ADR-008, 05/11/2026)
+
+Quy định mới ở đây ưu tiên các mô tả MVP hai cây bên dưới. `plant_id` và `marker_id` nhận suffix số từ2chữ số trở lên, cấp bởi sequence không tái dùng. Service key hiện có là một vườn dùng chung, không có tài khoản riêng. `device_id` của PlantSummary được null; trường cộng thêm `device_bound_at` là UTC hoặc null (seed cũ). Thiếu cảm biến: `latest=null`, onlinefalse, healthunknown, bơm503; ảnh/marker/hồ sơ vẫn dùng được. Sau ghép mới chỉ đọc số đo từ `device_bound_at`, không kế thừa số đo cây trước.
+
+| Method | Path | Body / kết quả |
+|---|---|---|
+| POST | `/plants` | `plant_create.json`: name, device_id nullable, map0–1, request_id UUIDv4;201 PlantSummary. Retry cùng request_id trả cùng cây;409 nếu đã archive. |
+| PUT | `/plants/{plant_id}` | `plant_edit.json`: name, device_id nullable, map;200 PlantSummary. Không đổi ID/marker. |
+| DELETE | `/plants/{plant_id}` |200 `{id,archived:true}`; soft archive, không xóa lịch sử. Retry DELETE trả200. |
+| GET | `/devices/available` |200 array `{id}` cho thiết bị đã biết chưa ghép cây active. Không tự đăng ký thiết bị. |
+| GET | `/plants/{plant_id}/marker?format=png\|pdf` | 200 image/png hoặc application/pdf, tên tệp `{marker_id}.png` hoặc `{marker_id}.pdf`. PNG chính xác dùng cho EasyAR. PDF nhúng cùng pixel ở kích thước 80 × 80 mm, có tên/ID và dấu cắt bên ngoài. In 100%. |
+
+Mọi route yêu cầu X-API-Key như cũ, không truyền key qua query. Lỗi422 `VALIDATION`/`DEVICE_UNKNOWN`,409 `DEVICE_ASSIGNED`/`PLANT_CHANGED`/`PLANT_ARCHIVED`/`PUMP_NOT_STOPPED`,404 `PLANT_NOT_FOUND`. Xóa/đổi binding chặn pump pending/running/uncertain, giữ đường STOP bình thường. GET/list bỏ cây archive; seed không chạy lại để hồi sinh cây. Không có WS type mới: client làm mới roster định kỳ, khi reconnect và sau mutation; dữ liệu realtime vẫn theo plantID hiện hữu.
+
+Áp dụng migration 003, 004 và 005 cho DB cũ trước API mới. Xem [ADR-008](../decisions/ADR-008-self-service-plants.md) cho định danh, tệp marker, cache và giới hạn kiểm thiết bị.
+
+Marker tạo mới dùng hai mức pixel đen và trắng. Tệp PNG đã cấp tiếp tục được phục vụ nguyên bytes theo marker ID, bao gồm ảnh màu và hai ảnh seed. Thiết bị tự động tưới hoặc dừng bơm chỉ khi `device_id` và `device_bound_at` vẫn trùng binding lúc đánh giá telemetry. Lệnh OFF thủ công tiếp tục dùng binding hiện tại. Khi đổi hoặc bỏ ghép cảm biến, cảnh báo mở được đóng tại thời điểm đổi binding. `GET /plants/{plant_id}/alerts?open=false` giữ lịch sử cảnh báo với `resolved_at`. Cảm biến mới có thể tạo lại cảnh báo cùng loại khi đủ điều kiện.
+
+Backend so giờ nhận telemetry với `device_bound_at` để chọn mẫu cho binding hiện tại. `latest.received_at` là trường UTC bổ sung, có thể null ở dữ liệu trước migration 004. Mẫu mới nhất ưu tiên giờ nhận nếu có. Biểu đồ và `latest.time` vẫn dùng giờ đo theo quy tắc `ts` của telemetry. Cây seed có mốc ghép null tiếp tục đọc lịch sử cũ. Với binding có mốc, mẫu thiếu giờ nhận được giữ trong DB nhưng không xuất hiện trong summary, biểu đồ hay điều kiện cảnh báo của cây.
 
 ## 1. Định danh
 
 | Thực thể | Định dạng | Ví dụ | Ghi chú |
 |---|---|---|---|
 | `device_id` | `^[a-z0-9-]{3,32}$` | `esp32-01` | **Bằng đúng username MQTT** của thiết bị (ACL dựa vào điều này) |
-| `plant_id` | `^plant-[0-9]{2}$` | `plant-01` | Quan hệ 1 cây ↔ 1 thiết bị trong MVP |
-| `marker_id` | `^pot-[0-9]{2}$` | `pot-01` | Trùng tên ảnh trong XRReferenceImageLibrary của Unity |
+| `plant_id` | `^plant-[0-9]{2,}$` | `plant-01` | Cây có thể chưa ghép cảm biến. Một cảm biến chỉ ghép với tối đa một cây hoạt động. |
+| `marker_id` | `^pot-[0-9]{2,}$` | `pot-01` | ID ảnh đích mà Unity đăng ký vào EasyAR lúc chạy. |
 | `cmd_id` | UUID v4 | | Do Backend sinh |
 | `species` | `tomato` | | MVP chỉ có một loài |
 
@@ -99,7 +125,7 @@ Giá trị trong `firmware/include/config.h` và `.env` phải bằng nhau. Nế
 | GET | `/plants` | Danh sách PlantSummary | 200 | |
 | GET | `/plants/{plant_id}` | Một PlantSummary | 200 | 404 `PLANT_NOT_FOUND` |
 | GET | `/plants/{plant_id}/readings?from&to&bucket` | Chuỗi thời gian | 200 | 422 |
-| POST | `/plants/{plant_id}/pump` | Gửi lệnh bơm | 202 | 409 `PUMP_COOLDOWN`/`PUMP_BUSY`, 422 `VALIDATION`, 429 `RATE_LIMITED`, 503 `DEVICE_OFFLINE` |
+| POST | `/plants/{plant_id}/pump` | Gửi lệnh bơm | 202 | 409 `PLANT_CHANGED`/`PUMP_COOLDOWN`/`PUMP_BUSY`, 422 `VALIDATION`, 429 `RATE_LIMITED`, 503 `DEVICE_OFFLINE` |
 | GET | `/pump-commands/{cmd_id}` | Trạng thái lệnh | 200 | 404 |
 | POST | `/plants/{plant_id}/diagnose` | multipart, field `image` (jpeg/png, ≤ 5 MB) | 201 Diagnosis | 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA`, 429 `RATE_LIMITED`, 502 `MODEL_UNAVAILABLE` |
 | GET | `/plants/{plant_id}/diagnoses?limit=10` | Lịch sử chẩn đoán | 200 | |
@@ -133,18 +159,28 @@ Mọi route có `X-API-Key` sai hoặc thiếu đều trả 401 `UNAUTHORIZED`. 
  "points": [{"time": "…Z", "soil_moisture_pct": 40.8, "temp_c": 29.1, "humidity_pct": 70.2, "light_lux": 5100}]}
 ```
 
-**Pump**: request `{"action": "on", "duration_s": 10}` hoặc `{"action": "off"}`. `duration_s` là số nguyên từ 1 đến 30.
-- Thành công trả 202: `{"cmd_id": "…", "status": "sent"}`.
-- Lỗi 409 có thêm `retry_after_s` trong `error`.
+**Pump**
+
+```json
+{"action":"on","duration_s":10,"expected_binding":{"device_id":"esp32-01","device_bound_at":null}}
+```
+
+- Khi mở xác nhận ON, client lưu `plant_id`, `duration_s` và cả hai trường binding từ `PlantSummary`. Khi gửi, chép nguyên chuỗi `device_bound_at` UTC hoặc gửi `null` rõ ràng cho binding seed. `duration_s` là số nguyên từ 1 đến 30.
+- Backend kiểm lại hai trường binding dưới khóa thiết bị và trả 409 `PLANT_CHANGED` nếu khác. Client làm mới cây và yêu cầu người dùng xác nhận lại. Client cũ chỉ được bỏ `expected_binding` nếu cây vẫn ghép thiết bị với `device_bound_at = NULL` trong DB. Mỗi lần đổi hoặc bỏ ghép tạo mốc mới nên yêu cầu cũ thiếu binding bị chặn sau khi ghép lại.
+- OFF thủ công gửi `{"action":"off"}` và dùng binding hiện hành. OFF tiếp tục bỏ qua busy, cooldown và rate limit khi thiết bị online và MQTT đã kết nối.
+- Thành công trả 202 với `cmd_id`, `status: "sent"` và `binding`. Lỗi `PUMP_COOLDOWN`/`PUMP_BUSY` có `retry_after_s`. Client không tự gửi lại ON.
 
 **PumpCommandStatus**:
 ```json
 {"cmd_id": "…", "plant_id": "plant-01", "action": "on", "duration_s": 10, "source": "app",
+ "binding": {"device_id": "esp32-01", "device_bound_at": null},
  "status": "done", "reason": null, "stop_reason": "completed", "ran_s": 10,
  "requested_at": "…Z", "acked_at": "…Z", "done_at": "…Z"}
 ```
 - `status` thuộc `sent | accepted | rejected | done | timeout`.
 - `source` thuộc `app | auto`.
+- `binding` trong 202, GET trạng thái và WS `pump` là binding được lưu lúc gửi lệnh. GET và WS trả `binding: null` cho hàng trước migration 005 chưa rõ mốc gốc. Client đọc cả payload cũ thiếu trường này. Chỉ cập nhật trạng thái bơm của cây đang xem khi cả hai trường binding của lệnh khớp với cây.
+- WS `pump` gửi `acked_at` và `done_at` UTC theo giờ nhận ACK của server. Trường chưa có giá trị trả null. Client so sánh với giờ nhận telemetry của cùng binding để ACK cũ không ghi đè số đo mới. Payload WS cũ có thể thiếu cả hai trường này.
 
 **Diagnosis**:
 ```json
@@ -158,21 +194,23 @@ Mọi route có `X-API-Key` sai hoặc thiếu đều trả 401 `UNAUTHORIZED`. 
              "sources": [{"title": "…", "url": "…"}]}
 }
 ```
-- `uncertain` bằng `confidence < CONF_THRESHOLD`, mặc định 0.6. Khi `uncertain` là `true`, `advice` là `null` và app yêu cầu chụp lại.
+- Bản A dùng xác suất đã hiệu chỉnh và ngưỡng riêng model-server trả về. Bản 10 nhãn dùng CONF_THRESHOLD (mặc định 0,6). Khi uncertain là true, advice là null và app yêu cầu chụp lại.
 - `severity` thuộc `none | low | medium | high`.
 
 ## 5. WebSocket
 
-Endpoint: `{API_BASE}/ws?api_key=<API_KEY>`. Key sai thì server đóng kết nối với close code `4401`. Server đẩy sự kiện của **mọi** cây, client tự lọc theo `plant_id`. Server gửi `{"type": "ping"}` mỗi 20 giây. Client tự kết nối lại với backoff 1, 2, 4… tối đa 30 giây. Khi WebSocket lỗi, client chuyển sang polling `GET /plants` mỗi 5 giây.
+Endpoint: `{API_BASE}/ws`. Ưu tiên header `X-API-Key`; chỉ dùng `?api_key=…` khi không có header để tương thích APK 0.7.9. Header sai không được fallback. Tối đa 32 kết nối đã xác thực mỗi worker; khi đầy từ chối handshake. Key sai thì server đóng kết nối với close code `4401`. Server đẩy sự kiện của **mọi** cây, client tự lọc theo `plant_id`. Server gửi `{"type": "ping"}` mỗi 20 giây. Client tự kết nối lại với backoff 1, 2, 4… tối đa 30 giây. Khi WebSocket lỗi, client chuyển sang polling `GET /plants` mỗi 5 giây.
 
 ```json
-{"type": "reading", "plant_id": "plant-01", "latest": {…}, "health": {…}, "device_online": true}
-{"type": "device_status", "device_id": "esp32-01", "plant_id": "plant-01", "online": false, "time": "…Z"}
+{"type": "reading", "plant_id": "plant-01", "device_bound_at": null, "latest": {…}, "health": {…}, "device_online": true}
+{"type": "device_status", "device_id": "esp32-01", "plant_id": "plant-01", "device_bound_at": null, "online": false, "time": "…Z"}
 {"type": "pump", "cmd_id": "…", "plant_id": "plant-01", "status": "accepted", "reason": null, "stop_reason": null}
 {"type": "diagnosis", "plant_id": "plant-01", "diagnosis": {…Diagnosis…}}
 {"type": "alert", "plant_id": "plant-01", "kind": "soil_dry", "message": "Đất khô (28%)", "time": "…Z"}
 {"type": "ping"}
 ```
+
+Với `reading` và `device_status`, client chỉ áp dụng sự kiện có `device_bound_at` trùng mốc ghép trên hồ sơ hiện tại. Client chỉ chấp nhận sự kiện từ phiên bản cũ thiếu trường này khi hồ sơ có mốc ghép null.
 
 ## 6. Cơ sở dữ liệu (`infra/db/init/001_schema.sql`)
 
@@ -290,6 +328,7 @@ DEVICE_OFFLINE_AFTER_S=45
 APP_TZ=Asia/Ho_Chi_Minh
 IMAGE_STORE_DIR=/data/images
 AUTO_WATER_ENABLED=false
+AUTO_STOP_ENABLED=true
 ```
 
 | Dịch vụ | Cổng | Mở ra ngoài khi dev | Mở ra ngoài khi deploy |

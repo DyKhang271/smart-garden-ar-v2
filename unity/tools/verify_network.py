@@ -44,8 +44,8 @@ async def relay(ws: WebSocket):
     await ws.accept()
     clients.add(ws)
     try:
-        # No URL/exception printing: query contains the API key by contract.
-        async with websockets.connect(base.replace("http", "ws", 1) + "/ws?" + ws.scope["query_string"].decode(), proxy=None) as upstream:
+        key = ws.headers.get("x-api-key", ws.query_params.get("api_key", ""))
+        async with websockets.connect(base.replace("http", "ws", 1) + "/ws", additional_headers={"X-API-Key": key}, proxy=None) as upstream:
             async def incoming():
                 async for message in upstream:
                     samples["forwarded_messages"] += 1

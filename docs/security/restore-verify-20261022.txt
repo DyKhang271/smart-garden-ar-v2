@@ -1,0 +1,9 @@
+NOTICE:  database "smartgarden_restore_check" does not exist, skipping
+dump: /d/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/infra/backup/dumps/smartgarden-20261022T104739Z.dump
+cutoff: 2026-10-22T10:47:38Z
+alerts<=cutoff           live=89       restored=89       OK
+diagnoses<=cutoff        live=70       restored=70       OK
+plants                   live=2        restored=2        OK
+pump_commands<=cutoff    live=117      restored=117      OK
+readings<=cutoff         live=4793     restored=4793     OK
+RESTORE_VERIFY: PASS

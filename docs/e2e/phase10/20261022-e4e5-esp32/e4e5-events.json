@@ -1,0 +1,35 @@
+[
+  {
+    "t_s": 0.037,
+    "event": {
+      "type": "pump",
+      "cmd_id": "7d7530f4-3fff-4795-82ee-808db48b0bd4",
+      "plant_id": "plant-01",
+      "status": "sent",
+      "reason": null,
+      "stop_reason": null
+    }
+  },
+  {
+    "t_s": 0.182,
+    "event": {
+      "type": "pump",
+      "cmd_id": "7d7530f4-3fff-4795-82ee-808db48b0bd4",
+      "plant_id": "plant-01",
+      "status": "accepted",
+      "reason": null,
+      "stop_reason": null
+    }
+  },
+  {
+    "t_s": 5.134,
+    "event": {
+      "type": "pump",
+      "cmd_id": "7d7530f4-3fff-4795-82ee-808db48b0bd4",
+      "plant_id": "plant-01",
+      "status": "done",
+      "reason": null,
+      "stop_reason": "completed"
+    }
+  }
+]

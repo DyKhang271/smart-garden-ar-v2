@@ -1,0 +1,14 @@
+{
+  "type": "pump",
+  "plant_id": "plant-01",
+  "cmd_id": "7b0c1111-2222-4333-8444-555555555555",
+  "binding": {
+    "device_id": "esp32-01",
+    "device_bound_at": null
+  },
+  "status": "done",
+  "reason": null,
+  "stop_reason": "completed",
+  "acked_at": "2026-11-01T03:00:01Z",
+  "done_at": "2026-11-01T03:00:11Z"
+}

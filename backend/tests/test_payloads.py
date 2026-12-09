@@ -5,7 +5,7 @@ import pytest
 from conftest import ROOT
 from pydantic import ValidationError
 
-from app.alerts import rules
+from app.alerts import RULES, decide, sustained
 from app.mqtt_service import ACK, reading_time
 from app.schemas import PumpRequest, Status, Telemetry
 
@@ -33,6 +33,19 @@ def test_invalid_duration(duration):
 def test_invalid_pump_shapes(body):
     with pytest.raises(ValidationError):
         PumpRequest.model_validate(body)
+
+
+@pytest.mark.parametrize("path", sorted((ROOT / "docs/contracts/fixtures").glob("pump_request.*.json")))
+def test_pump_request_fixtures(path):
+    PumpRequest.model_validate_json(path.read_text())
+
+
+@pytest.mark.parametrize(
+    "path", sorted((ROOT / "docs/contracts/fixtures/invalid").glob("pump_request.*.json"))
+)
+def test_invalid_pump_request_fixtures(path):
+    with pytest.raises(ValidationError):
+        PumpRequest.model_validate_json(path.read_text())
 
 
 def test_range_null_and_strict_parse():
@@ -74,13 +87,15 @@ def test_ack_fixtures(path):
 
 
 def test_alert_rules():
+    """Phase 04 semantics kept for soil_dry (3 samples <30, resolve >40) and heat (>35) under ADR-005."""
+    rule = {r["kind"]: r for r in RULES}
     dry = dict(soil_moisture_pct=29, temp_c=36)
-    assert rules([dry] * 3, True) == dict(soil_dry=True, heat=True, offline=False)
-    assert rules([dry] * 2, False)["soil_dry"] is None
-    assert rules([dict(soil_moisture_pct=None, temp_c=None)] * 3, True)["soil_dry"] is None
-    assert rules([dict(soil_moisture_pct=41, temp_c=35)], True) == dict(
-        soil_dry=False, heat=False, offline=False
-    )
+    assert decide(rule["soil_dry"], dry, 10, sustained(rule["soil_dry"], [dry] * 3, None, 0)) is True
+    assert decide(rule["soil_dry"], dry, 10, sustained(rule["soil_dry"], [dry] * 2, None, 0)) is None
+    assert decide(rule["soil_dry"], dict(soil_moisture_pct=None), 10, False) is None
+    assert decide(rule["soil_dry"], dict(soil_moisture_pct=41), 10, False) is False
+    assert decide(rule["heat"], dry, 10, True) is True
+    assert decide(rule["heat"], dict(temp_c=32), 10, False) is False
 
 
 @pytest.mark.parametrize(

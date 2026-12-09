@@ -3,7 +3,8 @@ from contextlib import suppress
 
 
 class WsHub:
-    def __init__(self, capacity=64):
+    def __init__(self, capacity=64, max_clients=32):
+        self.slots = asyncio.Semaphore(max_clients)
         self.capacity = capacity
         self.clients = {}
 
@@ -16,6 +17,13 @@ class WsHub:
                 task.cancel()
 
     async def serve(self, ws):
+        if self.slots.locked():
+            await ws.close(code=1013)  # Reject handshake without creating sender/receiver tasks.
+            return
+        async with self.slots:
+            await self._serve(ws)
+
+    async def _serve(self, ws):
         await ws.accept()
         queue = asyncio.Queue(self.capacity)
 

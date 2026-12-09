@@ -4,6 +4,8 @@ using System.Linq;
 using System.Reflection;
 using easyar;
 using UnityEditor;
+using UnityEditor.Android;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -13,10 +15,63 @@ namespace SmartGarden.Editor
     {
         const string PrivateAsset = "Assets/_Project/Resources/Phase09LocalLicense.txt";
 
+        [MenuItem("SmartGarden/Build Current Android Release")]
+        public static void BuildCurrentRelease()
+        {
+            var filename = $"Builds/SmartGarden-{PlayerSettings.bundleVersion}-{PlayerSettings.Android.bundleVersionCode}";
+            BuildTo(filename + ".apk", filename + ".json", BuildOptions.None);
+        }
+
         public static void Build()
+            => BuildTo("Builds/SmartGarden-v2-phase09.apk", "../evidence/phase09-build.json");
+
+        public static void BuildLeafPhoto()
+            => BuildTo("Builds/SmartGarden-v2-leaf-photo-20261030.apk", "../evidence/leaf-photo-20261030/build.json");
+
+        public static void BuildLeafPhotoR2()
+            => BuildTo("Builds/SmartGarden-v2-leaf-photo-20261030-r2.apk", "../evidence/leaf-photo-20261030/build-r2/build.json");
+
+        public static void BuildFruitPhoto()
+            => BuildTo("Builds/SmartGarden-v2-fruit-count-20261102.apk", "../evidence/fruit-count-20261030/build/build.json");
+
+        public static void BuildFieldLens()
+            => BuildTo("Builds/SmartGarden-v2-field-lens-20261104.apk", "../evidence/field-lens-build-20261104/build.json");
+
+        public static void BuildLeafFruitRepair()
+            => BuildTo("Builds/SmartGarden-v2-leaf-fruit-repair-20261105.apk", "../evidence/leaf-fruit-build-20261105/build.json");
+
+        public static void BuildSelfServicePlants()
+            => BuildTo("Builds/SmartGarden-v2-self-service-20261113.apk", "../evidence/selfserve-plants-build-20261113/build.json");
+
+        [MenuItem("SmartGarden/Build Phone Review APK")]
+        public static void BuildPhoneReview()
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/SmartGardenLauncher.png");
+            if (!icon) throw new InvalidOperationException("Smart Garden launcher artwork is missing.");
+            var kind = AndroidPlatformIconKind.Adaptive;
+            var slots = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+            foreach (var slot in slots) slot.SetTextures(icon, icon);
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, slots);
+            PlayerSettings.bundleVersion = "0.7.9";
+            PlayerSettings.Android.bundleVersionCode = 16;
+            var priorHttp = PlayerSettings.insecureHttpOption;
+            try
+            {
+                // The phone review build connects to the existing local Smart Garden server.
+                PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+                BuildTo("Builds/SmartGarden-v2-leaf-outline-20261203.apk", "../evidence/leaf-outline-20261203/build.json", BuildOptions.None);
+            }
+            finally
+            {
+                PlayerSettings.insecureHttpOption = priorHttp;
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        static void BuildTo(string apkPath, string evidencePath, BuildOptions options = BuildOptions.Development)
         {
             var evidence = new Evidence { unity = Application.unityVersion, result = "Blocked" };
-            var path = Path.GetFullPath("../evidence/phase09-build.json");
+            var path = Path.GetFullPath(evidencePath);
             bool privateAssetCreated = false;
             try
             {
@@ -64,8 +119,8 @@ namespace SmartGarden.Editor
                 File.WriteAllText(path, JsonUtility.ToJson(evidence, true));
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
-                    scenes = scenes, locationPathName = "Builds/SmartGarden-v2-phase09.apk",
-                    target = BuildTarget.Android, options = BuildOptions.Development
+                    scenes = scenes, locationPathName = apkPath,
+                    target = BuildTarget.Android, options = options
                 });
                 evidence.result = report.summary.result.ToString(); evidence.errors = report.summary.totalErrors;
                 evidence.seconds = report.summary.totalTime.TotalSeconds;

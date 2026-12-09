@@ -1,0 +1,23 @@
+{
+  "model": "Tomato Tree Counter (project training handoff)",
+  "kaggle_version_id": 376045640,
+  "source_bundle": "tomato_tree_counter.zip",
+  "source_bundle_sha256": "c5cf671f4fe4410761a4f80d1dfdf6f07dc874e0ef9ca54f6d19bbc1ec33472a",
+  "source_weights": "tomato_tree_best.pt",
+  "source_weights_sha256": "aedb4b3025684aa8e1e7f0f74aa97dc7b4cf606aab4e12d996198550a62dad0f",
+  "bundled_file": "TomatoTree.onnx",
+  "sha256": "c86d9fea3bfbb9d946018ac4f46e9b5f41f6660b907b0bdeab03c26c1c4c2144",
+  "opset": 17,
+  "input": "RGB float32 NCHW 1x3x640x640, letterbox 114/255",
+  "output": "output0 1x5x8400, xywh in input pixels and tomato score",
+  "score_strictly_greater_than": 0.425,
+  "nms_iou": 0.7,
+  "color": "estimated from pixels in the centre of each fruit box; editable",
+  "handoff_metrics": {
+    "images": 135,
+    "mae": 0.59,
+    "exact_percent": 60.7,
+    "within_one_percent": 87.4
+  },
+  "metrics_scope": "Kaggle test reported by training chat, not field validation"
+}
