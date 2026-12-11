@@ -234,7 +234,7 @@ public final class ConnectionEditor {
         cancelProbe();
         Readiness readiness = probe.readiness;
         String health = readiness == Readiness.UNVERIFIED ? "" : readiness.message + "\n";
-        int color = result != ProbeResult.OK ? ERROR : readiness == Readiness.DEGRADED ? WARNING : MUTED;
+        int color = result != ProbeResult.OK && result != ProbeResult.FIREBASE ? ERROR : readiness == Readiness.DEGRADED ? WARNING : MUTED;
         showStatus(health + result.message, color);
     }
 
@@ -344,6 +344,15 @@ public final class ConnectionEditor {
         }
     }
 
+    private static boolean isFirebase(String value) {
+        try {
+            String host = new URI(value).getHost();
+            return host != null && (host.endsWith(".firebasedatabase.app") || host.endsWith(".firebaseio.com"));
+        } catch (URISyntaxException e) {
+            return false;
+        }
+    }
+
     private static boolean validHeader(String value) {
         for (int i = 0; i < value.length(); i++) {
             char ch = value.charAt(i);
@@ -443,7 +452,8 @@ public final class ConnectionEditor {
         ROSTER("Chưa xác minh được khóa truy cập."),
         FORMAT("Danh sách cây không hợp lệ."),
         TIMEOUT("Kiểm tra hết thời gian."),
-        NETWORK("Lỗi kết nối mạng.");
+        NETWORK("Lỗi kết nối mạng."),
+        FIREBASE("Địa chỉ Firebase. Lưu với khóa email:mật khẩu, rồi dùng nút Kiểm tra trong Cài đặt.");
 
         final String message;
         ProbeResult(String message) { this.message = message; }
@@ -463,6 +473,8 @@ public final class ConnectionEditor {
         }
 
         ProbeResult run() {
+            // Firebase mode (ADR-011) signs in from Unity after saving; there is no /health endpoint to probe here.
+            if (isFirebase(address)) return ProbeResult.FIREBASE;
             try {
                 HttpURLConnection health = open("/health");
                 try {

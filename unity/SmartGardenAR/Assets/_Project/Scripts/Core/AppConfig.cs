@@ -20,7 +20,10 @@ namespace SmartGarden.Core
         public void Save(string url, string key, bool mock)
         {
             apiBaseUrl = url.Trim().TrimEnd('/'); apiKey = key.Trim(); useMock = mock;
-            PlayerPrefs.SetString("sg.v2.url", apiBaseUrl); PlayerPrefs.SetString("sg.v2.key", apiKey);
+            // Firebase: never persist the password; the account email plus a refresh token are enough (ADR-011).
+            string storedKey = !mock && SmartGarden.Net.FirebaseSettings.IsFirebaseUrl(apiBaseUrl) &&
+                SmartGarden.Net.FirebaseSettings.TryParseCredential(apiKey, out var email, out _) ? email : apiKey;
+            PlayerPrefs.SetString("sg.v2.url", apiBaseUrl); PlayerPrefs.SetString("sg.v2.key", storedKey);
             PlayerPrefs.SetInt("sg.v2.mock", mock ? 1 : 0); PlayerPrefs.Save();
         }
     }

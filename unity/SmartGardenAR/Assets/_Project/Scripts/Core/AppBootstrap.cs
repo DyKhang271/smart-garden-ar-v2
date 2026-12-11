@@ -45,7 +45,9 @@ namespace SmartGarden.Core
             bool starting = session == null;
             realtime?.Dispose(); session?.Cancel(); Api?.Dispose(); session?.Dispose();
             session = new CancellationTokenSource(); var ct = session.Token;
-            Cache = new GardenCache(Config.apiBaseUrl, Config.apiKey, Config.useMock);
+            bool firebase = !Config.useMock && FirebaseSettings.IsFirebaseUrl(Config.apiBaseUrl);
+            // Firebase keeps one namespace per account: the password is swapped for a refresh token after sign-in.
+            Cache = new GardenCache(Config.apiBaseUrl, firebase ? FirebaseSettings.CacheIdentity(Config.apiKey) : Config.apiKey, Config.useMock);
             if (starting) GardenPhotoPath.AssignLegacyOwner(Cache.PhotoNamespace);
             Store = new GardenStore(Cache.PhotoNamespace);
             if (!Config.useMock) Store.ReplacePlants(Cache.Plants());
@@ -54,6 +56,12 @@ namespace SmartGarden.Core
                 var mock = new MockGardenApi(); Api = mock;
                 mock.Event += Store.Apply; mock.CommandChanged += Store.Apply;
                 Store.SetConnection(ConnectionMode.Mock); mock.Start();
+            }
+            else if (firebase)
+            {
+                var store = Store; var cloud = new FirebaseGardenApi(Config.apiBaseUrl, Config.apiKey); Api = cloud;
+                cloud.Event += store.Apply; cloud.ConnectionChanged += store.ReportRealtimeConnection;
+                Store.SetConnection(ConnectionMode.Connecting); cloud.StartStream();
             }
             else
             {

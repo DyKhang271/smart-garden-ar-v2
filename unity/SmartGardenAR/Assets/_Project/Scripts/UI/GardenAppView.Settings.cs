@@ -141,6 +141,19 @@ namespace SmartGarden.UI
             ShowSettingsResult("Đang kiểm tra kết nối…");
             try
             {
+                if (FirebaseSettings.IsFirebaseUrl(address))
+                {
+                    if (!FirebaseSettings.TryParseCredential(key, out _, out _))
+                    {
+                        ShowSettingsResult("Với Firebase, nhập khóa dạng email:mật khẩu của tài khoản chủ vườn.");
+                        return;
+                    }
+                    using var cloud = new FirebaseGardenApi(address, key);
+                    var owner = await cloud.CheckHealth(probe.Token);
+                    probe.Token.ThrowIfCancellationRequested();
+                    ShowSettingsResult(owner.Ok ? "Đã kết nối Firebase. Tài khoản có quyền chủ vườn." : owner.Error.Message);
+                    return;
+                }
                 using var healthApi = new HttpGardenApi(address, "");
                 var health = await healthApi.CheckHealth(probe.Token);
                 probe.Token.ThrowIfCancellationRequested();
