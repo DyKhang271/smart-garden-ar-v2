@@ -1,0 +1,37 @@
+Laboro Tomato YOLOv8 — Smart Garden fruit photograph counter
+
+Model publisher: DavidAtRedpine / Redpine AI.
+Pinned source: https://huggingface.co/DavidAtRedpine/sentis-LaboroTomatoYoloV8/tree/2ae85999b9db203a6403549d991d7e9123fea2fe
+Original file: laboro_tomato_yolov8.onnx
+Bundled copy: LaboroTomato.onnx (original weights, not trained or fine-tuned here).
+Commit: 2ae85999b9db203a6403549d991d7e9123fea2fe
+Bytes: 44739449
+SHA256: 0de233be5f31b89ab1482268ff7e72aca0ebb5917bf92afb500de79c0476a86a
+Training/export project identified by the upstream model card:
+https://github.com/DavidAtRedpine/LaboroTomatoYoloV8
+
+The upstream model card states GPLv3. The ONNX metadata explicitly states
+AGPL-3.0 License (https://ultralytics.com/license), author Ultralytics,
+version 8.3.40, export date 2024-12-06T05:42:19.989683.
+Both statements are retained; this project does not relabel the model as MIT
+or otherwise permissive. Full AGPL-3.0 and GPL-3.0 texts and the unchanged
+upstream model card accompany this notice. The application integration is
+new source in Assets/_Project/Scripts/Twin/FruitPhotoDetector.cs and the
+associated AR review/storage/presentation files, supplied with this project.
+Keep the corresponding source, model provenance, notices, and applicable
+license terms when transferring or redistributing these artifacts.
+
+Training dataset: Laboro Tomato, Laboro.AI Inc.
+https://github.com/laboroai/LaboroTomato
+Dataset license: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International (CC BY-NC-SA 4.0).
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+The full text accompanies this notice. This integration is used for a
+non-commercial educational Smart Garden demonstration. No dataset images
+are bundled in the Android application; public example fixtures used for
+development verification are kept separately with attribution and hashes.
+
+Local runtime: Unity AI Inference (Sentis), com.unity.ai.inference 2.6.1,
+provided by Unity Technologies under the package's own license/notices.
+No external inference service is used. This fruit detector is separate
+from the leaf disease model and does not diagnose disease.

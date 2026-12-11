@@ -11,9 +11,18 @@ constexpr int SOIL_PIN = 34;  // ADC1; ADC2 conflicts with WiFi.
 constexpr int SDA_PIN = 21;
 constexpr int SCL_PIN = 22;
 constexpr int DHT_PIN = 4;
-// EXAMPLE values only: measure the actual probe before using water/soil data.
-constexpr int RAW_DRY = 3000;
-constexpr int RAW_WET = 1300;
+// No measured endpoints: publish raw ADC only. Split defines are rejected below.
+#ifndef SOIL_RAW_DRY
+#define SOIL_RAW_DRY -1
+#endif
+#ifndef SOIL_RAW_WET
+#define SOIL_RAW_WET -1
+#endif
+constexpr int RAW_DRY = SOIL_RAW_DRY;
+constexpr int RAW_WET = SOIL_RAW_WET;
+static_assert((RAW_DRY == -1 && RAW_WET == -1) ||
+              (RAW_DRY <= 4095 && RAW_WET >= 0 && RAW_DRY > RAW_WET),
+              "Set both measured soil endpoints (4095 >= dry > wet >= 0), or neither");
 constexpr const char* FW = "1.0.0";
 }
 #ifndef RELAY_ACTIVE_LOW

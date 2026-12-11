@@ -149,7 +149,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 0.7.0
+  bundleVersion: 0.7.23
   preloadedAssets: []
   metroInputSource: 0
   wsaTransparentSwapchain: 0
@@ -177,7 +177,7 @@ PlayerSettings:
     iPhone: 0
     tvOS: 0
   overrideDefaultApplicationIdentifier: 1
-  AndroidBundleVersionCode: 7
+  AndroidBundleVersionCode: 30
   AndroidMinSdkVersion: 26
   AndroidTargetSdkVersion: 36
   AndroidPreferredInstallLocation: 1
@@ -302,32 +302,44 @@ PlayerSettings:
   m_BuildTargetPlatformIcons:
   - m_BuildTarget: Android
     m_Icons:
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
       m_Width: 324
       m_Height: 324
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
       m_Width: 216
       m_Height: 216
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
       m_Width: 162
       m_Height: 162
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
       m_Width: 108
       m_Height: 108
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
+      - {fileID: 2800000, guid: d96e9a1b76e7192418f2a9005944053d, type: 3}
       m_Width: 81
       m_Height: 81
       m_Kind: 2
@@ -623,8 +635,8 @@ PlayerSettings:
   webEnableSubmoduleStrippingCompatibility: 0
   webProgressiveAssetLoading: 0
   scriptingDefineSymbols:
-    Android: EASYAR_DISABLE_MEGA_GNSS
-    Standalone: EASYAR_DISABLE_MEGA_GNSS;APP_UI_EDITOR_ONLY;SENTIS_ANALYTICS_ENABLED
+    Android: EASYAR_DISABLE_MEGA_GNSS;APP_UI_EDITOR_ONLY;SENTIS_ANALYTICS_ENABLED
+    Standalone: EASYAR_DISABLE_MEGA_GNSS;APP_UI_EDITOR_ONLY
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
@@ -736,7 +748,7 @@ PlayerSettings:
   hmiLoadingImage: {fileID: 0}
   platformRequiresReadableAssets: 0
   virtualTexturingSupportEnabled: 0
-  insecureHttpOption: 1
+  insecureHttpOption: 2
   androidVulkanDenyFilterList: []
   androidVulkanAllowFilterList: []
   androidVulkanDeviceFilterListAsset: {fileID: 0}

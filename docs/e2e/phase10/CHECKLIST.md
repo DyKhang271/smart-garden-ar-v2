@@ -15,7 +15,7 @@ Mạng: hotspot `DyK` 2.4 GHz, laptop `192.168.137.1`. `plant-01` = ESP32 thật
 | E9 | AR chụp lá bệnh in | Bệnh, lời khuyên, health ≤0.6, twin đốm | Cần điện thoại + ảnh in. API path đã đo (diagnose 50 ảnh) | DEFERRED (thiết bị) | `20261022-diagnose/` |
 | E10 | AR chụp vật không phải lá | Phần lớn "Chưa chắc chắn" | Cần điện thoại | DEFERRED (thiết bị) | — |
 | E11 | Tắt model-server rồi chụp | Lỗi dễ hiểu, chức năng khác chạy | 502 `MODEL_UNAVAILABLE` "Dịch vụ chẩn đoán chưa sẵn sàng." sau 4.0 s; `/plants` và plant-01 200; bật lại → 201 | PASS (API; màn app chưa chụp) | `20261022-e11/` |
-| E12 | Simulator `drying` 20 phút | healthy→warning→critical, cảnh báo `soil_dry` | E12_RESULT | E12_STATUS | `20261022-e12-drying-run2/`, soak |
+| E12 | Simulator `drying` 20 phút | healthy→warning→critical, cảnh báo `soil_dry` | run3 32 phút liền, không bơm/diagnose: đất 54.9 → 22.9 % (~1 %/phút); **`soil_dry` ở 1526 s (25.4 phút)**; state **warning suốt** (value 0.6, `disease_capped=true` — trần 24 h contract §7 do diagnose 40 ảnh bệnh vào plant-02 lúc 13:00; soil/temp/light chưa kéo value xuống ngưỡng critical). Không sửa contract để ép healthy→critical. run2 crash script (I16) nhưng DB có `soil_dry` 10:52:21 UTC | PASS một phần: `soil_dry` ✅; chuỗi healthy→warning→critical **không quan sát được** trong cửa sổ (giới hạn contract/trần bệnh) | `20261022-e12-drying-run3/`, `-run2/PARTIAL.txt`, soak |
 
 ## DoD Phase 10
 

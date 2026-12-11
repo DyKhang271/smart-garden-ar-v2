@@ -67,3 +67,16 @@ infra/mosquitto/certs/
 firmware/include/mqtt_ca.h
 # Phase 11 DB backups
 infra/backup/dumps/
+
+# Local test runs, device captures and experiment outputs
+/unity/evidence/*/
+/docs/reviews/evidence/*/
+/docs/reviews/audit-*/
+/ml/experiments/*/data/
+/ml/experiments/*/outputs/
+/ml/experiments/*/runs/
+*.keystore
+*.jks
+
+# Downloaded dataset archive (>100MB, exceeds GitHub limit)
+ml/experiments/fruit20261103/sources/Dataset-Greenhouse_Tomato_AgRob.zip

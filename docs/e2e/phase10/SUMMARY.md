@@ -5,7 +5,7 @@ Mạng: Windows Mobile hotspot `DyK` 2.4 GHz WPA2, laptop `192.168.137.1` chạy
 | Phép đo | n | Trung vị | p95 | Min–Max | Điều kiện | Nguồn |
 |---|---|---|---|---|---|---|
 | Telemetry → WS (simulator) | 100 | **22.9 ms** | 35.3 ms | 11.9–69.0 | publish→WS cùng đồng hồ PC, interval 10 s, chạy song song soak | `20261022-telemetry-sim/` |
-| Telemetry ESP32 thật: WS − dòng Serial | 100 | **42.7 ms** | 112.2 ms | 18.3–155.0 | cùng đồng hồ PC; dòng Serial đến sau publish ~7–20 ms (UART+CH340) ⇒ publish→WS ≈ 50–60 ms | `20261022-telemetry-esp32/` |
+| Telemetry ESP32 thật: WS − dòng Serial | 100 | **42.7 ms** | 112.2 ms | 18.3–155.0 | cùng đồng hồ PC; chỉ đo thời điểm nhận WS trừ thời điểm nhận dòng Serial. Chưa đo riêng trễ UART/USB, không suy ra độ trễ publish→WS một chiều | `20261022-telemetry-esp32/` |
 | Lệnh bơm API → WS `accepted` (simulator) | 30 | **128.9 ms** | 204.7 ms | 81.4–266.1 | ON 1 s, cooldown 60 s nguyên bản | `20261022-pump-sim/` |
 | Lệnh bơm API → WS `accepted` (**ESP32 thật**) | 30 | **222.2 ms** | 515.4 ms | 133.2–560.7 | ON 1 s qua WiFi hotspot, GPIO26 không tải, user cho phép | `20261022-pump-esp32-run2/` |
 | Diagnose client (PC loopback) | 50 | **70.3 ms** | 311.4 ms | 39.1–1096.1 | 50 ảnh PlantVillage test khác nhau, baseline `mnv3l-v1-20261016` | `20261022-diagnose/` |

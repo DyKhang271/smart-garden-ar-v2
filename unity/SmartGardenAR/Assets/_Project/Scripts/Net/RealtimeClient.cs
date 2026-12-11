@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
@@ -14,18 +16,20 @@ namespace SmartGarden.Net
     {
         readonly IGardenApi api;
         readonly GardenStore store;
+        readonly GardenCache cache;
         readonly MainThreadDispatcher dispatcher;
         readonly Uri uri;
+        readonly string apiKey;
         readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         ClientWebSocket socket;
         CancellationTokenSource polling;
         volatile bool disposed;
         public Task Completion { get; private set; }
-        public RealtimeClient(IGardenApi api, GardenStore store, MainThreadDispatcher dispatcher, string url, string key)
+        public RealtimeClient(IGardenApi api, GardenStore store, MainThreadDispatcher dispatcher, string url, string key, GardenCache cache = null)
         {
-            this.api = api; this.store = store; this.dispatcher = dispatcher;
-            var builder = new UriBuilder(url) { Scheme = url.StartsWith("https", StringComparison.OrdinalIgnoreCase) ? "wss" : "ws", Path = "/ws", Query = "api_key=" + Uri.EscapeDataString(key) };
-            uri = builder.Uri;
+            this.api = api; this.store = store; this.dispatcher = dispatcher; this.cache = cache;
+            var builder = new UriBuilder(url) { Scheme = url.StartsWith("https", StringComparison.OrdinalIgnoreCase) ? "wss" : "ws", Path = "/ws", Query = string.Empty };
+            uri = builder.Uri; apiKey = key;
         }
         public void Start() => Completion = Task.Run(Run);
         async Task Run()
@@ -44,10 +48,11 @@ namespace SmartGarden.Net
                             using (var connectDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct))
                             {
                                 connectDeadline.CancelAfter(TimeSpan.FromSeconds(10));
+                                current.Options.SetRequestHeader("X-API-Key", apiKey);
                                 await current.ConnectAsync(uri, connectDeadline.Token).ConfigureAwait(false);
                             }
                             failures = 0;
-                            Post(() => { StopPolling(); store.SetConnection(ConnectionMode.Live); _ = Resync(ct); });
+                            Post(() => { StopPolling(); store.ReportRealtimeConnection(true); _ = Resync(ct); });
                             byte[] buffer = new byte[8192];
                             while (current.State == WebSocketState.Open)
                             {
@@ -73,7 +78,7 @@ namespace SmartGarden.Net
                     }
                     if (ct.IsCancellationRequested) break;
                     failures++;
-                    Post(() => store.SetConnection(ConnectionMode.Offline));
+                    Post(() => store.ReportRealtimeConnection(false));
                     if (failures >= 2) Post(StartPolling);
                     await Task.Delay(BackoffMilliseconds(failures), ct).ConfigureAwait(false);
                 }
@@ -86,8 +91,9 @@ namespace SmartGarden.Net
         {
             try
             {
-                var result = await api.GetPlants(ct); ct.ThrowIfCancellationRequested();
-                if (!disposed && result.Ok) store.ReplacePlants(result.Value);
+                var request = store.BeginRefresh(); var result = await api.GetPlants(ct); ct.ThrowIfCancellationRequested();
+                if (disposed) return;
+                ApplyRoster(request, result);
             }
             catch (OperationCanceledException) { }
         }
@@ -103,15 +109,20 @@ namespace SmartGarden.Net
             {
                 while (!ct.IsCancellationRequested)
                 {
-                    var result = await api.GetPlants(ct);
+                    var request = store.BeginRefresh(); var result = await api.GetPlants(ct);
                     ct.ThrowIfCancellationRequested();
-                    if (result.Ok) { store.ReplacePlants(result.Value); store.SetConnection(ConnectionMode.Polling); }
-                    else store.SetConnection(ConnectionMode.Offline);
+                    ApplyRoster(request, result);
                     await Task.Delay(5000, ct);
                 }
             }
             catch (OperationCanceledException) { }
         }
+        void ApplyRoster(GardenStore.RefreshStamp request, ApiResult<List<PlantSummary>> result)
+        {
+            if (!store.ApplyRosterResult(request, result.Ok ? result.Value : null, result.Error?.Code == "UNAUTHORIZED") || !result.Ok) return;
+            try { cache?.Save(store.Plants.ToList()); } catch (IOException) { }
+        }
+
         void StopPolling() { polling?.Cancel(); polling?.Dispose(); polling = null; }
         public void Dispose()
         {

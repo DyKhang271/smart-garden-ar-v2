@@ -10,6 +10,8 @@
 		Referrer-Policy "no-referrer"
 		-Server
 	}
-	# Caddy proxies WebSocket upgrades (/ws) transparently.
+	request_body {
+		max_size 5308416
+	}
 	reverse_proxy api:8000
 }

@@ -1,0 +1,19 @@
+{
+  "source_id": "e604fe08a0e373eae6bfd16da6c0100e3c73f4621dc604f4223af3895ddbcabd",
+  "previous_source_id": "cbefad8c02cdfd8b82f618f792e532fc9fc1772fcefb4668a20fcff56557d0f7",
+  "split_sha256_unchanged": true,
+  "recipe_scoring_dependencies_unchanged": [
+    "policy.json",
+    "requirements.txt",
+    "selection.py",
+    "data.py",
+    "protocol.py",
+    "SOURCES.md",
+    "run_local.py"
+  ],
+  "protected_inputs_unchanged": true,
+  "pure_tests_passed": 27,
+  "heavy_imports": [],
+  "actual_input_tensor_parity_run": false,
+  "grant_received": false
+}

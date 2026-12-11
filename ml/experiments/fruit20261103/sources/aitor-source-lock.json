@@ -1,0 +1,45 @@
+{
+  "lock_created_utc": "2026-11-03T11:51:21.266091+00:00",
+  "files": [
+    {
+      "file": "aitor-args.yaml.txt",
+      "bytes": 1699,
+      "sha256": "7f4a5e4dcd9ade29dc8eac0f0d57a33df863f81aa4c488c4389c0c07d8fcc35c",
+      "url": "https://huggingface.co/AitorConS/tomatoACLv1/raw/a228d44bdf24306cedec6d433da093242c4fb05d/args.yaml",
+      "revision": "a228d44bdf24306cedec6d433da093242c4fb05d",
+      "modifications": "none"
+    },
+    {
+      "file": "aitor-data.yaml.txt",
+      "bytes": 130,
+      "sha256": "46d03b3cb26a3453b03664591694504ed23a9a6ff19ab7c14fe14b34c600de8d",
+      "url": "https://huggingface.co/AitorConS/tomatoACLv1/raw/a228d44bdf24306cedec6d433da093242c4fb05d/data.yaml",
+      "revision": "a228d44bdf24306cedec6d433da093242c4fb05d",
+      "modifications": "none"
+    },
+    {
+      "file": "aitor-hf-api.json",
+      "bytes": 1757,
+      "sha256": "fec5f32ea2c475dd5e28316df0311a052c10ac677e7731152ba0310add9997b5",
+      "url": "https://huggingface.co/api/models/AitorConS/tomatoACLv1?blobs=true",
+      "revision": "a228d44bdf24306cedec6d433da093242c4fb05d",
+      "modifications": "none"
+    },
+    {
+      "file": "aitor-metrics.json.txt",
+      "bytes": 98,
+      "sha256": "8e32ec19f5fefa34dd8f8c13b6d4b4821b6779ac8471955feda02650a21122cc",
+      "url": "https://huggingface.co/AitorConS/tomatoACLv1/raw/a228d44bdf24306cedec6d433da093242c4fb05d/metrics.json",
+      "revision": "a228d44bdf24306cedec6d433da093242c4fb05d",
+      "modifications": "none"
+    },
+    {
+      "file": "aitor-README.md.txt",
+      "bytes": 1528,
+      "sha256": "e8f18e13fc5ecfca56bc22eb7eead633dd6fc5743502628a69f47d5bfea9dce7",
+      "url": "https://huggingface.co/AitorConS/tomatoACLv1/raw/a228d44bdf24306cedec6d433da093242c4fb05d/README.md",
+      "revision": "a228d44bdf24306cedec6d433da093242c4fb05d",
+      "modifications": "none"
+    }
+  ]
+}

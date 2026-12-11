@@ -10,7 +10,8 @@ namespace SmartGarden.UI
         void ModelImage(Transform p, string name, float x, float y, float w, float h)
         {
             var rt = Node(p, name, x, y, w, h); var image = rt.gameObject.AddComponent<RawImage>(); image.color = Color.clear; image.raycastTarget = false;
-            var fx = Node(rt, name + "Water", 0, 0, w, h).gameObject.AddComponent<WateringEffect>(); fx.raycastTarget = false;
+            var effectRect = Node(rt, name + "Water", 0, 0, w, h); Stretch(effectRect);
+            var fx = effectRect.gameObject.AddComponent<WateringEffect>(); fx.raycastTarget = false;
         }
         void BuildSettings(RectTransform p)
         {
@@ -34,54 +35,26 @@ namespace SmartGarden.UI
         }
         void BuildGarden(RectTransform p)
         {
-            Label(p, "GardenTitle", "Cây của bạn", 48, 14, 700, 72, 44, Palette.Ink, true);
-            Label(p, "GardenCount", "02 cây · Cà chua", 750, 31, 280, 43, 25, Palette.Muted, false, TextAlignmentOptions.Right);
-            Box(p, "FilterUnderline", 48, 118, 150, 4, Palette.Green, 2);
-            Label(p, "GardenFilter", "Tất cả", 48, 83, 230, 42, 27, Palette.Green, true);
-            Label(p, "AttentionCount", "1 cây cần chú ý", 257, 83, 600, 42, 26, Palette.Muted);
-            for (int i = 0; i < 2; i++)
-            {
-                string id = "plant-0" + (i + 1); float x = 48 + i * 504;
-                var card = Button(p, "PlantCard" + id, "", x, 164, 480, 756, Color.white, Palette.Ink);
-                Label(card, "CardName" + id, "Cà chua " + (i + 1), 28, 25, 420, 55, 34, Palette.Ink, true);
-                var badge = Box(card, "CardBadge" + id, 28, 92, 265, 48, Palette.Hex("E9F0E7"), 5);
-                Label(badge, "CardStatus" + id, "Thiếu dữ liệu", 12, 5, 242, 40, 23, Palette.Muted);
-                ModelImage(card, "V3Plant" + id, 32, 154, 416, 430);
-                Box(card, "CardDivider" + id, 28, 594, 424, 1, Palette.Line, 0);
-                Label(card, "CardSoilLabel" + id, "Độ ẩm đất", 28, 621, 340, 41, 25, Palette.Muted);
-                Label(card, "CardSoil" + id, "—", 28, 664, 300, 67, 45, Palette.Ink, true);
-                Label(card, "CardArrow" + id, "›", 385, 666, 55, 60, 44, Palette.Green, false, TextAlignmentOptions.Center);
-            }
-            Label(p, "MapSection", "Sơ đồ bố trí", 48, 973, 800, 63, 36, Palette.Ink, true);
-            var mapCard = Box(p, "MapCard", 48, 1065, 984, 456, Color.white, 18);
-            Label(mapCard, "MapTitle", "Khu vườn 01", 28, 22, 760, 43, 25, Palette.Muted);
-            var map = Node(mapCard, "GardenMap", 28, 82, 928, 305); map.gameObject.AddComponent<RectMask2D>();
-            Box(map, "GardenPath", 450, 15, 28, 265, Palette.Hex("E9ECE5"), 5);
-            for (int i = 0; i < 2; i++)
-            {
-                string id = "plant-0" + (i + 1);
-                var pin = Button(map, "MapPlant" + id, "", i == 0 ? 120 : 584, 20, 220, 270, Color.white, Palette.Ink);
-                ModelImage(pin, "V3Map" + id, 34, 0, 152, 195);
-                Label(pin, "MapShape" + id, i == 0 ? "+" : "!", 172, 158, 38, 43, 28, Palette.Green, true, TextAlignmentOptions.Center);
-                Label(pin, "MapName" + id, "Cà chua " + (i + 1), 0, 205, 220, 41, 27, Palette.Ink, true, TextAlignmentOptions.Center);
-                Label(pin, "MapSoil" + id, "—", 0, 247, 220, 36, 23, Palette.Muted, false, TextAlignmentOptions.Center);
-            }
-            Label(mapCard, "MapNote", "Chọn cây để xem chi tiết", 28, 397, 925, 39, 23, Palette.Muted, false, TextAlignmentOptions.Center);
-            p.sizeDelta = new Vector2(0, 1570);
+            Label(p, "GardenTitle", "Khu vườn", 48, 14, 700, 72, 44, Palette.Ink, true);
+            Label(p, "GardenCount", "", 750, 31, 280, 43, 25, Palette.Muted, false, TextAlignmentOptions.Right);
+            Label(p, "AttentionCount", "", 48, 100, 984, 50, 28, Palette.Muted);
+            Button(p, "AddPlant", "+  Thêm cây", 48, 164, 984, 144, Palette.Green, Color.white, 36);
+            Node(p, "PlantRoster", 48, 340, 984, 100);
+            p.sizeDelta = new Vector2(0, 1100);
         }
         void BuildDetail(RectTransform p)
         {
             Label(p, "DetailTitle", "Cà chua 1", 48, 12, 750, 76, 49, Palette.Ink, true);
             Button(p, "Refresh", "Làm mới", 812, 16, 220, 70, Color.white, Palette.Green, 25);
-            Label(p, "UpdateAge", "Chưa có dữ liệu", 48, 94, 980, 42, 24, Palette.Muted);
+            Label(p, "UpdateAge", "Chưa có dữ liệu", 48, 94, 980, 50, 34, Palette.Muted);
             var hero = Node(p, "PlantHero", 48, 166, 984, 700);
             ModelImage(hero, "TwinViewport", 248, 0, 488, 610);
-            Label(hero, "TwinOfflineBadge", "?  Thiếu dữ liệu · Giữ hình gần nhất", 0, 568, 984, 42, 23, Palette.Muted, false, TextAlignmentOptions.Center);
+            Label(hero, "TwinOfflineBadge", "?  Thiếu dữ liệu · Giữ hình gần nhất", 0, 568, 984, 50, 34, Palette.Muted, false, TextAlignmentOptions.Center);
             var health = Box(hero, "HealthCard", 0, 625, 984, 70, Color.clear, 0);
-            Label(health, "HealthEyebrow", "Sức khỏe", 0, 10, 300, 43, 26, Palette.Muted);
-            Label(health, "HealthValue", "—  Thiếu dữ liệu", 344, 8, 640, 50, 29, Palette.Ink, true, TextAlignmentOptions.TopRight);
+            Label(health, "HealthEyebrow", "Sức khỏe", 0, 10, 300, 43, 34, Palette.Muted);
+            Label(health, "HealthValue", "—  Thiếu dữ liệu", 344, 8, 640, 50, 37, Palette.Ink, true, TextAlignmentOptions.TopRight);
             Box(health, "HealthDivider", 0, 68, 984, 1, Palette.Line, 0);
-            Label(hero, "DiseaseCap", "", 0, 699, 984, 51, 23, Palette.Amber);
+            Label(hero, "DiseaseCap", "", 0, 699, 984, 51, 34, Palette.Amber);
             Label(p, "SectionMetrics", "Điều kiện hiện tại", 48, 911, 984, 57, 35, Palette.Ink, true);
             string[] keys = { "Soil", "Temperature", "Humidity", "Light" }; string[] labels = { "Độ ẩm đất", "Nhiệt độ", "Độ ẩm không khí", "Ánh sáng" };
             IconKind[] icons = { IconKind.Drop, IconKind.Thermometer, IconKind.Air, IconKind.Sun };
@@ -89,22 +62,22 @@ namespace SmartGarden.UI
             {
                 var card = Box(p, keys[i] + "Card", 48 + i % 2 * 504, 991 + i / 2 * 156, 480, 136, Color.white, 10);
                 Icon(card, keys[i] + "Icon", 25, 23, 29, 29, icons[i], Palette.Green);
-                Label(card, keys[i] + "Label", labels[i], 73, 18, 380, 41, 25, Palette.Muted);
+                Label(card, keys[i] + "Label", labels[i], 73, 18, 380, 49, 34, Palette.Muted);
                 Label(card, keys[i] + "Value", "—", 25, 68, 427, 62, 43, Palette.Ink, true);
             }
             var alerts = Box(p, "AlertsCard", 48, 1320, 984, 84, Palette.Hex("E9EDE4"), 8);
-            Label(alerts, "AlertsText", "Chưa có cảnh báo", 24, 13, 936, 60, 24, Palette.Muted);
+            Label(alerts, "AlertsText", "Chưa có cảnh báo", 24, 13, 936, 60, 34, Palette.Muted);
             var charts = Box(p, "ChartCard", 48, 1428, 984, 338, Color.white, 10);
             Label(charts, "ChartTitle", "24 giờ qua", 26, 21, 900, 52, 33, Palette.Ink, true);
-            Label(charts, "ChartLegend", "Độ ẩm đất (%)", 26, 85, 430, 39, 24, Palette.Green);
-            Label(charts, "TempLegend", "Nhiệt độ (°C)", 516, 85, 430, 39, 24, Palette.Amber);
+            Label(charts, "ChartLegend", "Độ ẩm đất (%)", 26, 85, 430, 50, 34, Palette.Green);
+            Label(charts, "TempLegend", "Nhiệt độ (°C)", 516, 85, 430, 50, 34, Palette.Amber);
             Node(charts, "SoilChart", 26, 145, 430, 110).gameObject.AddComponent<SparklineGraphic>().color = Palette.Green;
             Node(charts, "TempChart", 516, 145, 430, 110).gameObject.AddComponent<SparklineGraphic>().color = Palette.Amber;
-            Label(charts, "ChartEmpty", "Chưa có dữ liệu", 28, 164, 925, 54, 24, Palette.Muted, false, TextAlignmentOptions.Center);
-            Label(charts, "ChartHours", "24h trước                                        Hiện tại", 26, 285, 920, 37, 22, Palette.Muted);
+            Label(charts, "ChartEmpty", "Chưa có dữ liệu", 28, 164, 925, 54, 34, Palette.Muted, false, TextAlignmentOptions.Center);
+            Label(charts, "ChartHours", "24h trước               Hiện tại", 26, 285, 920, 48, 34, Palette.Muted);
             var pump = Box(p, "PumpCard", 48, 1790, 984, 468, Color.white, 10);
             Label(pump, "PumpTitle", "Tưới nước", 26, 22, 900, 55, 35, Palette.Ink, true);
-            Label(pump, "PumpDuration", "Thời lượng  5 giây", 26, 90, 900, 44, 26, Palette.Muted);
+            Label(pump, "PumpDuration", "Thời lượng  5 giây", 26, 90, 900, 44, 34, Palette.Muted);
             var sliderRoot = Node(pump, "DurationSlider", 26, 151, 932, 66);
             var slider = sliderRoot.gameObject.AddComponent<Slider>(); slider.minValue = 1; slider.maxValue = 30; slider.wholeNumbers = true; slider.value = 5;
             Box(sliderRoot, "SliderTrack", 0, 27, 932, 10, Palette.Line, 5);
@@ -114,15 +87,15 @@ namespace SmartGarden.UI
             slider.handleRect = handle; slider.targetGraphic = handle.GetComponent<Graphic>();
             Button(pump, "PumpOn", "Bắt đầu tưới", 26, 238, 584, 90, Palette.Green, Color.white, 28);
             Button(pump, "PumpOff", "Dừng bơm", 632, 238, 326, 90, Palette.Hex("F6ECE8"), Palette.Red, 28);
-            Label(pump, "PumpStatus", "Chọn thời lượng và xác nhận để bắt đầu.", 26, 348, 932, 101, 24, Palette.Muted);
+            Label(pump, "PumpStatus", "Chọn thời lượng và xác nhận để bắt đầu.", 26, 348, 932, 101, 34, Palette.Muted);
             Label(p, "HistoryTitle", "Lịch sử kiểm tra lá", 48, 2296, 984, 59, 35, Palette.Ink, true);
-            Label(p, "HistoryNote", "Kết quả tham khảo · cần xác nhận lại trên cây", 48, 2364, 984, 47, 24, Palette.Muted);
-            Label(p, "HistoryEmpty", "Chưa có lần kiểm tra nào.", 48, 2436, 984, 65, 26, Palette.Muted);
+            Label(p, "HistoryNote", "Kết quả tham khảo · cần xác nhận lại trên cây", 48, 2364, 984, 47, 34, Palette.Muted);
+            Label(p, "HistoryEmpty", "Chưa có lần kiểm tra nào.", 48, 2436, 984, 65, 34, Palette.Muted);
             for (int i = 0; i < 5; i++)
             {
                 var row = Button(p, "Diagnosis" + i, "", 48, 2436 + i * 124, 984, 108, Color.white, Palette.Ink);
-                Label(row, "DiagnosisName" + i, "", 24, 13, 935, 43, 27, Palette.Ink, true);
-                Label(row, "DiagnosisMeta" + i, "", 24, 62, 935, 35, 22, Palette.Muted);
+                Label(row, "DiagnosisName" + i, "", 24, 13, 935, 43, 37, Palette.Ink, true);
+                Label(row, "DiagnosisMeta" + i, "", 24, 62, 935, 44, 34, Palette.Muted);
             }
             p.sizeDelta = new Vector2(0, 3040);
         }

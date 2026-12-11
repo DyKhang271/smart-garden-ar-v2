@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-07 10:27:00Z" end-time="2026-12-07 10:27:11Z" duration="11,5506743">
+  <test-suite type="TestSuite" id="1114" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-07 10:27:00Z" end-time="2026-12-07 10:27:11Z" duration="11.550674" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1108" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-07 10:27:00Z" end-time="2026-12-07 10:27:11Z" duration="11.524310" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="20200" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1109" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-07 10:27:00Z" end-time="2026-12-07 10:27:11Z" duration="11.521714" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1110" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-07 10:27:00Z" end-time="2026-12-07 10:27:11Z" duration="11.520187" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1058" name="SelfServicePlantsRuntimeTests" fullname="SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests" classname="SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests" runstate="Runnable" testcasecount="26" result="Passed" start-time="2026-12-07 10:27:00Z" end-time="2026-12-07 10:27:11Z" duration="11.516730" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1080" name="NativeRecognizesTwoMonochromeMarkerIdsFromSyntheticFrames" fullname="SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests.NativeRecognizesTwoMonochromeMarkerIdsFromSyntheticFrames" methodname="NativeRecognizesTwoMonochromeMarkerIdsFromSyntheticFrames" classname="SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests" runstate="Runnable" seed="1595261127" result="Passed" start-time="2026-12-07 10:27:00Z" end-time="2026-12-07 10:27:11Z" duration="11.490874" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[TEST_EVIDENCE_DIRECTORY D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\docs\reviews\pot04-20261207-170535\verify-1
+EasyAR Sense Unity Plugin Version 4003.2.0+5332.a9f798278
+[EasyAR] EasyAR Sense CommunityFull (Windows-x86_64) Version 4.11.0.12415-960954aa1
+
+AR_TRACKING: pot-03; found=True
+AR_TRACKING: pot-03; found=False
+AR_TRACKING: pot-04; found=True
+AR_TRACKING: pot-04; found=False
+AR_TRACKING: pot-03; found=True
+AR_TRACKING: pot-03; found=False
+Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

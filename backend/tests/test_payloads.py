@@ -35,6 +35,19 @@ def test_invalid_pump_shapes(body):
         PumpRequest.model_validate(body)
 
 
+@pytest.mark.parametrize("path", sorted((ROOT / "docs/contracts/fixtures").glob("pump_request.*.json")))
+def test_pump_request_fixtures(path):
+    PumpRequest.model_validate_json(path.read_text())
+
+
+@pytest.mark.parametrize(
+    "path", sorted((ROOT / "docs/contracts/fixtures/invalid").glob("pump_request.*.json"))
+)
+def test_invalid_pump_request_fixtures(path):
+    with pytest.raises(ValidationError):
+        PumpRequest.model_validate_json(path.read_text())
+
+
 def test_range_null_and_strict_parse():
     data = json.loads((ROOT / "docs/contracts/fixtures/telemetry.normal.json").read_text())
     data.update(temp_c=81, soil_moisture_pct=-1, light_lux=200001)

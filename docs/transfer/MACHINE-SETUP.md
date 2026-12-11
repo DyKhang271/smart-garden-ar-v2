@@ -32,6 +32,6 @@ Host ports lấy từ `infra/.env`; nội bộ broker1883, DB5432, API8000, mode
 
 ## Toolchain còn lại
 
-Firmware: PlatformIO+Arduino, xem `firmware/README.md`; chưa có hardware nghiệm thu. Backend/model-server/simulator có requirements và Dockerfile riêng, không copy `.venv` cũ. ML baseline đã đủ chạy model-server; không cài/chạy driver train05 trong phạm vi hiện tại.
+Firmware: PlatformIO+Arduino, xem `firmware/README.md`; ngày22/10 đã có ESP32+DHT11, E1/TLS/watchdog và kiểm GPIO không tải được audit. Relay/bơm có tải thật và physicalAR vẫn chưa nghiệm thu; xem review22/24Oct hiện tại. Backend/model-server/simulator có requirements và Dockerfile riêng, không copy `.venv` cũ. ML baseline đã đủ chạy model-server; không cài/chạy driver train05 trong phạm vi hiện tại.
 
 Lệnh kiểm chuyển máy an toàn: `python scripts/transfer/verify_checkout.py` (stdlib, không khởi chạy service/Unity/ML). Kiểm contract/test khác chỉ chạy khi có yêu cầu tiếp tục phù hợp, đọc prompt task trước.

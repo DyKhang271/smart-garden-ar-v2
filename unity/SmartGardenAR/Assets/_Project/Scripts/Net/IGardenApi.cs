@@ -19,7 +19,7 @@ namespace SmartGarden.Net
         Task<ApiResult<List<PlantSummary>>> GetPlants(CancellationToken ct);
         Task<ApiResult<PlantSummary>> GetPlant(string id, CancellationToken ct);
         Task<ApiResult<Readings>> GetReadings(string id, DateTimeOffset from, DateTimeOffset to, string bucket, CancellationToken ct);
-        Task<ApiResult<PumpAccepted>> RequestPump(string id, string action, int? duration, CancellationToken ct);
+        Task<ApiResult<PumpAccepted>> RequestPump(string id, string action, int? duration, CancellationToken ct, PumpBinding expected = null);
         Task<ApiResult<CommandStatus>> GetPumpCommand(string id, CancellationToken ct);
         Task<ApiResult<Diagnosis>> Diagnose(string id, byte[] jpg, CancellationToken ct);
         Task<ApiResult<List<Diagnosis>>> GetDiagnoses(string id, CancellationToken ct);

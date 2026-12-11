@@ -109,3 +109,41 @@ def test_uvicorn_ws_query_key_redaction():
     assert RedactApiKey().filter(record)
     assert "unit-test-sensitive" not in record.getMessage()
     assert "[REDACTED]" in record.getMessage()
+
+async def test_diagnose_rejects_before_body_or_parser(settings, monkeypatch):
+    from app.images import MAX_BYTES
+    from starlette.requests import Request
+
+    app = create_app(settings)
+    app.state.runtime = SimpleNamespace(settings=settings)
+    url = '/api/v1/plants/plant-01/diagnose'
+    key = {'X-API-Key': settings.api_key.get_secret_value()}
+    async def unread():
+        pytest.fail('unexpected body read')
+        yield b''
+    async def chunked():
+        for _ in range(7):
+            yield bytes(1024 * 1024)
+    monkeypatch.setattr(Request, 'form', lambda *args, **kwargs: pytest.fail('unexpected multipart parse'))
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
+        assert (await client.post(url, content=unread())).status_code == 401
+        assert (await client.post(url, headers={**key, 'Content-Length': str(MAX_BYTES * 2)}, content=unread())).status_code == 413
+        assert (await client.post(url, headers=key, content=chunked())).status_code == 413
+
+
+def test_ws_header_precedence_and_capacity(settings):
+    hub = WsHub(max_clients=1)
+    runtime = SimpleNamespace(settings=settings, hub=hub, start=lambda: None, close=AsyncMock())
+    key = settings.api_key.get_secret_value()
+    with TestClient(create_app(settings, runtime)) as client:
+        with client.websocket_connect('/ws?api_key=' + key, headers={'X-API-Key':'wrong'}) as denied:
+            assert denied.receive()['code'] == 4401
+        for _ in range(2):
+            with client.websocket_connect('/ws?api_key=wrong', headers={'X-API-Key':key}) as active:
+                from starlette.websockets import WebSocketDisconnect
+                with pytest.raises(WebSocketDisconnect) as refused:
+                    with client.websocket_connect('/ws', headers={'X-API-Key':key}):
+                        pytest.fail('no free slot')
+                assert refused.value.code == 1013
+                client.portal.call(hub.broadcast, {'type':'ping'})
+                assert active.receive_json() == {'type':'ping'}

@@ -4,6 +4,8 @@ from pathlib import Path
 import secrets
 import subprocess
 
+from backup.database_target import targets
+
 INFRA = Path(__file__).resolve().parent
 COMPOSE = ['docker', 'compose', '--env-file', str(INFRA / '.env'), '-f', str(INFRA / 'docker-compose.yml')]
 
@@ -31,9 +33,14 @@ def main():
         'down': ['--profile', 'sim', 'down'],  # preserve volumes
         'logs': ['logs', '-f'], 'ps': ['--profile', 'sim', 'ps'],
         'sim': ['--profile', 'sim', 'up', '-d', '--build', 'simulator'],
-        'psql': ['exec', 'db', 'sh', '-c', 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'],
         'mqtt-sub': ['exec', 'mosquitto', 'sh', '-c', 'exec mosquitto_sub -h localhost -u "$MQTT_BACKEND_USER" -P "$MQTT_BACKEND_PASSWORD" -t "sg/v1/#" -v'],
     }
+    if args.action == 'psql':
+        try:
+            active, _ = targets(COMPOSE)
+        except (subprocess.SubprocessError, OSError, KeyError, ValueError, TypeError, AttributeError):
+            raise SystemExit('Cannot verify the active and initial Compose databases') from None
+        commands['psql'] = ['exec', 'db', 'sh', '-c', 'exec psql -U "$POSTGRES_USER" -d "$1"', 'sh', active]
     raise SystemExit(subprocess.call(COMPOSE + commands[args.action]))
 
 

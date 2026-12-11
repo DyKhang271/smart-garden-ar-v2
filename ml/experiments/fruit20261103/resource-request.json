@@ -1,0 +1,18 @@
+{
+  "authorized": false,
+  "scope": "fruit_cpu_baseline_only",
+  "owner": "/root/fruit_quality_1103",
+  "model_sha256": "0de233be5f31b89ab1482268ff7e72aca0ebb5917bf92afb500de79c0476a86a",
+  "manifest_sha256": "1b20a24924d0a0603c9390dda6cefb38ecc95cfce726b3956ad30ffe35d4a79f",
+  "threads": 2,
+  "max_images": 40,
+  "max_seconds": 600,
+  "requested_max_ram_bytes": 1073741824,
+  "estimated_new_run_disk_bytes": 225000000,
+  "score_threshold": 0.45,
+  "nms_iou": 0.45,
+  "runner_sha256": "5b77c928e4fa4bf49fb6fa37fc7b48f075dabf614c3dff27e4312f601bd229fa",
+  "expires_utc": null,
+  "manager_must_create_separate_authorized_grant": true,
+  "command": "python ml/experiments/fruit20261103/run_baseline.py --manifest ml/experiments/fruit20261103/locked-regression-manifest.json --grant <manager-grant.json> --run ml/experiments/fruit20261103/runs/baseline-cpu-01"
+}

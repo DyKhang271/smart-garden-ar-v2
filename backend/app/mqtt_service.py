@@ -32,6 +32,13 @@ def reading_time(ts, received):
     return datetime.fromtimestamp(ts, timezone.utc)
 
 
+class ReceiptQueue(asyncio.Queue):
+    def put_nowait(self, message):
+        # aiomqtt calls this on MQTT receipt, before waiting behind earlier messages.
+        message.received_at = utcnow()
+        super().put_nowait(message)
+
+
 class MqttService:
     def __init__(self, runtime):
         self.rt = runtime
@@ -52,6 +59,7 @@ class MqttService:
                     identifier="sg-v2-backend",
                     keepalive=15,
                     timeout=5,
+                    queue_type=ReceiptQueue,
                     max_queued_incoming_messages=1024,
                     tls_params=aiomqtt.TLSParameters(ca_certs=cfg.mqtt_tls_ca) if cfg.mqtt_tls_ca else None,
                 ) as client:
@@ -61,7 +69,9 @@ class MqttService:
                     self.connected, delay = True, 1
                     async for message in client.messages:
                         try:
-                            await self.handle(str(message.topic), message.payload)
+                            await self.handle(
+                                str(message.topic), message.payload, received_at=message.received_at
+                            )
                         except Exception as exc:
                             # Never log payload, URL, credentials, or SQL bind parameters.
                             log.warning("MQTT processing failed type=%s", type(exc).__name__)
@@ -81,7 +91,8 @@ class MqttService:
             f"sg/v1/devices/{device_id}/cmd/pump", json.dumps(payload), qos=1, retain=False
         )
 
-    async def handle(self, topic, raw):
+    async def handle(self, topic, raw, *, received_at=None):
+        now = received_at or utcnow()
         match = TOPIC.fullmatch(topic)
         if not match:
             return
@@ -105,9 +116,8 @@ class MqttService:
             log.warning("invalid MQTT payload device=%s count=%d", device_id, self.invalid_payloads)
             return
         if kind == "cmd/pump/ack":
-            await self.rt.pump.on_ack(device_id, payload)
+            await self.rt.pump.on_ack(device_id, payload, received_at=now)
             return
-        now = utcnow()
         context, plant_id = None, None
         async with self.rt.locks[device_id]:
             async with self.rt.db.sessions() as session, session.begin():
@@ -132,15 +142,17 @@ class MqttService:
                     body = payload.model_dump(exclude={"ts", "fw"})
                     await session.execute(
                         insert(readings).values(
-                            time=reading_time(payload.ts, now), device_id=device_id, **body
+                            time=reading_time(payload.ts, now), received_at=now, device_id=device_id, **body
                         )
                     )
                 # Refresh a preexisting identity after Core upsert.
                 if before:
                     await session.refresh(before)
-                plant = await session.scalar(select(Plant).where(Plant.device_id == device_id))
+                plant = await session.scalar(
+                    select(Plant).where(Plant.device_id == device_id, Plant.archived_at.is_(None))
+                )
                 events = []
-                if plant:
+                if plant and (not plant.device_bound_at or now >= plant.device_bound_at):
                     plant_id = plant.id
                     current_online = values["online"]
                     if current_online != previous_online:
@@ -149,6 +161,7 @@ class MqttService:
                                 type="device_status",
                                 device_id=device_id,
                                 plant_id=plant.id,
+                                device_bound_at=iso(plant.device_bound_at),
                                 online=current_online,
                                 time=iso(now),
                             )
@@ -159,12 +172,13 @@ class MqttService:
                             {
                                 "type": "reading",
                                 "plant_id": plant.id,
+                                "device_bound_at": state["device_bound_at"],
                                 **{k: state[k] for k in ("latest", "health", "device_online")},
                             }
                         )
                     alert_events, context = await alerts.update(session, plant, now, current_online)
                     events.extend(alert_events)
-                else:
+                elif not plant:
                     log.info("unmapped device=%s", device_id)
             for item in events:
                 self.rt.hub.broadcast(item)

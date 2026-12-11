@@ -1,0 +1,9 @@
+{
+  "url": "https://huggingface.co/api/models/afeefaazam/tomato-ripeness-detector/revision/318c3e91578a748fa7020da80cbef00a357002e3",
+  "file": "sources/candidate-hf-api.json",
+  "bytes": 1201,
+  "sha256": "72f6c3b8eba3ad2d077504f7cd03b3794f8d0d92577b2cf3a42e2575f65e0b45",
+  "md5": "5d14d21cdfd0f60005da41ea1268a6de",
+  "fetched_utc": "2026-11-03T11:37:33.764430+00:00",
+  "modifications": "none"
+}

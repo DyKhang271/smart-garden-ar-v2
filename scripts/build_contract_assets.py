@@ -49,6 +49,8 @@ INT = number(0, kind='integer')
 TIME = ref('iso_time')
 CMD = ref('cmd_id')
 PLANT = ref('plant_id')
+PUMP_BINDING = ref('pump_binding')
+NULLABLE_PUMP_BINDING = ref('nullable_pump_binding')
 REASONS = enum('cooldown', 'busy', 'invalid_duration', 'invalid_payload')
 STOPS = enum('completed', 'off_cmd', 'mqtt_lost', 'wifi_lost', 'max_duration')
 STATES = enum('sent', 'accepted', 'rejected', 'done', 'timeout')
@@ -83,8 +85,11 @@ def main():
                    'pattern': '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'},
         'iso_time': {'type': 'string', 'format': 'date-time',
                      'pattern': '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$'},
+        'nullable_iso_time': nullable(TIME),
+        'pump_binding': obj({'device_id': ref('device_id'), 'device_bound_at': ref('nullable_iso_time')}),
+        'nullable_pump_binding': nullable(PUMP_BINDING),
         'label': enum(*LABELS),
-        'model_version': {'type': 'string', 'pattern': '^mnv3l-v[1-9][0-9]*-[0-9]{8}$'},
+        'model_version': {'type': 'string', 'pattern': '^(mnv3l|mnv3s-a4)-v[1-9][0-9]*-[0-9]{8}$'},
         'top_k_item': obj({'label': ref('label'), 'p': PROB}),
         'latest': obj({'time': TIME, 'seq': nullable(INT), **SENSORS, 'pump_on': BOOL}),
         'health': {**obj({'value': nullable(PROB), 'state': enum('healthy', 'warning', 'critical', 'unknown'),
@@ -106,7 +111,11 @@ def main():
              'ip': {'type': 'string', 'format': 'ipv4'}, 'rssi': {'type': 'integer'}, 'fw': TEXT})]})
     pump_branches = [obj({'action': {'const': 'on'}, 'duration_s': number(1, 30, 'integer')}),
                      obj({'action': {'const': 'off'}})]
-    schema('pump_request', {'oneOf': pump_branches})
+    pump_on_request = obj({**pump_branches[0]['properties'], 'expected_binding': {
+        **PUMP_BINDING, 'description': 'Copy both binding fields from the confirmed plant summary. '
+                                       'Omission is supported only on an unchanged seed binding.'
+    }}, pump_branches[0]['required'])
+    schema('pump_request', {'oneOf': [pump_on_request, pump_branches[1]]})
     schema('pump_command', {'oneOf': [obj({'cmd_id': CMD, **b['properties']}) for b in pump_branches]})
     schema('pump_ack', {'oneOf': [
         obj({'cmd_id': CMD, 'status': {'const': 'accepted'}, 'ts': INT}),
@@ -125,11 +134,13 @@ def main():
     schema('plant_list', arr({'$ref': 'plant_summary.json'}))
     schema('readings', obj({'plant_id': PLANT, 'bucket': enum('raw', '1m', '5m', '15m', '1h'),
                            'points': arr(obj({'time': TIME, **SENSORS}), maxItems=2000)}))
-    schema('pump_accepted', obj({'cmd_id': CMD, 'status': {'const': 'sent'}}))
-    command_status = obj({'cmd_id': CMD, 'plant_id': PLANT, 'action': enum('on', 'off'),
+    schema('pump_accepted', obj({'cmd_id': CMD, 'status': {'const': 'sent'}, 'binding': PUMP_BINDING},
+                               ['cmd_id', 'status']))
+    command_status_fields = {'cmd_id': CMD, 'plant_id': PLANT, 'action': enum('on', 'off'),
          'duration_s': nullable(number(1, 30, 'integer')), 'source': enum('app', 'auto'), 'status': STATES,
          'reason': nullable(REASONS), 'stop_reason': nullable(STOPS), 'ran_s': nullable(number(0, 30, 'integer')),
-         'requested_at': TIME, 'acked_at': nullable(TIME), 'done_at': nullable(TIME)})
+         'requested_at': TIME, 'acked_at': nullable(TIME), 'done_at': nullable(TIME)}
+    command_status = obj({**command_status_fields, 'binding': NULLABLE_PUMP_BINDING}, list(command_status_fields))
     command_status['allOf'] = [
         {'if': {'properties': {'action': {'const': 'on'}}}, 'then': {'properties': {'duration_s': number(1, 30, 'integer')}},
          'else': {'properties': {'duration_s': NULL}}},
@@ -156,17 +167,27 @@ def main():
     ws = {
         'reading': {'plant_id': PLANT, 'latest': ref('latest'), 'health': ref('health'), 'device_online': BOOL},
         'device_status': {'device_id': ref('device_id'), 'plant_id': PLANT, 'online': BOOL, 'time': TIME},
-        'pump': {'cmd_id': CMD, 'plant_id': PLANT, 'status': STATES, 'reason': nullable(REASONS), 'stop_reason': nullable(STOPS)},
+        'pump': {'cmd_id': CMD, 'plant_id': PLANT, 'status': STATES, 'reason': nullable(REASONS),
+                 'stop_reason': nullable(STOPS), 'binding': NULLABLE_PUMP_BINDING,
+                 'acked_at': nullable(TIME), 'done_at': nullable(TIME)},
         'diagnosis': {'plant_id': PLANT, 'diagnosis': {'$ref': 'diagnosis.json'}},
         'alert': {'plant_id': PLANT, 'kind': TEXT, 'message': TEXT, 'time': TIME}, 'ping': {}}
-    schema('ws_event', {'oneOf': [obj({'type': {'const': t}, **p}) for t, p in ws.items()]})
-    schema('predict_response', obj(PRED))
-    preprocess = obj({'resize': number(1, kind='integer'), 'center_crop': number(1, kind='integer'),
-         'color': {'const': 'RGB'}, 'mean': arr({'type': 'number'}, minItems=3, maxItems=3),
-         'std': arr({'type': 'number', 'exclusiveMinimum': 0}, minItems=3, maxItems=3), 'layout': {'const': 'NCHW'}})
-    schema('preprocess', preprocess)
-    schema('model_info', obj({'model_version': ref('model_version'), 'labels': arr(ref('label'), minItems=10, maxItems=10, uniqueItems=True),
-          'input_size': {'const': 224}, 'preprocess': {'$ref': 'preprocess.json'}, 'dummy': BOOL}))
+    schema('ws_event', {'oneOf': [obj({'type': {'const': t}, **p},
+                                    ['type', *[k for k in p if k not in ('binding', 'acked_at', 'done_at')]])
+                                for t, p in ws.items()]})
+    mobile = {'properties': {'model_version': {'pattern': '^mnv3s-a4-'}}}
+    threshold = {'type': 'number', 'exclusiveMinimum': 0, 'maximum': 1}
+    schema('predict_response', {**obj({**PRED, 'confidence_threshold': threshold}, list(PRED)),
+                                'if': mobile, 'then': {'required': ['confidence_threshold']}})
+    preprocessing = {'resize': number(1, kind='integer'), 'center_crop': number(1, kind='integer'),
+        'color': {'const': 'RGB'}, 'mean': arr({'type': 'number'}, minItems=3, maxItems=3),
+        'std': arr({'type': 'number', 'exclusiveMinimum': 0}, minItems=3, maxItems=3), 'layout': {'const': 'NCHW'}}
+    schema('preprocess', obj({**preprocessing, 'resize_mode': enum('center_crop', 'stretch')}, list(preprocessing)))
+    info = obj({'model_version': ref('model_version'), 'labels': arr(ref('label'), uniqueItems=True),
+                'input_size': {'const': 224}, 'preprocess': {'$ref': 'preprocess.json'}, 'dummy': BOOL})
+    schema('model_info', {**info, 'if': mobile,
+                          'then': {'properties': {'labels': {'minItems': 4, 'maxItems': 4}}},
+                          'else': {'properties': {'labels': {'minItems': 10, 'maxItems': 10}}}})
 
     t = '2026-11-01T03:00:00Z'
     ts = int(datetime.fromisoformat(t).timestamp())
@@ -178,9 +199,10 @@ def main():
         fixture('telemetry.' + suffix, {**tele, **changes})
     fixture('status.online', {'online': True, 'ip': '192.168.1.50', 'rssi': -61, 'fw': '1.0.0'})
     fixture('status.lwt', {'online': False})
+    binding = {'device_id': 'esp32-01', 'device_bound_at': None}
     for action in ('on', 'off'):
         req = {'action': action, **({'duration_s': 10} if action == 'on' else {})}
-        fixture('pump_request.' + action, req)
+        fixture('pump_request.' + action, {**req, **({'expected_binding': binding} if action == 'on' else {})})
         fixture('pump_command.' + action, {'cmd_id': cmd, **req})
     for suffix, fields in [('accepted', {'status': 'accepted'}),
          ('rejected_cooldown', {'status': 'rejected', 'reason': 'cooldown', 'retry_after_s': 42}),
@@ -219,7 +241,7 @@ def main():
         points.append({'time': (start + timedelta(minutes=15*i)).isoformat().replace('+00:00', 'Z'),
                        **{k: tele[k] for k in SENSORS}})
     fixture('readings.24h_15m', {'plant_id': 'plant-01', 'bucket': '15m', 'points': points})
-    fixture('pump_accepted.sent', {'cmd_id': cmd, 'status': 'sent'})
+    fixture('pump_accepted.sent', {'cmd_id': cmd, 'status': 'sent', 'binding': binding})
     cs = {'cmd_id': cmd, 'plant_id': 'plant-01', 'action': 'on', 'duration_s': 10, 'source': 'app',
           'status': 'done', 'reason': None, 'stop_reason': 'completed', 'ran_s': 10,
           'requested_at': t, 'acked_at': '2026-11-01T03:00:01Z', 'done_at': '2026-11-01T03:00:11Z'}
@@ -231,6 +253,10 @@ def main():
             item['acked_at'] = None
         if state == 'rejected':
             item['reason'] = 'cooldown'
+        if state == 'done':
+            item['binding'] = binding
+        if state == 'timeout':
+            item['binding'] = None
         fixture('pump_command_status.' + state, item)
     advice = {'summary': 'Dữ liệu minh họa giao tiếp; chưa phải tri thức đã duyệt.',
               'actions': ['Chụp lại lá để xác nhận.'], 'prevention': ['Theo dõi cây.'], 'severity': 'medium',
@@ -257,7 +283,12 @@ def main():
     fixture('error.device_offline', {'error': {'code': 'DEVICE_OFFLINE', 'message': 'Thiết bị mất kết nối.'}})
     fixture('ws_event.reading', {'type': 'reading', 'plant_id': 'plant-01', 'latest': latest, 'health': health, 'device_online': True})
     fixture('ws_event.device_status', {'type': 'device_status', 'plant_id': 'plant-01', 'device_id': 'esp32-01', 'online': False, 'time': t})
-    fixture('ws_event.pump', {'type': 'pump', 'plant_id': 'plant-01', 'cmd_id': cmd, 'status': 'accepted', 'reason': None, 'stop_reason': None})
+    fixture('ws_event.pump', {'type': 'pump', 'plant_id': 'plant-01', 'cmd_id': cmd, 'binding': binding,
+                              'status': 'accepted', 'reason': None, 'stop_reason': None,
+                              'acked_at': cs['acked_at'], 'done_at': None})
+    fixture('ws_event.pump_done', {'type': 'pump', 'plant_id': 'plant-01', 'cmd_id': cmd, 'binding': binding,
+                                   'status': 'done', 'reason': None, 'stop_reason': cs['stop_reason'],
+                                   'acked_at': cs['acked_at'], 'done_at': cs['done_at']})
     fixture('ws_event.alert', {'type': 'alert', 'plant_id': 'plant-02', 'kind': 'soil_dry', 'message': 'Đất khô (25%)', 'time': t})
     fixture('ws_event.ping', {'type': 'ping'})
     vectors = []
@@ -281,6 +312,10 @@ def main():
     negatives = {'telemetry.missing_seq': missing, 'telemetry.range': {**tele, 'temp_c': 81},
         'pump_request.duration31': {'action': 'on', 'duration_s': 31},
         'pump_request.off_duration': {'action': 'off', 'duration_s': 10},
+        'pump_request.binding_missing_timestamp': {'action': 'on', 'duration_s': 10,
+                                                   'expected_binding': {'device_id': 'esp32-01'}},
+        'pump_request.binding_null': {'action': 'on', 'duration_s': 10, 'expected_binding': None},
+        'pump_request.off_binding': {'action': 'off', 'expected_binding': binding},
         'pump_ack.enum': {'cmd_id': cmd, 'status': 'bad', 'ts': ts},
         'pump_command.uuid': {'cmd_id': 'not-a-uuid', 'action': 'off'},
         'plant_summary.device_id': {**plant1, 'device_id': 'ESP32_01'},

@@ -139,10 +139,12 @@ static void retrySensors() {
         if (!shtReady) Serial.println("[W] sht31 init fail; retry in60s");
     }
 #endif
+#ifndef LIGHT_ADC_PIN
     if (!lightReady) {
         lightReady = light.begin(BH1750::CONTINUOUS_HIGH_RES_MODE, 0x23, &Wire);
         if (!lightReady) Serial.println("[W] bh1750 init fail; retry in60s");
     }
+#endif
 }
 static void telemetry() {
     Telemetry t;
@@ -164,12 +166,18 @@ static void telemetry() {
         }
     }
 #endif
+#ifdef LIGHT_ADC_PIN
+    // Analog module is not a lux meter; keep telemetry light_lux null.
+    t.lightRaw = analogRead(LIGHT_ADC_PIN);
+    Serial.printf("[I] light_raw=%d/4095\n", t.lightRaw);
+#else
     if (lightReady) {
         t.light = light.readLightLevel();
         if (!std::isfinite(t.light) || t.light < 0) {
             lightReady = false; Serial.println("[W] bh1750 read fail");
         }
     }
+#endif
     xSemaphoreTake(pumpMutex, portMAX_DELAY);
     t.pumpOn = pump.isOn();
     xSemaphoreGive(pumpMutex);
@@ -177,8 +185,9 @@ static void telemetry() {
     const bool sent = mqttReady.load() && publish("/telemetry", encodeTelemetry(t));
     Serial.printf("[I] telemetry seq=%lu temp_c=%.1f humidity_pct=%.1f mqtt=%s\n",
                   static_cast<unsigned long>(t.seq), t.temp, t.humidity, sent ? "sent" : "not-connected");
-#if CALIBRATE
-    Serial.printf("[I] soil raw=%.2f EXAMPLE dry=%d wet=%d\n", t.raw, config::RAW_DRY, config::RAW_WET);
+#if CALIBRATE && HAS_SOIL
+    if (config::RAW_DRY == -1) Serial.printf("[I] soil raw=%.2f pct=null (uncalibrated)\n", t.raw);
+    else Serial.printf("[I] soil raw=%.2f pct=%.1f dry=%d wet=%d\n", t.raw, t.soil, config::RAW_DRY, config::RAW_WET);
 #endif
 }
 void setup() {
@@ -221,11 +230,14 @@ void setup() {
     configTime(0, 0, "pool.ntp.org", "time.google.com");
     Wire.begin(config::SDA_PIN, config::SCL_PIN); Wire.setTimeOut(25);
     analogReadResolution(12); analogSetPinAttenuation(config::SOIL_PIN, ADC_11db);
+#ifdef LIGHT_ADC_PIN
+    analogSetPinAttenuation(LIGHT_ADC_PIN, ADC_11db);
+#endif
 #if USE_DHT22
     dht.begin();
 #endif
     retrySensors();
-    Serial.printf("[I] boot: relay off, safety task active; calibration unverified; reset_reason=%d tls=%d\n",
+    Serial.printf("[I] boot: relay off, safety task active; reset_reason=%d tls=%d\n",
                   static_cast<int>(esp_reset_reason()), MQTT_USE_TLS);
 }
 void loop() {

@@ -73,12 +73,17 @@ def check_prediction(value):
 
 
 def check_uncertainty(value):
-    require(value['uncertain'] == (value['confidence'] < .6), 'uncertain differs from confidence < 0.6')
+    if value["model_version"].startswith("mnv3l-"):
+        threshold = .6  # Legacy fixture configuration.
+    else:
+        release = load(CONTRACTS.parents[1] / "ml/artifacts/disease-mobile-a/release.json")
+        require(value["model_version"] == release["model_version"], "unrecognized model calibration")
+        threshold = release["confidence_threshold"]
+    require(value["uncertain"] == (value["confidence"] < threshold), "uncertain differs from model threshold")
 
 
 def check_plant(value):
-    if value['last_diagnosis']:
-        check_uncertainty(value['last_diagnosis'])
+    # Summaries carry the persisted decision, without the model version needed to recompute it.
     if value['latest'] is None:
         require(value['health']['value'] is None and value['health']['state'] == 'unknown',
                 'no latest reading must not claim a numeric health')
@@ -103,7 +108,10 @@ def semantic(name, value):
         if name == 'diagnosis':
             check_uncertainty(value)
     elif name == 'model_info':
-        require(value['labels'] == EXPECTED_LABELS, 'model label order differs from labels.json')
+        expected = EXPECTED_LABELS
+        if value['model_version'].startswith('mnv3s-a4-'):
+            expected = [EXPECTED_LABELS[i] for i in (0, 1, 2, 9)]
+        require(value['labels'] == expected, 'model label order differs from labels.json')
         require(value['preprocess']['center_crop'] == value['input_size'], 'input_size/crop mismatch')
         semantic('preprocess', value['preprocess'])
     elif name == 'preprocess':

@@ -15,7 +15,8 @@ api_port="$(grep -E '^API_PUBLISHED_PORT=' infra/.env | cut -d= -f2-)"
 mqtt_port="$(grep -E '^MQTT_PUBLISHED_PORT=' infra/.env | cut -d= -f2-)"
 "$py" infra/deploy/smoke_test.py --api "http://$host:${api_port:-8000}" --mqtt-host "$host" --mqtt-port "${mqtt_port:-1883}"
 if [ -f infra/mosquitto/certs/ca.crt ]; then
-  "$py" infra/deploy/smoke_test.py --api "http://$host:${api_port:-8000}" --mqtt-host "$host" --mqtt-port 8883 \
+  tls_port="$(grep -E '^MQTT_TLS_PUBLISHED_PORT=' infra/.env | cut -d= -f2- || true)"
+  "$py" infra/deploy/smoke_test.py --api "http://$host:${api_port:-8000}" --mqtt-host "$host" --mqtt-port "${tls_port:-8883}" \
     --tls-ca infra/mosquitto/certs/ca.crt
 fi
 echo "App: Cài đặt -> URL http://$host:${api_port:-8000}, API key = API_KEY trong infra/.env, tắt Dữ liệu mẫu."

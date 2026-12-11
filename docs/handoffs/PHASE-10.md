@@ -58,7 +58,7 @@ Checkpoint 13:55 phía trên đã được làm tiếp. Tổng hợp: [SUMMARY](
 | Watchdog thật | ✅ reset_reason=6 (Phase 11/03) |
 | TLS ESP32 + RAM/connect | ✅ 750 ms, heap 199 KB vs 237 KB (Phase 11/03) |
 | Unity `LiveEsp32Tests` | ✅ 1/1 PASS: 3 khung WS liên tiếp seq 6→7→8 cách 10 s từ ESP32 thật; key không có trong log — `unity/evidence/live/playmode-live-esp32.xml` |
-| E12 riêng | run2 PARTIAL (script crash I16) nhưng DB có `soil_dry` sau ~24 phút; **run3 đang/đã chạy** — xem CHECKLIST E12 |
+| E12 riêng | run3 32 phút: `soil_dry` ở 25.4 phút, đất 54.9→22.9 %; state warning suốt do trần bệnh 24 h — PASS một phần (CHECKLIST E12) |
 | Handoff 11/12, SUMMARY, CHECKLIST | ✅ |
 | Review PR22-01 / PR22-02 | ✅ sửa + hồi quy (PHASE-11 §7), api image build lại, `security-test` 16/16 sau sửa |
 

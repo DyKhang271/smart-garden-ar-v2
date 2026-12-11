@@ -1,4 +1,8 @@
 {
   "action": "on",
-  "duration_s": 10
+  "duration_s": 10,
+  "expected_binding": {
+    "device_id": "esp32-01",
+    "device_bound_at": null
+  }
 }

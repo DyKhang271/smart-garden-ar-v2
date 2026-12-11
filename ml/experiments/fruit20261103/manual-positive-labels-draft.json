@@ -1,0 +1,15 @@
+{
+  "status": "AWAITING_INDEPENDENT_REVIEW_BEFORE_SCORE",
+  "coordinate_system": "canonical512 top-left pixel xyxy; visible fruit extent, no inferred hidden fruit body",
+  "policy": "Count every identifiable tomato, including partially occluded/cut fruit. A colored patch behind leaf/stem is one fruit when visible contour supports one object; do not split one fruit into color patches. Exclude entire crop from scalar benchmark if identity/count is ambiguous after independent review. No maturity GT asserted. Draft from direct image viewing without model inference.",
+  "images": {
+    "agrob-positive-unriped-0": [[195, 174, 327, 374], [73, 330, 193, 476]],
+    "agrob-positive-unriped-1": [[177, 146, 340, 364], [74, 320, 191, 454]],
+    "agrob-positive-breaking-0": [[177, 146, 332, 347], [36, 346, 169, 511], [222, 400, 309, 509]],
+    "agrob-positive-breaking-1": [[184, 149, 325, 360], [32, 337, 176, 511], [235, 409, 330, 511]],
+    "agrob-positive-reddish-0": [[180, 163, 311, 339], [390, 79, 511, 190]],
+    "agrob-positive-reddish-1": [[167, 191, 327, 327], [0, 285, 72, 356], [158, 367, 240, 451]],
+    "agrob-positive-riped-0": [[257, 112, 371, 198], [252, 209, 377, 327], [373, 170, 509, 340]],
+    "agrob-positive-riped-1": [[186, 176, 324, 334], [42, 232, 144, 385], [0, 367, 79, 511], [51, 345, 195, 478], [164, 313, 252, 469], [91, 449, 240, 511]]
+  }
+}

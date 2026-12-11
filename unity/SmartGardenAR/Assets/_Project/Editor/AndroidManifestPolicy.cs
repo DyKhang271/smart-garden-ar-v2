@@ -27,6 +27,13 @@ namespace SmartGarden.Editor
             bool cleartext = PlayerSettings.insecureHttpOption == InsecureHttpOption.AlwaysAllowed ||
                 (EditorUserBuildSettings.development && PlayerSettings.insecureHttpOption == InsecureHttpOption.DevelopmentOnly);
             root.Element("application").SetAttributeValue(android + "usesCleartextTraffic", cleartext ? "true" : "false");
+            var application = root.Element("application");
+            application.SetAttributeValue(android + "allowBackup", "false");
+            const string saveActivity = "com.smartgarden.export.MarkerSaveActivity";
+            if (!application.Elements("activity").Any(a => (string)a.Attribute(android + "name") == saveActivity))
+                application.Add(new XElement("activity", new XAttribute(android + "name", saveActivity),
+                    new XAttribute(android + "exported", "false"),
+                    new XAttribute(android + "theme", "@android:style/Theme.Translucent.NoTitleBar")));
             document.Save(manifest);
         }
     }

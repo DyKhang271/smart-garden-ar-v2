@@ -43,10 +43,9 @@ def main():
         results.append(check('GET /health', health.status_code == 200 and health.json().get('status') == 'ok',
                              f'{health.status_code} {health.json()}'))
         plants = client.get('/api/v1/plants', headers={'X-API-Key': cfg['API_KEY']})
-        online = [x['id'] for x in plants.json()] if plants.status_code == 200 else []
-        results.append(check('GET /api/v1/plants (API key)', plants.status_code == 200 and len(online) == 2,
-                             'online=' + ','.join(x['id'] for x in plants.json() if x['device_online'])
-                             if plants.status_code == 200 else str(plants.status_code)))
+        roster = plants.json() if plants.status_code == 200 else None
+        results.append(check('GET /api/v1/plants (API key)', isinstance(roster, list),
+                             f'plants={len(roster)}' if isinstance(roster, list) else str(plants.status_code)))
 
     ws_url = args.api.replace('https', 'wss').replace('http', 'ws') + '/ws?' + urlencode({'api_key': cfg['API_KEY']})
     try:

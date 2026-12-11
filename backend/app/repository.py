@@ -4,14 +4,14 @@ from .db import iso, utcnow
 from .errors import ApiError
 from .health_index import compute
 from .knowledge import LABELS_VI
-from .models import Device, Diagnosis, Plant, readings
+from .models import READING_ORDER, Device, Diagnosis, Plant, readings
 
-LATEST_FIELDS = ("seq", "soil_moisture_pct", "temp_c", "humidity_pct", "light_lux", "pump_on")
+LATEST_FIELDS = ("seq", "soil_moisture_pct", "temp_c", "humidity_pct", "light_lux", "light_raw", "pump_on")
 
 
 async def get_plant(session, plant_id):
     plant = await session.get(Plant, plant_id)
-    if not plant:
+    if not plant or plant.archived_at is not None:
         raise ApiError(404, "PLANT_NOT_FOUND", "Không tìm thấy cây.")
     return plant
 
@@ -27,13 +27,16 @@ def is_online(device, now, offline_after):
 
 async def summary(session, plant, settings, now=None):
     now = now or utcnow()
-    device = await session.get(Device, plant.device_id)
+    device = await session.get(Device, plant.device_id) if plant.device_id else None
     row = (
         (
             await session.execute(
                 select(readings)
-                .where(readings.c.device_id == plant.device_id)
-                .order_by(readings.c.time.desc())
+                .where(
+                    readings.c.device_id == plant.device_id,
+                    readings.c.received_at >= plant.device_bound_at if plant.device_bound_at else True,
+                )
+                .order_by(*READING_ORDER)
                 .limit(1)
             )
         )
@@ -58,7 +61,15 @@ async def summary(session, plant, settings, now=None):
         .order_by(Diagnosis.created_at.desc())
         .limit(1)
     )
-    latest = {"time": iso(row["time"]), **{k: row[k] for k in LATEST_FIELDS}} if row else None
+    latest = (
+        {
+            "time": iso(row["time"]),
+            "received_at": iso(row["received_at"]),
+            **{k: row[k] for k in LATEST_FIELDS},
+        }
+        if row
+        else None
+    )
     online = is_online(device, now, settings.device_offline_after_s)
     health = compute(
         latest,
@@ -74,6 +85,7 @@ async def summary(session, plant, settings, now=None):
         name=plant.name,
         species=plant.species,
         device_id=plant.device_id,
+        device_bound_at=iso(plant.device_bound_at),
         marker_id=plant.marker_id,
         map={"x": plant.map_x, "y": plant.map_y},
         device_online=online,

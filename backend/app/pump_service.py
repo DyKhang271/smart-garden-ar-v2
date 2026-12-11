@@ -69,9 +69,16 @@ def apply_ack(command, device_id, ack, now, ack_timeout=5):
     return True
 
 
+def command_binding(command):
+    if command.binding_known:
+        return {"device_id": command.device_id, "device_bound_at": iso(command.device_bound_at)}
+    return None
+
+
 def serialized(command):
     return {
         "cmd_id": str(command.id),
+        "binding": command_binding(command),
         **{
             k: getattr(command, k)
             for k in (
@@ -94,9 +101,12 @@ def event(command):
         type="pump",
         cmd_id=str(command.id),
         plant_id=command.plant_id,
+        binding=command_binding(command),
         status=command.status,
         reason=command.reason,
         stop_reason=command.stop_reason,
+        acked_at=iso(command.acked_at),
+        done_at=iso(command.done_at),
     )
 
 
@@ -105,15 +115,43 @@ class PumpService:
         self.rt = runtime
         self.rates = defaultdict(deque)
 
-    async def request(self, plant_id, payload, source="app"):
-        now = utcnow()
+    async def request(self, plant_id, payload, source="app", *, expected_binding=None):
+        confirmation = payload.expected_binding if source == "app" and payload.action == "on" else None
         async with self.rt.db.sessions() as session:
             plant = await get_plant(session, plant_id)
             device_id = plant.device_id
+        if not device_id:
+            if confirmation is not None:
+                raise ApiError(409, "PLANT_CHANGED", "Cảm biến đã thay đổi. Hãy tải lại cây.")
+            raise ApiError(503, "DEVICE_OFFLINE", "Cây chưa ghép cảm biến.")
         async with self.rt.locks[device_id]:
             now = utcnow()
             async with self.rt.db.sessions() as session, session.begin():
+                plant = await get_plant(session, plant_id)
+                if plant.device_id != device_id:
+                    raise ApiError(409, "PLANT_CHANGED", "Cảm biến đã thay đổi. Hãy tải lại cây.")
                 device = await session.get(Device, device_id, with_for_update=True)
+                await session.refresh(plant)
+                binding = (plant.device_id, plant.device_bound_at)
+                if (
+                    plant.archived_at
+                    or plant.device_id != device_id
+                    or (source == "auto" and expected_binding != binding)
+                ):
+                    raise ApiError(409, "PLANT_CHANGED", "Cây đã thay đổi. Hãy tải lại.")
+                if source == "app" and payload.action == "on":
+                    # Omission is only safe for a device on its never-changed legacy binding.
+                    if confirmation is None and plant.device_bound_at is not None:
+                        raise ApiError(
+                            409,
+                            "PLANT_CHANGED",
+                            "Hãy cập nhật ứng dụng và xác nhận lại cảm biến trước khi tưới.",
+                        )
+                    if confirmation is not None and (
+                        confirmation.device_id != plant.device_id
+                        or confirmation.device_bound_at != iso(plant.device_bound_at)
+                    ):
+                        raise ApiError(409, "PLANT_CHANGED", "Cảm biến đã thay đổi. Hãy tải lại cây.")
                 active = await session.scalar(
                     select(PumpCommand)
                     .where(
@@ -162,6 +200,8 @@ class PumpService:
                     id=uuid4(),
                     plant_id=plant_id,
                     device_id=device_id,
+                    binding_known=True,
+                    device_bound_at=plant.device_bound_at,
                     action=payload.action,
                     duration_s=payload.duration_s,
                     source=source,
@@ -181,9 +221,10 @@ class PumpService:
                 raise ApiError(
                     503, "MQTT_UNAVAILABLE", "Không xác nhận được gửi lệnh; hãy kiểm tra trạng thái."
                 )
-            return {"cmd_id": str(command.id), "status": "sent"}
+            return {"cmd_id": str(command.id), "status": "sent", "binding": command_binding(command)}
 
-    async def on_ack(self, device_id, ack):
+    async def on_ack(self, device_id, ack, *, received_at=None):
+        received_at = received_at or utcnow()
         async with self.rt.locks[device_id]:
             async with self.rt.db.sessions() as session, session.begin():
                 command = await session.get(PumpCommand, UUID(ack.cmd_id), with_for_update=True)
@@ -191,7 +232,7 @@ class PumpService:
                     log.info("ignored ack device=%s cmd=%s", device_id, ack.cmd_id)
                     return
                 previous = command.status
-                applied = apply_ack(command, device_id, ack, utcnow(), self.rt.settings.pump_ack_timeout_s)
+                applied = apply_ack(command, device_id, ack, received_at, self.rt.settings.pump_ack_timeout_s)
                 if not applied and command.status == previous:
                     log.info("ignored ack device=%s cmd=%s", device_id, ack.cmd_id)
                     return

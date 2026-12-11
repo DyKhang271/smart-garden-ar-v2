@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .schemas import PumpBinding
+
 
 class Output(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -20,8 +22,12 @@ class Prediction(Output):
     label: str
     confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
     top_k: list[TopItem] = Field(min_length=3, max_length=3)
-    model_version: str = Field(pattern=r"^mnv3l-v[1-9][0-9]*-[0-9]{8}$")
+    model_version: str = Field(pattern=r"^(mnv3l|mnv3s-a4)-v[1-9][0-9]*-[0-9]{8}$")
     inference_ms: float = Field(ge=0, allow_inf_nan=False)
+
+
+class ModelPrediction(Prediction):
+    confidence_threshold: float | None = Field(default=None, gt=0, le=1, allow_inf_nan=False)
 
 
 class Source(Output):
@@ -66,11 +72,13 @@ class Health(Output):
 
 class Latest(Output):
     time: str
+    received_at: str | None = None
     seq: int | None
     soil_moisture_pct: float | None
     temp_c: float | None
     humidity_pct: float | None
     light_lux: float | None
+    light_raw: int | None = Field(default=None, ge=0, le=4095)
     pump_on: bool
 
 
@@ -91,7 +99,8 @@ class PlantSummary(Output):
     id: str
     name: str
     species: Literal["tomato"]
-    device_id: str
+    device_id: str | None
+    device_bound_at: str | None = None
     marker_id: str
     map: Position
     device_online: bool
@@ -106,6 +115,7 @@ class Point(Output):
     temp_c: float | None
     humidity_pct: float | None
     light_lux: float | None
+    light_raw: int | None = Field(default=None, ge=0, le=4095)
 
 
 class ReadingSeries(Output):
@@ -117,11 +127,13 @@ class ReadingSeries(Output):
 class PumpAccepted(Output):
     cmd_id: str
     status: Literal["sent"]
+    binding: PumpBinding
 
 
 class CommandStatus(Output):
     cmd_id: str
     plant_id: str
+    binding: PumpBinding | None = None
     action: Literal["on", "off"]
     duration_s: int | None
     source: Literal["app", "auto"]

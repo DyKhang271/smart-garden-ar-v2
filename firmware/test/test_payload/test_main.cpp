@@ -1,6 +1,8 @@
 #include <unity.h>
 #include <ArduinoJson.h>
 #include "PayloadCodec.h"
+#include "SoilConverter.h"
+#include "config.h"
 #include <cmath>
 #include <cstring>
 #include <cstdio>
@@ -47,6 +49,24 @@ void telemetry_null_ranges_and_sample_export() {
     TEST_ASSERT_FLOAT_WITHIN(0.001, 29.4, d["temp_c"].as<float>());
     TEST_ASSERT_EQUAL(9, d.size());
 }
+void uncalibrated_soil_keeps_raw_without_reporting_drought() {
+    for (int sample : {3655, 4095}) {
+        Telemetry t{};
+        t.raw = sample;
+        t.soil = soilPercent(t.raw, config::RAW_DRY, config::RAW_WET);
+        JsonDocument d; deserializeJson(d, encodeTelemetry(t));
+        TEST_ASSERT_EQUAL(sample, d["soil_raw"].as<int>());
+        TEST_ASSERT_TRUE(d["soil_moisture_pct"].isNull() && d.size() == 9);
+    }
+}
+void measured_ldr_is_not_lux() {
+    Telemetry t{}; t.light = NAN;
+    for (int raw : {0, 558, 4016, 4095}) {
+        t.lightRaw = raw; JsonDocument d; deserializeJson(d, encodeTelemetry(t));
+        TEST_ASSERT_TRUE(d["light_raw"].is<int>()); TEST_ASSERT_EQUAL(raw, d["light_raw"].as<int>());
+        TEST_ASSERT_TRUE(d["light_lux"].isNull());
+    }
+}
 void ack_status_export_and_no_overrun_clamp() {
     Ack a; std::strcpy(a.id, "11111111-2222-4333-8444-555555555555"); a.ts = 1761900000;
     std::printf("SAMPLE pump_ack %s\n", encodeAck(a).c_str());
@@ -59,6 +79,6 @@ void ack_status_export_and_no_overrun_clamp() {
 }
 int main() {
     UNITY_BEGIN(); RUN_TEST(valid_on_off_and_explicit_length); RUN_TEST(invalid_duration_types_and_bounds);
-    RUN_TEST(invalid_shape_and_correlation); RUN_TEST(telemetry_null_ranges_and_sample_export);
+    RUN_TEST(invalid_shape_and_correlation); RUN_TEST(telemetry_null_ranges_and_sample_export); RUN_TEST(uncalibrated_soil_keeps_raw_without_reporting_drought); RUN_TEST(measured_ldr_is_not_lux);
     RUN_TEST(ack_status_export_and_no_overrun_clamp); return UNITY_END();
 }

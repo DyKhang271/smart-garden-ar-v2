@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine.Scripting;
@@ -13,10 +14,12 @@ namespace SmartGarden.Data
         [JsonProperty("temp_c")] public float? Temperature;
         [JsonProperty("humidity_pct")] public float? Humidity;
         [JsonProperty("light_lux")] public float? Light;
+        [JsonProperty("light_raw")] public int? LightRaw;
     }
     [Preserve] public class Reading : SensorValues { [JsonProperty("time")] public DateTimeOffset Time; }
     [Preserve] public class Latest : Reading
     {
+        [JsonProperty("received_at")] public DateTimeOffset? ReceivedAt;
         [JsonProperty("seq")] public long? Sequence;
         [JsonProperty("pump_on")] public bool PumpOn;
     }
@@ -47,6 +50,7 @@ namespace SmartGarden.Data
         [JsonProperty("name")] public string Name;
         [JsonProperty("species")] public string Species;
         [JsonProperty("device_id")] public string DeviceId;
+        [JsonProperty("device_bound_at")] public DateTimeOffset? DeviceBoundAt;
         [JsonProperty("marker_id")] public string MarkerId;
         [JsonProperty("map")] public MapPosition Map;
         [JsonProperty("device_online")] public bool DeviceOnline;
@@ -60,15 +64,40 @@ namespace SmartGarden.Data
         [JsonProperty("bucket")] public string Bucket;
         [JsonProperty("points")] public List<Reading> Points;
     }
+    [Preserve] public sealed class PumpBinding
+    {
+        [JsonProperty("device_id")] public string DeviceId;
+        [JsonProperty("device_bound_at")]
+        [JsonConverter(typeof(PumpBindingTimestampConverter))]
+        public DateTimeOffset? DeviceBoundAt;
+        public static PumpBinding From(PlantSummary plant) => string.IsNullOrEmpty(plant?.DeviceId) ? null :
+            new PumpBinding { DeviceId = plant.DeviceId, DeviceBoundAt = plant.DeviceBoundAt };
+        public bool Matches(PlantSummary plant) => plant != null && !string.IsNullOrEmpty(DeviceId) &&
+            DeviceId == plant.DeviceId && DeviceBoundAt == plant.DeviceBoundAt;
+    }
+    [Preserve] public sealed class PumpBindingTimestampConverter : JsonConverter<DateTimeOffset?>
+    {
+        public override void WriteJson(JsonWriter writer, DateTimeOffset? value, JsonSerializer serializer) => writer.WriteValue(value?.UtcDateTime);
+        public override DateTimeOffset? ReadJson(JsonReader reader, Type type, DateTimeOffset? existing, bool hasExisting, JsonSerializer serializer) => reader.Value switch
+        {
+            null when reader.TokenType == JsonToken.Null => null,
+            DateTimeOffset offset => offset,
+            DateTime instant => new DateTimeOffset(instant),
+            string timestamp => DateTimeOffset.Parse(timestamp, CultureInfo.InvariantCulture),
+            _ => throw new JsonSerializationException("Invalid pump binding timestamp")
+        };
+    }
     [Preserve] public class PumpRequest
     {
         [JsonProperty("action")] public string Action;
         [JsonProperty("duration_s", NullValueHandling = NullValueHandling.Ignore)] public int? Duration;
+        [JsonProperty("expected_binding", NullValueHandling = NullValueHandling.Ignore)] public PumpBinding ExpectedBinding;
     }
     [Preserve] public class PumpAccepted
     {
         [JsonProperty("cmd_id")] public string CommandId;
         [JsonProperty("status")] public string Status;
+        [JsonProperty("binding")] public PumpBinding Binding;
     }
     [Preserve] public class CommandStatus : PumpAccepted
     {
@@ -182,6 +211,7 @@ namespace SmartGarden.Data
     [Preserve] public class WsEvent { [JsonProperty("type")] public string Type; [JsonProperty("plant_id")] public string PlantId; }
     [Preserve] public class ReadingEvent : WsEvent
     {
+        [JsonProperty("device_bound_at")] public DateTimeOffset? DeviceBoundAt;
         [JsonProperty("latest")] public Latest Latest;
         [JsonProperty("health")] public Health Health;
         [JsonProperty("device_online")] public bool Online;
@@ -189,6 +219,7 @@ namespace SmartGarden.Data
     [Preserve] public class DeviceEvent : WsEvent
     {
         [JsonProperty("device_id")] public string DeviceId;
+        [JsonProperty("device_bound_at")] public DateTimeOffset? DeviceBoundAt;
         [JsonProperty("online")] public bool Online;
         [JsonProperty("time")] public DateTimeOffset Time;
     }
@@ -198,6 +229,9 @@ namespace SmartGarden.Data
         [JsonProperty("status")] public string Status;
         [JsonProperty("reason")] public string Reason;
         [JsonProperty("stop_reason")] public string StopReason;
+        [JsonProperty("binding")] public PumpBinding Binding;
+        [JsonProperty("acked_at")] public DateTimeOffset? AckedAt;
+        [JsonProperty("done_at")] public DateTimeOffset? DoneAt;
     }
     [Preserve] public class DiagnosisEvent : WsEvent { [JsonProperty("diagnosis")] public Diagnosis Diagnosis; }
     [Preserve] public class AlertEvent : WsEvent

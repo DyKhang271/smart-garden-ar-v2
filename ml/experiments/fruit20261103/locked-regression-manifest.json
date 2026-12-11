@@ -1,0 +1,1428 @@
+[
+  {
+    "id": "agrob-bg-0142",
+    "path": "data/canonical512/agrob-bg-0142.png",
+    "sha256": "7edce3cd2a03e2e3de7f832d031fe15f40b72d78d4111e6312acae6fad8b9a35",
+    "raw_path": "data/raw-regression/agrob-bg-0142.jpg",
+    "raw_sha256": "63929420168bfdf37c9bf70f2918c168ce7f9a5ab19c2228540e760dc274dc03",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0142.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0142.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0143",
+    "path": "data/canonical512/agrob-bg-0143.png",
+    "sha256": "00d216e4a5ae9c1a6f9bacdfc20aa941808714cbab8ff094f4ceb1617349d74e",
+    "raw_path": "data/raw-regression/agrob-bg-0143.jpg",
+    "raw_sha256": "9b919b3649b74904c199aa9894ba38c1fdabd4b4e1c8f8e7df5391203aa99cb7",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0143.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0143.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0144",
+    "path": "data/canonical512/agrob-bg-0144.png",
+    "sha256": "39383649f8f0acb15ae2497a77f90b6f873c0c47cd0f8ee3f8c974416f0ccb83",
+    "raw_path": "data/raw-regression/agrob-bg-0144.jpg",
+    "raw_sha256": "f31677d0a7839a3287b2991e638d14cc33492bfa2040868763c5a6c956f46b08",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0144.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0144.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0145",
+    "path": "data/canonical512/agrob-bg-0145.png",
+    "sha256": "2ddd8c60b5138002910a338fd1736bdbcfd6d2f755062bb9d4db141f8b38245d",
+    "raw_path": "data/raw-regression/agrob-bg-0145.jpg",
+    "raw_sha256": "7a05c17a57e61ef980ab0fd73bb05617741e28787b62ee6a79f9fcb88821ba9e",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0145.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0145.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0146",
+    "path": "data/canonical512/agrob-bg-0146.png",
+    "sha256": "02a0047942961671f59d3eeb1dc2db66dd95163c4639f79a9dce1b5500237347",
+    "raw_path": "data/raw-regression/agrob-bg-0146.jpg",
+    "raw_sha256": "41ee0fc69647b770b8c2a22873c92a106414a532e8f58a76ae725be34e029a05",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0146.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0146.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0147",
+    "path": "data/canonical512/agrob-bg-0147.png",
+    "sha256": "3f7c784af0af3e420e523291338d5b3bb830168da92b2f3081e0ded7402f1eb1",
+    "raw_path": "data/raw-regression/agrob-bg-0147.jpg",
+    "raw_sha256": "a3e23aee90f8df0391e0fd18e16dd83d7389e0941d9ea8fdf352a8c10889e2ed",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0147.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0147.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0148",
+    "path": "data/canonical512/agrob-bg-0148.png",
+    "sha256": "ef9ea2c9d01bfb53117202937b7b189fd18ae1ad2b8c1db348d459333a6c3a1b",
+    "raw_path": "data/raw-regression/agrob-bg-0148.jpg",
+    "raw_sha256": "584345084e791d8aed19a2a5756b7e1c280381c4510b8207b8928157dabeb561",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0148.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0148.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0149",
+    "path": "data/canonical512/agrob-bg-0149.png",
+    "sha256": "72e83f22bd1cad1282bed789ee27b4738bac4f2e564dd40d94d964f89b7194c3",
+    "raw_path": "data/raw-regression/agrob-bg-0149.jpg",
+    "raw_sha256": "7fc962589aa997a9f81ba9249e0941bdc4e1f1ef5a25c9f9f5f5fbe479457bbf",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0149.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0149.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0150",
+    "path": "data/canonical512/agrob-bg-0150.png",
+    "sha256": "6f77de252f4f50dc67d898062911b555a085a25105e932de079480d4bbf6a1e5",
+    "raw_path": "data/raw-regression/agrob-bg-0150.jpg",
+    "raw_sha256": "73b9c5fe26497e9ca21b1c94d4c6f40bc10dbe59513cab252dc0bd245499fdbd",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0150.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0150.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0151",
+    "path": "data/canonical512/agrob-bg-0151.png",
+    "sha256": "bfc19504386034fb434f8c8ac9c4b2929db542d5d5fb97c4215be614ca965a4f",
+    "raw_path": "data/raw-regression/agrob-bg-0151.jpg",
+    "raw_sha256": "6dfb633d404f8d5f59f466905e5edc939d46b1b3a2afc097c9d3ba6ff6102d65",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0151.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0151.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0152",
+    "path": "data/canonical512/agrob-bg-0152.png",
+    "sha256": "eece78acf686a8409808a53c5027b2fc5a8282341566a05ce4bdb229709b6dcd",
+    "raw_path": "data/raw-regression/agrob-bg-0152.jpg",
+    "raw_sha256": "1671dce6ae71f5d53e5e220c22503402071ebf41a2d6b6e2e032d18944aca07e",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0152.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0152.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0153",
+    "path": "data/canonical512/agrob-bg-0153.png",
+    "sha256": "4d12669d59fa542ce180502cf8b851eba36dc3206df189d7ebcf84481cb48e1a",
+    "raw_path": "data/raw-regression/agrob-bg-0153.jpg",
+    "raw_sha256": "e4c577fbd6a206ef8c99b142dba3a59c52517f1b44b058709a2a1cee81c04f7e",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0153.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0153.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0154",
+    "path": "data/canonical512/agrob-bg-0154.png",
+    "sha256": "c507e3efe1c90eb2348e59bde241156b2a2fe50ff9a0929fbc315ecbbb612be9",
+    "raw_path": "data/raw-regression/agrob-bg-0154.jpg",
+    "raw_sha256": "2eaa8f4b31c808a6f979ef152ad2c3d6b2e0993315082347ee1a5562e6b0b908",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0154.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0154.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-bg-0155",
+    "path": "data/canonical512/agrob-bg-0155.png",
+    "sha256": "5c318fdd2fbe69dd1e283925cb3f7ee2666b8853a4130af55901437008849015",
+    "raw_path": "data/raw-regression/agrob-bg-0155.jpg",
+    "raw_sha256": "c8c98e2efaed52d95fc08f5f0055b2b77322835971d737e4a0fb64c1c71724ca",
+    "crop_xyxy_pixels": [
+      280,
+      0,
+      1000,
+      720
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0155.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0155.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "background",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-positive-green-supplement-0",
+    "path": "data/canonical512/agrob-positive-green-supplement-0.png",
+    "sha256": "686c867d1d999fa96b0a7d26bc809ac053ae145c35d9df7ffd7bc444d79bc3dc",
+    "raw_path": "data/raw-regression/agrob-positive-green-supplement-0.jpg",
+    "raw_sha256": "2519b107f9a34007c1db8a7203adcee8c5daa1f101983fd588c4ac6f073e62df",
+    "crop_xyxy_pixels": [
+      280,
+      4,
+      644,
+      368
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomates_2020-08-06-11-35-15_side_0068.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomates_2020-08-06-11-35-15_side_0068.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": [
+      [
+        0.3125,
+        0.2734375,
+        0.642578125,
+        0.71875
+      ],
+      [
+        0.126953125,
+        0.404296875,
+        0.359375,
+        0.6875
+      ],
+      [
+        0.0,
+        0.6328125,
+        0.240234375,
+        0.943359375
+      ]
+    ],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-positive-green-supplement-1",
+    "path": "data/canonical512/agrob-positive-green-supplement-1.png",
+    "sha256": "20d52bebda610bd67e2973ef1ddbf714eab79dbafe35cff366503933642048f5",
+    "raw_path": "data/raw-regression/agrob-positive-green-supplement-1.jpg",
+    "raw_sha256": "a9c6aa0b27ca35ff84dd0ea95c92a540ea737d88b95ad9df798ee648d406b492",
+    "crop_xyxy_pixels": [
+      36,
+      407,
+      246,
+      617
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomates_2020-08-06-11-35-15_side_0088.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomates_2020-08-06-11-35-15_side_0088.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": [
+      [
+        0.31640625,
+        0.298828125,
+        0.638671875,
+        0.681640625
+      ],
+      [
+        0.671875,
+        0.736328125,
+        0.9453125,
+        1.0
+      ],
+      [
+        0.41015625,
+        0.908203125,
+        0.662109375,
+        1.0
+      ]
+    ],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-positive-reddish-0",
+    "path": "data/canonical512/agrob-positive-reddish-0.png",
+    "sha256": "613141da10b5ad9fb68e01aed76bcb11cace68f40e5844f08892d5496df2db86",
+    "raw_path": "data/raw-regression/agrob-positive-reddish-0.jpg",
+    "raw_sha256": "262bff5f961a8b478b7af765bb9b231ef63e6578c9f65fb316797c6edc9eed77",
+    "crop_xyxy_pixels": [
+      666,
+      472,
+      816,
+      622
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0013.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0013.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": [
+      [
+        0.3515625,
+        0.318359375,
+        0.607421875,
+        0.662109375
+      ],
+      [
+        0.76171875,
+        0.154296875,
+        1.0,
+        0.37109375
+      ]
+    ],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-positive-reddish-1",
+    "path": "data/canonical512/agrob-positive-reddish-1.png",
+    "sha256": "c847d4df821fda9ee114c475e6413faef530e6afe0c7500436bdeb854666794c",
+    "raw_path": "data/raw-regression/agrob-positive-reddish-1.jpg",
+    "raw_sha256": "adbf90ad7e99abadddad811f6cc93e29796cc6a751cd2c9bf38af3296a7b4a9a",
+    "crop_xyxy_pixels": [
+      427,
+      434,
+      577,
+      584
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0014.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0014.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": [
+      [
+        0.326171875,
+        0.373046875,
+        0.638671875,
+        0.638671875
+      ],
+      [
+        0.0,
+        0.556640625,
+        0.140625,
+        0.6953125
+      ],
+      [
+        0.30859375,
+        0.716796875,
+        0.46875,
+        0.880859375
+      ]
+    ],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-positive-riped-0",
+    "path": "data/canonical512/agrob-positive-riped-0.png",
+    "sha256": "7f85867bc0d16fbdaaf0eda11ef446621a3b1c51075e0d2df7c3c6909ab93fcf",
+    "raw_path": "data/raw-regression/agrob-positive-riped-0.jpg",
+    "raw_sha256": "264870851298feda376baa1359de4b7e52f76d3a0c7e411c5ea672fc53517e63",
+    "crop_xyxy_pixels": [
+      1130,
+      444,
+      1280,
+      594
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0029.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0029.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": [
+      [
+        0.501953125,
+        0.21875,
+        0.724609375,
+        0.38671875
+      ],
+      [
+        0.4921875,
+        0.408203125,
+        0.736328125,
+        0.638671875
+      ],
+      [
+        0.728515625,
+        0.33203125,
+        0.994140625,
+        0.6640625
+      ]
+    ],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "agrob-positive-riped-1",
+    "path": "data/canonical512/agrob-positive-riped-1.png",
+    "sha256": "0273527cece36ab9515670d8ccb0f279d65bc1a7a8ebe5ce653493180850f4f5",
+    "raw_path": "data/raw-regression/agrob-positive-riped-1.jpg",
+    "raw_sha256": "47f6dd91f2a10898dab7050400d26e44e370e08ab9a62cd4d7191e4d76cf29af",
+    "crop_xyxy_pixels": [
+      587,
+      392,
+      737,
+      542
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://zenodo.org/records/5596799",
+    "source_revision": "5596799; archive-sha256:c35d282373ac76ddc9889a8c300e5fc5b959462bb083fe77adcd7b0729c94766",
+    "license": "CC-BY-4.0",
+    "source_path": "Dataset-Greenhouse_Tomato_AgRob/JPEGImages/tomate_barroselas_20200806_0076.jpg",
+    "annotation_source_path": "Dataset-Greenhouse_Tomato_AgRob/Annotations/tomate_barroselas_20200806_0076.xml",
+    "capture_group": "agrob-farm-sequences-date-ambiguous",
+    "origin_group": "agrob-farm-sequences-date-ambiguous",
+    "near_duplicate_group": "agrob-farm-sequences-date-ambiguous",
+    "split": "development",
+    "kind": "fruit",
+    "boxes": [
+      [
+        0.36328125,
+        0.34375,
+        0.6328125,
+        0.65234375
+      ],
+      [
+        0.08203125,
+        0.453125,
+        0.28125,
+        0.751953125
+      ],
+      [
+        0.0,
+        0.716796875,
+        0.154296875,
+        1.0
+      ],
+      [
+        0.099609375,
+        0.673828125,
+        0.380859375,
+        0.93359375
+      ],
+      [
+        0.3203125,
+        0.611328125,
+        0.4921875,
+        0.916015625
+      ],
+      [
+        0.177734375,
+        0.876953125,
+        0.46875,
+        1.0
+      ]
+    ],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-00",
+    "path": "data/canonical512/pv-leaf-00.png",
+    "sha256": "a1ad00b96c553670c34f3a0cdbf1691c3a07ab593639b2925786b3e071c3fc0c",
+    "raw_path": "data/raw-regression/pv-leaf-00.jpg",
+    "raw_sha256": "8be78a42b29e35f0521cb85ca1c5729b58a51795f1fbf1dfd44d594c99e2d3ee",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Bacterial_spot/00a7c269-3476-4d25-b744-44d6353cd921___GCREC_Bact.Sp 5807.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-01",
+    "path": "data/canonical512/pv-leaf-01.png",
+    "sha256": "4bfb89d4fef78bf602554581c4f55dbde10a3fa2b389494d655a7656554c1c96",
+    "raw_path": "data/raw-regression/pv-leaf-01.jpg",
+    "raw_sha256": "2c43da8b043c081c2799f961489f9402acb19bd10fb13036d69a4b3e1f8a1255",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Bacterial_spot/3a08d08d-9820-492b-a99f-eb19147724b7___GCREC_Bact.Sp 3288.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-02",
+    "path": "data/canonical512/pv-leaf-02.png",
+    "sha256": "48346928a3089d908016a0576b7ad2d8a6b850c614f5a197748b8797c75d89f7",
+    "raw_path": "data/raw-regression/pv-leaf-02.jpg",
+    "raw_sha256": "1a47e412f38fd492b579bd5ae6be340023c00aae7170c89bd39f9d5ff55e75df",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Early_blight/39da27eb-fde9-474b-bf0a-1374901ed82b___RS_Erly.B 7394.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-03",
+    "path": "data/canonical512/pv-leaf-03.png",
+    "sha256": "4ab5beb5941a421551e4d95ada67f992cea9b303b12d3019210925745602ccf1",
+    "raw_path": "data/raw-regression/pv-leaf-03.jpg",
+    "raw_sha256": "a170f71c541fca7071f81fa7543586bd6fc02c4194779db0b472787c86e852cc",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Early_blight/1b4a2ad5-057d-4fac-9188-648edbe49751___RS_Erly.B 7767.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-04",
+    "path": "data/canonical512/pv-leaf-04.png",
+    "sha256": "d1dcc3bf5737cf4abcccc2dd619d821cc389efc9bb63ec2af0c2fbe7bd3557da",
+    "raw_path": "data/raw-regression/pv-leaf-04.jpg",
+    "raw_sha256": "3fed3eea2e64e68c02363a5e96b25ff757cf12693074c73ee70fda638eabfcd3",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Late_blight/452dfdfb-298d-4c0c-b500-0c480eea587d___GHLB_PS Leaf 40 Day 18.jpg",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-05",
+    "path": "data/canonical512/pv-leaf-05.png",
+    "sha256": "98397b62b96d8d4948524df00bda5a65362811b312da2407a73128b33e5b7d62",
+    "raw_path": "data/raw-regression/pv-leaf-05.jpg",
+    "raw_sha256": "f6e7fc03652e0d8f42d1a91ddda806294896c9554466192ec993a73bcb0a50a9",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Late_blight/aa48f118-9636-4320-99d5-a2a668038683___GHLB2 Leaf 8601.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-06",
+    "path": "data/canonical512/pv-leaf-06.png",
+    "sha256": "392c0eaf1965a927fb933d8298dd3f6583988e629b22cf9acf7771eaded4d346",
+    "raw_path": "data/raw-regression/pv-leaf-06.jpg",
+    "raw_sha256": "c880af68e19e7cfd0ba36ffe1eb957ea7f3345bbb4c23861e81c069c09579561",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Leaf_Mold/1bfe7244-44ab-4fac-abe5-f229217cdf0b___Crnl_L.Mold 6815.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-07",
+    "path": "data/canonical512/pv-leaf-07.png",
+    "sha256": "9ffc0d547e477b83d0ec058fb12d2a7afcc6dc931a05b87064b4f628d902c620",
+    "raw_path": "data/raw-regression/pv-leaf-07.jpg",
+    "raw_sha256": "314f3c7017ff8829586c315485b89ca930e4256aa7f800184d5805d2f0494638",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Leaf_Mold/333654c3-6429-4ac2-b648-23b80488a08f___Crnl_L.Mold 7171.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-08",
+    "path": "data/canonical512/pv-leaf-08.png",
+    "sha256": "93691df8beca6ce26093093d7a71ea066be12ff8a8ded04e0228b669dafbed8e",
+    "raw_path": "data/raw-regression/pv-leaf-08.jpg",
+    "raw_sha256": "124f7a1ad5d6afc1f365f7a302f5b2b26688d3325f23908e7b5d285e5f526a19",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Septoria_leaf_spot/1bd1e4bf-3f5e-4954-a265-edb058f2db96___Matt.S_CG 1215.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-09",
+    "path": "data/canonical512/pv-leaf-09.png",
+    "sha256": "2583c9f32fddd584882ed40d880364e78f7936992056a2802b04f50657a6f2b0",
+    "raw_path": "data/raw-regression/pv-leaf-09.jpg",
+    "raw_sha256": "518073bc4ff426017da53c3b0df2c8b36cbdf5e6d26e2e2ca1db32157d4d6f6d",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Septoria_leaf_spot/e5a5d1bd-7ff8-4b04-bdcd-dde9c678802a___JR_Sept.L.S 2647.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-10",
+    "path": "data/canonical512/pv-leaf-10.png",
+    "sha256": "fcbb7eae1d0d089f9c1fddfdaa756c1339d4d4abdf32d76840e99cce3a32afdd",
+    "raw_path": "data/raw-regression/pv-leaf-10.jpg",
+    "raw_sha256": "2cd41fc52a7c6b83157d365a74abb476dfe262ce3df13c7235fdd064d3ffdc08",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Spider_mites Two-spotted_spider_mite/08e9a879-8784-4775-aeef-21fbd62dd08e___Com.G_SpM_FL 8513.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-11",
+    "path": "data/canonical512/pv-leaf-11.png",
+    "sha256": "e2aaa0be3aa762ba691859913d7848a630220f3598d9b77459a6dddabbea5493",
+    "raw_path": "data/raw-regression/pv-leaf-11.jpg",
+    "raw_sha256": "4941de1498e0bfcfa70d38aef641515b1a83b4810c20bffdccc5c433c3188294",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Spider_mites Two-spotted_spider_mite/1c4723cd-8ef6-483d-ae4e-8a3112fd9766___Com.G_SpM_FL 9506.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-12",
+    "path": "data/canonical512/pv-leaf-12.png",
+    "sha256": "c5d704c548dcfa85358482daa3c3104f79ffc21cde6517b952c35cd4bb521f83",
+    "raw_path": "data/raw-regression/pv-leaf-12.jpg",
+    "raw_sha256": "3e9545f95b5e878f87ac682af7627709349d00ad7fc3b194352ef3c1e76b06ca",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Target_Spot/99f79576-bc7e-4f4d-a356-1c185855d29b___Com.G_TgS_FL 9794.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-13",
+    "path": "data/canonical512/pv-leaf-13.png",
+    "sha256": "cd3205bc258f7b5c73ab3c21853350bcca500483fc5296460ce54942824ad1d3",
+    "raw_path": "data/raw-regression/pv-leaf-13.jpg",
+    "raw_sha256": "a027bc754b86ba11382cfa1a57022855783a9e42bdd65b74737c7bfb67e23def",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Target_Spot/43d91a61-bfe9-4c50-981d-90314a038b8a___Com.G_TgS_FL 0755.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-14",
+    "path": "data/canonical512/pv-leaf-14.png",
+    "sha256": "71d1ac1daccd2f650e984290cad77ca34799828c0a6bd9a6cd9f0f411030a28d",
+    "raw_path": "data/raw-regression/pv-leaf-14.jpg",
+    "raw_sha256": "b47bddfbf7120f3687b20ba49c419828a8568cd423eca9e6525324ba591fcdc8",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Tomato_Yellow_Leaf_Curl_Virus/7d6612bb-4270-4c53-87ab-63f21213058d___UF.GRC_YLCV_Lab 02175.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-15",
+    "path": "data/canonical512/pv-leaf-15.png",
+    "sha256": "3fdda9ea49d3e5078b525622a571dbd5d50cdc580e1b1b321b43573229fce5f9",
+    "raw_path": "data/raw-regression/pv-leaf-15.jpg",
+    "raw_sha256": "05bc737d7d10e3a9337b6b9011825b378779d0977a4576c2929a5ad9eaebd9a0",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Tomato_Yellow_Leaf_Curl_Virus/08dd176c-e9d9-4746-92c3-fa8dc9074347___UF.GRC_YLCV_Lab 03057.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-16",
+    "path": "data/canonical512/pv-leaf-16.png",
+    "sha256": "8fa7339611a87b610aed3e8298a418c4a593729df392ea55081c45ea1cb44da8",
+    "raw_path": "data/raw-regression/pv-leaf-16.jpg",
+    "raw_sha256": "1ea8e33cd727d3707f9bf438aa97a5f85d546c5a77c9d051047a6fea79388c5d",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Tomato_mosaic_virus/cc8059de-bae3-4ace-b6a5-f12a07fef342___PSU_CG 2410.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-17",
+    "path": "data/canonical512/pv-leaf-17.png",
+    "sha256": "a1e3fe4433a78884c444da951988e706e2da3d9938ae4c15c886d85269968f9a",
+    "raw_path": "data/raw-regression/pv-leaf-17.jpg",
+    "raw_sha256": "6a97af5cdfe8a36fe2e5f5bbf70c0391766f584db2f5e17fbb3c22b00cd33579",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___Tomato_mosaic_virus/1588e951-b57d-47a2-8371-7be3a45fd2cc___PSU_CG 2121.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-18",
+    "path": "data/canonical512/pv-leaf-18.png",
+    "sha256": "79483fbf994ea6f9a9512a49a35584cb8c776028b440853efc1ea94306dcf3cf",
+    "raw_path": "data/raw-regression/pv-leaf-18.jpg",
+    "raw_sha256": "7bf68537e96dc15dcf673f6258c9fa3b909296bd3540ca06233054c45c46e4ff",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___healthy/d21a242e-a9a3-4c5e-8e65-6416f84bcaec___GH_HL Leaf 510.2.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  },
+  {
+    "id": "pv-leaf-19",
+    "path": "data/canonical512/pv-leaf-19.png",
+    "sha256": "28b61d7e92a5b0a8870b8e97af599b798f4f25e0e13c99308b798da8af18e289",
+    "raw_path": "data/raw-regression/pv-leaf-19.jpg",
+    "raw_sha256": "41ae744b5de0ef4daa7936b2bbfb3d02974c675800a5a514761591670612a014",
+    "crop_xyxy_pixels": [
+      0,
+      0,
+      256,
+      256
+    ],
+    "canonical_size": [
+      512,
+      512
+    ],
+    "transform": "RGB crop then Pillow BILINEAR resize512; not Unity capture parity proof",
+    "extension": ".jpg",
+    "source": "https://huggingface.co/datasets/mohanty/PlantVillage",
+    "source_revision": "9e97599868962bd0079b8db4b7f1efa9185fa1e7",
+    "license": "CC-BY-SA-3.0",
+    "source_path": "data/raw/plantvillage/Tomato___healthy/00bce074-967b-4d50-967a-31fdaa35e688___RS_HL 0223.JPG",
+    "capture_group": "pv-packaged-capture-unknown",
+    "origin_group": "pv-packaged-capture-unknown",
+    "near_duplicate_group": "pv-packaged-capture-unknown",
+    "split": "development",
+    "kind": "leaf_only",
+    "boxes": [],
+    "annotation_status": "exhaustive_reviewed",
+    "annotation_reviewer": "/root/fruit_quality_1103 + independent /root/fruit_quality_review_1103; direct visual image review before inference",
+    "bbox_policy": "Identifiable visible tomato extent; occluded/cut fruit included, no amodal/maturity inference; continuous normalized top-left xyxy"
+  }
+]

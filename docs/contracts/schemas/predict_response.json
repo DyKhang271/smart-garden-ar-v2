@@ -25,6 +25,11 @@
     "inference_ms": {
       "type": "number",
       "minimum": 0
+    },
+    "confidence_threshold": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
     }
   },
   "required": [
@@ -34,5 +39,17 @@
     "model_version",
     "inference_ms"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "model_version": {
+        "pattern": "^mnv3s-a4-"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "confidence_threshold"
+    ]
+  }
 }

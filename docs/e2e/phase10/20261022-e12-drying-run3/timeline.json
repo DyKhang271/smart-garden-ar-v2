@@ -1,0 +1,1346 @@
+[
+  {
+    "t_s": 0.1,
+    "soil": 54.90999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 10.1,
+    "soil": 54.79999923706055,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 20.1,
+    "soil": 54.7599983215332,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 30.2,
+    "soil": 54.5099983215332,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 40.2,
+    "soil": 54.279998779296875,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 50.2,
+    "soil": 54.290000915527344,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 60.3,
+    "soil": 53.93000030517578,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 70.3,
+    "soil": 53.939998626708984,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 80.4,
+    "soil": 53.619998931884766,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 90.4,
+    "soil": 53.58000183105469,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 100.4,
+    "soil": 53.41999816894531,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 110.5,
+    "soil": 53.099998474121094,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 120.5,
+    "soil": 53.040000915527344,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 130.5,
+    "soil": 52.900001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 140.5,
+    "soil": 52.54999923706055,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 150.6,
+    "soil": 52.47999954223633,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 160.6,
+    "soil": 52.2400016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 170.6,
+    "soil": 52.2400016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 180.7,
+    "soil": 52.0,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 190.8,
+    "soil": 51.849998474121094,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 200.8,
+    "soil": 51.52000045776367,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 210.8,
+    "soil": 51.40999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 220.8,
+    "soil": 51.22999954223633,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 230.8,
+    "soil": 51.13999938964844,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 240.9,
+    "soil": 51.09000015258789,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 250.9,
+    "soil": 50.93000030517578,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 260.9,
+    "soil": 50.650001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 270.9,
+    "soil": 50.58000183105469,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 281.0,
+    "soil": 50.310001373291016,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 291.0,
+    "soil": 50.27000045776367,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 301.1,
+    "soil": 50.08000183105469,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 311.1,
+    "soil": 49.849998474121094,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 321.2,
+    "soil": 49.650001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 331.2,
+    "soil": 49.599998474121094,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 341.2,
+    "soil": 49.380001068115234,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 351.3,
+    "soil": 49.25,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 361.4,
+    "soil": 48.93000030517578,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 371.4,
+    "soil": 48.849998474121094,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 381.4,
+    "soil": 48.75,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 391.4,
+    "soil": 48.439998626708984,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 401.4,
+    "soil": 48.38999938964844,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 411.5,
+    "soil": 48.2400016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 421.5,
+    "soil": 48.08000183105469,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 431.5,
+    "soil": 47.900001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 441.5,
+    "soil": 47.5099983215332,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 451.6,
+    "soil": 47.34000015258789,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 461.6,
+    "soil": 47.31999969482422,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 471.7,
+    "soil": 47.09000015258789,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 481.8,
+    "soil": 47.040000915527344,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 491.8,
+    "soil": 46.83000183105469,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 501.8,
+    "soil": 46.65999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 511.8,
+    "soil": 46.31999969482422,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 521.9,
+    "soil": 46.209999084472656,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 531.9,
+    "soil": 46.119998931884766,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 542.0,
+    "soil": 45.81999969482422,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 552.1,
+    "soil": 45.66999816894531,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 562.1,
+    "soil": 45.58000183105469,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 572.1,
+    "soil": 45.4900016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 582.1,
+    "soil": 45.290000915527344,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 592.1,
+    "soil": 45.119998931884766,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 602.1,
+    "soil": 44.869998931884766,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 612.2,
+    "soil": 44.81999969482422,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 622.2,
+    "soil": 44.560001373291016,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 632.3,
+    "soil": 44.540000915527344,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 642.4,
+    "soil": 44.2400016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 652.4,
+    "soil": 44.150001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 662.4,
+    "soil": 43.83000183105469,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 672.4,
+    "soil": 43.849998474121094,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 682.5,
+    "soil": 43.65999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 692.5,
+    "soil": 43.41999816894531,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 702.5,
+    "soil": 43.38999938964844,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 712.5,
+    "soil": 43.22999954223633,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 722.5,
+    "soil": 42.84000015258789,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 732.6,
+    "soil": 42.709999084472656,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 742.6,
+    "soil": 42.4900016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 752.6,
+    "soil": 42.45000076293945,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 762.7,
+    "soil": 42.439998626708984,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 772.7,
+    "soil": 42.119998931884766,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 782.8,
+    "soil": 41.97999954223633,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 792.8,
+    "soil": 41.7400016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 802.8,
+    "soil": 41.7599983215332,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 812.9,
+    "soil": 41.43000030517578,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 823.0,
+    "soil": 41.20000076293945,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 833.1,
+    "soil": 41.16999816894531,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 843.1,
+    "soil": 40.900001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 853.1,
+    "soil": 40.77000045776367,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 863.1,
+    "soil": 40.689998626708984,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 873.1,
+    "soil": 40.310001373291016,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 883.2,
+    "soil": 40.20000076293945,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 893.2,
+    "soil": 40.040000915527344,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 903.3,
+    "soil": 39.97999954223633,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 913.5,
+    "soil": 39.88999938964844,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 923.4,
+    "soil": 39.650001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 933.4,
+    "soil": 39.560001373291016,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 943.8,
+    "soil": 39.20000076293945,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 953.5,
+    "soil": 39.119998931884766,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 963.5,
+    "soil": 38.900001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 973.6,
+    "soil": 38.779998779296875,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 983.7,
+    "soil": 38.650001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 993.7,
+    "soil": 38.439998626708984,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1003.8,
+    "soil": 38.400001525878906,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1013.8,
+    "soil": 38.15999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1023.9,
+    "soil": 37.97999954223633,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1033.9,
+    "soil": 37.7599983215332,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1044.1,
+    "soil": 37.529998779296875,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1054.0,
+    "soil": 37.29999923706055,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1064.1,
+    "soil": 37.36000061035156,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1074.3,
+    "soil": 37.15999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1084.3,
+    "soil": 37.0,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1094.4,
+    "soil": 36.79999923706055,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1104.3,
+    "soil": 36.5099983215332,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1114.4,
+    "soil": 36.4900016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1124.4,
+    "soil": 36.189998626708984,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1134.6,
+    "soil": 36.09000015258789,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1144.5,
+    "soil": 35.849998474121094,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1154.6,
+    "soil": 35.77000045776367,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1164.7,
+    "soil": 35.54999923706055,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1174.7,
+    "soil": 35.290000915527344,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1184.8,
+    "soil": 35.20000076293945,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1194.7,
+    "soil": 35.0099983215332,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1204.8,
+    "soil": 35.04999923706055,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1214.8,
+    "soil": 34.65999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1225.1,
+    "soil": 34.68000030517578,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1235.0,
+    "soil": 34.41999816894531,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1245.0,
+    "soil": 34.380001068115234,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1255.0,
+    "soil": 34.08000183105469,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1265.1,
+    "soil": 33.9900016784668,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1275.1,
+    "soil": 33.81999969482422,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1285.2,
+    "soil": 33.709999084472656,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1295.3,
+    "soil": 33.380001068115234,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1305.4,
+    "soil": 33.18000030517578,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1315.4,
+    "soil": 33.15999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1325.5,
+    "soil": 32.959999084472656,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1335.6,
+    "soil": 32.810001373291016,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1345.6,
+    "soil": 32.59000015258789,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1355.6,
+    "soil": 32.369998931884766,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1365.6,
+    "soil": 32.349998474121094,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1375.7,
+    "soil": 31.979999542236328,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1385.6,
+    "soil": 31.90999984741211,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1395.8,
+    "soil": 31.8799991607666,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1405.8,
+    "soil": 31.5,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1415.8,
+    "soil": 31.3799991607666,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1425.8,
+    "soil": 31.239999771118164,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1435.9,
+    "soil": 31.079999923706055,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1445.9,
+    "soil": 30.799999237060547,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1456.0,
+    "soil": 30.649999618530273,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1466.0,
+    "soil": 30.489999771118164,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1476.1,
+    "soil": 30.350000381469727,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1486.2,
+    "soil": 30.360000610351562,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1496.2,
+    "soil": 30.059999465942383,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1506.2,
+    "soil": 29.950000762939453,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1516.4,
+    "soil": 29.639999389648438,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1526.4,
+    "soil": 29.420000076293945,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1536.4,
+    "soil": 29.350000381469727,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1546.4,
+    "soil": 29.299999237060547,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1556.4,
+    "soil": 29.030000686645508,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1566.5,
+    "soil": 28.799999237060547,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1576.5,
+    "soil": 28.639999389648438,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1586.6,
+    "soil": 28.6299991607666,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1596.7,
+    "soil": 28.389999389648438,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1606.7,
+    "soil": 28.309999465942383,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1616.8,
+    "soil": 28.190000534057617,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1627.7,
+    "soil": 27.809999465942383,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1636.8,
+    "soil": 27.829999923706055,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1646.9,
+    "soil": 27.440000534057617,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1656.9,
+    "soil": 27.290000915527344,
+    "state": "warning",
+    "value": 0.6,
+    "capped": true
+  },
+  {
+    "t_s": 1666.9,
+    "soil": 27.1200008392334,
+    "state": "warning",
+    "value": 0.598,
+    "capped": true
+  },
+  {
+    "t_s": 1677.0,
+    "soil": 27.100000381469727,
+    "state": "warning",
+    "value": 0.597,
+    "capped": true
+  },
+  {
+    "t_s": 1687.1,
+    "soil": 26.959999084472656,
+    "state": "warning",
+    "value": 0.592,
+    "capped": true
+  },
+  {
+    "t_s": 1697.2,
+    "soil": 26.81999969482422,
+    "state": "warning",
+    "value": 0.588,
+    "capped": true
+  },
+  {
+    "t_s": 1707.2,
+    "soil": 26.68000030517578,
+    "state": "warning",
+    "value": 0.584,
+    "capped": true
+  },
+  {
+    "t_s": 1717.2,
+    "soil": 26.270000457763672,
+    "state": "warning",
+    "value": 0.571,
+    "capped": true
+  },
+  {
+    "t_s": 1727.3,
+    "soil": 26.270000457763672,
+    "state": "warning",
+    "value": 0.571,
+    "capped": true
+  },
+  {
+    "t_s": 1737.4,
+    "soil": 26.079999923706055,
+    "state": "warning",
+    "value": 0.565,
+    "capped": true
+  },
+  {
+    "t_s": 1747.4,
+    "soil": 25.739999771118164,
+    "state": "warning",
+    "value": 0.554,
+    "capped": true
+  },
+  {
+    "t_s": 1757.5,
+    "soil": 25.799999237060547,
+    "state": "warning",
+    "value": 0.556,
+    "capped": true
+  },
+  {
+    "t_s": 1767.5,
+    "soil": 25.399999618530273,
+    "state": "warning",
+    "value": 0.544,
+    "capped": true
+  },
+  {
+    "t_s": 1777.5,
+    "soil": 25.260000228881836,
+    "state": "warning",
+    "value": 0.539,
+    "capped": true
+  },
+  {
+    "t_s": 1787.6,
+    "soil": 25.110000610351562,
+    "state": "warning",
+    "value": 0.535,
+    "capped": true
+  },
+  {
+    "t_s": 1797.6,
+    "soil": 24.969999313354492,
+    "state": "warning",
+    "value": 0.53,
+    "capped": true
+  },
+  {
+    "t_s": 1807.7,
+    "soil": 24.889999389648438,
+    "state": "warning",
+    "value": 0.528,
+    "capped": true
+  },
+  {
+    "t_s": 1817.8,
+    "soil": 24.719999313354492,
+    "state": "warning",
+    "value": 0.522,
+    "capped": true
+  },
+  {
+    "t_s": 1827.8,
+    "soil": 24.540000915527344,
+    "state": "warning",
+    "value": 0.517,
+    "capped": true
+  },
+  {
+    "t_s": 1837.8,
+    "soil": 24.450000762939453,
+    "state": "warning",
+    "value": 0.514,
+    "capped": true
+  },
+  {
+    "t_s": 1847.8,
+    "soil": 24.190000534057617,
+    "state": "warning",
+    "value": 0.506,
+    "capped": true
+  },
+  {
+    "t_s": 1857.8,
+    "soil": 24.149999618530273,
+    "state": "warning",
+    "value": 0.505,
+    "capped": true
+  },
+  {
+    "t_s": 1867.9,
+    "soil": 23.989999771118164,
+    "state": "warning",
+    "value": 0.5,
+    "capped": true
+  },
+  {
+    "t_s": 1877.9,
+    "soil": 23.6299991607666,
+    "state": "warning",
+    "value": 0.488,
+    "capped": true
+  },
+  {
+    "t_s": 1888.0,
+    "soil": 23.520000457763672,
+    "state": "warning",
+    "value": 0.485,
+    "capped": true
+  },
+  {
+    "t_s": 1898.0,
+    "soil": 23.3799991607666,
+    "state": "warning",
+    "value": 0.481,
+    "capped": true
+  },
+  {
+    "t_s": 1908.1,
+    "soil": 23.31999969482422,
+    "state": "warning",
+    "value": 0.479,
+    "capped": true
+  },
+  {
+    "t_s": 1918.1,
+    "soil": 22.889999389648438,
+    "state": "warning",
+    "value": 0.465,
+    "capped": true
+  }
+]

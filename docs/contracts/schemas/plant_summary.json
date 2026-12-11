@@ -14,7 +14,14 @@
       "const": "tomato"
     },
     "device_id": {
-      "$ref": "common.json#/$defs/device_id"
+      "anyOf": [
+        {
+          "$ref": "common.json#/$defs/device_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "marker_id": {
       "$ref": "common.json#/$defs/marker_id"
@@ -92,6 +99,9 @@
           "type": "null"
         }
       ]
+    },
+    "device_bound_at": {
+      "$ref": "common.json#/$defs/nullable_iso_time"
     }
   },
   "required": [

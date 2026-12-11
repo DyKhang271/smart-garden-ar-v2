@@ -1,0 +1,24 @@
+{
+  "excluded": {
+    "agrob-a-0000": "Several annotations in deep shadow cannot be verified in the canonical crop.",
+    "agrob-a-0080": "Several boundary intersections are narrow slivers.",
+    "agrob-a-0174": "Visible foreground and background fruit is difficult to reconcile with the source boxes.",
+    "agrob-a-0295": "An unboxed orange fruit is visible on the ground.",
+    "agrob-b-0088": "Red object near the right edge and rounded background objects are ambiguous.",
+    "agrob-b-0108": "Possible unboxed fruit in the lower middle of the crop.",
+    "agrob-b-0217": "Possible unboxed orange fruit at left and unclear clipped boxes.",
+    "plantdoc-0-0": "Rounded green shapes near the lower edge are ambiguous.",
+    "plantdoc-0-1": "Collage with text and possible partial fruit.",
+    "plantdoc-1-2": "Orange background shape under the leaf is ambiguous.",
+    "plantdoc-2-2": "Pink-red shape below the leaf is ambiguous.",
+    "plantdoc-2-3": "Near duplicate of plantdoc-2-0, which is retained.",
+    "plantdoc-3-2": "Yellow background shapes may be fruit.",
+    "plantdoc-3-3": "Visible green fruit.",
+    "plantdoc-4-0": "Visible green fruit.",
+    "plantdoc-4-1": "Too blurred to verify as a negative.",
+    "plantdoc-5-0": "Visible green fruit in pot.",
+    "plantdoc-5-2": "Composite with borders between panels.",
+    "plantdoc-6-1": "Composite with text and green fruit.",
+    "plantdoc-6-2": "Near duplicate of plantdoc-6-0, which is retained."
+  }
+}

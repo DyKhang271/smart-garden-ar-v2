@@ -1,42 +1,113 @@
-using SmartGarden.Util;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SmartGarden.UI
 {
-    // A per-plant UI overlay, so a shared static V3 render never waters the other plant.
+    // Fallback for plants whose card has no running 3D portrait.
     public sealed class WateringEffect : MaskableGraphic
     {
-        bool watering;
+        const int Sides = 16;
+        static readonly Color Water = new Color(.50f, .82f, .94f);
+        static readonly Vector2[] Circle = BuildCircle();
+        bool watering, modelWatering;
+        float started;
         public bool IsWatering => watering;
-        public void SetWatering(bool active) { if (watering == active) return; watering = active; SetVerticesDirty(); }
-        void Update() { if (watering) SetVerticesDirty(); }
-        protected override void OnPopulateMesh(VertexHelper vh)
+        bool DrawWater => watering && !modelWatering;
+
+        public void SetWatering(bool active)
         {
-            vh.Clear(); if (!watering) return;
-            var r = rectTransform.rect;
-            Vector2 P(float x, float y) => new Vector2(r.xMin + x * r.width, r.yMin + y * r.height);
-            float now = Time.realtimeSinceStartup;
-            Color water = Palette.Hex("368CA6");
-            for (int i = 0; i < 15; i++)
+            if (watering == active) return;
+            watering = active;
+            if (active) started = Time.unscaledTime;
+            SetVerticesDirty();
+        }
+
+        internal void SetModelWatering(bool active)
+        {
+            if (modelWatering == active) return;
+            modelWatering = active;
+            SetVerticesDirty();
+        }
+
+        void Update() { if (DrawWater) SetVerticesDirty(); }
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            if (!DrawWater) return;
+            var bounds = rectTransform.rect;
+            float unit = Mathf.Min(bounds.width, bounds.height);
+            if (unit < 1) return;
+            var soil = new Vector2(bounds.center.x, bounds.yMin + bounds.height * .25f);
+            float age = Time.unscaledTime - started;
+            var outlet = soil + unit * new Vector2(.26f, .48f);
+            var bend = outlet + unit * new Vector2(.12f, .035f);
+            var tip = outlet + Vector2.up * (.02f * unit);
+            var hoseColor = new Color(.28f, .59f, .60f);
+            AddTube(mesh, bend - unit * new Vector2(-.025f, .17f), bend, .035f * unit, hoseColor);
+            AddTube(mesh, bend, tip, .035f * unit, hoseColor);
+            AddTube(mesh, tip, outlet, .051f * unit, new Color(.70f, .91f, .88f));
+            for (int i = 0; i < 2; i++)
             {
-                float t = Mathf.Repeat(now * .85f + i / 15f, 1);
-                var a = P(.30f, .36f); var b = P(.42f, .39f); var c = P(.50f, .23f);
-                var point = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
-                MeshUtil.Ellipse(vh, point, new Vector2(2.6f, 4.4f) * (r.height / 430), water);
+                float local = age - .45f - i * .42f;
+                if (local <= 0) continue;
+                float phase = Mathf.Repeat(local, .84f) / .84f;
+                float radius = unit * Mathf.Lerp(.012f, .096f, phase);
+                AddEllipse(mesh, soil + Vector2.right * (i * unit * .028f),
+                    new Vector2(radius, radius * .35f), new Vector2(.85f, .76f),
+                    0, .54f * Mathf.Sin(phase * Mathf.PI));
             }
-            var center = P(.50f, .23f);
-            for (int ring = 0; ring < 3; ring++)
+            for (int i = 0; i < 7; i++)
             {
-                float phase = Mathf.Repeat(now * 1.1f + ring / 3f, 1);
-                var tint = new Color(water.r, water.g, water.b, (1 - phase) * .65f);
-                for (int i = 0; i < 36; i++)
-                {
-                    float a = i * Mathf.PI * 2 / 36, b = (i + 1) * Mathf.PI * 2 / 36;
-                    var radius = new Vector2(r.width * .07f, r.height * .018f) * phase;
-                    MeshUtil.Line(vh, center + new Vector2(Mathf.Cos(a) * radius.x, Mathf.Sin(a) * radius.y), center + new Vector2(Mathf.Cos(b) * radius.x, Mathf.Sin(b) * radius.y), 1.8f, tint);
-                }
+                float phase = Mathf.Repeat(age / .69f + i * .147f, 1);
+                float drift = Mathf.Sin(i * 2.17f) * .038f;
+                var point = Vector2.Lerp(outlet, soil + Vector2.right * (unit * drift), phase * phase);
+                float strength = .84f * Mathf.Sin(phase * Mathf.PI);
+                AddEllipse(mesh, point, unit * new Vector2(.009f, .017f), new Vector2(.56f, .64f), strength, strength * .62f);
             }
+        }
+
+        static void AddTube(VertexHelper mesh, Vector2 start, Vector2 end, float width, Color color)
+        {
+            var side = Vector2.Perpendicular(end - start).normalized * (width / 2);
+            int first = mesh.currentVertCount;
+            mesh.AddVert(start - side, color, Vector2.zero);
+            mesh.AddVert(start + side, color, Vector2.zero);
+            mesh.AddVert(end + side, color, Vector2.zero);
+            mesh.AddVert(end - side, color, Vector2.zero);
+            mesh.AddTriangle(first, first + 1, first + 2);
+            mesh.AddTriangle(first, first + 2, first + 3);
+        }
+
+        static void AddEllipse(VertexHelper mesh, Vector2 center, Vector2 radius, Vector2 innerScale,
+            float centerAlpha, float innerAlpha)
+        {
+            int first = mesh.currentVertCount;
+            mesh.AddVert(center, new Color(.87f, .98f, 1, centerAlpha), Vector2.zero);
+            var innerColor = new Color(Water.r, Water.g, Water.b, innerAlpha);
+            var outerColor = new Color(Water.r, Water.g, Water.b, 0);
+            for (int i = 0; i < Sides; i++)
+            {
+                var offset = Vector2.Scale(Circle[i], radius);
+                mesh.AddVert(center + Vector2.Scale(offset, innerScale), innerColor, Vector2.zero);
+                mesh.AddVert(center + offset, outerColor, Vector2.zero);
+                int inner = first + 1 + 2 * i;
+                int next = first + 1 + 2 * ((i + 1) % Sides);
+                mesh.AddTriangle(first, inner, next);
+                mesh.AddTriangle(inner, inner + 1, next);
+                mesh.AddTriangle(inner + 1, next + 1, next);
+            }
+        }
+
+        static Vector2[] BuildCircle()
+        {
+            var result = new Vector2[Sides];
+            for (int i = 0; i < result.Length; i++)
+            {
+                float angle = i * (2 * Mathf.PI / Sides);
+                result[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            }
+            return result;
         }
     }
 }

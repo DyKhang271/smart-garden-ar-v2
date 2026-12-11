@@ -1,0 +1,46 @@
+{
+  "created_at_utc": "2026-10-31T14:59:50.873258+00:00",
+  "status": "SOURCE_READY_NOT_RUNTIME_OR_QUALITY_PASS",
+  "source_id": "cbefad8c02cdfd8b82f618f792e532fc9fc1772fcefb4668a20fcff56557d0f7",
+  "files_sha256": {
+    ".gitignore": "2a092af92476070502926b6c32121bdc122ea05347d18ba9300929ac6172560f",
+    "data.py": "2d9a4848a7753107d24ac7855e298fbf3b5db2f80ad585a3258c5767c6e511cb",
+    "HANDOFF.md": "9466a434308325e835834e0df45685c54a83468d83c09c05d227729f06b71acb",
+    "policy.json": "94cbc77b6103dc62207075190e9f4815dcdd0122ccac1aa71609678f1c7f6a85",
+    "PROTOCOL.md": "d19bf12aeb58ae497c053ddfe613e4555b06478a16ee31f60d3c4c57a6c8cf77",
+    "protocol.py": "69685603011598fc053799412bb0ea61f591ec19d69135f28c683f4e7fa35e39",
+    "README.md": "4fdb25972efb8dafb80b8b11b91f7182ab5bfca56b037f7206657967aaf0f8fa",
+    "requirements.txt": "15cb326bc6cc17404178f19bd4b81195bc3bbfbd9235d3da99e4a2292e203c34",
+    "run_local.py": "dee609d1188f5e3640156f075f39d0c9b12622b72f0c2d184bc9d77f79d88493",
+    "runtime.py": "6622fc383c84ee42cb4c65304e4ef364a7388675b830510a9e7525232c8ed1b8",
+    "selection.py": "c14d0f0c637fa571f6f4d5aa4b697b0b0945843837db08a29935a356c3e043cc",
+    "SOURCES.md": "dc6c64636c3410a167d0a39deed067d47acdb7d8afbf8a024ebace121a55482e",
+    "tests_pure.py": "4adb4769239941f9a6ef97c7344c88202b54d31c70b3745e05ea4c98b6d6e569"
+  },
+  "protected_inputs_sha256": {
+    "ml/experiments/upgrade01/baseline_metadata.zlib": "4b818fe49b9eb3552cbb455bcae94f62d65953851d823552f01bd2827805f1b9",
+    "ml/experiments/upgrade01/source_manifest.json": "67de016dc95cc7f3be3318bec9270ba985032ed1ec170138445bcc2870d335d2",
+    "ml/experiments/upgrade01/revision02/source_manifest.json": "21eceee55abd6b6614c32e43afdd53d0d06fb8410d0b0c62b7d80952851089b1",
+    "ml/artifacts/release/model.onnx.sha256": "4ab0fc863ea91c7ae5a4a1fd183208909748104632c440aca9e2d36fa47be890",
+    "docs/contracts/labels.json": "1613ab1fae3b6ceda50f24d0802708611eeaf66c7e1ba1c18f427ef5418cb3bc",
+    "ml/artifacts/release/preprocess.json": "9ffa1fe2b601cbbadd3283d1dd641c3f1a66fb5e3a065b1eb8c47f115ffddce2"
+  },
+  "pure_tests_passed": 23,
+  "heavy_imports": [],
+  "real_model_evaluations": 0,
+  "gpu_probes": 0,
+  "datasets_downloaded": 0,
+  "model_or_weights_loaded": false,
+  "auto_promote": false,
+  "baseline_sha_from_sidecar": "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2",
+  "metadata_roles": {
+    "legacy_test": 68,
+    "train": 7133,
+    "cal": 92,
+    "select": 92,
+    "pv_test": 1431,
+    "pv_val": 1430
+  },
+  "blind_quality_ready": false,
+  "resource_grant_received": false
+}

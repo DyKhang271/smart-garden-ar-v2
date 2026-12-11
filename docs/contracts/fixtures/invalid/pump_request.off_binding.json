@@ -1,0 +1,4 @@
+{
+  "action": "off",
+  "expected_binding": {"device_id": "esp32-01", "device_bound_at": null}
+}

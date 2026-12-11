@@ -76,6 +76,7 @@ std::string encodeTelemetry(const Telemetry& t) {
     else d["soil_raw"] = nullptr;
     sensor(d, "temp_c", t.temp, -20, 80);
     sensor(d, "humidity_pct", t.humidity, 0, 100);
+    if (t.lightRaw >= 0 && t.lightRaw <= 4095) d["light_raw"] = t.lightRaw;
     sensor(d, "light_lux", t.light, 0, 200000);
     d["pump_on"] = t.pumpOn; d["fw"] = config::FW; return json(d);
 }

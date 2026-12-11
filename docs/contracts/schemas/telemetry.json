@@ -54,6 +54,7 @@
         }
       ]
     },
+    "light_raw": {"type": ["integer", "null"], "minimum": 0, "maximum": 4095},
     "light_lux": {
       "anyOf": [
         {

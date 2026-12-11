@@ -1,0 +1,76 @@
+{
+  "split_sha256": "b60d9a1d7feb76740fe6501dc1bebf8f6b184913c462c8f1ad55cc19278f797e",
+  "role_counts": {
+    "legacy_test": 68,
+    "train": 7133,
+    "cal": 92,
+    "select": 92,
+    "pv_test": 1431,
+    "pv_val": 1430
+  },
+  "blind_support": {
+    "tomato_bacterial_spot": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_early_blight": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_late_blight": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_leaf_mold": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_septoria_leaf_spot": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_spider_mites": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_target_spot": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_yellow_leaf_curl_virus": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_mosaic_virus": {
+      "images": 0,
+      "groups": 0
+    },
+    "tomato_healthy": {
+      "images": 0,
+      "groups": 0
+    }
+  },
+  "blind_quality_ready": false,
+  "old_tests_are_blind": false,
+  "legacy_metadata_sha256": "4b818fe49b9eb3552cbb455bcae94f62d65953851d823552f01bd2827805f1b9",
+  "input_rows": 10246,
+  "quarantine_count": 0,
+  "metadata_sha256": "4b818fe49b9eb3552cbb455bcae94f62d65953851d823552f01bd2827805f1b9",
+  "frozen": {
+    "pv_val": {
+      "n": 1430,
+      "exact_path_label_sha_match": true
+    },
+    "pv_test": {
+      "n": 1431,
+      "exact_path_label_sha_match": true
+    },
+    "legacy_test": {
+      "n": 68,
+      "exact_path_label_sha_match": true
+    }
+  },
+  "sampler_pv_mass": 0.8,
+  "sampler_expected_max_repeats": 12.0,
+  "model_loaded": false
+}

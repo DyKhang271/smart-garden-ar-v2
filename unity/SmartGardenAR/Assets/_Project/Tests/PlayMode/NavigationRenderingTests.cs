@@ -89,6 +89,12 @@ namespace SmartGarden.PlayModeTests
         }
         void AssertR11Missing(string id)
         {
+            // Dynamic rosters remove absent profiles; any deferred inactive object must be cleared too.
+            if (!View.GetComponentsInChildren<TMP_Text>(true).Any(t => t.name == "CardSoil" + id))
+            {
+                Assert.That(View.GetComponentsInChildren<Transform>().Any(t => t.name == "PlantCard" + id || t.name == "MapPlant" + id), Is.False);
+                return;
+            }
             Assert.That(Node<TMP_Text>("CardSoil" + id).text, Is.EqualTo("—"), "Absent plant must not retain readings from a prior snapshot/source.");
             Assert.That(Node<TMP_Text>("MapSoil" + id).text, Is.EqualTo("—"));
             Assert.That(Node<TMP_Text>("CardStatus" + id).text, Is.EqualTo(HealthBadge.Label("unknown")));
@@ -101,10 +107,13 @@ namespace SmartGarden.PlayModeTests
         public IEnumerator ReviewR11NewEmptyStoreClearsEveryPlantPresentation()
         {
             ReviewR11PopulatedStore();
-            var empty = new GardenStore(); empty.SetConnection(ConnectionMode.Offline);
+            var empty = new GardenStore();
+            typeof(GardenStore).GetMethod("ApplyRosterResult", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(empty, new object[] { empty.BeginRefresh(), null, false });
             View.Preview(empty, "Garden");
             AssertR11Missing("plant-01"); AssertR11Missing("plant-02");
-            Assert.That(Node<TMP_Text>("GardenCount").text, Does.StartWith("00"));
+            Assert.That(Node<TMP_Text>("GardenCount").text, Is.Empty);
+            Assert.That(Node<TMP_Text>("EmptyGarden").text, Does.Contain("Chưa tải được danh sách cây"));
             Assert.That(Node<TMP_Text>("SoilValue").text, Is.EqualTo("—"));
             Assert.That(Node<WateringEffect>("TwinViewportWater").IsWatering, Is.False);
             Assert.That(Button("PumpOn").interactable, Is.False); Assert.That(Button("PumpOff").interactable, Is.False);
@@ -128,6 +137,7 @@ namespace SmartGarden.PlayModeTests
             Assert.That(Node<TMP_Text>("CardSoilplant-02").text, Is.EqualTo("73%"));
             Assert.That(Node<TMP_Text>("MapNameplant-02").text, Is.EqualTo("Recovered plant"));
             Assert.That(Node<TMP_Text>("CardSoilplant-01").text, Is.EqualTo("42%"));
+            yield return null;
             Assert.That(Node<RawImage>("V3Plantplant-02").texture, Is.Not.Null);
             yield return null;
         }
@@ -171,7 +181,7 @@ namespace SmartGarden.PlayModeTests
         public IEnumerator ReviewR9TimeoutWarningSurvivesRenderAndScene()
         {
             View.Select("plant-02"); yield return null;
-            var command = new CommandStatus { CommandId = "review-timeout", PlantId = "plant-02", Action = "on", Status = "accepted", Duration = 5, RequestedAt = DateTimeOffset.UtcNow, AckedAt = DateTimeOffset.UtcNow };
+            var command = new CommandStatus { CommandId = "review-timeout", PlantId = "plant-02", Action = "on", Status = "accepted", Duration = 5, RequestedAt = DateTimeOffset.UtcNow, AckedAt = DateTimeOffset.UtcNow, Binding = PumpBinding.From(ServiceLocator.Store.Plant("plant-02")) };
             ServiceLocator.Store.Apply(Json.Clone(command)); command.Status = "timeout"; ServiceLocator.Store.Apply(command);
             yield return new WaitForSeconds(.6f);
             Assert.That(PumpText(), Does.Contain("Chưa xác nhận bơm đã tắt"), "R9 timeout warning was overwritten by cooldown.");
@@ -193,7 +203,7 @@ namespace SmartGarden.PlayModeTests
                 Assert.That(Button("PumpOn").interactable, Is.False); Assert.That(Button("PumpOff").interactable, Is.True);
                 View.Select("plant-01"); View.Select("plant-02"); yield return new WaitForSeconds(.6f);
                 Assert.That(PumpText(), Does.Contain("Chưa xác nhận bơm đã tắt"));
-                ServiceLocator.Store.Apply(new CommandStatus { CommandId = "off-" + error, PlantId = "plant-02", Action = "off", Status = "done", RequestedAt = DateTimeOffset.UtcNow, DoneAt = DateTimeOffset.UtcNow });
+                ServiceLocator.Store.Apply(new CommandStatus { CommandId = "off-" + error, PlantId = "plant-02", Action = "off", Status = "done", RequestedAt = DateTimeOffset.UtcNow, DoneAt = DateTimeOffset.UtcNow, Binding = PumpBinding.From(ServiceLocator.Store.Plant("plant-02")) });
                 // New mock session for the next failure case; no hardware transport exists.
                 yield return WaitTask(ServiceLocator.App.Restart()); yield return null;
             }
@@ -202,7 +212,7 @@ namespace SmartGarden.PlayModeTests
         public IEnumerator ReviewR10SelectedPlantStatusRestoredAcrossScenes()
         {
             View.Select("plant-02"); yield return null;
-            ServiceLocator.Store.Apply(new CommandStatus { CommandId = "review-selected", PlantId = "plant-02", Action = "on", Status = "accepted", Duration = 30, RequestedAt = DateTimeOffset.UtcNow });
+            ServiceLocator.Store.Apply(new CommandStatus { CommandId = "review-selected", PlantId = "plant-02", Action = "on", Status = "accepted", Duration = 30, RequestedAt = DateTimeOffset.UtcNow, AckedAt = DateTimeOffset.UtcNow, Binding = PumpBinding.From(ServiceLocator.Store.Plant("plant-02")) });
             Assert.That(PumpText(), Does.Contain("Đang tưới"));
             View.Select("plant-01"); yield return null;
             Assert.That(PumpText(), Does.Not.Contain("Đang tưới"), "R10 previous plant status leaked.");
@@ -220,11 +230,11 @@ namespace SmartGarden.PlayModeTests
                 Button("PumpOn").onClick.Invoke(); Button("ModalConfirm").onClick.Invoke(); yield return null;
                 View.Select("plant-01"); yield return new WaitForSeconds(.6f);
                 Assert.That(PumpText(), Does.Not.Contain("Đang gửi"), "R10 pending request belongs to plant02.");
-                fake.Reply.SetResult(success ? ApiResult<PumpAccepted>.Success(new PumpAccepted { CommandId = "delayed-success", Status = "sent" }) : ApiResult<PumpAccepted>.Fail("DEVICE_OFFLINE", "Lỗi riêng cây 02."));
+                fake.Reply.SetResult(success ? ApiResult<PumpAccepted>.Success(new PumpAccepted { CommandId = "delayed-success", Status = "sent", Binding = fake.Expected }) : ApiResult<PumpAccepted>.Fail("DEVICE_OFFLINE", "Lỗi riêng cây 02."));
                 yield return new WaitForSeconds(.6f);
                 Assert.That(PumpText(), Does.Not.Contain("Lỗi riêng cây 02")); Assert.That(PumpText(), Does.Not.Contain("Đang gửi"));
                 View.Select("plant-02"); yield return new WaitForSeconds(.6f);
-                Assert.That(PumpText(), Does.Contain(success ? "Đang gửi" : "Lỗi riêng cây 02"));
+                Assert.That(PumpText(), Does.Contain(success ? "Đã gửi lệnh tưới" : "Lỗi riêng cây 02"));
                 yield return WaitTask(ServiceLocator.App.Restart()); yield return null;
             }
         }
@@ -234,8 +244,9 @@ namespace SmartGarden.PlayModeTests
         {
             readonly IGardenApi inner;
             public readonly TaskCompletionSource<ApiResult<PumpAccepted>> Reply = new TaskCompletionSource<ApiResult<PumpAccepted>>();
+            public PumpBinding Expected { get; private set; }
             public DeferredPumpApi(IGardenApi inner) { this.inner = inner; }
-            public Task<ApiResult<PumpAccepted>> RequestPump(string id, string action, int? seconds, CancellationToken ct) => Reply.Task;
+            public Task<ApiResult<PumpAccepted>> RequestPump(string id, string action, int? seconds, CancellationToken ct, PumpBinding expected = null) { Expected = expected; return Reply.Task; }
             public Task<ApiResult<CommandStatus>> GetPumpCommand(string id, CancellationToken ct) => Task.FromResult(ApiResult<CommandStatus>.Fail("NOT_FOUND", "Mock chưa có trạng thái."));
             public Task<ApiResult<List<PlantSummary>>> GetPlants(CancellationToken ct) => inner.GetPlants(ct);
             public Task<ApiResult<PlantSummary>> GetPlant(string id, CancellationToken ct) => inner.GetPlant(id, ct);
@@ -262,7 +273,7 @@ namespace SmartGarden.PlayModeTests
             Assert.That(effects.Single(e => e.name == "V3Plantplant-02Water").IsWatering, Is.True);
             Assert.That(effects.Single(e => e.name == "V3Plantplant-01Water").IsWatering, Is.False);
             Assert.That(Button("PumpOn").interactable, Is.False); Assert.That(Button("PumpOff").interactable, Is.True);
-            var duplicate = ServiceLocator.App.Pump("plant-02", "on", 1, System.Threading.CancellationToken.None);
+            var duplicate = ServiceLocator.App.Pump("plant-02", "on", 1, System.Threading.CancellationToken.None, PumpBinding.From(ServiceLocator.Store.Plant("plant-02")));
             while (!duplicate.IsCompleted) yield return null;
             Assert.That(duplicate.Result.Ok, Is.False, "No duplicate ON while busy.");
             Button("PumpOff").onClick.Invoke();
@@ -303,32 +314,91 @@ namespace SmartGarden.PlayModeTests
             var store = ServiceLocator.Store; var app = ServiceLocator.App;
             var events = new List<CommandStatus>();
             Action<CommandStatus> observe = c => events.Add(Json.Clone(c)); store.OnPumpEvent += observe;
-            var roots = new List<GameObject>();
+            var roots = new List<GameObject>(); RenderTexture panelOutput = null;
             try
             {
                 for (int i = 0; i < 2; i++)
                 {
                     var root = new GameObject("SYNTHETIC desktop anchor " + i); roots.Add(root);
                     root.transform.localScale = Vector3.one * .08f;
+                    var trackingCamera = (Camera)Field("arCamera");
+                    root.transform.position = trackingCamera.transform.TransformPoint(new Vector3(i * .04f, 0, .5f));
                     var controller = (Behaviour)root.AddComponent(targetType); controller.enabled = false;
                     foreach (var b in root.GetComponents<Behaviour>()) b.enabled = false;
                     targets.SetValue(controller, i);
                     var metric = ArMarkerSpace.CreateMetricRoot(root.transform, .08f);
                     Invoke("BuildAnchor", i, "pot-0" + (i + 1), metric);
                     twins[i] = UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Twins/PlantTwin_LOD"), metric, false);
+                    ArTwinPresentation.Configure(twins[i]); Invoke("BuildTwinControl", i);
                     var twin = twins[i].GetComponent<PlantTwinController>(); twin.AutoBind = false; twin.PlantId = "";
                     Invoke("OnTracking", i, true);
                 }
-                yield return null;
+                var hud = (Canvas)Field("hud");
+                var cameraObject = new GameObject("Portrait pump modal test camera", typeof(Camera)); roots.Add(cameraObject); var camera = cameraObject.GetComponent<Camera>();
+                camera.transform.position = new Vector3(0, 0, -10); camera.orthographic = true; camera.orthographicSize = 960; camera.cullingMask = 1 << 5;
+                panelOutput = new RenderTexture(1080, 1920, 24); panelOutput.Create(); camera.targetTexture = panelOutput;
+                hud.renderMode = RenderMode.ScreenSpaceCamera; hud.worldCamera = camera; hud.planeDistance = 1; hud.GetComponent<CanvasScaler>().enabled = false; hud.GetComponent<RectTransform>().sizeDelta = new Vector2(1080, 1920);
+                foreach (var node in hud.GetComponentsInChildren<Transform>(true)) node.gameObject.layer = 5;
+                foreach (var safe in hud.GetComponentsInChildren<SmartGarden.UI.SafeArea>()) { safe.enabled = false; GardenAppView.Stretch((RectTransform)safe.transform); }
+                Invoke("PromotePanelsToHud"); Invoke("SelectScreenPot", 0); yield return null; Canvas.ForceUpdateCanvases();
+                var safeRect = (RectTransform)hud.transform.Find("AR safe controls"); safeRect.offsetMin = new Vector2(0, 80); safeRect.offsetMax = new Vector2(0, -200);
+                Invoke("UpdateScreenPanels"); var scrolls = (ScrollRect[])Field("screenScrolls"); scrolls[0].verticalNormalizedPosition = 0; yield return null;
                 Assert.That(duration.minValue, Is.EqualTo(1)); Assert.That(duration.maxValue, Is.EqualTo(30));
+                starts[0].onClick.Invoke();
+                var original = store.Plant("plant-01"); var rebound = Json.Clone(original);
+                rebound.DeviceBoundAt = DateTimeOffset.UtcNow;
+                store.ReplacePlants(store.Plants.Select(p => p.Id == rebound.Id ? rebound : p).ToList()); Invoke("RefreshAll");
+                Assert.That(modal.activeSelf, Is.False, "The same sensor ID with a different binding closes AR confirmation.");
+                Invoke("SendMockPump"); Assert.That(events, Is.Empty, "A queued confirmation cannot send ON after rebinding.");
+                store.ReplacePlants(store.Plants.Select(p => p.Id == original.Id ? original : p).ToList()); Invoke("RefreshAll");
                 starts[0].onClick.Invoke(); Assert.That(modal.activeSelf, Is.True);
-                Assert.That(modal.transform.parent, Is.EqualTo(anchors[0].transform), "Confirmation belongs to the AR world-space panel.");
-                modal.GetComponentsInChildren<Button>().Single(b => b.name == "Button Hủy").onClick.Invoke();
-                Assert.That(events, Is.Empty, "Cancel must not send a command.");
+                Assert.That(modal.transform.parent, Is.EqualTo(hud.transform.Find("AR safe controls")), "Screen confirmation must sit outside scrolling content");
+                Assert.That(modal.GetComponentsInParent<RectMask2D>().Length, Is.Zero); Assert.That(((TMP_Text)Field("dialogText")).text, Does.Contain("5 giây").And.Contain(store.Plant("plant-01").Name));
+                duration.value = 20;
+                var confirmationText = (TMP_Text)Field("dialogText");
+                Assert.That(confirmationText.text, Does.Contain("20 giây"));
+                Assert.That(((RectTransform)Field("screenPanelGroup")).gameObject.activeSelf, Is.False,
+                    "Panel text should be hidden during confirmation.");
+                var glass = modal.transform.Find("Confirmation card/Rounded surface").GetComponent<SurfaceGraphic>();
+                Assert.That(glass.color.a, Is.EqualTo(1), "Text and camera detail cannot show through the dialog card.");
 
-                starts[0].onClick.Invoke(); duration.value = 30;
+                string originalName = original.Name;
+                original.Name = new string('Đ', 80);
+                Invoke("UpdatePumpDialogText");
+                confirmationText.ForceMeshUpdate();
+                Assert.That(confirmationText.isTextTruncated, Is.False);
+                Assert.That(confirmationText.text, Does.EndWith("20 giây"));
+                original.Name = originalName;
+                Invoke("UpdatePumpDialogText");
+                Invoke("SelectScreenPot", 1); Assert.That((int)Field("screenPot"), Is.Zero); Assert.That((string)Field("pumpPlantId"), Is.EqualTo("plant-01"));
+                modal.SetActive(false); Canvas.ForceUpdateCanvases(); UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = panelOutput }); var baseline = ReadPanel(panelOutput);
+                modal.SetActive(true); yield return null; Canvas.ForceUpdateCanvases(); Assert.That(modal.activeInHierarchy, Is.True);
+                foreach (var text in modal.GetComponentsInChildren<TMP_Text>()) text.ForceMeshUpdate();
+                foreach (var button in modal.GetComponentsInChildren<Button>())
+                {
+                    var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud.transform, button.transform); var area = hud.GetComponent<RectTransform>().rect;
+                    Assert.That(bounds.min.y, Is.GreaterThan(area.yMin)); Assert.That(bounds.max.y, Is.LessThan(area.yMax));
+                }
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = panelOutput });
+                var preview = ReadPanel(panelOutput); var beforePixels = baseline.GetPixels32(); var afterPixels = preview.GetPixels32();
+                Assert.That(Enumerable.Range(0, beforePixels.Length).Count(i => Math.Abs(beforePixels[i].r - afterPixels[i].r) + Math.Abs(beforePixels[i].g - afterPixels[i].g) + Math.Abs(beforePixels[i].b - afterPixels[i].b) > 24), Is.GreaterThan(200000), "The dark modal and its scrim must change a substantial area above the scrolled viewport");
+                File.WriteAllBytes(TestEvidence.PathFor("fruit-photo/large-panel-pump-confirm-20s.png"), preview.EncodeToPNG()); UnityEngine.Object.Destroy(preview); UnityEngine.Object.Destroy(baseline);
+                modal.GetComponentsInChildren<Button>().Single(b => b.name == "Button Hủy").onClick.Invoke();
+                Assert.That(events, Is.Empty, "Cancel must not send a command."); Invoke("SelectScreenPot", 1); Assert.That((int)Field("screenPot"), Is.EqualTo(1)); Invoke("SelectScreenPot", 0);
+
+                starts[0].onClick.Invoke();
+                Assert.That(modal.activeSelf, Is.True, "The ON guard is tested while the plant is eligible.");
+                app.Config.useMock = false;
+                try
+                {
+                    modal.GetComponentsInChildren<Button>().Single(b => b.name == "Button Tưới thử").onClick.Invoke();
+                    Assert.That(events, Is.Empty, "An already-open ON confirmation cannot send after switching out of mock mode.");
+                }
+                finally { app.Config.useMock = true; }
+
+                starts[0].onClick.Invoke(); duration.value = 30; Assert.That(((TMP_Text)Field("dialogText")).text, Does.Contain("30 giây").And.Contain(store.Plant("plant-01").Name));
                 modal.GetComponentsInChildren<Button>().Single(b => b.name == "Button Tưới thử").onClick.Invoke();
-                Assert.That(store.LastCommand("plant-01").Status, Is.EqualTo("sent"));
+                Assert.That(store.LastCommand("plant-01").Status, Is.EqualTo("sent")); Assert.That(store.LastCommand("plant-01").Duration, Is.EqualTo(30)); Assert.That(store.LastCommand("plant-02"), Is.Null);
                 Invoke("SendMockPump"); // Even a duplicate listener invocation cannot retry ON.
                 float until = Time.realtimeSinceStartup + 5;
                 while (store.LastCommand("plant-01")?.Status != "accepted")
@@ -336,12 +406,25 @@ namespace SmartGarden.PlayModeTests
                 yield return null;
                 Assert.That(twins[0].GetComponent<PlantTwinController>().Watering, Is.True);
                 Assert.That(twins[1].GetComponent<PlantTwinController>().Watering, Is.False);
-                Invoke("RefreshAll"); Assert.That(status[0].text, Does.Contain("Đang tưới"));
+                Invoke("RefreshAll"); Invoke("UpdateScreenPanels");
+                Assert.That(((RectTransform[])Field("screenFooters"))[0].GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == "Pump message").text, Does.Contain("Đang tưới"));
+                Invoke("OnTracking", 0, false); Invoke("UpdateScreenPanels");
+                Assert.That((int)Field("screenPot"), Is.EqualTo(1), "Details follow the remaining tracked plant.");
+                Assert.That(stops[0].gameObject.activeInHierarchy, Is.True, "OFF stays visible for the running pump even after losing its marker.");
                 var uncertain = Json.Clone(store.LastCommand("plant-01")); uncertain.Status = "timeout"; store.Apply(uncertain);
                 Invoke("RefreshAll"); Assert.That(starts[0].interactable, Is.False); Assert.That(stops[0].interactable, Is.True);
                 Invoke("SendMockPump");
                 Assert.That(events.Where(c => c.PlantId == "plant-01" && c.Action == "on").Select(c => c.CommandId).Distinct().Count(), Is.EqualTo(1));
                 int timeoutHold = store.RetryAfter("plant-01");
+                Invoke("UpdateScreenPanels"); Canvas.ForceUpdateCanvases();
+                var stopBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scrolls[0].content, stops[0].transform);
+                float logicalViewport = scrolls[0].viewport.rect.height / scrolls[0].content.localScale.y;
+                float stopOffset = -stopBounds.center.y - logicalViewport * .5f;
+                scrolls[0].verticalNormalizedPosition = 1 - Mathf.Clamp01(stopOffset / Mathf.Max(1, scrolls[0].content.rect.height - logicalViewport));
+                yield return null; Canvas.ForceUpdateCanvases();
+                var stopRect = (RectTransform)stops[0].transform; var stopPoint = camera.WorldToScreenPoint(stopRect.TransformPoint(stopRect.rect.center)); var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                foreach (var raycaster in hud.GetComponentsInChildren<GraphicRaycaster>()) raycaster.Raycast(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = stopPoint }, hits);
+                Assert.That(hits.Any(h => h.gameObject == stops[0].gameObject || h.gameObject.transform.IsChildOf(stops[0].transform)), Is.True, "OFF remains touchable after selected marker loss and timeout");
                 stops[0].onClick.Invoke(); yield return null;
                 Assert.That(store.LastCommand("plant-01").Action, Is.EqualTo("off"));
                 Assert.That(store.LastCommand("plant-01").Status, Is.EqualTo("done"));
@@ -351,7 +434,7 @@ namespace SmartGarden.PlayModeTests
                 Assert.That(store.RetryAfter("plant-01"), Is.InRange(58, Math.Max(60, timeoutHold)));
                 Assert.That(twins[0].GetComponent<PlantTwinController>().Watering, Is.False);
 
-                starts[1].onClick.Invoke(); duration.value = 1;
+                Invoke("SelectScreenPot", 1); starts[1].onClick.Invoke(); duration.value = 1;
                 modal.GetComponentsInChildren<Button>().Single(b => b.name == "Button Tưới thử").onClick.Invoke();
                 until = Time.realtimeSinceStartup + 5;
                 while (store.LastCommand("plant-02")?.Status != "done")
@@ -360,10 +443,46 @@ namespace SmartGarden.PlayModeTests
                 Assert.That(events.Where(c => c.PlantId == "plant-02").Select(c => c.Status), Does.Contain("sent").And.Contain("accepted").And.Contain("done"));
                 Assert.That(store.RetryAfter("plant-02"), Is.InRange(58, 60));
                 Assert.That(starts[1].interactable, Is.False); Assert.That(twins[1].GetComponent<PlantTwinController>().Watering, Is.False);
-                int count = events.Count; app.Config.useMock = false;
-                try { Invoke("RefreshAll"); Invoke("ConfirmPump", 0); Invoke("SendMockPump"); Invoke("StopMockPump", 0); Assert.That(events.Count, Is.EqualTo(count)); }
-                finally { app.Config.useMock = true; }
+                int count = events.Count;
                 var command = store.LastCommand("plant-02").CommandId;
+                var priorConnection = store.Connection;
+                Assert.That(app.Api, Is.TypeOf<MockGardenApi>(), "This Live-mode state must retain the mock transport.");
+                app.Config.useMock = false;
+                store.SetConnection(ConnectionMode.Live);
+                try
+                {
+                    store.HoldPump("plant-01", 95, uncertain: true);
+                    Invoke("RefreshAll");
+                    Invoke("UpdateScreenPanels");
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(stops[0].gameObject.activeInHierarchy && stops[0].IsInteractable(), Is.True);
+                    var rect = (RectTransform)stops[0].transform;
+                    var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
+                    {
+                        position = camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)),
+                        button = UnityEngine.EventSystems.PointerEventData.InputButton.Left
+                    };
+                    var liveStopHits = new List<UnityEngine.EventSystems.RaycastResult>();
+                    hud.GetComponent<GraphicRaycaster>().Raycast(pointer, liveStopHits);
+                    Assert.That(liveStopHits, Is.Not.Empty);
+                    var target = UnityEngine.EventSystems.ExecuteEvents.GetEventHandler<UnityEngine.EventSystems.IPointerClickHandler>(liveStopHits[0].gameObject);
+                    Assert.That(target, Is.EqualTo(stops[0].gameObject), "The fixed safety lane must win the STOP raycast.");
+                    UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(liveStopHits[0].gameObject, pointer, UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+                    yield return null;
+                    var liveStopEvents = events.Skip(count).ToArray();
+                    Assert.That(liveStopEvents, Is.Not.Empty);
+                    Assert.That(liveStopEvents.All(c => c.PlantId == "plant-01" && c.Action == "off"), Is.True);
+                    Assert.That(liveStopEvents.Select(c => c.CommandId).Distinct().Count(), Is.EqualTo(1));
+                    Assert.That(store.LastCommand("plant-01").Status, Is.EqualTo("done"));
+                    Assert.That(store.LastCommand("plant-01").Binding.Matches(store.Plant("plant-01")), Is.True);
+                    Assert.That(store.PumpUncertain("plant-01"), Is.False);
+                }
+                finally
+                {
+                    app.Config.useMock = true;
+                    store.SetConnection(priorConnection);
+                }
                 ((Canvas)Field("hud")).GetComponentsInChildren<Button>().Single(b => b.name == "Button Về khu vườn").onClick.Invoke();
                 yield return Ready("Main");
                 Assert.That(ServiceLocator.Store, Is.SameAs(store)); Assert.That(store.LastCommand("plant-02").CommandId, Is.EqualTo(command));
@@ -374,6 +493,7 @@ namespace SmartGarden.PlayModeTests
             {
                 store.OnPumpEvent -= observe;
                 foreach (var root in roots) if (root) UnityEngine.Object.Destroy(root);
+                if (panelOutput) { panelOutput.Release(); UnityEngine.Object.Destroy(panelOutput); }
             }
         }
 
@@ -461,19 +581,19 @@ namespace SmartGarden.PlayModeTests
                     raw.transform.rotation = Quaternion.Euler(15, tilt, 12);
                     yield return null;
                     var renderers = twinObject.GetComponentsInChildren<Renderer>().Where(r => !(r is ParticleSystemRenderer)).ToArray();
-                    float rightmost = float.NegativeInfinity;
+                    float lowest = float.PositiveInfinity;
                     foreach (var renderer in renderers)
                     {
                         var b = renderer.bounds;
                         for (int i = 0; i < 8; i++)
                         {
                             var p = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-                            rightmost = Mathf.Max(rightmost, camera.WorldToScreenPoint(p).x);
+                            lowest = Mathf.Min(lowest, camera.WorldToScreenPoint(p).y);
                         }
                     }
                     var corners = new Vector3[4]; panel.GetComponent<RectTransform>().GetWorldCorners(corners);
-                    Assert.That(rightmost, Is.LessThan(corners.Min(c => camera.WorldToScreenPoint(c).x)), "Whole V3 silhouette must stay outside panel/buttons at tilt=" + tilt);
-                    Assert.That(rightmost, Is.GreaterThan(0), "Large miniature must remain in the portrait camera view.");
+                    Assert.That(lowest, Is.GreaterThan(corners.Max(c => camera.WorldToScreenPoint(c).y)), "Whole V3 silhouette must remain above panel/buttons at tilt=" + tilt);
+                    Assert.That(lowest, Is.LessThan(camera.pixelHeight), "Large tree must remain in the portrait camera view.");
                 }
                 var dragRect = drag.GetComponent<RectTransform>(); var dragPoint = camera.WorldToScreenPoint(dragRect.TransformPoint(dragRect.rect.center));
                 var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = dragPoint, delta = new Vector2(100, 0) };
@@ -506,7 +626,9 @@ namespace SmartGarden.PlayModeTests
                         {
                             var point = camera.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1)));
                             Assert.That(point.x, Is.GreaterThan(0));
-                            Assert.That(point.x, Is.LessThan(panelCorners.Min(c => camera.WorldToScreenPoint(c).x)), "Free 3D rotation must still leave the buttons clear.");
+                            Assert.That(point.x, Is.LessThan(camera.pixelWidth));
+                            Assert.That(point.y, Is.GreaterThan(panelCorners.Max(c => camera.WorldToScreenPoint(c).y)), "Free 3D rotation must stay above the buttons.");
+                            Assert.That(point.y, Is.LessThan(camera.pixelHeight));
                         }
                     }
                 }
@@ -525,7 +647,7 @@ namespace SmartGarden.PlayModeTests
                 typeof(ArGardenRuntime).GetMethod("ShowDiagnosis", flags).Invoke(runtime, new object[] { 0, diagnosis });
                 Canvas.ForceUpdateCanvases();
                 UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
-                var disease = ReadPanel(output); File.WriteAllBytes(Path.GetFullPath("../evidence/phase09-ar-layout-disease-21oct.png"), disease.EncodeToPNG()); UnityEngine.Object.Destroy(disease);
+                var disease = ReadPanel(output); File.WriteAllBytes(TestEvidence.PathFor("phase09/ar-layout-disease.png"), disease.EncodeToPNG()); UnityEngine.Object.Destroy(disease);
                 var healthy = Json.Read<Diagnosis>(Resources.Load<TextAsset>("Fixtures/diagnosis.healthy").text);
                 healthy.PlantId = plant.Id; healthy.CreatedAt = DateTimeOffset.UtcNow;
                 store.Apply(new DiagnosisEvent { PlantId = plant.Id, Diagnosis = healthy });
@@ -533,7 +655,7 @@ namespace SmartGarden.PlayModeTests
                 Assert.That(Vector4.Distance(twin.CurrentLeafColor, TwinStateMapper.Green), Is.LessThan(.04f));
                 typeof(ArGardenRuntime).GetMethod("ShowDiagnosis", flags).Invoke(runtime, new object[] { 0, healthy }); Canvas.ForceUpdateCanvases();
                 UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
-                var clean = ReadPanel(output); File.WriteAllBytes(Path.GetFullPath("../evidence/phase09-ar-layout-healthy-21oct.png"), clean.EncodeToPNG());
+                var clean = ReadPanel(output); File.WriteAllBytes(TestEvidence.PathFor("phase09/ar-layout-healthy.png"), clean.EncodeToPNG());
                 Assert.That(clean.GetPixels32().Count(c => c.g > c.r * 1.15f && c.g > c.b * 1.1f && c.g > 45), Is.GreaterThan(100), "Lit V3 leaves must remain visible and green in the AR render."); UnityEngine.Object.Destroy(clean);
                 var uncertain = Json.Clone(healthy); uncertain.Id = Guid.NewGuid().ToString(); uncertain.Uncertain = true; uncertain.CreatedAt = DateTimeOffset.UtcNow;
                 store.Apply(new DiagnosisEvent { PlantId = plant.Id, Diagnosis = uncertain }); Assert.That(twin.Target.SpotLevel, Is.Zero); Assert.That(twin.Target.Greyed, Is.True);
@@ -573,7 +695,7 @@ namespace SmartGarden.PlayModeTests
                 Canvas.ForceUpdateCanvases(); yield return null;
                 UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
                 withText = ReadPanel(output);
-                File.WriteAllBytes(Path.GetFullPath("../evidence/phase09-ar-world-panel.png"), withText.EncodeToPNG());
+                File.WriteAllBytes(TestEvidence.PathFor("phase09/ar-world-panel.png"), withText.EncodeToPNG());
                 foreach (var label in panel.GetComponentsInChildren<TMP_Text>()) label.enabled = false;
                 Canvas.ForceUpdateCanvases(); yield return null;
                 UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera, new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest { destination = output });
@@ -623,7 +745,7 @@ namespace SmartGarden.PlayModeTests
                     canvas.renderMode = RenderMode.WorldSpace; scaler.enabled = false;
                     hud.GetComponent<RectTransform>().sizeDelta = scaler.referenceResolution;
                     controls.gameObject.SetActive(true); Canvas.ForceUpdateCanvases();
-                    var capture = controls.GetComponentsInChildren<Button>().Single(button => button.name == "Button Chụp ảnh lá");
+                    var capture = controls.GetComponentsInChildren<Button>().Single(button => button.name == "Button Chụp ảnh");
                     var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(hud.transform, capture.transform);
                     var hudRect = hud.GetComponent<RectTransform>().rect;
                     Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(hudRect.xMin));
@@ -674,7 +796,7 @@ namespace SmartGarden.PlayModeTests
                 }
                 finally { RenderTexture.active = priorActive; }
                 Assert.That(image.GetPixels32().Count(pixel => pixel.r > 180 && pixel.g > 180 && pixel.b > 180), Is.GreaterThan(100), "AR status/back labels must be readable on the unavailable-camera background.");
-                File.WriteAllBytes(Path.GetFullPath("../evidence/phase09-ar-hud.png"), image.EncodeToPNG());
+                File.WriteAllBytes(TestEvidence.PathFor("phase09/ar-hud.png"), image.EncodeToPNG());
             }
             finally
             {
@@ -700,7 +822,7 @@ namespace SmartGarden.PlayModeTests
             }
             Button("TabAR").onClick.Invoke(); yield return Ready("AR"); Button("ARBack").onClick.Invoke(); yield return Ready("Main");
             Assert.That(View.CurrentPage, Is.EqualTo("Garden")); AssertModelVisible("V3Plantplant-02");
-            string path = Path.GetFullPath("../evidence/runtime-garden-after-ar.png"); ScreenCapture.CaptureScreenshot(path);
+            string path = TestEvidence.PathFor("phase09/runtime-garden-after-ar.png"); ScreenCapture.CaptureScreenshot(path);
             for (int i = 0; i < 12; i++) yield return null;
             Debug.Log("NAVIGATION_RENDERING_PASS: Main/AR/Garden/Detail/Settings/ARBack; green GPU leaves and both map models; mock only.");
         }

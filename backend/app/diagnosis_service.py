@@ -14,13 +14,15 @@ from .errors import ApiError
 from .knowledge import DISEASES, serialize
 from .models import Diagnosis
 from .repository import get_plant
-from .responses import Prediction
+from .responses import ModelPrediction
 
 log = logging.getLogger(__name__)
 
 
 def validate_prediction(value):
-    result = Prediction.model_validate(value).model_dump()
+    result = ModelPrediction.model_validate(value).model_dump(exclude_none=True)
+    if result["model_version"].startswith("mnv3s-a4-") and "confidence_threshold" not in result:
+        raise ValueError("Missing four-class confidence threshold")
     top = result["top_k"]
     if (
         result["label"] not in DISEASES
@@ -63,8 +65,9 @@ class DiagnosisService:
     async def diagnose(self, plant_id, data, content_type):
         async with self.rt.db.sessions() as session:
             await get_plant(session, plant_id)
-        image = await asyncio.to_thread(images.decode, data, content_type)
         self.rate_limit(plant_id)
+        image = await asyncio.to_thread(images.decode, data, content_type)
+        await asyncio.to_thread(images.require_diagnosis_detail, image)
         identity, now = uuid4(), utcnow()
         path = await asyncio.to_thread(images.save, image, self.rt.settings.image_store_dir, now, identity)
         try:
@@ -81,11 +84,12 @@ class DiagnosisService:
             except (httpx.HTTPError, TimeoutError, ValueError, ValidationError) as exc:
                 log.warning("Model request failed type=%s", type(exc).__name__)
                 raise ApiError(502, "MODEL_UNAVAILABLE", "Dịch vụ chẩn đoán chưa sẵn sàng.") from exc
+            threshold = prediction.pop("confidence_threshold", self.rt.settings.conf_threshold)
             row = Diagnosis(
                 id=identity,
                 plant_id=plant_id,
                 created_at=utcnow(),
-                uncertain=prediction["confidence"] < self.rt.settings.conf_threshold,
+                uncertain=prediction["confidence"] < threshold,
                 image_path=str(path),
                 **prediction,
             )

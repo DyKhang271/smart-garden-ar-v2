@@ -128,3 +128,38 @@ def test_missing_or_bad_model_not_ready(tmp_path):
     (tmp_path / "model.onnx").write_text("version https://git-lfs.github.com/spec/v1")
     with pytest.raises(ValueError, match="SHA256"):
         Engine(Settings(model_dir=tmp_path))
+
+
+def test_mobile_a_uses_stretch_four_labels_and_locked_calibration(validators):
+    directory = ROOT / "ml/artifacts/disease-mobile-a"
+    release = json.loads((directory / "release.json").read_text())
+    samples = json.loads((directory / "fixture-parity.json").read_text())
+    with TestClient(create_app(Settings(model_dir=directory))) as client:
+        info = client.get("/model/info").json()
+        validators["model_info"].validate(info)
+        assert info["labels"] == ["tomato_bacterial_spot", "tomato_early_blight", "tomato_late_blight", "tomato_healthy"]
+        assert info["preprocess"]["resize_mode"] == "stretch"
+        assert info["model_version"] == release["model_version"]
+        for sample in samples:
+            data = (directory / sample["file"]).read_bytes()
+            assert hashlib.sha256(data).hexdigest() == sample["sha256"]
+            response = client.post("/predict", files={"file": ("leaf.jpg", data, "image/jpeg")})
+            assert response.status_code == 200
+            prediction = response.json()
+            validators["predict_response"].validate(prediction)
+            logits = np.array(sample["ort_logits"]) / release["temperature"]
+            scores = np.exp(logits - logits.max())
+            scores /= scores.sum()
+            assert prediction["label"] == info["labels"][int(scores.argmax())]
+            assert prediction["confidence"] == pytest.approx(float(scores.max()), abs=1e-5)
+            assert prediction["confidence_threshold"] == release["confidence_threshold"]
+            assert (prediction["confidence"] >= release["calibrated_threshold"]) == sample["ort_accept"]
+
+def test_envelope_limit_applies_before_inference(client):
+    from unittest.mock import patch
+    with patch.object(Engine, 'predict', side_effect=AssertionError('unexpected inference')):
+        for headers, content in [({'content-length': str(MAX_BYTES + 65537)}, b''),
+                ({}, iter([b'--X\r\nContent-Disposition: form-data; name="file"; filename="x"\r\n\r\n',
+                           *(bytes(1024 * 1024) for _ in range(6))]))]:
+            res = client.post('/predict', headers={'content-type': 'multipart/form-data; boundary=X', **headers}, content=content)
+            assert res.status_code == 413 and res.json()['error']['code'] == 'FILE_TOO_LARGE'

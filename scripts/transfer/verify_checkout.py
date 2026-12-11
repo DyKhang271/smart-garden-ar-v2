@@ -15,13 +15,21 @@ def main():
     missing = [p for p in required if not (ROOT / p).is_file()]
     model = ROOT / "ml/artifacts/release/model.onnx"
     valid = model.is_file() and hashlib.sha256(model.read_bytes()).hexdigest() == MODEL
+    fruit = ROOT / "unity/SmartGardenAR/Assets/_Project/Resources/FruitDetector"
+    disease = ROOT / "ml/artifacts/disease-mobile-a"
+    models = [(disease / "model.onnx", disease / "release.json", "model_sha256"),
+              (fruit / "TomatoTree.onnx", fruit / "tomato-tree-provenance.json", "sha256"),
+              (fruit / "LaboroTomato.onnx", fruit / "provenance.json", "sha256")]
+    damaged = [str(path.relative_to(ROOT)) for path, metadata, key in models
+               if not path.is_file() or not metadata.is_file()
+               or hashlib.sha256(path.read_bytes()).hexdigest() != json.loads(metadata.read_bytes())[key]]
     sdk = ROOT / "unity/SmartGardenAR/Packages/com.easyar.sense/package.json"
-    print(json.dumps({"required_missing": missing, "baseline_onnx_hash_ok": valid,
+    print(json.dumps({"required_missing": missing, "missing_or_invalid_models": damaged, "baseline_onnx_hash_ok": valid,
                       "easyar_sdk_restored": sdk.is_file(),
                       "private_config_restored": (ROOT / "infra/.env").is_file(),
                       "private_license_restored": (ROOT.parent / "resources/private/easyar-license-v2.txt").is_file(),
                       "note": "SDK/config/license need the private backup; Git alone intentionally excludes secrets."}))
-    if missing or not valid:
+    if missing or damaged or not valid:
         raise SystemExit(1)
 
 

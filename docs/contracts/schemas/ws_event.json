@@ -11,6 +11,9 @@
         "plant_id": {
           "$ref": "common.json#/$defs/plant_id"
         },
+        "device_bound_at": {
+          "$ref": "common.json#/$defs/nullable_iso_time"
+        },
         "latest": {
           "$ref": "common.json#/$defs/latest"
         },
@@ -42,6 +45,9 @@
         "plant_id": {
           "$ref": "common.json#/$defs/plant_id"
         },
+        "device_bound_at": {
+          "$ref": "common.json#/$defs/nullable_iso_time"
+        },
         "online": {
           "type": "boolean"
         },
@@ -63,6 +69,15 @@
       "properties": {
         "type": {
           "const": "pump"
+        },
+        "binding": {
+          "$ref": "common.json#/$defs/nullable_pump_binding"
+        },
+        "acked_at": {
+          "$ref": "common.json#/$defs/nullable_iso_time"
+        },
+        "done_at": {
+          "$ref": "common.json#/$defs/nullable_iso_time"
         },
         "cmd_id": {
           "$ref": "common.json#/$defs/cmd_id"

@@ -13,3 +13,9 @@ ml/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 ml/**/*.psd filter=lfs diff=lfs merge=lfs -text
 ml/**/*.wav filter=lfs diff=lfs merge=lfs -text
 ml/**/*.onnx filter=lfs diff=lfs merge=lfs -text
+*.sh text eol=lf
+Dockerfile text eol=lf
+unity/**/*.glb filter=lfs diff=lfs merge=lfs -text
+# Unity regression fixtures are checked by byte hash.
+ml/experiments/fruit20261103/locked-regression-manifest.json -text
+ml/experiments/fruit20261103/runs/baseline-cpu-01/predictions.json -text
