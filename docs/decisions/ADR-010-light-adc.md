@@ -1,5 +1,7 @@
 # ADR-010 — Ánh sáng thực đo: phân biệt ADC với lux
 
+> Cập nhật 12/12/2026: app hiện lux **ước lượng** từ `light_raw`, chỉ để xem. Công thức và giới hạn nằm trong [ADR-012](ADR-012-provisional-soil-ldr-lux.md). Health và cảnh báo vẫn không dùng ADC.
+
 Ngày 11/12/2026 · phiên bản Android 0.7.23 (30).
 
 ## Dữ liệu của Cà chua 1
