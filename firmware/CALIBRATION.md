@@ -1,5 +1,9 @@
 # Hiệu chuẩn độ ẩm đất – Cà chua 1 (`esp32-01`)
 
+## Cập nhật ngày 12/12/2026: mốc tạm
+
+Chủ vườn chọn hiện % ngay bằng **mốc tạm KHÔ = 4095, ƯỚT = 1500**, đặt trong `platformio.ini`, env `esp32dev_dht11_soil`. Mục đích là để số % nhảy rõ khi tưới. Hai số này **chưa đo**, nên % chỉ dùng để thấy xu hướng. Bảng quy đổi và cách chỉnh nằm trong [ADR-012](../docs/decisions/ADR-012-provisional-soil-ldr-lux.md). Khi đo được mốc thật theo các bước bên dưới, thay hai số này.
+
 ## Quyết định ngày 11/12/2026
 
 Đầu dò hai càng điện trở, module AO cấp 3,3 V nối GPIO34. **Chưa có cặp mốc đã đo trên đất của chậu.** Không lấy mặc định cũ `3000/1300`, số đo ngoài không khí, hoặc số của bài báo làm mốc. `4095` là biên trên của ADC 12 bit, không phải bằng chứng đất khô [1].

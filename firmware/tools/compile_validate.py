@@ -13,11 +13,11 @@ header.write_text('''#pragma once
 #define WIFI_PASS_1 "compile-only-not-a-secret"
 #define WIFI_SSID_2 "compile-only-no-hotspot"
 #define WIFI_PASS_2 "compile-only-not-a-secret"
-#define MQTT_HOST "192.0.2.1"
-#define MQTT_PORT 1884
-#define MQTT_USER "esp32-01"
-#define MQTT_PASS "compile-only-not-a-secret"
+#define FIREBASE_DB_URL "https://compile-only.invalid"
+#define FIREBASE_API_KEY "compile-only-not-a-key"
 #define DEVICE_ID "esp32-01"
+#define DEVICE_EMAIL "esp32-01@devices.smartgarden"
+#define DEVICE_PASSWORD "compile-only-not-a-secret"
 ''', encoding='utf-8')
 ini = generated / 'compile-validation.ini'
 ini.write_text((root / 'platformio.ini').read_text(encoding='utf-8') + '''

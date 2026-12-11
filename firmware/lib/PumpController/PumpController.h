@@ -30,13 +30,15 @@ class PumpController {
     void handleCommand(const Command& cmd, uint32_t nowMs, uint32_t ts);
     void tick(uint32_t nowMs, uint32_t ts);
     void onConnectionLost(uint32_t nowMs, uint32_t ts, bool wifiLost = false);
+    // Soil reached the auto-stop threshold: same terminal ack as an OFF command (off_cmd).
+    void autoStop(uint32_t nowMs, uint32_t ts);
     bool isOn() const { return on_; }
     bool safetyFault() const { return fault_; }
     uint32_t lastRunMs() const { return lastRunMs_; }
     uint32_t lastOverrunMs() const { return overrunMs_; }
     size_t pendingAcks() const { return count_; }
     const Ack* frontAck() const { return count_ ? &outbox_[head_] : nullptr; }
-    void confirmAck();  // Only after successful QoS0 publish, not broker delivery.
+    void confirmAck();  // Only after the cloud write of frontAck() is confirmed (HTTP 200).
  private:
     static constexpr size_t CAPACITY = 32;
     Relay relay_;
