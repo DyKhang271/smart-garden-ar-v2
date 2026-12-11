@@ -1,0 +1,135 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "owners": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "meta": {
+      ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      "next_plant": {
+        ".write": "auth != null && root.child('owners').child(auth.uid).val() === true",
+        ".validate": "newData.isNumber() && newData.val() >= 3 && (!data.exists() || newData.val() > data.val())"
+      }
+    },
+    "plants": {
+      ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      "$plant": {
+        ".write": "auth != null && root.child('owners').child(auth.uid).val() === true && newData.exists()",
+        ".validate": "$plant.matches(/^plant-[0-9]{2,}$/) && newData.hasChildren(['name', 'species', 'marker_id', 'map', 'archived'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+        },
+        "species": {
+          ".validate": "newData.val() === 'tomato'"
+        },
+        "device_id": {
+          ".validate": "newData.isString() && newData.val().matches(/^esp32-[0-9]{2,}$/)"
+        },
+        "device_bound_at": {
+          ".validate": "newData.isString()"
+        },
+        "marker_id": {
+          ".validate": "newData.isString() && newData.val().matches(/^pot-[0-9]{2,}$/) && (!data.exists() || newData.val() === data.val())"
+        },
+        "map": {
+          ".validate": "newData.hasChildren(['x', 'y'])",
+          "x": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+          },
+          "y": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "archived": {
+          ".validate": "newData.isBoolean()"
+        },
+        "created_at": {
+          ".validate": "newData.isString()"
+        },
+        "request_id": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "diagnoses": {
+      "$plant": {
+        ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+        ".indexOn": [
+          "created_at"
+        ],
+        "$id": {
+          ".write": "auth != null && root.child('owners').child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren(['label', 'confidence', 'created_at'])"
+        }
+      }
+    },
+    "devices": {
+      ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      "$dev": {
+        ".validate": "$dev.matches(/^esp32-[0-9]{2,}$/)",
+        "latest": {
+          ".write": "auth != null && auth.token.email === $dev + '@devices.smartgarden'",
+          ".validate": "newData.hasChildren(['seq', 'pump_on', 'server_ts'])"
+        },
+        "status": {
+          ".write": "auth != null && auth.token.email === $dev + '@devices.smartgarden'",
+          ".validate": "newData.hasChildren(['online', 'last_seen'])"
+        },
+        "cmd": {
+          ".read": "auth != null && auth.token.email === $dev + '@devices.smartgarden'",
+          ".write": "auth != null && root.child('owners').child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren(['cmd_id', 'action', 'plant_id', 'requested_at'])",
+          "cmd_id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)"
+          },
+          "action": {
+            ".validate": "newData.val() === 'on' || newData.val() === 'off'"
+          },
+          "duration_s": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30 && newData.parent().child('action').val() === 'on'"
+          },
+          "plant_id": {
+            ".validate": "newData.isString()"
+          },
+          "requested_at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "acks": {
+          "$cmd": {
+            ".write": "auth != null && auth.token.email === $dev + '@devices.smartgarden'",
+            ".validate": "newData.hasChildren(['cmd_id', 'status', 'ts']) && newData.child('cmd_id').val() === $cmd",
+            "status": {
+              ".validate": "newData.val() === 'accepted' || newData.val() === 'rejected' || newData.val() === 'done'"
+            }
+          }
+        }
+      }
+    },
+    "history": {
+      "$dev": {
+        ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+        ".validate": "$dev.matches(/^esp32-[0-9]{2,}$/)",
+        ".indexOn": [
+          "ts"
+        ],
+        "$id": {
+          ".write": "auth != null && ((auth.token.email === $dev + '@devices.smartgarden' && !data.exists() && newData.exists()) || (root.child('owners').child(auth.uid).val() === true && !newData.exists()))",
+          ".validate": "newData.hasChildren(['ts', 'seq', 'pump_on'])"
+        }
+      }
+    }
+  }
+}
