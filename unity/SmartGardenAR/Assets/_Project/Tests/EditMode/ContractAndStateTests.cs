@@ -14,28 +14,43 @@ namespace SmartGarden.Tests
 {
     public class ContractAndStateTests
     {
-        [TestCase("{\"light_raw\":558}", "≈ 190 lux")]
-        [TestCase("{\"light_raw\":4016}", "< 3 lux")]
-        [TestCase("{\"light_raw\":0}", "> 1,100 lux")]
+        [TestCase("{\"light_raw\":558}", "558 ADC")]
+        [TestCase("{\"light_raw\":4016}", "4016 ADC")]
+        [TestCase("{\"light_raw\":0}", "0 ADC")]
         [TestCase("{\"light_lux\":80,\"light_raw\":558}", "80 lux")]
         [TestCase("{}", "—")]
         public void DisplaysMeasuredLightInItsOwnUnit(string json, string expected) =>
             Assert.That(TimeFmt.LightMetric(JsonConvert.DeserializeObject<Latest>(json)), Is.EqualTo(expected));
 
-        // ADR-012: GL5528 (R10 12.6 kΩ, γ 0.7) on the GND side of a 10 kΩ divider, ESP32 12-bit ADC.
-        [TestCase(558, 194.58)]
-        [TestCase(1000, 69.876)]
-        [TestCase(2000, 14.865)]
-        [TestCase(186, 1078.3)]
-        public void EstimatesLuxFromLdrAdc(int raw, double lux) =>
-            Assert.That(LightEstimate.Lux(raw), Is.EqualTo(lux).Within(0.01).Percent);
-
-        [Test]
-        public void BrighterLightGivesLowerAdcAndHigherLux()
+        [TestCase(3790, "Yếu", "low_light")]
+        [TestCase(1861, "Mạnh", "high_light")]
+        [TestCase(2700, "Vừa", null)]
+        public void LightAdvisoryUsesDistinctDaytimeSamples(int adc, string label, string kind)
         {
-            Assert.That(LightEstimate.Lux(300), Is.GreaterThan(LightEstimate.Lux(2500)));
-            Assert.That(LightEstimate.Format(1000), Is.EqualTo("≈ 70 lux"));
-            Assert.That(LightEstimate.Format(2000), Is.EqualTo("≈ 15 lux"));
+            var sensor = new LightEstimate();
+            var plant = new PlantSummary { Id = "plant-01", DeviceId = "esp32-01", DeviceOnline = true };
+            var start = new DateTimeOffset(2026, 12, 12, 15, 0, 0, TimeSpan.FromHours(7));
+            void Record(int seconds, int raw)
+            {
+                plant.Latest = new Latest { LightRaw = raw, Time = start.AddSeconds(seconds) };
+                sensor.Observe(plant);
+            }
+            Record(0, adc); Record(0, adc); Record(5, adc);
+            Assert.That(sensor.Display(plant), Is.EqualTo("Đang đo"));
+            Record(10, adc);
+            Assert.That(sensor.Display(plant), Is.EqualTo(label));
+            Assert.That(sensor.Warning(plant, plant.Latest.Time)?.Kind, Is.EqualTo(kind));
+            Record(15, 4095 - adc);
+            Assert.That(sensor.Display(plant), Is.EqualTo(label), "Ignore an isolated spike");
+            Assert.That(sensor.Warning(plant, start.AddMinutes(1)), Is.Null);
+            plant.DeviceBoundAt = start.AddSeconds(16);
+            Record(20, adc);
+            Assert.That(sensor.Warning(plant, plant.Latest.Time), Is.Null);
+            Record(10800, adc); Record(10805, adc); Record(10810, adc);
+            Assert.That(sensor.Warning(plant, plant.Latest.Time), Is.Null, "Quiet after 18:00 in Vietnam");
+            plant.Latest.Light = 160;
+            sensor.Observe(plant);
+            Assert.That(sensor.Display(plant), Is.EqualTo("160 lux"));
         }
 
         static readonly Dictionary<string, Type> Types = new Dictionary<string, Type>

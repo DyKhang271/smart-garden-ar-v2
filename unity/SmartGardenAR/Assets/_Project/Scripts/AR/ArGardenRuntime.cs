@@ -547,11 +547,11 @@ namespace SmartGarden.UI
             var command = store.LastCommand(plant.Id);
             var secondsLeft = command?.AckedAt.HasValue == true ? Mathf.Max(0, Mathf.CeilToInt((command.Duration ?? 0) - (float)(DateTimeOffset.UtcNow - command.AckedAt.Value).TotalSeconds)) : 0;
             var commandState = command == null ? "" : command.Status == "sent" ? "\nLệnh tưới: đang gửi" : command.Status == "accepted" ? "\nLệnh tưới: đã nhận" : command.Status == "done" ? "\nLệnh tưới: đã hoàn tất" : command.Status == "rejected" ? "\nLệnh tưới bị từ chối" : "";
-            var openAlert = store.Alerts(plant.Id).FirstOrDefault(alert => !alert.ResolvedAt.HasValue);
+            var openAlert = store.CareAlerts(plant.Id).FirstOrDefault(alert => !alert.ResolvedAt.HasValue);
             anchorStatus[index].text = (tracked[index] ? "Đã nhận marker" : "Đang tìm chậu…") +
                 (connected ? plant.DeviceOnline ? " · Đã kết nối" : " · Cảm biến ngoại tuyến; số liệu cũ" : " · Mất kết nối máy chủ") + "\n" +
                 "Đất " + Metric(last?.Soil, "%") + "   Nhiệt " + Metric(last?.Temperature, "°C") + "\n" +
-                "Ẩm không khí " + Metric(last?.Humidity, "%") + "   Ánh sáng " + TimeFmt.LightMetric(last) + "\n" +
+                "Ẩm không khí " + Metric(last?.Humidity, "%") + "   Ánh sáng " + store.LightMetric(plant) + "\n" +
                 "Sức khỏe " + (plant.Health?.Value.HasValue == true ? (plant.Health.Value.Value * 100f).ToString("0") + "% · " + HealthBadge.Label(plant.Health.State) : "chưa rõ") +
                 "\n" + (store.PumpUncertain(plant.Id) ? "Chưa xác nhận bơm đã tắt. Có thể bấm Dừng; không tự gửi lại." : pump ? "Đang tưới · còn " + secondsLeft + " giây" : retryAfter > 0 ? "Bơm nghỉ · " + retryAfter + " giây" : diagLine) + commandState +
                 (last == null ? "" : "\nCập nhật " + TimeFmt.Vietnam(last.Time)) +

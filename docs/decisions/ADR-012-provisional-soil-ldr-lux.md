@@ -1,5 +1,7 @@
 # ADR-012: Mốc đất tạm và lux ước lượng từ quang trở
 
+> **Thay đổi từ 0.7.30, 12/12/2026** · Phần 2 dưới đây mô tả bản cũ. Trên `esp32-01`, D35 khi tối cho khoảng 3.790 ADC, lúc chiếu đèn lần lượt 1.638, 2.021, 1.861, 1.826, 1.821 và 1.918 ADC. App chuyển sang [mức sáng tương đối và khuyến cáo tại chỗ](../knowledge/khuyen-cao-ca-chua.md). Các mốc là lựa chọn kỹ thuật cho bộ thử này. Không dùng chúng để suy ra lux, số giờ nắng hoặc kích hoạt tưới.
+
 Ngày 12/12/2026. Bổ sung [ADR-010](ADR-010-light-adc.md) và [firmware/CALIBRATION.md](../../firmware/CALIBRATION.md). Hợp đồng dữ liệu không đổi: vẫn các trường `soil_moisture_pct`, `soil_raw`, `light_lux`, `light_raw`.
 
 ## Bối cảnh

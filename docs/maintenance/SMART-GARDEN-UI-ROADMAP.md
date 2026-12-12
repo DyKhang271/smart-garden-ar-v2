@@ -1,5 +1,17 @@
 # Lộ trình nâng cấp UI Smart Garden trên điện thoại
 
+## 12/12/2026 · Khoảng số đo trong 24 giờ qua · 0.7.32 (39)
+
+Mỗi biểu đồ hiện khoảng thấp nhất đến cao nhất của các điểm trung bình 15 phút. Nếu các điểm bằng nhau sau khi làm tròn, ứng dụng chỉ hiện một số. Nếu thiếu một chỉ số, cột đó hiện dấu gạch. Khi cả hai đều trống, thẻ hiện “Chưa có dữ liệu”.
+
+Đã kiểm tra trong Unity với dữ liệu mẫu ở [cỡ chữ thường](../../unity/evidence/recheck-0727/chart32/mobile-foundation/24-gio-qua.png) và [cỡ chữ 130% trên màn hình 320 dp](../../unity/evidence/recheck-0727/chart32/mobile-foundation/chart-large-text.png). Kiểm tra tiếp trên điện thoại khi kết nối lại.
+
+## 12/12/2026 · Khuyến cáo chăm sóc trong bản 0.7.30 (37)
+
+Màn hình Cây tách từng cảnh báo thành dòng riêng. Bảng AR dùng cùng nội dung. Trên POCO F6, Cà chua 1 hiện đồng thời cảnh báo đất dưới 30% và [ánh sáng yếu](../../unity/evidence/recheck-0727/phone/v30-plant-care.png). Ba mẫu D35 liên tiếp 597, 613 và 619 ADC khi chiếu đèn làm cảnh báo đổi sang [ánh sáng mạnh](../../unity/evidence/recheck-0727/phone/v30-bright-2.png). Không gửi lệnh tưới. Xem [khuyến cáo và giới hạn của cảm biến](../knowledge/khuyen-cao-ca-chua.md).
+
+Đã kiểm tra trên Unity và màn hình Cây của POCO. Cần đối chiếu ngoài vườn trước khi dùng mốc D35 trên bộ khác, kiểm tra thêm cảnh báo trên bảng AR qua camera thật.
+
 ## 12/12/2026 · Mở vườn khi đang chờ mạng
 
 Màn hình chính dùng dữ liệu có sẵn trong lúc tải danh sách cây. Bài `MainOpensWhileFirstRosterIsStillPending` xác nhận tab Cài đặt hoạt động khi máy chủ chưa trả lời và danh sách được đồng bộ sau đó. Kiểm tra tài khoản thử không thay phiên đăng nhập đã lưu.

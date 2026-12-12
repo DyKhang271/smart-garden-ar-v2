@@ -25,6 +25,7 @@ namespace SmartGarden.Core
         public IGardenApi Api { get; private set; }
         public GardenStore Store { get; private set; }
         public GardenCache Cache { get; private set; }
+        internal Task InitialRoster { get; private set; }
         public CancellationToken Token => session.Token;
         CancellationTokenSource session;
         RealtimeClient realtime;
@@ -73,11 +74,19 @@ namespace SmartGarden.Core
             }
             ServicesChanged?.Invoke();
             if (!Config.useMock) _ = MonitorServiceReadiness(Api, Store, ct);
-            try { await Refresh(ct); if (!ct.IsCancellationRequested) { _ = ReconcileAlerts(Api, Store, ct); if (!Config.useMock) _ = ReconcileRoster(Api, Store, Cache, ct); } } catch (OperationCanceledException) { }
+            InitialRoster = Refresh(ct);
+            try { await InitialRoster; if (!ct.IsCancellationRequested) { _ = ReconcileAlerts(Api, Store, ct); if (!Config.useMock) _ = ReconcileRoster(Api, Store, Cache, ct); } } catch (OperationCanceledException) { }
         }
         public async Task Refresh(CancellationToken ct)
         {
             var store = Store; var api = Api; var cache = Cache; var request = store.BeginRefresh(); var result = await api.GetPlants(ct); ct.ThrowIfCancellationRequested();
+            // Only retry the read if Firebase has already established the live stream.
+            if (api is FirebaseGardenApi && store.IsLive && result.Error?.Code == "NETWORK" && Api == api)
+            {
+                Debug.LogWarning("Firebase: retrying garden read after network failure.");
+                result = await api.GetPlants(ct);
+                ct.ThrowIfCancellationRequested();
+            }
             if (Store != store || Api != api || Cache != cache) return;
             bool current = store.ApplyRosterResult(request, result.Ok ? result.Value : null, result.Error?.Code == "UNAUTHORIZED");
             if (result.Ok)
@@ -89,6 +98,7 @@ namespace SmartGarden.Core
             }
             else if (current)
             {
+                if (api is FirebaseGardenApi) Debug.LogWarning("Firebase: garden read failed (" + result.Error.Code + ").");
                 if (Config.useMock) store.SetConnection(ConnectionMode.Offline);
                 Error?.Invoke(store.Connection == ConnectionMode.Live ? "Chưa đồng bộ được khu vườn. Hãy thử lại." : result.Error.Message);
             }

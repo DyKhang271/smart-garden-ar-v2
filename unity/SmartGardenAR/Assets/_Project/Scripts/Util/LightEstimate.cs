@@ -1,43 +1,76 @@
 using System;
-using System.Globalization;
+using SmartGarden.Data;
 
 namespace SmartGarden.Util
 {
-    // Estimated lux from the 4-pin LDR module's AO (light_raw, ESP32 12-bit ADC). ADR-012.
-    // Display only: never fed into health or alerts, because the module saturates near 1 100 lux.
-    //   1. Divider, LDR on the GND side (brighter = lower ADC): R_ldr = R_FIXED * raw / (4095 - raw)
-    //   2. LDR law, GL5528 datasheet: R = R10 * (lux / 10)^(-GAMMA)  =>  lux = 10 * (R10 / R_ldr)^(1 / GAMMA)
-    // Only raw in [MinRaw, MaxRaw] (≈150–2450 mV, Espressif's 11 dB window) is converted; outside it the
-    // reading is shown as a bound. Accuracy is a factor of ~3 either way (R10 spread 8–20 kΩ).
-    public static class LightEstimate
+    // ponytail: only esp32-01 was checked against dark and flashlight samples.
+    // Other devices keep raw ADC until they have their own reference measurements.
+    public sealed class LightEstimate
     {
-        public const double FixedOhms = 10000;   // module's on-board resistor ("103")
-        public const double R10Ohms = 12600;     // geometric mean of GL5528's 8–20 kΩ at 10 lux
-        public const double Gamma = 0.7;         // GL5528 datasheet
-        public const int MinRaw = 186;           // 150 mV of 3.3 V
-        public const int MaxRaw = 3040;          // 2450 mV of 3.3 V
+        const int Dim = 3600, Bright = 1900, Hysteresis = 200;
+        string plantId;
+        DateTimeOffset? bound;
+        DateTimeOffset last;
+        int previous, newest, count;
+        string level;
+        Alert warning;
 
-        public static double Lux(int raw)
+        public void Forget(string id)
         {
-            if (raw <= 0 || raw >= 4095) throw new ArgumentOutOfRangeException(nameof(raw));
-            double ldr = FixedOhms * raw / (4095.0 - raw);
-            return 10 * Math.Pow(R10Ohms / ldr, 1 / Gamma);
+            if (plantId != id) return;
+            plantId = null;
+            count = 0;
+            warning = null;
+            level = null;
         }
 
-        // "≈ 190 lux", "> 1,100 lux" (too bright for this module), "< 3 lux" (dark).
-        public static string Format(int raw)
+        bool Matches(PlantSummary p) => p != null && p.DeviceId == "esp32-01" && p.Id == plantId && p.DeviceBoundAt == bound;
+
+        public void Observe(PlantSummary p)
         {
-            if (raw < MinRaw) return "> " + Round(Lux(MinRaw)) + " lux";
-            if (raw > MaxRaw) return "< " + Round(Lux(MaxRaw)) + " lux";
-            return "≈ " + Round(Lux(raw)) + " lux";
+            var sample = p.Latest;
+            if (p.DeviceId != "esp32-01" || !p.DeviceOnline || sample?.Light != null ||
+                sample?.LightRaw is not int raw || raw < 0 || raw > 4095)
+            {
+                Forget(p.Id);
+                return;
+            }
+
+            if (!Matches(p) || (sample.Time - last).TotalSeconds > 20)
+            {
+                Forget(plantId);
+                plantId = p.Id;
+                bound = p.DeviceBoundAt;
+            }
+            if (count > 0 && sample.Time <= last) return;
+            last = sample.Time;
+            if (count >= 2)
+            {
+                int low = Math.Min(raw, Math.Min(previous, newest)), high = Math.Max(raw, Math.Max(previous, newest));
+                int median = raw + previous + newest - low - high;
+                bool dim = median >= Dim || level == "Yếu" && median >= Dim - Hysteresis;
+                bool bright = median <= Bright || level == "Mạnh" && median <= Bright + Hysteresis;
+                level = dim ? "Yếu" : bright ? "Mạnh" : "Vừa";
+                string kind = dim ? "low_light" : bright ? "high_light" : null;
+                if (kind == null || warning?.Kind != kind) warning = null;
+                if (kind != null && warning == null && Day(last) &&
+                    (dim ? low >= Dim : high <= Bright))
+                {
+                    warning = new Alert { PlantId = p.Id, CreatedAt = last, Kind = kind,
+                        Message = dim ? "Ánh sáng yếu. Kiểm tra xem cây có đủ 6 giờ nắng mỗi ngày."
+                            : "Ánh sáng mạnh. Nếu nắng gắt, giữ lá che quả hoặc che lưới." };
+                }
+            }
+            previous = newest;
+            newest = raw;
+            count = Math.Min(3, count + 1);
         }
 
-        // Two significant figures: the estimate is not more precise than that.
-        static string Round(double lux)
-        {
-            if (lux < 10) return Math.Round(lux).ToString("0", CultureInfo.InvariantCulture);
-            double step = Math.Pow(10, Math.Floor(Math.Log10(lux)) - 1);
-            return (Math.Round(lux / step) * step).ToString("#,0", CultureInfo.InvariantCulture);
-        }
+        static bool Day(DateTimeOffset time) => AlertRules.InWindow("day", time.ToOffset(TimeSpan.FromHours(7)).Hour);
+
+        public string Display(PlantSummary p) => Matches(p) ? level ?? "Đang đo" : TimeFmt.LightMetric(p?.Latest);
+
+        public Alert Warning(PlantSummary p, DateTimeOffset now) =>
+            Matches(p) && p.DeviceOnline && Day(now) && (now - last).TotalSeconds is >= -5 and <= 30 ? warning : null;
     }
 }

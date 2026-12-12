@@ -80,8 +80,8 @@ namespace SmartGarden.Net
         {
             if (stream.Connected && devices != null) return devices;
             var r = await rest.Get("devices", ct);
+            if ((r.Ok || r.NetworkError) && stream.Connected && devices != null) return devices;
             if (!r.Ok) return null;
-            if (stream.Connected && devices != null) return devices;
             return devices = Parse(r) as JObject ?? new JObject();
         }
 

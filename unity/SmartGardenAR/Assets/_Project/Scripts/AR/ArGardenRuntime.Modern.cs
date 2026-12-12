@@ -188,12 +188,12 @@ namespace SmartGarden.UI
             float?[] values = { last?.Soil, last?.Temperature, last?.Humidity }; string[] units = { "%", "°C", "%" };
             for (int sensor = 0; sensor < 4; sensor++)
             {
-                board.Values[sensor].text = sensor == 3 ? TimeFmt.LightMetric(last) : values[sensor].HasValue ? values[sensor].Value.ToString("0.#") + " <size=34>" + units[sensor] + "</size>" : "—";
+                board.Values[sensor].text = sensor == 3 ? store.LightMetric(plant) : values[sensor].HasValue ? values[sensor].Value.ToString("0.#") + " <size=34>" + units[sensor] + "</size>" : "—";
                 board.Values[sensor].color = valid ? LensText : LensSecondary;
             }
             board.ConnectionText.text = plant == null ? "Chưa tải được cây của chậu này. Hãy kiểm tra kết nối." : !connected ? "Mất kết nối máy chủ. Số đo đã lưu có thể đã cũ." : plant.DeviceId == null ? "Chưa ghép cảm biến cho cây này." : !plant.DeviceOnline ? "Cảm biến ngoại tuyến. Chưa có số đo mới." : !fresh ? "Số đo chưa cập nhật. Chưa thể kết luận sức khỏe cây." : "";
             board.Connection.gameObject.SetActive(board.ConnectionText.text.Length > 0);
-            board.AlertText.text = plant == null ? "" : string.Join("\n\n", store.Alerts(plant.Id).Where(a => !a.ResolvedAt.HasValue).Select(a => a.Message));
+            board.AlertText.text = plant == null ? "" : string.Join("\n\n", store.CareAlerts(plant.Id).Where(a => !a.ResolvedAt.HasValue).Select(a => a.Message));
             board.Alert.gameObject.SetActive(board.AlertText.text.Length > 0);
             string pump = "", compact = plant == null ? "Chưa có dữ liệu thiết bị" : "Tưới thử chỉ dùng ở Dữ liệu mẫu";
             if (plant != null)
