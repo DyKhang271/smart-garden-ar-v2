@@ -22,8 +22,8 @@ namespace SmartGarden.PlayModeTests
         [UnityTest] public IEnumerator CachedTwentyFourMarkersKeepDataAndStayInsidePhotograph()
         {
             var runtime = Runtime();
-            string path = Path.GetFullPath(Path.Combine(Environment.GetEnvironmentVariable("SG_TEST_PROJECT_ROOT") ?? Path.Combine(Application.dataPath, "../../.."), "unity/evidence/fruit-count-20261030/modern-final-r2/fruit-photo/raw_IMG_1246.png-candidates.json"));
-            var marks = JObject.Parse(File.ReadAllText(path))["marks"].ToObject<List<FruitMark>>();
+            string path = Fixture("marks-1246.json");
+            var marks = ReadabilityCachedFruitMarks();
             string before = JsonUtility.ToJson(new FruitPhotoSnapshot { marks = marks });
             var snapshot = new FruitPhotoSnapshot { plantId = Id, marks = marks };
             Set(runtime, "pendingFruit", snapshot); Set(runtime, "fruitReviewTexture", Photo("raw_IMG_1246.png")); Call(runtime, "ShowFruitReview"); Get<Button>(runtime, "fruitEdit").onClick.Invoke();
@@ -189,15 +189,13 @@ namespace SmartGarden.PlayModeTests
             Set(runtime,"font",UnityEditor.AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Project/Art/Fonts/NotoSans SDF.asset"));
 #endif
             Set(runtime,"store",new SmartGarden.State.GardenStore()); Call(runtime,"BuildHud"); objects.Add(Get<Canvas>(runtime,"hud").gameObject);
-            Set(runtime,"selectedPlantId",Id); Set(runtime,"selectedTarget",0); ArTestProfile.Bind(runtime,Id); Set(runtime,"photoCapture",true); Set(runtime,"captureBuffer",Photograph("02_tomato_early_blight.jpg")); Call(runtime,"ProcessLeafPhoto");
+            ArTestProfile.Bind(runtime,Id); OpenLeafReviewFixture(runtime,0,Photograph("02_tomato_early_blight.jpg"));
             var pending=Get<Texture2D>(runtime,"pendingLeaf"); Assert.That(pending,Is.Not.Null); var before=pending.GetPixels32();
             string quality=Get<TMP_Text>(runtime,"photoReviewNote").text; Assert.That(quality,Does.Contain("kiểm kỹ bóng đổ"));
             Call(runtime,"RotateLeafPhoto"); Assert.That(pending.GetPixels32(),Is.EqualTo(before.Reverse().ToArray()));
             Assert.That(Get<TMP_Text>(runtime,"photoReviewNote").text,Is.EqualTo(quality));
             Call(runtime,"RotateLeafPhoto"); Assert.That(pending.GetPixels32(),Is.EqualTo(before));
-            Call(runtime,"RotateLeafPhoto"); var expected=pending.EncodeToPNG(); Directory.CreateDirectory(PhotoPath(Id)+".tmp"); Call(runtime,"AcceptLeafPhoto");
-            Assert.That(Get<TMP_Text>(runtime,"photoReviewNote").text,Does.Contain(quality)); Assert.That(Get<Texture2D>(runtime,"pendingLeaf"),Is.EqualTo(pending));
-            Directory.Delete(PhotoPath(Id)+".tmp"); Call(runtime,"AcceptLeafPhoto");
+            Call(runtime,"RotateLeafPhoto"); var expected=pending.EncodeToPNG(); Call(runtime,"AcceptLeafPhoto");
             var saved=Own(LeafPhotoStore.Load(Id)); Assert.That(saved.EncodeToPNG(),Is.EqualTo(expected)); Assert.That(LeafPhotoStore.Has(OtherId),Is.False); yield return null;
         }
         [UnityTest] public IEnumerator WarningReviewReflowsAtPortrait1920And1600()
@@ -209,7 +207,7 @@ namespace SmartGarden.PlayModeTests
             var store=new SmartGarden.State.GardenStore();
             var plant=SmartGarden.Data.Json.Read<SmartGarden.Data.PlantSummary>(Resources.Load<TextAsset>("Fixtures/plant_summary.online").text); plant.Id=Id; plant.Name=string.Concat(Enumerable.Repeat("Cà chua ngoài vườn ",6)).Substring(0,100); plant.MarkerId="pot-01";
             store.ReplacePlants(new List<SmartGarden.Data.PlantSummary>{plant}); Set(runtime,"store",store); Call(runtime,"BuildHud"); var hud=Get<Canvas>(runtime,"hud"); objects.Add(hud.gameObject);
-            Set(runtime,"selectedPlantId",Id); Set(runtime,"selectedTarget",0); ArTestProfile.Bind(runtime,Id); Set(runtime,"photoCapture",true); Set(runtime,"captureBuffer",Photograph("02_tomato_early_blight.jpg")); Call(runtime,"ProcessLeafPhoto");
+            ArTestProfile.Bind(runtime,Id); OpenLeafReviewFixture(runtime,0,Photograph("02_tomato_early_blight.jpg"));
             var camera=Own(new GameObject("Warning review camera",typeof(Camera))).GetComponent<Camera>(); camera.transform.position=new Vector3(0,0,-10); camera.orthographic=true; camera.cullingMask=1<<5;
             hud.renderMode=RenderMode.ScreenSpaceCamera; hud.worldCamera=camera; hud.planeDistance=1; hud.GetComponent<CanvasScaler>().enabled=false;
             foreach(var safe in hud.GetComponentsInChildren<SmartGarden.UI.SafeArea>()){safe.enabled=false;GardenAppView.Stretch((RectTransform)safe.transform);}

@@ -95,7 +95,9 @@ class Engine:
         self.temperature = 1.0
         self.confidence_threshold = None
         if mobile:
-            if self.labels != ["tomato_bacterial_spot", "tomato_early_blight", "tomato_late_blight", "tomato_healthy"]:
+            if self.labels != [
+                "tomato_bacterial_spot", "tomato_early_blight", "tomato_late_blight", "tomato_healthy"
+            ]:
                 raise ValueError("Invalid four-class model labels")
             if self.spec.resize_mode != "stretch" or self.spec.resize != 224:
                 raise ValueError("Invalid mobile model preprocessing")

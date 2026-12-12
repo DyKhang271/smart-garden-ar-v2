@@ -6,7 +6,7 @@ from .health_index import compute
 from .knowledge import LABELS_VI
 from .models import READING_ORDER, Device, Diagnosis, Plant, readings
 
-LATEST_FIELDS = ("seq", "soil_moisture_pct", "temp_c", "humidity_pct", "light_lux", "pump_on")
+LATEST_FIELDS = ("seq", "soil_moisture_pct", "temp_c", "humidity_pct", "light_lux", "light_raw", "pump_on")
 
 
 async def get_plant(session, plant_id):

@@ -14,6 +14,7 @@ namespace SmartGarden.Data
         [JsonProperty("temp_c")] public float? Temperature;
         [JsonProperty("humidity_pct")] public float? Humidity;
         [JsonProperty("light_lux")] public float? Light;
+        [JsonProperty("light_raw")] public int? LightRaw;
     }
     [Preserve] public class Reading : SensorValues { [JsonProperty("time")] public DateTimeOffset Time; }
     [Preserve] public class Latest : Reading

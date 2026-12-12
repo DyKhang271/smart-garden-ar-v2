@@ -16,7 +16,7 @@ from .config import Settings
 from .db import iso, utcnow
 from .images import MAX_BYTES
 from .knowledge import disease, serialize
-from .markers import print_pdf, target_png
+from .markers import issued_target_png, print_pdf
 from .models import Alert, Diagnosis, Plant, PumpCommand
 from .plant_service import available_devices, change_plant, create_plant
 from .pump_service import serialized
@@ -129,7 +129,7 @@ def create_app(settings=None, runtime=None):
     async def marker(plant_id: str, request: Request, format: Literal["png", "pdf"] = "png"):
         async with request.app.state.runtime.db.sessions() as session:
             plant = await get_plant(session, plant_id)
-            png = plant.marker_png or target_png(plant.marker_id, monochrome=False)
+            png = issued_target_png(plant.marker_id, plant.marker_png)
             data = print_pdf(plant, png) if format == "pdf" else png
             return Response(
                 data,
@@ -159,7 +159,8 @@ def create_app(settings=None, runtime=None):
             binding_filter = "AND received_at>=:bound" if plant.device_bound_at else ""
             # raw groups simultaneous readings: deterministic, strictly increasing times.
             sql = f"""SELECT {time_expr} AS time, avg(soil_moisture_pct) AS soil_moisture_pct,
-                avg(temp_c) AS temp_c, avg(humidity_pct) AS humidity_pct, avg(light_lux) AS light_lux
+                avg(temp_c) AS temp_c, avg(humidity_pct) AS humidity_pct, avg(light_lux) AS light_lux,
+                round(avg(light_raw))::integer AS light_raw
                 FROM readings WHERE device_id=:device AND time>=:start AND time<:end
                 {binding_filter}
                 GROUP BY 1 ORDER BY 1 LIMIT 2000"""

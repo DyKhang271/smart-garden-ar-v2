@@ -54,6 +54,9 @@ void PumpController::onConnectionLost(uint32_t nowMs, uint32_t ts, bool wifiLost
     // Loss wins if detected before a scheduled tick: the actuator is still ON.
     finish(nowMs, ts, wifiLost ? "wifi_lost" : "mqtt_lost");
 }
+void PumpController::autoStop(uint32_t nowMs, uint32_t ts) {
+    finish(nowMs, ts, "off_cmd");
+}
 void PumpController::handleCommand(const Command& cmd, uint32_t nowMs, uint32_t ts) {
     tick(nowMs, ts);
     if (!validUuid(cmd.id) || cmd.validation == Validation::Uncorrelatable) return;

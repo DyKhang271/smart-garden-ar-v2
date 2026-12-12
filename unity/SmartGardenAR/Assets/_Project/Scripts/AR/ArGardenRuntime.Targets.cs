@@ -14,7 +14,7 @@ namespace SmartGarden.UI
     {
         sealed class MarkerEntry
         {
-            public string PlantId, MarkerId;
+            public string PlantId, MarkerId, LoadError;
             public ImageTargetController Target;
             public Texture2D Texture;
             public bool TrackerLoaded, Loading;
@@ -35,6 +35,9 @@ namespace SmartGarden.UI
         void CaptureBinding(int index)
         {
             ++captureAttempt;
+            CancelDiagnosis();
+            leafCaptureOwner = null;
+            leafUpdateStatus = leafOutcomeNote = null;
             captureFeedback = captureConflictingMarker = null;
             selectedTarget = index; selectedPlantId = LocalPlantId(index); captureGeneration = slotGenerations[index];
             UpdateCaptureTracking();
@@ -75,16 +78,30 @@ namespace SmartGarden.UI
                 if (entry.Target && entry.Target.IsTracked) MarkerTracking(entry, true);
             }
         }
+        bool OwnsMarker(MarkerEntry entry) => !destroying && this &&
+            registeredMarkers.TryGetValue(entry.MarkerId, out var current) && current == entry;
+
         async Task LoadMarker(MarkerEntry entry)
         {
             entry.Loading = true;
             try
             {
                 var result = await app.Marker(entry.PlantId, false, sceneLifetime.Token);
-                if (destroying || !this || !registeredMarkers.TryGetValue(entry.MarkerId, out var current) || current != entry) return;
-                if (!result.Ok) { entry.RetryAt = Time.unscaledTime + 10; SetHud("Chưa tải được marker " + entry.MarkerId + ". Giữ kết nối rồi thử lại."); return; }
-                var texture = new Texture2D(2, 2, TextureFormat.RGB24, false);
-                if (!texture.LoadImage(result.Value)) { Destroy(texture); entry.RetryAt = Time.unscaledTime + 10; SetHud("Ảnh marker " + entry.MarkerId + " không hợp lệ."); return; }
+                if (!OwnsMarker(entry)) return;
+                if (!result.Ok)
+                {
+                    entry.LoadError = result.Error?.Code == "INVALID_MARKER_PNG"
+                        ? "Ảnh mã không hợp lệ · đang thử lại" : "Chưa tải được ảnh mã · đang thử lại";
+                    entry.RetryAt = Time.unscaledTime + 10;
+                    return;
+                }
+                var texture = MarkerPng.Decode(result.Value);
+                if (!texture)
+                {
+                    entry.LoadError = "Ảnh mã không hợp lệ · đang thử lại";
+                    entry.RetryAt = Time.unscaledTime + 10;
+                    return;
+                }
                 // LoadImage may choose ARGB32 on Windows/Android despite the constructor.
                 // EasyAR accepts RGB24, but not ARGB32. Preserve the decoded RGB bytes.
                 if (texture.format != TextureFormat.RGB24)
@@ -101,31 +118,47 @@ namespace SmartGarden.UI
                 target.Source = new ImageTargetController.Texture2DSourceData { Texture = texture, Name = entry.MarkerId, Scale = MarkerMeters };
                 target.TargetDataLoad += success =>
                 {
-                    if (entry.Texture) Destroy(entry.Texture); entry.Texture = null;
-                    if (destroying || !this || !registeredMarkers.TryGetValue(entry.MarkerId, out var active) || active != entry) return;
-                    if (!success) { SetHud("EasyAR không tạo được ảnh đích " + entry.MarkerId + ". Hãy tải lại marker."); RetryMarker(entry); }
+                    if (!ReferenceEquals(entry.Target, target)) return;
+                    if (entry.Texture) Destroy(entry.Texture);
+                    entry.Texture = null;
+                    if (OwnsMarker(entry) && !success) RetryMarker(entry, "AR không đọc được ảnh mã · đang thử lại");
                 };
-                target.TargetFound += () => MarkerTracking(entry, true);
-                target.TargetLost += () => MarkerTracking(entry, false);
+                target.TargetFound += () => { if (ReferenceEquals(entry.Target, target)) MarkerTracking(entry, true); };
+                target.TargetLost += () => { if (ReferenceEquals(entry.Target, target)) MarkerTracking(entry, false); };
                 target.Tracker = tracker;
             }
             catch (OperationCanceledException) { }
-            catch (Exception error) { entry.RetryAt = Time.unscaledTime + 10; Debug.LogWarning("Marker load failed: " + error.GetType().Name); }
+            catch (Exception error)
+            {
+                if (OwnsMarker(entry)) RetryMarker(entry, "Chưa nạp được mã vào AR · đang thử lại");
+                Debug.LogWarning("Marker load failed: " + error.GetType().Name);
+            }
             finally { entry.Loading = false; }
         }
         void MarkerLoaded(ImageTargetController target, bool success)
         {
-            var entry = registeredMarkers.Values.FirstOrDefault(e => e.Target == target); if (entry == null) return;
+            var entry = registeredMarkers.Values.FirstOrDefault(e => ReferenceEquals(e.Target, target)); if (entry == null) return;
             entry.TrackerLoaded = success;
-            if (!success) { SetHud("Không nạp được " + entry.MarkerId + " vào bộ theo dõi. Đang chờ tải lại."); RetryMarker(entry); }
-            else if (!registeredMarkers.Values.Any(e => e.Target && e.Target.IsTracked))
-                SetTrackingHint("Quét mã trên chậu để xem cây.");
+            if (!success) RetryMarker(entry, "Chưa nạp được mã vào AR · đang thử lại");
+            else
+            {
+                entry.LoadError = null;
+                if (hudTrackingHint && !CaptureOpen && !registeredMarkers.Values.Any(e => e.Target && e.Target.IsTracked))
+                    SetTrackingHint(IdleMarkerHint);
+            }
         }
-        void RetryMarker(MarkerEntry entry)
+        void RetryMarker(MarkerEntry entry, string message)
         {
-            int slot = Array.IndexOf(slotMarkerIds, entry.MarkerId); if (slot >= 0) ClearMarkerSlot(slot);
-            if (entry.Target) { entry.Target.Tracker = null; Destroy(entry.Target.gameObject); }
-            entry.Target = null; entry.TrackerLoaded = false; entry.RetryAt = Time.unscaledTime + 15;
+            int slot = Array.IndexOf(slotMarkerIds, entry.MarkerId);
+            if (slot >= 0) ClearMarkerSlot(slot);
+            var target = entry.Target;
+            entry.Target = null;
+            entry.TrackerLoaded = false;
+            entry.LoadError = message;
+            entry.RetryAt = Time.unscaledTime + 15;
+            if (target) { target.Tracker = null; Destroy(target.gameObject); }
+            if (entry.Texture) Destroy(entry.Texture);
+            entry.Texture = null;
         }
         void LateUpdate()
         {
@@ -222,8 +255,10 @@ namespace SmartGarden.UI
             var interruptedFrame = frameWait; frameWait = null; interruptedFrame?.TrySetCanceled();
             capturing = false;
             selectedPlantId = null; selectedTarget = -1; photoCapture = fruitCapture = false;
+            leafCaptureOwner = null;
+            leafUpdateStatus = leafOutcomeNote = null;
             captureFeedback = captureConflictingMarker = null;
-            DisposeFruitPending(); if (pendingLeaf) Destroy(pendingLeaf); pendingLeaf = null; ClearLeafRepair();
+            DisposeFruitPending(); DisposePhotoReview();
             if (photoReview) photoReview.SetActive(false); if (fruitReview) fruitReview.SetActive(false);
             if (captureControls) captureControls.SetActive(false); if (captureFrame) captureFrame.gameObject.SetActive(false);
             if (capturePreview) capturePreview.gameObject.SetActive(false);
@@ -233,6 +268,7 @@ namespace SmartGarden.UI
         {
             var request = captureLifetime;
             captureLifetime = null;
+            leafDiagnosisPending = false;
             request?.Cancel();
         }
         void RemoveMarker(MarkerEntry entry)

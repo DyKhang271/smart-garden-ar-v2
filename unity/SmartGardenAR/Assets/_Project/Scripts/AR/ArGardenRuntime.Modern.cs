@@ -139,11 +139,11 @@ namespace SmartGarden.UI
             PanelRect(separator, 48, 0, -96, 2); separator.anchorMax = Vector2.one;
             separator.GetComponent<SurfaceGraphic>().radius = 0;
             resetPhotoButtons[index].transform.SetParent(board.Leaf, false); photoNotes[index].transform.SetParent(board.Leaf, false);
+            editLeafButtons[index] = AddButton(board.Leaf, "Chỉnh lá 3D", Vector2.zero, new Vector2(440, 144), () => EditCapturedLeaf(index));
             fruitNotes[index].transform.SetParent(board.Fruit, false);
             foreach (var button in root.GetComponentsInChildren<Button>(true).Concat(footer.GetComponentsInChildren<Button>(true))) ModernButton(button, button == captureButtons[index], button == stopButtons[index]);
-            ToolButton(captureButtons[index], IconKind.Leaf, "Chụp lá chẩn đoán", true);
+            ToolButton(captureButtons[index], IconKind.Leaf, "Chụp lá", true);
             ToolButton(fruitButtons[index], IconKind.Garden, "Đếm quả", false);
-            ToolButton(photoButtons[index], IconKind.Leaf, "Ảnh lá", false);
             ToolButton(board.Details, IconKind.Chart, "Chi tiết", false);
             resetPhotoButtons[index].GetComponentInChildren<TMP_Text>(true).text = "Xóa ảnh lá";
             foreach (var node in root.GetComponentsInChildren<Transform>(true).Concat(header.GetComponentsInChildren<Transform>(true)).Concat(footer.GetComponentsInChildren<Transform>(true))) node.gameObject.layer = 5;
@@ -185,15 +185,15 @@ namespace SmartGarden.UI
             string connection = !connected ? "Ngoại tuyến" : plant?.DeviceId == null ? "Chưa ghép cảm biến" :
                 plant.DeviceOnline != true ? "Cảm biến ngoại tuyến" : store.Connection == ConnectionMode.Mock ? "Dữ liệu mẫu" : "Đã kết nối";
             board.Freshness.text = connection + (last == null ? " · chưa có số đo" : " · " + TimeFmt.Age(last.Time, DateTimeOffset.UtcNow));
-            float?[] values = { last?.Soil, last?.Temperature, last?.Humidity, last?.Light }; string[] units = { "%", "°C", "%", "lux" };
+            float?[] values = { last?.Soil, last?.Temperature, last?.Humidity }; string[] units = { "%", "°C", "%" };
             for (int sensor = 0; sensor < 4; sensor++)
             {
-                board.Values[sensor].text = values[sensor].HasValue ? (sensor == 3 ? values[sensor].Value.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) : values[sensor].Value.ToString("0.#")) + " <size=34>" + units[sensor] + "</size>" : "—";
+                board.Values[sensor].text = sensor == 3 ? store.LightMetric(plant) : values[sensor].HasValue ? values[sensor].Value.ToString("0.#") + " <size=34>" + units[sensor] + "</size>" : "—";
                 board.Values[sensor].color = valid ? LensText : LensSecondary;
             }
-            board.ConnectionText.text = plant == null ? "Chậu chưa đăng ký. Ảnh vẫn lưu riêng trên máy; kết nối để xem số đo." : !connected ? "Mất kết nối máy chủ. Số đo đã lưu có thể đã cũ." : plant.DeviceId == null ? "Chưa ghép cảm biến cho cây này." : !plant.DeviceOnline ? "Cảm biến ngoại tuyến. Chưa có số đo mới." : !fresh ? "Số đo chưa cập nhật. Chưa thể kết luận sức khỏe cây." : "";
+            board.ConnectionText.text = plant == null ? "Chưa tải được cây của chậu này. Hãy kiểm tra kết nối." : !connected ? "Mất kết nối máy chủ. Số đo đã lưu có thể đã cũ." : plant.DeviceId == null ? "Chưa ghép cảm biến cho cây này." : !plant.DeviceOnline ? "Cảm biến ngoại tuyến. Chưa có số đo mới." : !fresh ? "Số đo chưa cập nhật. Chưa thể kết luận sức khỏe cây." : "";
             board.Connection.gameObject.SetActive(board.ConnectionText.text.Length > 0);
-            board.AlertText.text = plant == null ? "" : string.Join("\n\n", store.Alerts(plant.Id).Where(a => !a.ResolvedAt.HasValue).Select(a => a.Message));
+            board.AlertText.text = plant == null ? "" : string.Join("\n\n", store.CareAlerts(plant.Id).Where(a => !a.ResolvedAt.HasValue).Select(a => a.Message));
             board.Alert.gameObject.SetActive(board.AlertText.text.Length > 0);
             string pump = "", compact = plant == null ? "Chưa có dữ liệu thiết bị" : "Tưới thử chỉ dùng ở Dữ liệu mẫu";
             if (plant != null)
@@ -217,7 +217,8 @@ namespace SmartGarden.UI
             board.FooterText.text = compact; board.PumpText.text = pump.Trim(); board.Pump.gameObject.SetActive(board.PumpText.text.Length > 0);
             var diagnosis = plant?.LastDiagnosis;
             board.DiagnosisText.text = diagnosis == null ? "" : "Chẩn đoán gần nhất · " + TimeFmt.Age(diagnosis.CreatedAt, DateTimeOffset.UtcNow) + "\n" + (diagnosis.Uncertain ? "Chưa chắc chắn. Chụp lại lá đủ sáng và kiểm tra trực tiếp cây." : diagnosis.LabelVi + " · cần kiểm tra trực tiếp.");
-            photoNotes[index].text = boardHasLeaf[index] ? "Ảnh lá trên khung cây minh họa · lưu trên máy" : "Chưa có ảnh lá";
+            photoNotes[index].text = LeafPhotoOutcomeNote(index) ??
+                (boardHasLeaf[index] ? "Ảnh lá trên khung cây minh họa · lưu trên máy" : "Chưa có ảnh lá");
             anchorStatus[index].gameObject.SetActive(false);
         }
         float LayoutModernBoard(int index, float hit)
@@ -228,11 +229,12 @@ namespace SmartGarden.UI
             float y = 20;
             BoardButtonRect(captureButtons[index], 48, y, 904, hit); var primaryText = captureButtons[index].GetComponentInChildren<TMP_Text>(true); PanelRect(primaryText.rectTransform, 92, 0, 780, hit); primaryText.alignment = TextAlignmentOptions.MidlineLeft;
             y += hit + 24;
-            var tools = new[] { fruitButtons[index], photoButtons[index], board.Details };
-            for (int tool = 0; tool < 3; tool++)
+            var tools = new[] { fruitButtons[index], board.Details };
+            const float toolWidth = 440, toolGap = 24;
+            for (int tool = 0; tool < tools.Length; tool++)
             {
-                BoardButtonRect(tools[tool], 48 + tool * (904 + 48) / 3, y, (904 - 48) / 3, hit);
-                var label = tools[tool].GetComponentInChildren<TMP_Text>(true); PanelRect(label.rectTransform, 68, 0, 196, hit); label.fontSize = 38; label.alignment = TextAlignmentOptions.MidlineLeft;
+                BoardButtonRect(tools[tool], 48 + tool * (toolWidth + toolGap), y, toolWidth, hit);
+                var label = tools[tool].GetComponentInChildren<TMP_Text>(true); PanelRect(label.rectTransform, 68, 0, toolWidth - 84, hit); label.fontSize = 38; label.alignment = TextAlignmentOptions.MidlineLeft;
             }
             y += hit + 32;
             PanelRect(board.Health, 48, y, 904, 116);
@@ -244,12 +246,24 @@ namespace SmartGarden.UI
             // Secondary photo metadata and notices follow the tools, never displace their entry points.
             void PhotoRow(RectTransform row, TMP_Text note, Button action, bool showAction)
             {
-                float noteHeight = Mathf.Max(64, note.GetPreferredValues(note.text, 610, Mathf.Infinity).y); float rowHeight = Mathf.Max(noteHeight, showAction ? hit : 64);
-                PanelRect(row, 48, y, 904, rowHeight); PanelRect(note.rectTransform, 0, 8, showAction ? 610 : 904, noteHeight); note.fontSize = 35; note.color = LensSecondary; note.overflowMode = TextOverflowModes.Overflow;
-                BoardButtonRect(action, 648, 0, 256, hit); action.GetComponentInChildren<TMP_Text>(true).fontSize = 36; action.gameObject.SetActive(showAction); y += rowHeight + 24;
+                var edit = editLeafButtons[index];
+                bool canEdit = CanEditLeaf(index);
+                edit.gameObject.SetActive(canEdit);
+                note.fontSize = 35; note.color = LensSecondary; note.overflowMode = TextOverflowModes.Overflow;
+                float noteWidth = showAction && !canEdit ? 610 : 904;
+                float noteHeight = Mathf.Max(64, Mathf.Ceil(note.GetPreferredValues(note.text, noteWidth, Mathf.Infinity).y));
+                float rowHeight = canEdit ? noteHeight + 24 + hit : Mathf.Max(noteHeight + 8, showAction ? hit : 64);
+                PanelRect(row, 48, y, 904, rowHeight);
+                PanelRect(note.rectTransform, 0, 8, noteWidth, noteHeight);
+                if (canEdit) BoardButtonRect(edit, 0, noteHeight + 24, showAction ? 440 : 904, hit);
+                BoardButtonRect(action, canEdit ? 464 : 648, canEdit ? noteHeight + 24 : 0, canEdit ? 440 : 256, hit);
+                action.GetComponentInChildren<TMP_Text>(true).fontSize = 36;
+                action.gameObject.SetActive(showAction);
+                y += rowHeight + 24;
             }
-            board.Leaf.gameObject.SetActive(boardHasLeaf[index]);
-            if (boardHasLeaf[index]) PhotoRow(board.Leaf, photoNotes[index], resetPhotoButtons[index], true);
+            bool showLeafInfo = boardHasLeaf[index] || LeafPhotoOutcomeNote(index) != null;
+            board.Leaf.gameObject.SetActive(showLeafInfo);
+            if (showLeafInfo) PhotoRow(board.Leaf, photoNotes[index], resetPhotoButtons[index], boardHasLeaf[index]);
             bool hasFruitPhoto = boardHasFruit[index];
             board.Fruit.gameObject.SetActive(hasFruitPhoto);
             if (hasFruitPhoto)
@@ -467,8 +481,7 @@ namespace SmartGarden.UI
             var cutout=(RectTransform)photoReviewImage.transform.parent;PanelRect(cutout,160,312,680,680);cutout.GetComponent<Image>().color=LensRaised;
             BoardButtonRect(photoReviewRotate,44,1024,438,144);
             BoardButtonRect(photoReviewRetry,518,1024,438,144);
-            var cancelLeaf=leafCard.GetComponentsInChildren<Button>().Single(b=>b.name=="Button Hủy");
-            ScrollableReview(photoReview,leafCard);reviewActionFooters[0]=ReviewFooter(photoReview,photoReviewConfirm,cancelLeaf,"Ảnh chỉ lưu trên máy");
+            ScrollableReview(photoReview,leafCard);reviewActionFooters[0]=ReviewFooter(photoReview,photoReviewConfirm,photoReviewCancel,null);
             var fruitCard=fruitReview.transform.Find("Fruit review card").GetComponent<RectTransform>();RoundSurface(fruitCard.gameObject,LensSurface,56);fruitCard.sizeDelta=new Vector2(1020,2000);
             fruitReviewTitle.color = LensSecondary;
             fruitReviewTitle.overflowMode = TextOverflowModes.Overflow;

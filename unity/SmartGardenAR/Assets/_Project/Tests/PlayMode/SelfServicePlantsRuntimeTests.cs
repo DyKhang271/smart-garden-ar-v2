@@ -204,15 +204,62 @@ namespace SmartGarden.PlayModeTests
             NativeMarkers(true, "native-monochrome-recognition", NativeView.Standard, SingleMarkerPhases("pot-03", "pot-04"));
         [UnityTest] public IEnumerator NativeRecognizesPot04FirstFromSyntheticFrames() =>
             NativeMarkers(true, "native-pot04-first", NativeView.Standard, SingleMarkerPhases("pot-04", "pot-03"));
-        [UnityTest] public IEnumerator FourMarkersNativeRecognizesDistinctIdsInSameSyntheticFrame() =>
-            NativeMarkers(true, "native-four-markers", NativeView.PullBack, Array.Empty<string>(), new[] { "pot-01", "pot-02", "pot-03", "pot-04" }, Array.Empty<string>());
+        [UnityTest] public IEnumerator FourMarkersNativeRecognizesDistinctIdsInSameSyntheticFrame()
+        {
+            app.Config.useMock = false;
+            store.SetConnection(ConnectionMode.Live);
+            yield return NativeSeedMarkerMigration("native-live-seed-migration");
+        }
+
+        IEnumerator NativeSeedMarkerMigration(string evidence, IReadOnlyDictionary<string, byte[]> supplied = null)
+        {
+            var old = new Dictionary<string, byte[]>
+            {
+                ["retired-01"] = RetiredSeedPng("pot-01"),
+                ["retired-02"] = RetiredSeedPng("pot-02")
+            };
+            var empty = Array.Empty<string>();
+            var first = new[] { "pot-01" };
+            var second = new[] { "pot-02" };
+            var third = new[] { "pot-03" };
+            var fourth = new[] { "pot-04" };
+            var all = new[] { "pot-01", "pot-02", "pot-03", "pot-04" };
+            var frames = new[] { new[] { "retired-01" }, new[] { "retired-02" }, empty,
+                second, empty, first, empty, third, empty, fourth, empty, all, empty,
+                new[] { "retired-02", "retired-01" }, empty };
+            var expected = new[] { empty, empty, empty, second, empty, first, empty, third, empty, fourth, empty,
+                all, empty, empty, empty };
+            yield return NativeMarkersWithExport(supplied == null, evidence, NativeView.PullBack,
+                false, frames, supplied, old, expected);
+        }
+
+        static byte[] RetiredSeedPng(string markerId) => File.ReadAllBytes(Path.GetFullPath(
+            "../test-fixtures/markers/retired/" + markerId + ".png"));
         [UnityTest] public IEnumerator FourMarkersNativeHighContrastPot03To06InSameFrame() =>
             NativeMarkers(true, "native-high-contrast-03-06", NativeView.Standard, Array.Empty<string>(), new[] { "pot-03", "pot-04", "pot-05", "pot-06" }, Array.Empty<string>());
 
         static string[][] SingleMarkerPhases(string first, string second) => new[] { Array.Empty<string>(), new[] { first },
             Array.Empty<string>(), new[] { second }, Array.Empty<string>(), new[] { first }, Array.Empty<string>() };
 
-        IEnumerator NativeMarkers(bool monochrome, string recognitionEvidence = null, NativeView shot = NativeView.Standard, params string[][] phases)
+        IEnumerator NativeMarkers(bool monochrome, string recognitionEvidence = null, NativeView shot = NativeView.Standard, params string[][] phases) =>
+            NativeMarkersWithExport(monochrome, recognitionEvidence, shot, false, phases);
+
+        [UnityTest] public IEnumerator MarkerNativeUsesIssuedFixturePngAfterColdReload() =>
+            NativeMarkersWithExport(true, "native-export-cache-restart-pot04", NativeView.Standard, true, SingleMarkerPhases("pot-04", "pot-03"));
+
+        [UnityTest] public IEnumerator LiveSeedMarkerCachePersistsAcrossSeparateEditorProcesses()
+        {
+            app.Config.useMock = false;
+            store.SetConnection(ConnectionMode.Live);
+            var blank = Array.Empty<string>();
+            yield return NativeMarkersWithExport(true, "native-live-seed-cold-restart", NativeView.PullBack, true,
+                new[] { blank, new[] { "pot-01", "pot-02", "pot-03", "pot-04" }, blank },
+                persistedScope: "qa-native-live-seed-0721-" + SeedQaArtworkScope());
+        }
+
+        IEnumerator NativeMarkersWithExport(bool monochrome, string recognitionEvidence, NativeView shot, bool verifyExportRestart,
+            string[][] phases, IReadOnlyDictionary<string, byte[]> supplied = null,
+            IReadOnlyDictionary<string, byte[]> retired = null, string[][] expectedPhases = null, string persistedScope = null)
         {
             var assembly = typeof(easyar.ImageTargetController).Assembly;
             var licenseFile = Path.GetFullPath("../../../resources/private/easyar-license-v2.txt");
@@ -229,28 +276,95 @@ namespace SmartGarden.PlayModeTests
             object config = Activator.CreateInstance(assembly.GetType("easyar.ImageTrackerConfig"));
             var tracker = assembly.GetType("easyar.ImageTracker").GetMethod("createWithConfig", BindingFlags.Public | BindingFlags.Static).Invoke(null, new[] { config }); ((IDisposable)config).Dispose();
             Set(filter, "tracker", tracker); filter.SimultaneousNum = ArGardenRuntime.MaxTrackedPlants; Set(runtime, "tracker", filter);
-            var ids = phases.SelectMany(frame => frame).Distinct().DefaultIfEmpty("pot-03").ToArray();
+            var ids = (expectedPhases ?? phases).SelectMany(frame => frame).Distinct().DefaultIfEmpty("pot-03").ToArray();
             var plants = ids.Select(id => Plant(int.Parse(id.Substring(4)))).ToList();
             store.ReplacePlants(plants);
             var references = new Dictionary<string, Texture2D>();
+            var issuedPng = new Dictionary<string, byte[]>();
             foreach (var plant in plants)
             {
                 var id = plant.MarkerId;
-                var path = id == "pot-01" || id == "pot-02" ? $"Assets/_Project/Resources/Markers/{id}.png" :
+                bool seed = id == "pot-01" || id == "pot-02";
+                var path = seed ? $"Assets/_Project/Resources/Markers/{id}.png" :
                     id == "pot-05" || id == "pot-06" ? $"Assets/_Project/Tests/PlayMode/{id}.png" : // backend.app.markers.target_png, Pillow 13.0.0
-                    monochrome ? $"../../docs/reviews/evidence/selfserve-plants-20261107-backend/{id}.png" : "../evidence/selfserve-plants-20261106/native-pot-03.png";
-                var png = api.MarkersByPlant[plant.Id] = File.ReadAllBytes(Path.GetFullPath(path));
+                    monochrome ? $"../../docs/reviews/evidence/selfserve-plants-20261107-backend/{id}.png" : "../test-fixtures/markers/pot-03-color.png";
+                var png = issuedPng[id] = supplied != null ? supplied[id] : File.ReadAllBytes(Path.GetFullPath(path));
+                // Simulate the as-yet-unupdated Live API for the two seed IDs.
+                api.MarkersByPlant[plant.Id] = retired != null && supplied == null && seed
+                    ? retired["retired-" + id.Substring(4)] : png;
                 var reference = references[id] = Own(new Texture2D(2, 2, TextureFormat.RGB24, false));
                 Assert.That(reference.LoadImage(png), Is.True, id);
             }
             using var hash = SHA256.Create();
-            var digests = plants.ToDictionary(p => p.MarkerId, p => BitConverter.ToString(hash.ComputeHash(api.MarkersByPlant[p.Id])).Replace("-", "").ToLowerInvariant());
+            var digests = issuedPng.ToDictionary(pair => pair.Key, pair => DigestMarkerProof(pair.Value));
+            bool previousProcessCache = false;
+            string liveRestartRecord = null;
+            Dictionary<string, string> liveCachedBefore = null;
+            int processId = System.Diagnostics.Process.GetCurrentProcess().Id;
+            int? livePriorPid = null;
+            if (verifyExportRestart)
+            {
+                app.Config.useMock = false;
+                // A stable scope in the isolated QA profile also lets the final
+                // run validate the marker cache written by a prior Editor process.
+                string scope = persistedScope ?? "native-printed-honor-fixture-20261207";
+                var firstCache = new GardenCache(scope, "fixture-no-secret", false);
+                previousProcessCache = plants.All(plant => firstCache.Marker(plant.MarkerId)?.SequenceEqual(api.MarkersByPlant[plant.Id]) == true);
+                if (persistedScope != null)
+                {
+                    liveCachedBefore = ids.ToDictionary(id => id, id => DigestMarkerProof(firstCache.Marker(id)));
+                    liveRestartRecord = Path.Combine(Application.persistentDataPath, scope + ".json");
+                    if (File.Exists(liveRestartRecord))
+                    {
+                        var prior = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(liveRestartRecord));
+                        livePriorPid = (int?)prior["process_id"];
+                        Assert.That(livePriorPid.HasValue, Is.True);
+                        Assert.That(livePriorPid.Value, Is.Not.EqualTo(processId));
+                        Assert.That(previousProcessCache, Is.True, "The new Editor process must see all four exact cached PNGs before writing.");
+                    }
+                }
+                firstCache.Save(plants);
+                Property(app, "Cache", firstCache);
+                Call(view, "ConnectStore");
+                foreach (var plant in plants)
+                {
+                    yield return Await((Task)Call(view, "ShowMarker", plant.Id));
+                    var export = Field<byte[]>(view, "markerPng");
+                    Assert.That(export, Is.EqualTo(api.MarkersByPlant[plant.Id]), "The sheet exports the issued bytes, not its preview texture");
+                    Assert.That(firstCache.Marker(plant.MarkerId), Is.EqualTo(export));
+                    var preview = (Texture2D)Node<RawImage>("MarkerImage").texture;
+                    Assert.That(preview.GetPixels32(), Is.EqualTo(references[plant.MarkerId].GetPixels32()), "Sheet RGB must equal the issued marker");
+                    File.WriteAllBytes(TestEvidence.PathFor("marker-handoff/" + plant.MarkerId + "-vuon-kiem-thu-honor-20261207.png"), export);
+                    Call(view, "CloseMarkerSheet");
+                }
+                // Replace the in-memory roster, cache object and transport. The AR target
+                // loads from disk while the replacement transport has no marker data.
+                var restartedCache = new GardenCache(scope, "fixture-no-secret", false);
+                store = new GardenStore(restartedCache.PhotoNamespace);
+                store.ReplacePlants(restartedCache.Plants());
+                store.SetConnection(ConnectionMode.Offline);
+                Assert.That(store.Plants.Select(p => (p.Id, p.MarkerId)), Is.EqualTo(plants.OrderBy(p => p.Id).Select(p => (p.Id, p.MarkerId))));
+                api = new ControlledApi(TestEvidence.PathFor("marker-handoff/restart-transport.json"));
+                Property(app, "Api", api);
+                Property(app, "Store", store);
+                Property(app, "Cache", restartedCache);
+                Call(view, "ConnectStore");
+                Set(runtime, "store", store);
+                foreach (var plant in persistedScope == null ? plants.Where(plant => plant.Id == "plant-04") : plants)
+                {
+                    yield return Await((Task)Call(view, "ShowMarker", plant.Id));
+                    Assert.That(Field<byte[]>(view, "markerPng"), Is.EqualTo(restartedCache.Marker(plant.MarkerId)));
+                    Call(view, "CloseMarkerSheet");
+                }
+            }
             if (monochrome && digests.TryGetValue("pot-03", out var issued)) Assert.That(issued, Is.EqualTo("7da36b8c8972507dc79b4c18c2372a72f2c7e795db793c11dadbf0f1c32e48df"));
+            if (verifyExportRestart) Assert.That(digests["pot-04"], Is.EqualTo("c8c06476cf58b0f412de143430971ba60ea5cc4e52b88b057d194ef136b49c54"));
             if (digests.TryGetValue("pot-05", out var fifth)) Assert.That(fifth, Is.EqualTo("ee69b7f81e4dd34a52384c25fcf94a325d6ac363bae249ae1b9ea3caad657c6e"));
             if (digests.TryGetValue("pot-06", out var sixth)) Assert.That(sixth, Is.EqualTo("96f967dc179fc6f3e4d44fe864a74a66f260581044cf067600f8eaec2565eaaa"));
             var loaded = new HashSet<easyar.ImageTargetController>();
             var unloaded = new HashSet<easyar.ImageTargetController>();
             var dataLoaded = new HashSet<string>();
+            var rgbDigests = new Dictionary<string, string>();
             filter.TargetLoad += (target, success) => { if (success) loaded.Add(target); Call(runtime, "MarkerLoaded", target, success); };
             filter.TargetUnload += (target, success) => { if (success) unloaded.Add(target); };
             var scheduler = typeof(easyar.EasyARController).GetMethod("RunScheduler", BindingFlags.NonPublic | BindingFlags.Static);
@@ -267,6 +381,8 @@ namespace SmartGarden.PlayModeTests
                     var reference = references[id];
                     var pixels = source.Texture.GetPixels32();
                     Assert.That(MemoryMarshal.AsBytes(pixels.AsSpan()).SequenceEqual(MemoryMarshal.AsBytes(reference.GetPixels32().AsSpan())), Is.True, "Native texture normalization must preserve every pixel of " + id);
+                    if (verifyExportRestart || supplied != null || retired != null)
+                        rgbDigests[id] = BitConverter.ToString(hash.ComputeHash(source.Texture.GetRawTextureData())).Replace("-", "").ToLowerInvariant();
                     target.TargetDataLoad += success => { if (success) dataLoaded.Add(id); };
                     if (monochrome && id != "pot-01" && id != "pot-02")
                     {
@@ -286,16 +402,87 @@ namespace SmartGarden.PlayModeTests
                     Assert.That(target.Size.x, Is.EqualTo(.08f).Within(.000001));
                     Assert.That(Field<Texture2D>(entries[id], "Texture"), Is.Null, "Release texture after successful native data load: " + id);
                 }
+                if (retired != null)
+                {
+                    File.WriteAllText(TestEvidence.PathFor("marker-handoff/" + recognitionEvidence + "-loaded.json"),
+                        Newtonsoft.Json.JsonConvert.SerializeObject(new
+                        {
+                            markers_sha256 = digests,
+                            retired_png_sha256 = retired.ToDictionary(pair => pair.Key, pair => DigestMarkerProof(pair.Value)),
+                            registered_rgb_bottom_up_sha256 = rgbDigests,
+                            native_loaded_marker_ids = ids,
+                            simultaneous_slots = filter.SimultaneousNum
+                        }, Newtonsoft.Json.Formatting.Indented));
+                }
                 if (phases.Length > 0)
                 {
                     var camera = Own(new GameObject("Synthetic marker camera", typeof(Camera))).GetComponent<Camera>(); camera.enabled = false;
                     Set(runtime, "arCamera", camera);
-                    yield return RecognizeSyntheticFrames(tracker, filter, runtime, references, phases, recognitionEvidence, shot);
+                    if (retired != null)
+                    {
+                        foreach (var pair in retired)
+                        {
+                            var reference = references[pair.Key] = Own(new Texture2D(2, 2, TextureFormat.RGB24, false));
+                            Assert.That(reference.LoadImage(pair.Value), Is.True, pair.Key);
+                        }
+                    }
+                    yield return RecognizeSyntheticFrames(tracker, filter, runtime, references, phases, recognitionEvidence,
+                        shot, expectedPhases, persistedScope != null);
                 }
                 foreach (var id in ids) Call(runtime, "RemoveMarker", entries[id]);
                 deadline = Time.realtimeSinceStartup + 10;
                 while (unloaded.Count < ids.Length && Time.realtimeSinceStartup < deadline) { scheduler.Invoke(null, null); yield return null; }
                 Assert.That(unloaded, Is.EquivalentTo(loaded)); Assert.That(filter.Targets, Is.Empty);
+                if (retired != null)
+                {
+                    File.WriteAllText(TestEvidence.PathFor("marker-handoff/" + recognitionEvidence + "-registered.json"), Newtonsoft.Json.JsonConvert.SerializeObject(new
+                    {
+                        mode = supplied == null ? "Live synthetic transport with old seed PNGs" : "Mock profile with two additional plants",
+                        markers_sha256 = digests,
+                        retired_png_sha256 = retired.ToDictionary(pair => pair.Key, pair => DigestMarkerProof(pair.Value)),
+                        registered_rgb_bottom_up_sha256 = rgbDigests, registered_and_unloaded_marker_ids = ids,
+                        simultaneous_slots = filter.SimultaneousNum, synthetic_frame_trace = "self-service/" + recognitionEvidence + ".json",
+                        camera_started = false
+                    }, Newtonsoft.Json.Formatting.Indented));
+                }
+                if (liveRestartRecord != null)
+                {
+                    string proof = Newtonsoft.Json.JsonConvert.SerializeObject(new
+                    {
+                        process_id = processId,
+                        prior_process_id = livePriorPid,
+                        proof_scope = persistedScope,
+                        cached_png_sha256_before = liveCachedBefore,
+                        issued_png_sha256 = digests,
+                        registered_rgb_bottom_up_sha256 = rgbDigests,
+                        verified_prior_process = livePriorPid.HasValue && previousProcessCache,
+                        verified_offline_roster_and_empty_transport = true,
+                        marker_ids = ids,
+                        synthetic_frame_trace = "self-service/" + recognitionEvidence + ".json"
+                    }, Newtonsoft.Json.Formatting.Indented);
+                    File.WriteAllText(liveRestartRecord, proof);
+                    File.WriteAllText(TestEvidence.PathFor("marker-handoff/" + recognitionEvidence + ".json"), proof);
+                }
+                else if (verifyExportRestart)
+                {
+                    File.WriteAllText(TestEvidence.PathFor("marker-handoff/native-export-restart.json"), Newtonsoft.Json.JsonConvert.SerializeObject(new
+                    {
+                        mode = "read-only Honor 2026-12-07 fixture",
+                        source = "docs/reviews/evidence/selfserve-plants-20261107-backend",
+                        markers_sha256 = digests,
+                        preview_pixels_equal_to_issued_png = true,
+                        export_bytes_equal_to_issued_png = true,
+                        fresh_roster_cache_and_transport = true,
+                        matching_cache_existed_on_entry = previousProcessCache,
+                        process_id = System.Diagnostics.Process.GetCurrentProcess().Id,
+                        registered_rgb_equal_to_issued_png = true,
+                        registered_rgb_bottom_up_sha256 = rgbDigests,
+                        registered_and_unloaded_marker_ids = ids,
+                        simultaneous_slots = filter.SimultaneousNum,
+                        synthetic_frame_trace = "self-service/" + recognitionEvidence + ".json",
+                        camera_started = false
+                    }, Newtonsoft.Json.Formatting.Indented));
+                }
                 if (phases.Length == 0)
                 {
                     string evidence = monochrome ? "native-monochrome-pot-03-load.json" : "native-pot-03-load.json";
@@ -306,8 +493,16 @@ namespace SmartGarden.PlayModeTests
             }
             finally
             {
-                UnityEngine.Object.Destroy(runtime.gameObject); UnityEngine.Object.Destroy(filter.gameObject);
-                easyar.EasyARController.Deinitialize();
+                try
+                {
+                    // This fixture owns initialization. Run both Unity teardown
+                    // callbacks before disposing the native callback scheduler.
+                    UnityEngine.Object.DestroyImmediate(runtime.gameObject);
+                    scheduler.Invoke(null, null);
+                    UnityEngine.Object.DestroyImmediate(filter.gameObject);
+                    scheduler.Invoke(null, null);
+                }
+                finally { easyar.EasyARController.Deinitialize(); }
             }
         }
         // Top-left image coordinates; clip the printed square, never stretch the part visible at the frame edge.
@@ -328,9 +523,24 @@ namespace SmartGarden.PlayModeTests
             }
         }
 
-        static IEnumerator RecognizeSyntheticFrames(object tracker, easyar.ImageTrackerFrameFilter filter, ArGardenRuntime runtime, Dictionary<string, Texture2D> references, string[][] phases, string evidence, NativeView shot)
+        static float CameraMove(int frame, int start, int end) =>
+            Mathf.SmoothStep(0, 1, (frame - start) / (float)(end - start));
+
+        static void SaveSyntheticMarkerFrame(string path, byte[] rgb, int width, int height)
+        {
+            // Portable pixmap keeps the exact top-down bytes fed to EasyAR.
+            using var stream = File.Create(TestEvidence.PathFor(path));
+            var header = System.Text.Encoding.ASCII.GetBytes($"P6\n{width} {height}\n255\n");
+            stream.Write(header, 0, header.Length);
+            stream.Write(rgb, 0, rgb.Length);
+        }
+
+        static IEnumerator RecognizeSyntheticFrames(object tracker, easyar.ImageTrackerFrameFilter filter, ArGardenRuntime runtime,
+            Dictionary<string, Texture2D> references, string[][] phases, string evidence, NativeView shot, string[][] expectedPhases,
+            bool verifyColdCache)
         {
             bool grid = phases.Any(frame => frame.Length > 1), pullBack = shot == NativeView.PullBack;
+            const int wideFrame = 129;
             int width = grid ? 1600 : 720, height = grid ? 1080 : 540;
             int edge = grid ? 464 : 380;
             float focal = grid ? 1200 : 600;
@@ -348,40 +558,50 @@ namespace SmartGarden.PlayModeTests
             Assert.That((bool)Call(tracker, "start"), Is.True);
             try
             {
-                double timestamp = 0;
+                const double frameInterval = 1d / 30;
+                bool paced = expectedPhases != null || verifyColdCache || Environment.GetEnvironmentVariable("SG_NATIVE_FRAME_PACING") == "1";
+                double timestamp = 0, streamStart = Time.realtimeSinceStartupAsDouble;
+                double lastSubmit = double.NegativeInfinity;
                 var observed = new List<string[]>();
                 var matchedFrames = new List<int>();
                 var traces = new List<string[]>();
+                var cadence = Environment.GetEnvironmentVariable("SG_NATIVE_FRAME_TIMING") == "1" && evidence != null
+                    ? new List<object>() : null;
                 int lastInput = -1;
-                foreach (var expected in phases)
+                for (int phase = 0; phase < phases.Length; phase++)
                 {
-                    bool movingBoard = pullBack && expected.Length == 4;
+                    var printed = phases[phase];
+                    var expected = (expectedPhases ?? phases)[phase];
+                    bool retiredOnly = expected.Length == 0 && printed.Length > 0;
+                    bool movingBoard = pullBack && printed.Length == 4;
                     var rgb = new byte[width * height * 3];
                     void DrawBoard(int frame)
                     {
                         Array.Fill(rgb, (byte)242);
                         // Fixed planar 2x2 board, 8 cm squares on 9 cm centers; fixed intrinsics throughout.
                         // Scan both upper labels in turn before stepping back to the whole board.
-                        float pair = movingBoard ? Mathf.SmoothStep(0, 1, (frame - 19) / 40f) : 0;
-                        float wide = movingBoard ? Mathf.SmoothStep(0, 1, (frame - 89) / 40f) : 0;
+                        float pair = movingBoard ? CameraMove(frame, 19, 59) : 0;
+                        float wide = movingBoard ? CameraMove(frame, 89, wideFrame) : 0;
+                        float column = movingBoard ? pair * (1 - .5f * wide) : .5f;
+                        float row = movingBoard ? .5f * wide : .5f;
                         int size = movingBoard ? Mathf.RoundToInt(Mathf.Lerp(Mathf.Lerp(920, 658, pair), edge, wide)) : edge;
-                        bool scan = grid && !movingBoard && expected.Length > 1;
+                        bool scan = grid && !movingBoard && printed.Length > 1;
                         if (scan) size = Mathf.RoundToInt(Mathf.Lerp(300, edge, .5f + .5f * Mathf.Cos(frame * .09f)));
-                        for (int tile = 0; tile < expected.Length; tile++)
+                        for (int tile = 0; tile < printed.Length; tile++)
                         {
                             int cx = width / 2, cy = height / 2;
                             if (grid)
                             {
                                 float pitch = size * (9f / 8f);
-                                cx = Mathf.RoundToInt(cx + (tile % 2 - (movingBoard ? pair * (1 - .5f * wide) : .5f)) * pitch);
-                                cy = Mathf.RoundToInt(cy + (tile / 2 - .5f * (movingBoard ? wide : 1)) * pitch);
+                                cx = Mathf.RoundToInt(cx + (tile % 2 - column) * pitch);
+                                cy = Mathf.RoundToInt(cy + (tile / 2 - row) * pitch);
                                 if (scan)
                                 {
                                     cx += Mathf.RoundToInt((width / 2f - (size + pitch) / 2 - 15) * Mathf.Sin(frame * .08f));
                                     cy += Mathf.RoundToInt((height / 2f - (size + pitch) / 2 - 15) * Mathf.Sin(frame * .065f));
                                 }
                             }
-                            DrawNativeTile(rgb, width, height, samples[expected[tile]], references[expected[tile]].width, cx - size / 2, cy - size / 2, size);
+                            DrawNativeTile(rgb, width, height, samples[printed[tile]], references[printed[tile]].width, cx - size / 2, cy - size / 2, size);
                         }
                     }
                     DrawBoard(0);
@@ -390,10 +610,15 @@ namespace SmartGarden.PlayModeTests
                     string lastSeen = null;
                     var feed = grid ? new byte[rgb.Length] : rgb;
                     int linkedFrames = 0;
-                    const int wideFrame = 129;
-                    for (int attempt = 0; attempt < (movingBoard ? wideFrame + 90 : grid ? 160 : 16); attempt++)
+                    int acquisitionLimit = movingBoard ? wideFrame + 90 : grid ? 160 : 16;
+                    int acquiredAt = -1, stableCount = 0;
+                    const int holdFrames = 30;
+                    var hold = expected.Length == 4 && (expectedPhases != null || verifyColdCache) ? new List<object>() : null;
+                    var timedFrames = cadence == null ? null : new List<object>();
+                    for (int attempt = 0; attempt < (acquiredAt < 0 ? acquisitionLimit : acquiredAt + holdFrames + 1); attempt++)
                     {
-                        if (grid && !movingBoard && expected.Length > 1 || movingBoard && (attempt >= 20 && attempt <= 59 || attempt >= 90 && attempt <= wideFrame)) DrawBoard(attempt);
+                        if (grid && !movingBoard && printed.Length > 1 || movingBoard && attempt >= 20 && attempt <= wideFrame)
+                            DrawBoard(attempt);
                         // Small common translation, without resetting SDK tracking between views.
                         if (grid)
                         {
@@ -403,13 +628,19 @@ namespace SmartGarden.PlayModeTests
                             for (int y = Mathf.Max(0, -dy); y < height - Mathf.Max(0, dy); ++y)
                                 System.Buffer.BlockCopy(rgb, (y * width + x) * 3, feed, ((y + dy) * width + x + dx) * 3, span);
                         }
+                        if (expectedPhases != null && movingBoard && attempt == wideFrame)
+                            SaveSyntheticMarkerFrame("self-service/" + evidence + "-four-marker-input.ppm", feed, width, height);
                         using var buffer = easyar.Buffer.create(feed.Length);
                         var pinned = GCHandle.Alloc(feed, GCHandleType.Pinned);
                         try { Assert.That(buffer.tryCopyFrom(pinned.AddrOfPinnedObject(), 0, 0, feed.Length), Is.True); }
                         finally { pinned.Free(); }
                         using var image = easyar.Image.create(buffer, easyar.PixelFormat.RGB888, width, height, width, height);
                         names = null;
-                        using var input = easyar.InputFrame.createWithImageAndCameraParametersAndTemporal(image, camera, timestamp += 1d / 30);
+                        var poses = acquiredAt >= 0 ? new Dictionary<string, float[]>() : null;
+                        while (paced && Time.realtimeSinceStartupAsDouble < lastSubmit + frameInterval)
+                            yield return null;
+                        timestamp = paced ? Time.realtimeSinceStartupAsDouble - streamStart + frameInterval : timestamp + frameInterval;
+                        using var input = easyar.InputFrame.createWithImageAndCameraParametersAndTemporal(image, camera, timestamp);
                         var previous = Call(output, "peek");
                         using var previousFrame = OptionalNativeValue(previous) as IDisposable;
                         using var feedback = (IDisposable)Activator.CreateInstance(feedbackType, input, previous);
@@ -418,6 +649,10 @@ namespace SmartGarden.PlayModeTests
                         using var priorInput = history == null ? null : (easyar.InputFrame)Call(history, "inputFrame");
                         Assert.That(priorInput?.index() ?? -1, Is.EqualTo(lastInput), $"Broken feedback chain at input {input.index()}");
                         if (history != null) linkedFrames++;
+                        double submittedAt = Time.realtimeSinceStartupAsDouble;
+                        if (paced && !double.IsNegativeInfinity(lastSubmit))
+                            Assert.That(submittedAt - lastSubmit, Is.GreaterThanOrEqualTo(frameInterval - .000001));
+                        lastSubmit = submittedAt;
                         Call(feedbackSink, "handle", feedback);
                         float deadline = Time.realtimeSinceStartup + 3;
                         while (Time.realtimeSinceStartup < deadline)
@@ -426,7 +661,19 @@ namespace SmartGarden.PlayModeTests
                             if (frame != null)
                             {
                                 using var echoed = (easyar.InputFrame)Call(frame, "inputFrame");
-                                if (echoed.index() == input.index()) { names = TrackedNativeNames(frame, filter); Call(runtime, "LateUpdate"); break; }
+                                if (echoed.index() == input.index())
+                                {
+                                    names = TrackedNativeNames(frame, filter, poses);
+                                    Call(runtime, "LateUpdate");
+                                    timedFrames?.Add(new
+                                    {
+                                        input_index = input.index(), output_input_index = echoed.index(),
+                                        previous_input_index = priorInput?.index(), supplied_timestamp = input.timestamp(),
+                                        echoed_timestamp = echoed.timestamp(), wall_submit_seconds = submittedAt,
+                                        wait_seconds = Time.realtimeSinceStartupAsDouble - submittedAt, tracked = names
+                                    });
+                                    break;
+                                }
                             }
                             yield return null;
                         }
@@ -436,8 +683,47 @@ namespace SmartGarden.PlayModeTests
                         if (lastSeen != seen || movingBoard && attempt == wideFrame)
                             changes.Add($"frame {attempt}, input {lastInput}: {seen}");
                         lastSeen = seen;
-                        // names belongs only to this echoed input index, never a union across attempts.
-                        if ((!movingBoard || attempt >= wideFrame) && names.Length == expected.Length && expected.All(id => names.Contains(id))) break;
+                        // Reject a wrong plant on any frame, even when the expected
+                        // target appears on a later frame. Scan old labels for a full
+                        // second so a blank first frame cannot pass the negative case.
+                        if (expectedPhases != null && printed.Length > 0)
+                            Assert.That(names.Except(expected), Is.Empty, $"Input {lastInput}: wrong target while scanning {string.Join(", ", printed)}");
+                        bool viewReady = (!movingBoard || attempt >= wideFrame) && (!retiredOnly || attempt >= 29);
+                        bool allExpected = names.Length == expected.Length && expected.All(names.Contains);
+                        if (poses != null)
+                        {
+                            var frameTracking = Field<bool[]>(runtime, "tracked");
+                            var slotMarkers = Field<string[]>(runtime, "slotMarkerIds");
+                            var runtimeIds = Enumerable.Range(0, frameTracking.Length).Where(i => frameTracking[i]).Select(i => slotMarkers[i]).ToArray();
+                            bool validPoses = poses.Count == expected.Length && poses.Values.All(pose =>
+                                pose.Length == 16 && pose.All(value => !float.IsNaN(value) && !float.IsInfinity(value)));
+                            bool stable = allExpected && validPoses && runtimeIds.OrderBy(id => id).SequenceEqual(names.OrderBy(id => id));
+                            if (stable) stableCount++;
+                            hold.Add(new { attempt, input_index = lastInput, timestamp, tracked_ids = names,
+                                runtime_marker_ids = runtimeIds, poses, all_four_valid = stable });
+                        }
+                        if (viewReady && allExpected && acquiredAt < 0)
+                        {
+                            if (hold == null) break;
+                            acquiredAt = attempt;
+                        }
+                    }
+                    if (cadence != null)
+                    {
+                        cadence.Add(new { phase, printed, expected, linkedFrames, frames = timedFrames, changes });
+                        File.WriteAllText(TestEvidence.PathFor("self-service/" + evidence + "-frame-timing.json"),
+                            Newtonsoft.Json.JsonConvert.SerializeObject(new { trajectory = shot.ToString(), width, height,
+                                nominal_marker_edge = edge, paced, maximum_fps_when_paced = 30, phases = cadence }));
+                    }
+                    if (hold != null)
+                    {
+                        File.WriteAllText(TestEvidence.PathFor("self-service/" + evidence + "-wide-hold.json"),
+                            Newtonsoft.Json.JsonConvert.SerializeObject(new { acquisitionLimit, acquiredAt, stableCount, hold },
+                                Newtonsoft.Json.Formatting.Indented));
+                        Assert.That(acquiredAt, Is.GreaterThanOrEqualTo(0).And.LessThan(acquisitionLimit),
+                            "Acquire all four by the original deadline before measuring the wide hold.");
+                        Assert.That(stableCount, Is.EqualTo(holdFrames),
+                            "Keep all four identities and valid poses through each additional full-board output.");
                     }
                     Assert.That(names, Is.EquivalentTo(expected), $"Input {lastInput}: expected [{string.Join(",", expected)}] in one output. Linked feedback frames: {linkedFrames}; observed: [{string.Join("] [", changes)}]");
                     var tracked = Field<bool[]>(runtime, "tracked");
@@ -449,15 +735,22 @@ namespace SmartGarden.PlayModeTests
                     observed.Add(names); matchedFrames.Add(lastInput); traces.Add(changes.ToArray());
                 }
                 File.WriteAllText(TestEvidence.PathFor("self-service/" + evidence + ".json"), Newtonsoft.Json.JsonConvert.SerializeObject(new {
-                    synthetic_frames = true, trajectory = shot.ToString(), width, height, marker_edge = edge, expected_ids = phases, matched_input_indices = matchedFrames, tracked_ids = observed, changes = traces, camera_started = false, physical_tracking_verified = false }));
+                    synthetic_frames = true, trajectory = shot.ToString(), width, height, marker_edge = edge, printed_ids = phases,
+                    expected_ids = expectedPhases ?? phases, matched_input_indices = matchedFrames, tracked_ids = observed,
+                    changes = traces, camera_started = false, physical_tracking_verified = false }));
             }
-            finally { Call(tracker, "stop"); }
+            finally
+            {
+                try { Call(tracker, "stop"); }
+                finally { Call(outputSource, "disconnect"); }
+            }
         }
 
         static object OptionalNativeValue(object optional) => (bool)optional.GetType().GetProperty("OnSome").GetValue(optional)
             ? optional.GetType().GetProperty("Value").GetValue(optional) : null;
 
-        static string[] TrackedNativeNames(IDisposable frame, easyar.ImageTrackerFrameFilter filter)
+        static string[] TrackedNativeNames(IDisposable frame, easyar.ImageTrackerFrameFilter filter,
+            Dictionary<string, float[]> poses = null)
         {
             var names = new List<string>();
             foreach (object optional in (IEnumerable)Call(frame, "results"))
@@ -472,7 +765,9 @@ namespace SmartGarden.PlayModeTests
                         // EasyAR 4003 TargetStatus has only NotTracking/Tracking; there is no "Tracked" value.
                         if (Call(instance, "status").ToString() != "Tracking") continue;
                         using var target = (IDisposable)Call(instance, "target");
-                        names.Add((string)Call(target, "name"));
+                        var name = (string)Call(target, "name");
+                        names.Add(name);
+                        if (poses != null) poses.Add(name, ((easyar.Matrix44F)Call(instance, "pose")).data);
                     }
                 }
             }
@@ -496,9 +791,9 @@ namespace SmartGarden.PlayModeTests
                 Render(height, "detail-management-" + height);
                 yield return Await((Task)Call(view, "ShowMarker", "plant-03")); Render(height, "marker-" + height);
                 Assert.That(Node<TMP_Text>("MarkerSheetTitle").richText, Is.False); Assert.That(Node<RawImage>("MarkerImage").texture, Is.Not.Null);
-                Assert.That(Node<Button>("SaveMarkerPdf").interactable, Is.False);
+                Assert.That(Node<Button>("SaveMarkerPdf").interactable, Is.True);
                 Assert.That(Node<Button>("SaveMarkerPng").interactable, Is.True);
-                Assert.That(Node<TMP_Text>("MarkerPrintHelp").text, Does.Contain("Kết nối máy chủ để tải PDF"));
+                Assert.That(Node<TMP_Text>("MarkerPrintHelp").text, Does.Contain("100%"));
                 Call(view, "Set", "MarkerSheet", false); Set(view, "markerPlant", null);
                 Call(view, "ConfirmArchive"); Assert.That(Node<TMP_Text>("ModalText").richText, Is.False); Render(height, "delete-confirmation-" + height); Call(view, "Set", "Modal", false);
                 view.Preview(store, "Garden");
@@ -587,11 +882,20 @@ namespace SmartGarden.PlayModeTests
             Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject), Is.EqualTo(button.gameObject), name);
             Assert.That(ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler), Is.EqualTo(button.gameObject));
         }
-        [UnityTest] public IEnumerator MarkerSheetScrollReachesAllActionsAndPdfReturnsInLive()
+        [UnityTest] public IEnumerator MarkerSheetScrollReachesAllActionsAndExportsPdfInBothModes()
         {
-            var mockImage = Own(MockGardenApi.MockMarker("pot-03", true));
-            api.NextMarker = Task.FromResult(ApiResult<byte[]>.Success(mockImage.EncodeToPNG()));
-            yield return Await((Task)Call(view, "ShowMarker", "plant-03"));
+            const string mockName = "Cà chua đỏ bên hiên";
+            const string liveName = "Cà chua vườn kết nối";
+            const string third = "plant-03";
+            var honorPng = File.ReadAllBytes(Path.GetFullPath("../test-fixtures/markers/pot-03-honor-mock.png"));
+            store.Plant(third).Name = mockName;
+            api.MarkersByPlant[third] = honorPng;
+            var exporter = app.gameObject.AddComponent<MarkerExport>();
+            var saves = new List<(byte[] Bytes, string File, string Token)>();
+            Action<byte[], string, string> receive = (bytes, file, token) => saves.Add((bytes, file, token));
+            typeof(MarkerExport).GetProperty("EditorSaveOverride", Flags).SetValue(exporter, receive);
+
+            yield return Await((Task)Call(view, "ShowMarker", third));
             Render(1600, "marker-mock-top-1600");
             var markerPreview = Node<RawImage>("MarkerImage");
             Assert.That(markerPreview.rectTransform.rect.width, Is.EqualTo(markerPreview.rectTransform.rect.height).Within(.1f));
@@ -614,35 +918,224 @@ namespace SmartGarden.PlayModeTests
             yield return null;
             Assert.That(scroll.verticalNormalizedPosition, Is.LessThan(.01f));
             Render(1320, "marker-mock-actions-short");
-            camera = view.GetComponentInChildren<Canvas>().worldCamera;
             foreach (var action in new[] { "SaveMarkerPdf", "SaveMarkerPng" })
             {
-                var button = Node<Button>(action); var rect = (RectTransform)button.transform;
+                var rect = (RectTransform)Node<Button>(action).transform;
                 var corners = new Vector3[4]; rect.GetWorldCorners(corners);
                 Assert.That(corners.All(corner => scroll.viewport.rect.Contains(scroll.viewport.InverseTransformPoint(corner))), Is.True, action);
-                pointer.position = camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.center));
-                hits.Clear(); events.RaycastAll(pointer, hits);
-                Assert.That(hits, Is.Not.Empty, action);
-                Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject), Is.EqualTo(button.gameObject), action);
-                if (action == "SaveMarkerPng") continue; // The editor file dialog is intentionally not opened.
-                ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler);
             }
+
+            ClickVisible("SaveMarkerPdf");
+            var cancelled = saves.Single();
+            Assert.That(cancelled.File, Is.EqualTo("pot-03-vuon-mau.pdf"));
+            Assert.That(Node<Button>("SaveMarkerPdf").interactable, Is.False);
+            Assert.That(Node<Button>("SaveMarkerPng").interactable, Is.False);
+            exporter.OnMarkerSaved(Guid.NewGuid().ToString("N") + ":saved");
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Does.Contain("Đang chọn"));
+            exporter.OnMarkerSaved(cancelled.Token + ":cancelled");
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Is.EqualTo("Đã hủy lưu PDF."));
+
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            ClickVisible("SaveMarkerPdf");
+            var mock = saves.Last();
+            Assert.That(mock.Token, Is.Not.EqualTo(cancelled.Token));
+            exporter.OnMarkerSaved(cancelled.Token + ":saved");
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Does.Contain("Đang chọn"));
+            File.WriteAllBytes(TestEvidence.PathFor("marker-pdf/" + mock.File), mock.Bytes);
+            exporter.OnMarkerSaved(mock.Token + ":saved");
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Does.Contain("Đã lưu PDF"));
+
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            ClickVisible("SaveMarkerPng");
+            var png = saves.Last();
+            Assert.That(png.File, Is.EqualTo("pot-03-vuon-mau.png"));
+            Assert.That(png.Bytes, Is.EqualTo(honorPng));
+            File.WriteAllBytes(TestEvidence.PathFor("marker-pdf/" + png.File), png.Bytes);
             Assert.That(((RectTransform)back.transform).anchoredPosition, Is.EqualTo(backPosition));
+
+            view.Select("plant-02");
+            Assert.That(scroll.gameObject.activeInHierarchy, Is.False);
+            yield return Await((Task)Call(view, "ShowMarker", "plant-02"));
+            string secondStatus = Node<TMP_Text>("MarkerSheetStatus").text;
+            exporter.OnMarkerSaved(png.Token + ":saved");
+            Assert.That(Node<TMP_Text>("MarkerSheetIdentity").text, Does.StartWith("pot-02"));
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Is.EqualTo(secondStatus));
             ClickVisible("CloseMarkerSheet");
-            Assert.That(Node<ScrollRect>("MarkerSheetScroll").gameObject.activeInHierarchy, Is.False);
-            Assert.That(view.SelectedPlant, Is.EqualTo("plant-03"));
-            Assert.That(app.GetComponent<MarkerExport>(), Is.Null, "Disabled Mock PDF must not open an exporter");
 
             app.Config.useMock = false;
+            store.Plant(third).Name = liveName;
             Property(app, "Cache", new GardenCache("self-service-live-" + Guid.NewGuid(), "no-secret", false));
-            api.NextMarker = Task.FromResult(ApiResult<byte[]>.Success(File.ReadAllBytes(Path.GetFullPath("../../docs/reviews/evidence/selfserve-plants-20261107-backend/pot-03.png"))));
+            var livePng = MarkerFixturePng("pot-03");
+            api.MarkersByPlant[third] = livePng;
             Call(view, "ConnectStore");
-            yield return Await((Task)Call(view, "ShowMarker", "plant-03"));
+            view.Select(third);
+            yield return Await((Task)Call(view, "ShowMarker", third));
             Assert.That(Node<Button>("SaveMarkerPdf").interactable, Is.True);
-            Assert.That(Node<TMP_Text>("MarkerSheetIdentity").text, Does.Not.Contain("MẪU"));
+            Assert.That(Node<TMP_Text>("MarkerSheetIdentity").text, Is.EqualTo("pot-03 · Vườn kết nối"));
             Assert.That(Node<TMP_Text>("MarkerPrintHelp").text, Does.Contain("100%"));
             Assert.That(scroll.verticalNormalizedPosition, Is.GreaterThan(.99f));
             Render(1600, "marker-live-top-1600"); Render(1920, "marker-live-1920");
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            ClickVisible("SaveMarkerPdf");
+            var failed = saves.Last();
+            exporter.OnMarkerSaved(failed.Token + ":cleanup_failed");
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Does.Contain("có thể còn tệp lỗi"));
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            ClickVisible("SaveMarkerPdf");
+            var live = saves.Last();
+            Assert.That(live.File, Is.EqualTo("pot-03-vuon-ket-noi.pdf"));
+            Assert.That(live.Token, Is.Not.EqualTo(failed.Token));
+            File.WriteAllBytes(TestEvidence.PathFor("marker-pdf/" + live.File), live.Bytes);
+            File.WriteAllBytes(TestEvidence.PathFor("marker-pdf/pot-03-vuon-ket-noi.png"), livePng);
+            exporter.OnMarkerSaved(live.Token + ":saved");
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Does.Contain("Đã lưu PDF"));
+            Assert.That(api.PdfMarkerRequests, Is.Zero, "The PDF uses preview PNG pixels rather than requesting an older server PDF");
+        }
+
+        [UnityTest] public IEnumerator MarkerExportRejectsRevokedLiveAccessAndUnsupportedPdfName()
+        {
+            const string id = "plant-03";
+            const string unsupported = "Cà chua \U0001F345";
+            app.Config.useMock = false;
+            store.SetConnection(ConnectionMode.Polling);
+            Call(store, "ApplyRosterResult", store.BeginRefresh(), store.Plants.ToList(), false);
+            var png = MarkerFixturePng("pot-03");
+            api.MarkersByPlant[id] = png;
+            Call(view, "ConnectStore");
+            view.Select(id);
+            var exporter = app.gameObject.AddComponent<MarkerExport>();
+            var saves = new List<(byte[] Bytes, string File, string Token)>();
+            Action<byte[], string, string> receive = (bytes, file, token) => saves.Add((bytes, file, token));
+            typeof(MarkerExport).GetProperty("EditorSaveOverride", Flags).SetValue(exporter, receive);
+            yield return Await((Task)Call(view, "ShowMarker", id));
+            var pdf = Node<Button>("SaveMarkerPdf");
+            var pngButton = Node<Button>("SaveMarkerPng");
+            Assert.That(pdf.interactable, Is.True);
+            Call(store, "ApplyRosterResult", store.BeginRefresh(), (List<PlantSummary>)null, false);
+            Assert.That(store.Connection, Is.EqualTo(ConnectionMode.Offline));
+            Assert.That(pdf.interactable, Is.True, "A network interruption keeps usable cached marker exports");
+            Call(store, "ApplyRosterResult", store.BeginRefresh(), (List<PlantSummary>)null, true);
+            Assert.That(store.Access, Is.EqualTo(GardenAccess.Rejected));
+            Assert.That(pdf.interactable, Is.False);
+            Assert.That(pngButton.interactable, Is.False);
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Does.Contain("Không có quyền truy cập vườn"));
+            Assert.That(Node<RawImage>("MarkerImage").texture, Is.Null);
+            Render(1320, "marker-live-rejected");
+            var scroll = Node<ScrollRect>("MarkerSheetScroll");
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var rect = (RectTransform)pdf.transform;
+            var point = RectTransformUtility.WorldToScreenPoint(view.GetComponentInChildren<Canvas>().worldCamera, rect.TransformPoint(rect.rect.center));
+            var pointer = new PointerEventData(EventSystem.current) { position = point, button = PointerEventData.InputButton.Left };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Assert.That(hits, Is.Not.Empty);
+            Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject), Is.EqualTo(pdf.gameObject));
+            ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler);
+            pdf.onClick.Invoke(); // Even a queued listener call cannot bypass the access check.
+            Assert.That(saves, Is.Empty);
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Does.Contain("Không có quyền truy cập vườn"));
+
+            Call(store, "ApplyRosterResult", store.BeginRefresh(), store.Plants.ToList(), false);
+            ClickVisible("CloseMarkerSheet");
+            yield return Await((Task)Call(view, "ShowMarker", id));
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            ClickVisible("SaveMarkerPdf");
+            var recovered = saves.Single();
+            Assert.That(recovered.File, Is.EqualTo("pot-03-vuon-ket-noi.pdf"));
+            exporter.OnMarkerSaved(recovered.Token + ":cancelled");
+
+            store.Plant(id).Name = unsupported;
+            yield return Await((Task)Call(view, "ShowMarker", id));
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            ClickVisible("SaveMarkerPdf");
+            Assert.That(saves, Has.Count.EqualTo(1));
+            Assert.That(Node<TMP_Text>("MarkerSheetStatus").text, Is.EqualTo("PDF chưa hỗ trợ một ký tự trong tên cây. Bạn vẫn có thể lưu PNG."));
+            Assert.That(store.Plant(id).Name, Is.EqualTo(unsupported));
+            Assert.That(Node<TMP_Text>("MarkerSheetTitle").text, Is.EqualTo(unsupported));
+            Assert.That(pngButton.interactable, Is.True);
+            scroll.verticalNormalizedPosition = 0;
+            yield return null;
+            ClickVisible("SaveMarkerPng");
+            Assert.That(saves.Last().Bytes, Is.EqualTo(png));
+            Assert.That(saves.Last().File, Is.EqualTo("pot-03-vuon-ket-noi.png"));
+            exporter.OnMarkerSaved(saves.Last().Token + ":cancelled");
+        }
+
+        [UnityTest] public IEnumerator MarkerSeedPrintButtonsExportBothSeedPotsInMockAndLive()
+        {
+            var exporter = app.gameObject.AddComponent<MarkerExport>();
+            var saves = new List<(byte[] Bytes, string File, string Token)>();
+            Action<byte[], string, string> receive = (bytes, filename, token) => saves.Add((bytes, filename, token));
+            typeof(MarkerExport).GetProperty("EditorSaveOverride", Flags).SetValue(exporter, receive);
+            var clicks = 0;
+            foreach (bool mock in new[] { true, false })
+            {
+                app.Config.useMock = mock;
+                store.SetConnection(mock ? ConnectionMode.Mock : ConnectionMode.Polling);
+                Property(app, "Cache", new GardenCache("marker-seed-print-" + Guid.NewGuid(), "no-secret", false));
+                Call(view, "ConnectStore");
+                foreach (int pot in new[] { 1, 2 })
+                {
+                    string id = "plant-0" + pot, marker = "pot-0" + pot;
+                    string name = (mock ? "Cà chua vườn mẫu " : "Cà chua vườn kết nối ") + pot;
+                    store.Plant(id).Name = name;
+                    view.Select(id);
+                    yield return Await((Task)Call(view, "ShowMarker", id));
+                    Assert.That(Node<TMP_Text>("MarkerSheetTitle").text, Is.EqualTo(name));
+                    Assert.That(Node<TMP_Text>("MarkerSheetIdentity").text, Does.StartWith(marker));
+                    var scroll = Node<ScrollRect>("MarkerSheetScroll");
+                    var preview = Field<byte[]>(view, "markerPng");
+                    Assert.That(preview, Is.Not.Null);
+                    string evidence = "marker-pdf/seed-" + (mock ? "mock/" : "live/");
+                    string filename = marker + (mock ? "-vuon-mau" : "-vuon-ket-noi");
+                    foreach (string extension in new[] { ".pdf", ".png" })
+                    {
+                        scroll.verticalNormalizedPosition = 0;
+                        yield return null;
+                        ClickVisible(extension == ".pdf" ? "SaveMarkerPdf" : "SaveMarkerPng");
+                        Assert.That(saves, Has.Count.EqualTo(++clicks));
+                        var picked = saves.Last();
+                        Assert.That(picked.File, Is.EqualTo(filename + extension));
+                        if (extension == ".png") Assert.That(picked.Bytes, Is.EqualTo(preview));
+                        File.WriteAllBytes(TestEvidence.PathFor(evidence + picked.File), picked.Bytes);
+                        exporter.OnMarkerSaved(picked.Token + ":saved");
+                    }
+                    File.WriteAllText(TestEvidence.PathFor(evidence + marker + "-identity.txt"), name + "\n" + marker);
+                    ClickVisible("CloseMarkerSheet");
+                }
+            }
+            Assert.That(clicks, Is.EqualTo(8));
+            Assert.That(api.PdfMarkerRequests, Is.Zero);
+        }
+
+        [UnityTest] public IEnumerator DirectMockApiCreatesPdfOfflineFromTheSamePng()
+        {
+            using var local = new MockGardenApi(TestEvidence.PathFor("marker-pdf/profile-" + Guid.NewGuid() + ".json"));
+            string name = "Ca\u0300 chua " + new string('Đ', 68) + " đỏ";
+            var create = local.SavePlant(null, new PlantEdit
+            {
+                Name = name, RequestId = "qa-offline-pdf", Map = new MapPosition { X = .4f, Y = .4f }
+            }, CancellationToken.None);
+            yield return Await(create);
+            Assert.That(create.Result.Ok, Is.True);
+            var plant = create.Result.Value;
+            var png = local.Marker(plant.Id, false, CancellationToken.None);
+            var pdf = local.Marker(plant.Id, true, CancellationToken.None);
+            yield return Await(Task.WhenAll(png, pdf));
+            Assert.That(png.Result.Ok, Is.True);
+            Assert.That(pdf.Result.Ok, Is.True);
+            Assert.That(System.Text.Encoding.ASCII.GetString(pdf.Result.Value, 0, 8), Is.EqualTo("%PDF-1.7"));
+            File.WriteAllBytes(TestEvidence.PathFor("marker-pdf/direct-mock.png"), png.Result.Value);
+            File.WriteAllBytes(TestEvidence.PathFor("marker-pdf/direct-mock.pdf"), pdf.Result.Value);
+            File.WriteAllText(TestEvidence.PathFor("marker-pdf/direct-mock-name.txt"), name + "\n" + plant.MarkerId);
         }
         [UnityTest] public IEnumerator ThirdMarkerUsesLazyBoundedSlotsAndKeepsCaptureAndPumpIdentity()
         {
@@ -675,7 +1168,7 @@ namespace SmartGarden.PlayModeTests
             Call(runtime, "MarkerTracking", third, true);
             Assert.That(slots, Is.EqualTo(fullRoster), "A fifth marker cannot evict any of four visible plants");
             int firstSlot = Array.IndexOf(slots, "plant-01"); int generation = Field<int[]>(runtime, "slotGenerations")[firstSlot];
-            Call(runtime, "BeginLeafPhoto", firstSlot); Call(runtime, "MarkerTracking", first, false); Call(runtime, "MarkerTracking", third, true);
+            Call(runtime, "BeginCapture", firstSlot); Call(runtime, "MarkerTracking", first, false); Call(runtime, "MarkerTracking", third, true);
             Assert.That(Field<string[]>(runtime, "slotPlantIds")[firstSlot], Is.EqualTo("plant-01"), "Frozen capture protects its slot");
             Assert.That(slots, Does.Not.Contain("plant-03"), "No free slot while capture is pinned");
             Assert.That(Field<string>(runtime, "selectedPlantId"), Is.EqualTo("plant-01")); Call(runtime, "CancelPhotoCapture");
@@ -693,7 +1186,7 @@ namespace SmartGarden.PlayModeTests
             store.ReplacePlants(Enumerable.Range(1, 40).Select(i => Plant(i)).ToList());
             for (int i = 4; i <= 40; i++) if (!fillers.Contains(i)) AddEntry(i);
             Assert.That(entries.Count, Is.EqualTo(40)); Assert.That(Field<GameObject[]>(runtime, "twins").Count(t => t), Is.EqualTo(ArGardenRuntime.MaxTrackedPlants));
-            Call(runtime, "BeginLeafPhoto", firstSlot); Call(runtime, "RemoveMarker", third);
+            Call(runtime, "BeginCapture", firstSlot); Call(runtime, "RemoveMarker", third);
             Assert.That(Field<string>(runtime, "selectedPlantId"), Is.Null); Assert.That(Field<int>(runtime, "selectedTarget"), Is.EqualTo(-1));
             Assert.That(Field<GameObject>(runtime, "captureControls").activeSelf, Is.False); Assert.That(entries.Count, Is.EqualTo(39));
 
@@ -714,7 +1207,7 @@ namespace SmartGarden.PlayModeTests
             Call(runtime, "RemoveMarker", first);
             Call(runtime, "MarkerTracking", entries["pot-04"], true);
             Assert.That(Field<string[]>(runtime, "slotPlantIds")[firstSlot], Is.EqualTo("plant-04"), "The replacement uses the exact slot owned by the old diagnosis");
-            Call(runtime, "BeginLeafPhoto", firstSlot);
+            Call(runtime, "BeginCapture", firstSlot);
             Set(runtime, "capturing", true);
             var newFrame = new TaskCompletionSource<bool>(); Set(runtime, "frameWait", newFrame);
             diagnosis.SetResult(ApiResult<Diagnosis>.Success(new Diagnosis { Id = "discarded" })); yield return Await(oldDiagnosis);
@@ -754,20 +1247,27 @@ namespace SmartGarden.PlayModeTests
             public Task<ApiResult<CommandStatus>> NextCommand;
             public readonly List<(string id, string action, PumpBinding expected)> PumpRequests = new List<(string, string, PumpBinding)>();
             public readonly Dictionary<string, byte[]> MarkersByPlant = new Dictionary<string, byte[]>();
+            public int PdfMarkerRequests;
             public Task<ApiResult<Diagnosis>> NextDiagnosis; public string DiagnosisPlant;
+            public readonly List<(string plantId, byte[] jpeg, CancellationToken cancellation)> DiagnosisRequests = new List<(string, byte[], CancellationToken)>();
             public ControlledApi(string file) { inner = new MockGardenApi(file); }
             public Task<ApiResult<List<PlantSummary>>> GetPlants(CancellationToken ct) { var next = NextPlants; NextPlants = null; return next ?? Task.FromResult(ApiResult<List<PlantSummary>>.Fail("NETWORK", "Mạng thử nghiệm gián đoạn")); }
             public async Task<ApiResult<PlantSummary>> SavePlant(string id, PlantEdit value, CancellationToken ct)
             { Requests.Add(value.RequestId); var result = await inner.SavePlant(id, value, ct); LastSaved = result.Value; if (AmbiguousOnce) { AmbiguousOnce = false; return ApiResult<PlantSummary>.Fail("NETWORK", "Mất phản hồi"); } return result; }
             public Task<ApiResult<ArchivedPlant>> ArchivePlant(string id, CancellationToken ct) => inner.ArchivePlant(id, ct);
             public Task<ApiResult<List<AvailableDevice>>> AvailableDevices(CancellationToken ct) => inner.AvailableDevices(ct);
-            public Task<ApiResult<byte[]>> Marker(string id, bool pdf, CancellationToken ct) { if (MarkersByPlant.TryGetValue(id, out var configured)) return Task.FromResult(ApiResult<byte[]>.Success(configured)); var next = NextMarker; NextMarker = null; if (next != null) return next; var texture = MockGardenApi.MockMarker("pot-03"); var bytes = texture.EncodeToPNG(); UnityEngine.Object.Destroy(texture); return Task.FromResult(ApiResult<byte[]>.Success(bytes)); }
+            public Task<ApiResult<byte[]>> Marker(string id, bool pdf, CancellationToken ct) { if (pdf) ++PdfMarkerRequests; if (MarkersByPlant.TryGetValue(id, out var configured)) return Task.FromResult(ApiResult<byte[]>.Success(configured)); var next = NextMarker; NextMarker = null; if (next != null) return next; var texture = MockGardenApi.MockMarker("pot-03"); var bytes = texture.EncodeToPNG(); UnityEngine.Object.Destroy(texture); return Task.FromResult(ApiResult<byte[]>.Success(bytes)); }
             public Task<ApiResult<PlantSummary>> GetPlant(string id, CancellationToken ct) => inner.GetPlant(id, ct);
             public Task<ApiResult<Readings>> GetReadings(string id, DateTimeOffset from, DateTimeOffset to, string bucket, CancellationToken ct) => inner.GetReadings(id, from, to, bucket, ct);
             public Task<ApiResult<PumpAccepted>> RequestPump(string id, string action, int? duration, CancellationToken ct, PumpBinding expected = null)
             { PumpRequests.Add((id, action, expected)); var next = NextPump; NextPump = null; return next ?? inner.RequestPump(id, action, duration, ct, expected); }
             public Task<ApiResult<CommandStatus>> GetPumpCommand(string id, CancellationToken ct) => NextCommand ?? inner.GetPumpCommand(id, ct);
-            public Task<ApiResult<Diagnosis>> Diagnose(string id, byte[] jpg, CancellationToken ct) { DiagnosisPlant = id; return NextDiagnosis ?? Task.FromResult(ApiResult<Diagnosis>.Fail("TEST_NO_INFERENCE", "No inference in these tests")); }
+            public Task<ApiResult<Diagnosis>> Diagnose(string id, byte[] jpg, CancellationToken ct)
+            {
+                DiagnosisPlant = id;
+                DiagnosisRequests.Add((id, (byte[])jpg.Clone(), ct));
+                return NextDiagnosis ?? Task.FromResult(ApiResult<Diagnosis>.Fail("TEST_NO_INFERENCE", "No inference in these tests"));
+            }
             public Task<ApiResult<List<Diagnosis>>> GetDiagnoses(string id, CancellationToken ct) => inner.GetDiagnoses(id, ct);
             public Task<ApiResult<Disease>> GetDisease(string label, CancellationToken ct) => inner.GetDisease(label, ct);
             public Task<ApiResult<List<Alert>>> GetAlerts(string id, CancellationToken ct) { var next = NextAlerts; NextAlerts = null; return next ?? inner.GetAlerts(id, ct); }

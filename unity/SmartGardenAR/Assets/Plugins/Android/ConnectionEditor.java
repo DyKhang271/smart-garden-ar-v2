@@ -53,6 +53,7 @@ public final class ConnectionEditor {
     // Order shared with GardenAppView.AndroidConnection.cs; Unity owns the theme.
     private static final int INK=0, MUTED=1, ACCENT=2, ON_ACCENT=3, SURFACE=4, RAISED=5, FIELD=6, LINE=7, ERROR=8, PAPER=9, WARNING=10;
     private static final int TIMEOUT_MS = 6000;
+    private static final String TEST_LABEL = "Kiểm tra kết nối";
     private static final int MAX_HEALTH_BYTES = 16 * 1024;
     private static final int MAX_ROSTER_BYTES = 2 * 1024 * 1024;
     private static final ExecutorService PROBES = Executors.newFixedThreadPool(2, work -> {
@@ -136,9 +137,12 @@ public final class ConnectionEditor {
         testGroup = column(c);
         testGroup.setPadding(0, dp(c, 12), 0, 0);
         form.addView(testGroup);
-        test = action(c, "Kiểm tra kết nối", palette[FIELD], palette[INK], palette[ACCENT]);
+        test = action(c, TEST_LABEL, palette[FIELD], palette[INK], palette[ACCENT]);
+        test.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         testGroup.addView(test, new LinearLayout.LayoutParams(-1, -2));
         status = feedback(testGroup, palette[MUTED]);
+        status.setGravity(Gravity.CENTER);
+        status.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
         test.setOnClickListener(view -> startTest());
 
         LinearLayout buttons = new LinearLayout(c);
@@ -148,7 +152,7 @@ public final class ConnectionEditor {
         Button cancel = action(c, "Hủy", palette[FIELD], palette[INK], palette[LINE]);
         buttons.addView(cancel, new LinearLayout.LayoutParams(0, -2, 1));
         cancel.setOnClickListener(view -> close());
-        Button save = action(c, "Lưu kết nối", palette[ACCENT], palette[ON_ACCENT], 0);
+        Button save = action(c, "Lưu", palette[ACCENT], palette[ON_ACCENT], 0);
         LinearLayout.LayoutParams saveParams = new LinearLayout.LayoutParams(0, -2, 1.65f);
         saveParams.setMarginStart(dp(c, 8));
         buttons.addView(save, saveParams);
@@ -189,15 +193,15 @@ public final class ConnectionEditor {
     private boolean validate(String address, String secret, boolean requireKey) {
         clearFeedback();
         if (!validAddress(address)) {
-            showError(url, "Nhập địa chỉ HTTP(S), bỏ đường dẫn.");
+            showError(url, "Nhập địa chỉ máy chủ hợp lệ");
             return false;
         }
         if (requireKey && secret.isEmpty()) {
-            showError(key, "Nhập khóa truy cập.");
+            showError(key, isFirebase(address) ? "Nhập email:mật khẩu" : "Nhập khóa truy cập");
             return false;
         }
         if (!validHeader(secret)) {
-            showError(key, "Khóa truy cập chứa ký tự không hợp lệ.");
+            showError(key, "Khóa chứa ký tự không hợp lệ");
             return false;
         }
         return true;
@@ -216,10 +220,18 @@ public final class ConnectionEditor {
         String secret = key.input.getText().toString().trim();
         if (!validate(address, secret, true)) return;
 
+        // The Android dialog has no Firebase session. Unity authenticates on save.
+        if (isFirebase(address)) {
+            if (!secret.contains("@")) showError(key, "Nhập email:mật khẩu");
+            else showStatus(mock ? "Tắt dữ liệu mẫu để kết nối" : "Lưu để xác thực Firebase", MUTED);
+            return;
+        }
+
         DraftProbe probe = new DraftProbe(address, secret);
         pending = probe;
         test.setEnabled(false);
-        showStatus("Đang kiểm tra kết nối…", MUTED);
+        test.setText("Đang kiểm tra…");
+        scroll.reveal(testGroup);
         probe.timeout = () -> finishProbe(probe, ProbeResult.TIMEOUT);
         ui.postDelayed(probe.timeout, TIMEOUT_MS);
         probe.task = PROBES.submit(() -> {
@@ -232,10 +244,7 @@ public final class ConnectionEditor {
         // Each task belongs to the draft at the moment Test was tapped.
         if (!isOpen() || pending != probe) return;
         cancelProbe();
-        Readiness readiness = probe.readiness;
-        String health = readiness == Readiness.UNVERIFIED ? "" : readiness.message + "\n";
-        int color = result != ProbeResult.OK ? ERROR : readiness == Readiness.DEGRADED ? WARNING : MUTED;
-        showStatus(health + result.message, color);
+        showStatus(result.message, result.color);
     }
 
     private void cancelProbe() {
@@ -243,6 +252,7 @@ public final class ConnectionEditor {
         ui.removeCallbacks(pending.timeout);
         pending.task.cancel(true);
         pending = null;
+        test.setText(TEST_LABEL);
         test.setEnabled(true);
     }
 
@@ -344,6 +354,17 @@ public final class ConnectionEditor {
         }
     }
 
+    private static boolean isFirebase(String value) {
+        try {
+            String host = new URI(value).getHost();
+            if (host == null) return false;
+            host = host.toLowerCase(java.util.Locale.ROOT);
+            return host.endsWith(".firebasedatabase.app") || host.endsWith(".firebaseio.com");
+        } catch (URISyntaxException e) {
+            return false;
+        }
+    }
+
     private static boolean validHeader(String value) {
         for (int i = 0; i < value.length(); i++) {
             char ch = value.charAt(i);
@@ -427,33 +448,27 @@ public final class ConnectionEditor {
         }
     }
 
-    private enum Readiness {
-        UNVERIFIED("Chưa xác minh được máy chủ."),
-        READY("Máy chủ sẵn sàng."),
-        DEGRADED("Máy chủ đang gặp sự cố.");
-
-        final String message;
-        Readiness(String message) { this.message = message; }
-    }
+    private enum Readiness { UNVERIFIED, READY, DEGRADED }
 
     private enum ProbeResult {
-        OK("Khóa truy cập hợp lệ."),
-        KEY("Khóa truy cập bị từ chối."),
-        HEALTH(Readiness.UNVERIFIED.message),
-        ROSTER("Chưa xác minh được khóa truy cập."),
-        FORMAT("Danh sách cây không hợp lệ."),
-        TIMEOUT("Kiểm tra hết thời gian."),
-        NETWORK("Lỗi kết nối mạng.");
+        OK("Kết nối thành công", ACCENT),
+        LIMITED("Khóa hợp lệ · Dịch vụ hạn chế", WARNING),
+        KEY("Khóa bị từ chối", ERROR),
+        HEALTH("Chưa xác minh được máy chủ", ERROR),
+        ROSTER("Chưa xác minh được khóa", ERROR),
+        FORMAT("Danh sách cây không hợp lệ", ERROR),
+        TIMEOUT("Quá thời gian chờ. Thử lại", ERROR),
+        NETWORK("Kiểm tra mạng và địa chỉ", ERROR);
 
         final String message;
-        ProbeResult(String message) { this.message = message; }
+        final int color;
+        ProbeResult(String message, int color) { this.message = message; this.color = color; }
     }
 
     private static final class DraftProbe {
         private final String address;
         private final String secret;
         private final long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS);
-        volatile Readiness readiness = Readiness.UNVERIFIED;
         Runnable timeout;
         Future<?> task;
 
@@ -464,6 +479,7 @@ public final class ConnectionEditor {
 
         ProbeResult run() {
             try {
+                Readiness readiness;
                 HttpURLConnection health = open("/health");
                 try {
                     int code = health.getResponseCode();
@@ -483,7 +499,8 @@ public final class ConnectionEditor {
                     int code = roster.getResponseCode();
                     if (code == 401 || code == 403) return ProbeResult.KEY;
                     if (code != 200) return ProbeResult.ROSTER;
-                    return readRoster(roster) ? ProbeResult.OK : ProbeResult.FORMAT;
+                    if (!readRoster(roster)) return ProbeResult.FORMAT;
+                    return readiness == Readiness.DEGRADED ? ProbeResult.LIMITED : ProbeResult.OK;
                 } finally {
                     roster.disconnect();
                 }

@@ -1,48 +1,113 @@
-# Firmware ESP32 — Task 03
+# Firmware ESP32
 
-PlatformIO ESP32 DevKit/Arduino 2.0.17; logic thuần C++14, native Unity tests.
-Hợp đồng: `../docs/contracts/README.md` §2–3. Chưa có ESP32; chỉ kiểm phần mềm.
+PlatformIO ESP32 DevKit/Arduino 2.0.17 (espressif32@6.10.0); logic thuần C++14, native Unity tests.
+Đường truyền: Firebase Realtime Database qua REST HTTPS (ADR-011). Hợp đồng:
+`../docs/contracts/firebase-rtdb.md`, luật: `../firebase/database.rules.json`. Payload telemetry/ack/lệnh
+giữ shape v1 (`../docs/contracts/README.md` §2–3).
 
 ```powershell
 python -m pip install platformio==6.1.19
-# Native cần GCC/G++ trên PATH, không dùng Xtensa compiler.
+# Native cần GCC/G++ trên PATH, không dùng Xtensa compiler. Không có MinGW riêng thì dùng gói của PlatformIO:
+$env:PATH = "$env:USERPROFILE\.platformio\packages\toolchain-gccmingw32\bin;$env:PATH"
 python -m platformio test -e native
 # Cấu hình GIẢ trong .pio ignored; nếu lỡ nạp, abort trước WiFi/bơm.
 python tools/compile_validate.py
 python tools/compile_validate.py --dht
+# Hoặc build một env có sẵn ở chế độ kiểm biên dịch (không cần secrets.h):
+$env:PLATFORMIO_BUILD_FLAGS = "-DFIRMWARE_COMPILE_VALIDATION"; python -m platformio run -e esp32dev_dht11; Remove-Item Env:PLATFORMIO_BUILD_FLAGS
 # Build dùng thật: con người tạo include/secrets.h từ secrets.example.h trước.
-python -m platformio run -e esp32dev
+python -m platformio run -e esp32dev_dht11
 ```
 
 Chạy các lệnh PlatformIO tuần tự: native test có thể dọn các thư mục build khác.
+Thiếu secrets.h, hoặc secrets.h cũ còn khóa MQTT mà thiếu khóa Firebase, thì build dừng bằng `#error`.
+Scripts không upload. Xem WIRING.md/CALIBRATION.md trước khi nạp.
 
-Thiếu secrets.h có #error, không tự lấy credential infra/simulator. Scripts không upload.
-Xem WIRING.md/CALIBRATION.md trước khi nạp. Task an toàn FreeRTOS priority23/core1,
-ngủ1tick (core hiện tại1ms), kiểm WiFi/MQTT và tick độc lập với loop mạng/cảm biến.
-Mutex chỉ giữ qua logic/ghi GPIO, không giữ qua JSON/socket/Serial/I2C. Cả task và loop
-tham gia watchdog10s. PubSubClient có socket đồng bộ (đọc1s, TCP connect1s);
-WiFiMulti scan có thể lâu hơn timeout connect100ms. Chỉ reconnect khi output đã off.
+## Cài thiết bị vào Firebase
+
+1. Firebase console → Authentication → Sign-in method: bật **Email/Password**.
+2. Authentication → Users → Add user: email `esp32-01@devices.smartgarden` (đúng `<DEVICE_ID>@devices.smartgarden`,
+   luật chỉ cho tài khoản này ghi `latest`, `status`, `acks`, `history` và đọc `cmd` của `esp32-01`), mật khẩu dài ngẫu nhiên.
+3. Realtime Database: lấy URL (dạng `https://<project>-default-rtdb.<region>.firebasedatabase.app`).
+   Project settings → General: lấy **Web API key**. Luật triển khai từ `firebase/database.rules.json`.
+4. Chép `include/secrets.example.h` thành `include/secrets.h` (bị gitignore, không commit) và điền
+   `WIFI_*`, `FIREBASE_DB_URL`, `FIREBASE_API_KEY`, `DEVICE_ID`, `DEVICE_EMAIL`, `DEVICE_PASSWORD`.
+   Khóa `MQTT_*` cũ không còn dùng, xóa được. `DEVICE_ID` phải dạng `esp32-NN` và khớp email, nếu không
+   firmware dừng ngay khi khởi động.
+5. Build env đúng phần cứng rồi con người tự nạp. Serial 115200 sẽ in `firebase sign-in ok` rồi `firebase ready`.
+
+### Kết nối qua điểm phát Wi-Fi 2,4 GHz
+
+Đặt tên mạng và mật khẩu trong `WIFI_SSID_1` và `WIFI_PASS_1` của `include/secrets.h`. Đặt `WIFI_PRIMARY_ONLY` bằng `1` để bo chỉ dùng mạng này. Nếu để bằng `0` hoặc không khai báo, WiFiMulti chọn mạng có sóng mạnh hơn trong hai mạng đã lưu. Cần biên dịch và nạp lại sau khi thay đổi tệp này. Giữ riêng tệp cấu hình và bản firmware đã biên dịch vì cả hai chứa thông tin đăng nhập.
+
+Nếu đã thấy `wifi up` nhưng còn lỗi `DNS Failed for identitytoolkit.googleapis.com`, kiểm tra DNS của điểm phát. Hai biến tùy chọn `WIFI_DNS_1` và `WIFI_DNS_2` trong tệp mẫu cho phép dùng máy chủ DNS IPv4 đang hoạt động trên mạng đó. Bo vẫn nhận IP và gateway qua DHCP. Nếu không khai báo DNS riêng, bo dùng DNS do mạng cấp.
+
+Kiểm tra kết nối bằng Serial 115200 và đối chiếu `seq` cùng `server_ts` tại `/devices/esp32-01/latest` sau hai lần đo. Dòng `cloud=queued` chỉ xác nhận số đo đã vào hàng đợi trên bo. Không cần bật bơm để kiểm tra kết nối.
+
+## Đường truyền
+
+| Việc | Yêu cầu | Chu kỳ |
+|---|---|---|
+| Telemetry mới nhất | PUT `/devices/{dev}/latest.json`: telemetry v1 + `server_ts` (giờ máy chủ) | 5 s |
+| Trạng thái | PATCH `/devices/{dev}/status.json`: `online, ip, rssi, fw` + `last_seen` | 5 s |
+| Lịch sử | POST `/history/{dev}.json`: telemetry v1, `ts` = giờ máy chủ (ms) | 5 phút |
+| Đọc lệnh | GET `/devices/{dev}/cmd.json`, rút gọn còn `{cmd_id, action, duration_s}` rồi `parseCommand` | 2 s |
+| Ack | PUT `/devices/{dev}/acks/{cmd_id}.json` với `encodeAck`; chỉ xóa khỏi outbox khi HTTP 200 | khi có ack |
+
+Mỗi vòng `loop()` chỉ làm một yêu cầu HTTPS, đọc lệnh được ưu tiên trước ack và telemetry nên ghi lỗi không
+chặn được việc đọc lệnh. Kết nối TLS tới database được giữ (keep-alive); yêu cầu lỗi thì đóng phiên và lần sau
+kết nối lại. Timeout TCP/đọc 3 s, bắt tay TLS 5 s. Telemetry/status/history ghi lỗi thì bỏ, lần đo sau gửi lại.
+
+Xác thực: `accounts:signInWithPassword` lấy ID token (~1 giờ), làm mới qua `securetoken.googleapis.com`
+5 phút trước khi hết hạn, gắn `?auth=<ID token>` vào mọi yêu cầu. HTTP 401 thì bỏ token và xác thực lại;
+refresh token bị từ chối thì đăng nhập lại từ đầu. Lỗi xác thực thử lại sau 2 s, nhân đôi tới 60 s.
+Phiên TLS xác thực mở riêng và đóng ngay sau mỗi lần gọi.
+
+TLS chỉ tin hai gốc Google Trust Services (GTS Root R1, R4) trong `include/firebase_ca.h` (chứng chỉ công khai,
+có SHA-256 trong file). mbedTLS của core 2.0.17 tắt `MBEDTLS_HAVE_TIME_DATE` nên không kiểm ngày chứng chỉ;
+không cần chờ NTP trước khi kết nối. Không dùng thư viện ngoài: `WiFiClientSecure` + `HTTPClient` của core.
+
+## An toàn bơm
+
+`PumpController` vẫn là nơi quyết định cuối cùng (tối đa 30 s, nghỉ 60 s, dedup 8 `cmd_id`, outbox 32 ack).
+- **Mất kết nối:** 3 lần đọc lệnh lỗi liên tiếp (~6 s), hoặc mất WiFi, thì tắt bơm qua `onConnectionLost`.
+  `stop_reason` giữ `mqtt_lost` (enum v1, nghĩa là mất Firebase) hoặc `wifi_lost`. Thêm một chốt chặn:
+  task an toàn tự tắt bơm nếu 10 s không có lần đọc lệnh nào thành công, kể cả khi `loop()` đang kẹt
+  trong DNS/TLS/xác thực.
+- **Lệnh lặp:** node `cmd` giữ lệnh cuối, nên mỗi 2 s đọc lại cùng `cmd_id`; dedup của `PumpController`
+  bỏ qua, không chạy lại và không ack lại.
+- **Lệnh cũ** · Lệnh `on` có `requested_at` lệch quá 15 s so với giờ NTP sẽ bị bỏ qua.
+  Lần đọc đầu tiên sau khởi động cũng bỏ qua lệnh chưa xác định được tuổi và lệnh bật có trước
+  lúc khởi động, kể cả khi đồng hồ đã đồng bộ và lệnh chưa quá 15 s. Lệnh `off` không bị lọc
+  theo tuổi. Lệnh bị bỏ qua không có ack.
+- **Auto-stop (chuyển từ backend):** bơm đang chạy và độ ẩm đất ≥ 75 % thì tắt, ack `done` với
+  `stop_reason: off_cmd`. Ngưỡng `config::AUTO_STOP_SOIL_PCT` chép từ
+  `backend/app/kb/tomato_conditions.json` (`auto_stop.stop_if_soil_at_least`), sửa thì sửa cả hai.
+  Khi bơm chạy, đất được đọc lại mỗi 1 s. Đất chưa hiệu chuẩn hoặc không có đầu dò (null) thì không tự tắt.
+
+Task an toàn FreeRTOS priority 23/core 1, ngủ 1 tick, kiểm WiFi/Firebase và tick độc lập với vòng mạng/cảm biến.
+Mutex chỉ giữ qua logic/ghi GPIO, không giữ qua JSON/socket/Serial/I2C. Watchdog phần cứng 10 s theo dõi task
+an toàn. `loop()` có thể chặn lâu hơn 10 s (DNS của lwIP tới ~15 s + kết nối + bắt tay), nên không đăng ký
+watchdog trực tiếp: task an toàn chỉ nuôi watchdog khi `loop()` còn chạy trong vòng 20 s (`LOOP_STALL_MS`).
+`loop()` kẹt lâu hơn thì chip reset trong tối đa 30 s, relay về off lúc khởi động. Mạng rất chậm (DNS + bắt tay
+TLS gần 20 s) cũng có thể gây reset; điều này an toàn vì bơm đã tắt sau 10 s không đọc được lệnh. WiFiMulti scan có thể lâu hơn timeout 100 ms.
 Chưa đo relay nên không tuyên bố hard real-time hoặc đúng hạn trên phần cứng.
 
 OFF callback chạy tại thời điểm stop quan sát, không backdate deadline actuator ảo.
-Unsigned subtraction xử lý millis rollover; tick xóa cooldown sau60s tránh mốc cũ
-sống qua vòng49ngày. ran_s=floor(elapsed_ms/1000), ts tại stop, cooldown từ stop thật.
-Độ trễ>100ms latch fault, chặn ON tới reset, log ran_ms/overrun_ms. Đây là ngưỡng
+Unsigned subtraction xử lý millis rollover; tick xóa cooldown sau 60 s tránh mốc cũ
+sống qua vòng 49 ngày. ran_s=floor(elapsed_ms/1000), ts tại stop, cooldown từ stop thật.
+Độ trễ>100 ms latch fault, chặn ON tới reset, log ran_ms/overrun_ms. Đây là ngưỡng
 chẩn đoán, không cho phép chạy quá thời lượng. ran_s>30 không serialize ack sai schema:
-giữ evidence RAM, Serial báo lỗi, backend timeout. Không clamp để che overrun.
+giữ evidence RAM, Serial báo lỗi, app báo hết hạn chờ. Không clamp để che overrun.
 
-Outbox32 ack; recent8 UUID không phân biệt hoa/thường, ID active được bảo vệ thêm
-khi flood đẩy khỏi cửa sổ8. Admission giữ chỗ terminal/OFF. Khi đầy, lệnh mới bị bỏ
-(backend timeout), OFF hợp lệ vẫn tắt. RAM không thể giữ vô hạn; reset mất outbox/dedup.
-Chỉ xóa front khi publish trả true; QoS0 không bảo đảm broker đã nhận.
+Outbox 32 ack; recent 8 UUID không phân biệt hoa/thường, ID active được bảo vệ thêm
+khi flood đẩy khỏi cửa sổ 8. Admission giữ chỗ terminal/OFF. Khi đầy, lệnh mới bị bỏ
+(app báo hết hạn chờ), OFF hợp lệ vẫn tắt. RAM không thể giữ vô hạn; reset mất outbox/dedup.
 
-Telemetry chưa NTP ts:null; schema PumpAck bắt buộc integer nên ack chưa NTP dùng ts:0.
-Đề xuất backend dùng giờ nhận cho ack0 trong handoff; không đổi schema âm thầm.
-LWT retained offline/keepalive15s; MQTT blackhole có thể chỉ phát hiện sau keepalive/
-socket timeout. Tắt trong lần phát hiện đầu không bảo đảm phát hiện mọi mất mạng trong1s.
+Telemetry chưa NTP thì `ts:null` (trong `latest`); `history` luôn có `ts` giờ máy chủ. Ack chưa NTP dùng `ts:0`
+vì schema PumpAck bắt buộc integer. App tính online khi `now − last_seen < 30 s`; không còn LWT.
 
-ADC1 analogRead12bit/11dB,16mẫu bỏ min/max; dry3000/wet1300 chưa đo. I2C timeout25ms,
-lỗi trường nào thành null trường đó; sensor lỗi thử khởi tạo lại60s. SHT31 mặc định;
-USE_DHT22=1 chọn DHT22, RELAY_ACTIVE_LOW=1 chọn relay mức thấp. CALIBRATE=1 in raw10s.
-Samples native là tổng hợp, không phải dữ liệu thiết bị. Không OTA/BLE/deep sleep;
-chưa làm backend/Unity/ML, không dùng simulator để nghiệm thu ESP32.
+ADC1 analogRead 12 bit/11 dB, 16 mẫu bỏ min/max; dry/wet chưa đo (xem CALIBRATION.md). I2C timeout 25 ms,
+lỗi trường nào thành null trường đó; sensor lỗi thử khởi tạo lại 60 s. SHT31 mặc định;
+USE_DHT22=1 chọn DHT22, RELAY_ACTIVE_LOW=1 chọn relay mức thấp. CALIBRATE=1 in raw mỗi 5 s.
+Samples native là tổng hợp, không phải dữ liệu thiết bị. Không OTA/BLE/deep sleep.

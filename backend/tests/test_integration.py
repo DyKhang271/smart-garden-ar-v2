@@ -73,7 +73,13 @@ async def until(fetch, predicate, timeout=15):
         value = await fetch()
         if predicate(value):
             return value
-        await asyncio.sleep(0.2)
+        # Respect a simulated pump's cooldown rather than exhausting the shared HTTP quota.
+        if isinstance(value, httpx.Response) and value.status_code in (409, 429):
+            retry = value.json()["error"].get("retry_after_s")
+            if retry:
+                await asyncio.sleep(min(retry, max(0, deadline - time.monotonic())))
+                continue
+        await asyncio.sleep(0.6)
     raise AssertionError("live state did not reach expected predicate before deadline")
 
 
@@ -89,18 +95,23 @@ async def ws_event(ws, predicate, validate, timeout=15):
 async def validate_live_plant(api, value, validate):
     """A live summary can be capped by an older diagnosis absent from last_diagnosis."""
     validate("plant_summary", value, semantic=False)
+    response = await api.get(f"/api/v1/plants/{value['id']}/diagnoses?limit=100")
+    assert response.status_code == 200
+    history = response.json()
     if value["last_diagnosis"]:
-        oracle.check_uncertainty(value["last_diagnosis"])
+        # Only the full record carries the model version needed for its threshold.
+        validate("diagnosis", history[0])
+        assert value["last_diagnosis"] == {k: history[0][k] for k in value["last_diagnosis"]}
+    else:
+        assert not history
     if value["latest"] is None:
         assert value["health"]["value"] is None and value["health"]["state"] == "unknown"
         return value
-    response = await api.get(f"/api/v1/plants/{value['id']}/diagnoses?limit=100")
-    assert response.status_code == 200
     now = datetime.now(timezone.utc)
     disease = next(
         (
             d
-            for d in response.json()
+            for d in history
             if not d["uncertain"]
             and d["label"] != "tomato_healthy"
             and 0 <= (now - datetime.fromisoformat(d["created_at"])).total_seconds() <= 86400

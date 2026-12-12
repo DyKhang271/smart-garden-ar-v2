@@ -1,0 +1,9 @@
+# Existing local Python3.12 environment; no automatic pip installs by the runner.
+# CUDA torch wheel used previously: 2.7.1+cu118, torchvision0.22.1+cu118.
+torch==2.7.1
+torchvision==0.22.1
+numpy==2.2.6
+Pillow==11.2.1
+ImageHash==4.3.2
+onnx==1.19.1
+onnxruntime==1.23.1

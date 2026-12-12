@@ -1,0 +1,6 @@
+path: /workspace/tomato_from_scratch_kaggle/yolo_dataset
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: tomato

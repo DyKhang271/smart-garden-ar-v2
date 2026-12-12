@@ -1,6 +1,6 @@
 # Chuyển máy và tiếp tục — 22/10/2026
 
-Để chạy bản chính 0.7.19, xem [hướng dẫn hiện hành](../../README.md). Phần dưới là checkpoint lịch sử tháng 10. Repo **private**: https://github.com/DyKhang271/smart-garden-ar-v2, nhánh `main`.
+Để chạy **0.7.32 (39)**, tải nhánh `main` theo [hướng dẫn hiện hành](../../README.md) và xem [thiết lập Firebase](../../firebase/README.md). Phần bên dưới ghi lại lần chuyển máy tháng 10.
 Snapshot này là checkpoint công việc, **không phải nghiệm thu tất cả các phase**.
 User đang dừng toàn bộ triển khai/heartbeat. Việc đóng gói và đẩy Git không mở lại các task.
 Task05/ML phải được user cho phép riêng mới chạy lại.

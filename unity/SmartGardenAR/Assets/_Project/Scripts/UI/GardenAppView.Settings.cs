@@ -34,7 +34,7 @@ namespace SmartGarden.UI
             ResetSettingsFeedback();
             bool draftMock = C<Toggle>("MockToggle").isOn;
             if (app != null && draftMock != app.Config.useMock)
-                Text("SettingsResult", "Mở Chỉnh kết nối và lưu để đổi chế độ dữ liệu.");
+                Text("SettingsResult", connectionSettingsExpanded ? "Lưu để đổi chế độ" : "Mở Chỉnh kết nối để lưu");
         }
 
         void ResetSettingsFeedback()
@@ -44,6 +44,7 @@ namespace SmartGarden.UI
             var probe = settingsProbe;
             settingsProbe = null;
             probe?.Cancel();
+            C<TMP_Text>("SettingsResult").color = Palette.Muted;
             Text("SettingsResult", "");
             UpdateSettingsActions();
         }
@@ -82,6 +83,7 @@ namespace SmartGarden.UI
             C<Button>("EditConnection").interactable = !savingSettings;
             C<Button>("SaveSettings").interactable = !savingSettings;
             C<Button>("TestHealth").interactable = !savingSettings && settingsProbe == null;
+            Text("TestHealthText", settingsProbe == null ? "Kiểm tra kết nối" : "Đang kiểm tra…");
             C<TMP_InputField>("URLInput").interactable = !savingSettings;
             C<TMP_InputField>("KeyInput").interactable = !savingSettings;
             C<Toggle>("MockToggle").interactable = !savingSettings;
@@ -98,8 +100,9 @@ namespace SmartGarden.UI
                 Text("SettingsResult", ConnectionPresentation.Saved(store));
         }
 
-        void ShowSettingsResult(string message)
+        void ShowSettingsResult(string message, Color? color = null)
         {
+            C<TMP_Text>("SettingsResult").color = color ?? Palette.Muted;
             Text("SettingsResult", message);
             if (!connectionSettingsExpanded || !settingsScroll || !settingsScroll.isActiveAndEnabled) return;
             Canvas.ForceUpdateCanvases();
@@ -113,17 +116,18 @@ namespace SmartGarden.UI
             key = C<TMP_InputField>("KeyInput").text.Trim();
             if (!AppConfig.ValidUrl(address))
             {
-                ShowSettingsResult("Nhập địa chỉ http:// hoặc https:// hợp lệ, không kèm đường dẫn.");
+                ShowSettingsResult("Nhập địa chỉ máy chủ hợp lệ", Palette.Red);
                 return false;
             }
             if (key.Any(character => character < ' ' || character > '~'))
             {
-                ShowSettingsResult("Khóa truy cập chứa ký tự không hợp lệ.");
+                ShowSettingsResult("Khóa chứa ký tự không hợp lệ", Palette.Red);
                 return false;
             }
             if (requireKey && string.IsNullOrEmpty(key))
             {
-                ShowSettingsResult("Nhập khóa truy cập để kiểm tra hoặc kết nối khu vườn.");
+                ShowSettingsResult(FirebaseSettings.IsFirebaseUrl(address)
+                    ? "Nhập email:mật khẩu" : "Nhập khóa truy cập", Palette.Red);
                 return false;
             }
             return true;
@@ -132,39 +136,61 @@ namespace SmartGarden.UI
         async Task TestHealth()
         {
             if (page != "Settings" || !connectionSettingsExpanded || savingSettings || settingsProbe != null) return;
+            showSavedConnection = false;
             if (!TrySettingsDraft(true, out var address, out var key)) return;
             using var probe = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             probe.CancelAfter(TimeSpan.FromSeconds(6));
             settingsProbe = probe;
             Set("Toast", false);
             UpdateSettingsActions();
-            ShowSettingsResult("Đang kiểm tra kết nối…");
+            Text("SettingsResult", "");
             try
             {
+                if (FirebaseSettings.IsFirebaseUrl(address))
+                {
+                    if (!FirebaseSettings.TryParseCredential(key, out _, out _))
+                    {
+                        ShowSettingsResult("Nhập email:mật khẩu", Palette.Red);
+                        return;
+                    }
+                    using var cloud = new FirebaseGardenApi(address, key, persistSession: false);
+                    var owner = await cloud.CheckHealth(probe.Token);
+                    probe.Token.ThrowIfCancellationRequested();
+                    if (owner.Ok) ShowSettingsResult("Kết nối thành công", Palette.Green);
+                    else ShowSettingsResult(owner.Error.Code switch
+                    {
+                        "NETWORK" => "Kiểm tra mạng và địa chỉ",
+                        "CONFIG" => "Thiếu cấu hình Firebase",
+                        "UNAUTHORIZED" => "Kiểm tra tài khoản chủ vườn",
+                        _ => "Chưa kết nối được Firebase"
+                    }, Palette.Red);
+                    return;
+                }
                 using var healthApi = new HttpGardenApi(address, "");
                 var health = await healthApi.CheckHealth(probe.Token);
                 probe.Token.ThrowIfCancellationRequested();
                 if (!health.Ok)
                 {
                     ShowSettingsResult(health.Error.Code == "NETWORK"
-                        ? "Không nhận được phản hồi. Kiểm tra địa chỉ và mạng."
-                        : ConnectionPresentation.Service(ServiceReadiness.Unverified));
+                        ? "Kiểm tra mạng và địa chỉ"
+                        : "Chưa xác minh được máy chủ", Palette.Red);
                     return;
                 }
 
-                var readiness = health.Value.Status == "ok" ? ServiceReadiness.Ready : ServiceReadiness.Degraded;
                 using var gardenApi = new HttpGardenApi(address, key);
                 var roster = await gardenApi.GetPlants(probe.Token);
                 probe.Token.ThrowIfCancellationRequested();
-                string access = roster.Ok ? "Khóa truy cập hợp lệ."
-                    : roster.Error.Code == "UNAUTHORIZED" ? "Khóa truy cập bị từ chối."
-                    : "Chưa xác minh được khóa truy cập.";
-                ShowSettingsResult(ConnectionPresentation.Service(readiness) + "\n" + access);
+                if (!roster.Ok)
+                    ShowSettingsResult(roster.Error.Code == "UNAUTHORIZED"
+                        ? "Khóa bị từ chối" : "Chưa xác minh được khóa", Palette.Red);
+                else if (health.Value.Status != "ok")
+                    ShowSettingsResult("Khóa hợp lệ · Dịch vụ hạn chế", Palette.Amber);
+                else ShowSettingsResult("Kết nối thành công", Palette.Green);
             }
             catch (OperationCanceledException)
             {
                 if (this != null && settingsProbe == probe)
-                    ShowSettingsResult("Hết thời gian kiểm tra. Vui lòng thử lại.");
+                    ShowSettingsResult("Quá thời gian chờ. Thử lại", Palette.Red);
             }
             finally
             {

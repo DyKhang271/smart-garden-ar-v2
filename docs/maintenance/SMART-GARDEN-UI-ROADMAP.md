@@ -1,5 +1,45 @@
 # Lộ trình nâng cấp UI Smart Garden trên điện thoại
 
+## 12/12/2026 · Khoảng số đo trong 24 giờ qua · 0.7.32 (39)
+
+Mỗi biểu đồ hiện khoảng thấp nhất đến cao nhất của các điểm trung bình 15 phút. Nếu các điểm bằng nhau sau khi làm tròn, ứng dụng chỉ hiện một số. Nếu thiếu một chỉ số, cột đó hiện dấu gạch. Khi cả hai đều trống, thẻ hiện “Chưa có dữ liệu”.
+
+Đã kiểm tra trong Unity với dữ liệu mẫu ở [cỡ chữ thường](../../unity/evidence/recheck-0727/chart32/mobile-foundation/24-gio-qua.png) và [cỡ chữ 130% trên màn hình 320 dp](../../unity/evidence/recheck-0727/chart32/mobile-foundation/chart-large-text.png). Kiểm tra tiếp trên điện thoại khi kết nối lại.
+
+## 12/12/2026 · Khuyến cáo chăm sóc trong bản 0.7.30 (37)
+
+Màn hình Cây tách từng cảnh báo thành dòng riêng. Bảng AR dùng cùng nội dung. Trên POCO F6, Cà chua 1 hiện đồng thời cảnh báo đất dưới 30% và [ánh sáng yếu](../../unity/evidence/recheck-0727/phone/v30-plant-care.png). Ba mẫu D35 liên tiếp 597, 613 và 619 ADC khi chiếu đèn làm cảnh báo đổi sang [ánh sáng mạnh](../../unity/evidence/recheck-0727/phone/v30-bright-2.png). Không gửi lệnh tưới. Xem [khuyến cáo và giới hạn của cảm biến](../knowledge/khuyen-cao-ca-chua.md).
+
+Đã kiểm tra trên Unity và màn hình Cây của POCO. Cần đối chiếu ngoài vườn trước khi dùng mốc D35 trên bộ khác, kiểm tra thêm cảnh báo trên bảng AR qua camera thật.
+
+## 12/12/2026 · Mở vườn khi đang chờ mạng
+
+Màn hình chính dùng dữ liệu có sẵn trong lúc tải danh sách cây. Bài `MainOpensWhileFirstRosterIsStillPending` xác nhận tab Cài đặt hoạt động khi máy chủ chưa trả lời và danh sách được đồng bộ sau đó. Kiểm tra tài khoản thử không thay phiên đăng nhập đã lưu.
+
+[Kết quả dọc 1080 × 1920](../../unity/evidence/recheck-0727/portrait/results.xml) · [Ảnh chụp lá, lưu PDF và kết nối](../../unity/evidence/recheck-0727/check-portrait.jpg) · [Chụp khung hình trong Editor có đồ họa](../../unity/evidence/recheck-0727/frame/results.xml). Cần kiểm tra khởi động nguội, bàn phím và camera trên Android thật.
+
+## 12/12/2026 · Rút gọn kết quả kiểm tra kết nối · 0.7.27 (34)
+
+Trong **Chỉnh kết nối**, nút kiểm tra hiển thị **Đang kiểm tra…** khi chờ máy chủ. Kết quả chỉ hiện một thông báo căn giữa. Khóa sai chỉ báo **Khóa bị từ chối**. Với Firebase trong hộp thoại Android, người dùng thấy **Lưu để xác thực Firebase** khi dữ liệu mẫu đã tắt và có thông tin tài khoản. Ứng dụng xác thực khi áp dụng cấu hình. Kiểm tra bản nháp vẫn giữ cấu hình và vườn hiện tại.
+
+[6/6 PlayMode](../../unity/evidence/connection-copy-20261212/play/results.xml) · [13 kiểm tra Java về nhận dạng địa chỉ Firebase và phản hồi HTTP](../../unity/evidence/connection-copy-20261212/native-checks.log). Ảnh Unity Editor ở 1080 × 1920 gồm [thành công](../../unity/evidence/connection-copy-20261212/play/mobile-foundation/settings-check-success.png), [khóa bị từ chối](../../unity/evidence/connection-copy-20261212/play/mobile-foundation/settings-check-rejected.png) và [dịch vụ hạn chế](../../unity/evidence/connection-copy-20261212/play/mobile-foundation/settings-draft-degraded-authenticated-empty-1080x1920.png). Cả ba kết quả đều vừa một dòng ở kích thước này. Chưa cài APK lên điện thoại. Bước tiếp theo là kiểm tra hộp thoại Android với bàn phím mở và cỡ chữ lớn trên Honor.
+
+[APK 0.7.27 (34)](../../unity/SmartGardenAR/Builds/SmartGarden-0.7.27-34.apk) · [Kiểm tra chữ ký và 768 mục trong gói](../../unity/evidence/connection-copy-20261212/apk-check.json) · [Đối chiếu nội dung Android](../../unity/evidence/connection-copy-20261212/android-copy.json). Bản này dùng cùng chứng thư với 0.7.26.
+
+## 12/12/2026 · Tự cập nhật lá 3D khi chụp · 0.7.25 (32)
+
+[APK cập nhật](../../unity/SmartGardenAR/Builds/SmartGarden-0.7.25-32.apk) · [Kết quả kiểm gói](../../unity/evidence/auto-leaf-20261212/apk-check.json). Bản phát hành ARM64 có 140.487.330 byte, SHA-256 `17f3b4cbfd4b6def1895963b284781584e4d1477eb9bf8f9dce72ff37831ef75`. Unity báo 0 lỗi, chữ ký và tên gói khớp bản 0.7.24, kiểm CRC đạt 768/768. Chưa cài lên điện thoại.
+
+Sau khi chọn đúng chậu và bấm **Chụp lá** trên camera, ứng dụng tự tách nền và áp ảnh lá lên khung cây cà chua. Không có bước xác nhận hoặc vẽ viền bắt buộc. Chẩn đoán dùng cùng JPEG gốc. Chỉnh ảnh chỉ mở khi người dùng chọn **Chỉnh lá 3D** sau đó và không lặp lại chẩn đoán. Nếu không tách hoặc ghi được ảnh, cây vẫn giữ lá cũ. [Hướng dẫn chụp](../../unity/LEAF-PHOTO-GUIDE.md).
+
+Kiểm trên PC với Unity 6000.6.0f1 đạt [24/24 EditMode](../../unity/evidence/auto-leaf-20261212/edit-release/results.xml) và [41/41 PlayMode](../../unity/evidence/auto-leaf-20261212/play-release/results.xml) trong nhóm kiểm liên quan. Nhóm EditMode không gồm ca cần tệp riêng `leaf-user-21oct.jpg` đang thiếu. Hai lượt PlayMode đầu chạy ở 640 × 480 bị lỗi thao tác. Lượt kiểm cuối dùng `SmartGarden.Editor.InteractivePreview.ConfigurePortrait` để đặt Game View 1080 × 1920. Với camera mô phỏng và máy chủ thử nghiệm cục bộ, [dấu băm ảnh](../../unity/evidence/auto-leaf-20261212/play-release/self-service/PC-MOCK-leaf-fingerprints.json) xác nhận một lần chụp, không bước xác nhận, một yêu cầu chẩn đoán và cùng nội dung ảnh dùng cho cây.
+
+Bộ tách nền tạo được ảnh lá từ [18/20 ảnh mẫu](../../unity/evidence/auto-leaf-20261212/play-release/leaf-matrix/audit.json), gồm 7 ảnh tách theo màu và 4 ảnh có cảnh báo vùng tối. Hai ảnh còn lại có nền phức tạp hoặc bóng đổ. Đây là số ảnh tạo được vùng tách, chưa đo độ khớp viền hay độ chính xác chẩn đoán bệnh. Bước thử trên Honor là chụp lá ngoài vườn, quét lại đúng chậu rồi mở lại ứng dụng để kiểm tra lưu ảnh.
+
+[Khung chụp](../../unity/evidence/auto-leaf-20261212/play-release/self-service/PC-MOCK-leaf-framing.png) · [Thông báo sau khi chụp ở 320 dp](../../unity/evidence/auto-leaf-20261212/play-release/self-service/PC-MOCK-leaf-diagnosis-and-local-result-320dp.png) · [Cây minh họa dùng ảnh mẫu](../../unity/evidence/auto-leaf-20261212/play-release/leaf-photo/PlantTwin_LOD.png)
+
+**Cập nhật 09/12/2026:** đã bàn giao bản chính **0.7.20 (27)**, sửa đường lấy mã đúng vườn và gộp Chụp lá/chẩn đoán/lá 3D. [APK, PNG và kết quả PC](../../unity/evidence/marker-leaf-20261209/README.md). Tester tiếp tục nghiệm thu Honor. Các cập nhật trước đây được giữ bên dưới để đối chiếu lịch sử.
+
 **Cập nhật QA 08/12/2026:** mốc APK hiện tại là 0.7.18 (25). Source đã sửa Vườn/AR phân biệt chưa đồng bộ với vườn rỗng, kiểm trên PC; model/ngưỡng bệnh lá giữ nguyên và lỗi ngoài phạm vi còn mở. Đây là bàn giao mã, chưa build APK mới hoặc nghiệm thu Honor. Xem [hồ sơ QA 0.7.18](../reviews/evidence/qa-0718-20261208/README.md); các mốc giao diện và ảnh lịch sử dưới đây được giữ để đối chiếu.
 
 Ngày 18/11/2026 · Bản thiết kế UI v2 «Vườn kính». Người dùng yêu cầu chuyển toàn bộ phong cách sang kính mờ. Khung v1 đã có trong mã, chờ kiểm trong Unity và trên Android.
@@ -217,3 +257,31 @@ Bản build dùng một bản sao riêng được kiểm hash từ nguồn chín
 [Handoff bản chính và đường dẫn APK duy nhất](../../unity/evidence/release-0.7.19-20261208/README.md) · [Ảnh giao diện](../../unity/evidence/release-0.7.19-20261208/anh-giao-dien.md) · [Review APK độc lập](../../unity/evidence/release-0.7.19-20261208/review/independent-apk-review.json).
 
 Các tiến trình build/test đã kết thúc; helper tạm gỡ khỏi nguồn, cấu hình staging thử được khôi phục nguyên byte, phiên xem trước có sẵn giữ mở. Chưa cài hay điều khiển Honor. Tester còn kiểm cập nhật giữ dữ liệu, JNI/IME và camera/quét marker vật lý. Không đổi model/ngưỡng; vấn đề chẩn đoán ảnh ngoài bốn lớp vẫn mở theo QA. Không reset, stage, commit, push, deploy, flash hoặc dùng bơm thật.
+
+
+## Bàn giao 09/12/2026 — 0.7.20 (27), đúng mã vườn và một lần Chụp lá
+
+Mốc 0.7.19/code 26 được giữ nguyên. Nguồn chính vẫn là `unity/SmartGardenAR`; sửa AR để người dùng mở **Mã chậu trong vườn**, xem tên/mã/chế độ, lấy đúng PNG và phân biệt chưa nhận hình với tải/nạp mã thất bại. Không đổi ảnh đã cấp, không tự biến pot-04 của Live thành mã trong Dữ liệu mẫu. Hai mã màu mẫu 01/02 vẫn được giữ; bốn slot AR không giảm. PNG xuất và RGB đăng ký EasyAR được đối chiếu native Windows, giữ hash qua tiến trình mới.
+
+Luồng lá chỉ còn **Chụp lá → Xác nhận** một lần. Một JPEG phục vụ chẩn đoán và tách/lưu lá 3D của cùng cây; sửa lá tùy chọn nằm trong cùng màn xem lại. Tách/ghi ảnh lỗi giữ ảnh cũ; mạng lỗi báo trạng thái chẩn đoán riêng và vẫn lưu lá cục bộ nếu đạt. Hủy, đổi cây/vườn/nguồn và phản hồi muộn không ghi nhầm. Đã sửa footer/công cụ mới đạt vùng chạm 48 dp ở profile 320/360 dp; kiểm Dừng mock sau mất marker vẫn chạm đúng cây. Giữ thứ tự Xem cây/thông số trước Tưới, Làm mới gọn và phân biệt roster chưa đồng bộ/rỗng.
+
+Source cuối đạt 187/187 EditMode và 132/132 PlayMode ứng dụng (123 ca mốc + 9 mới). XML nguyên bản có 134 ca: 132 đạt, một ca backend thật trượt tiền điều kiện khóa/harness, một ESP32 thật bỏ qua vì thiếu khóa; không gọi tất cả 134 PASS. Ảnh chụp vẫn 512×512, giữ kiểm pixel/HUD/twin. Ảnh UI là Unity PC, HTTP loopback dùng camera/kết quả tổng hợp; chưa nghiệm thu Android hoặc độ đúng bệnh lá.
+
+APK mới `SmartGarden-v2-main-0.7.20-20261209.apk`, version 0.7.20/code 27, SHA-256 `6deeb9e5eaf1fb71c1b63204465b6d0b66b21e73090a307dafb3c1d8ac6841c8`. Package/chữ ký khớp bản trước, CRC 730/730, release/ARM64 và giữ HTTP LAN. Build dùng bản sao đã đối chiếu hash với 2.306 tệp nguồn chính; giữ 20 APK cũ và mọi WIP. Không thay model/ngưỡng, không thao tác Honor, bơm thật/ESP32 hoặc git history.
+
+[Bàn giao và APK](../../unity/evidence/marker-leaf-20261209/README.md) · [PNG kèm tên/chế độ](../../unity/evidence/marker-leaf-20261209/markers/README.md) · [Hồ sơ kiểm độc lập](../../unity/evidence/marker-leaf-20261209/review/independent-final-app-suite.json). Tester tiếp tục kiểm cập nhật giữ dữ liệu, camera/khởi động lại Android, quét bốn mã đúng vườn và các nhánh Chụp lá trên Honor.
+
+
+## Bàn giao 10/12/2026 — 0.7.21 (28), mã đen trắng và PDF ngoại tuyến
+
+Nguồn chính vẫn là `unity/SmartGardenAR`. Hai mã mặc định pot-01/pot-02 đổi sang hai hoa văn đen trắng riêng, giữ ID cây; PNG đóng gói, cache mới, ảnh EasyAR và tệp in dùng cùng byte. Giữ mã 03/04 đã cấp, roster/ảnh lá và dữ liệu cũ. Bộ hình thử trước từng thiếu pot-04 khi khởi động lạnh; bộ hình phối hợp cuối được chọn sau đối chứng và qua lại đầy đủ Mock/Live, nhận bốn mã, từ chối nhãn màu cũ và đọc cache qua tiến trình mới. Không hạ ngưỡng hay đổi tracking sản xuất để lấy PASS.
+
+Lưu PDF từ Chi tiết cây hoạt động cả Dữ liệu mẫu ngoại tuyến và Live: A4, tên/mã/chế độ đúng, ảnh đầy đủ 80 × 80 mm, chữ tiếng Việt và dấu cắt ngoài viền. Đã kiểm lưu/mở lại/hủy bằng DocumentsUI Android API 34 trên PC với Activity sản xuất và callback harness; chưa gọi đây là toàn luồng Unity JNI trên Honor.
+
+Camera AR bỏ hẳn nút danh sách mã. Trạng thái ngắn nằm cạnh Quay về, các nút đổi chậu ở hàng sau. Ảnh đối chiếu cùng dữ liệu/profile, đo 320/360 dp, 1080×1600/1920, sáng/tối và chữ 100/130/200%; Quay về/Dừng giữ vùng chạm ít nhất 48 dp. Giữ Dừng đúng cây sau mất mã, một lần Chụp lá cho chẩn đoán và lá 3D, bốn chậu, thứ tự Xem cây/thông số trước Tưới, Làm mới gọn và phân biệt vườn rỗng/chưa đồng bộ.
+
+Nguồn cuối 2.313 tệp, manifest `0d2ec3880d84b9f9bef22e76b9bf53efd1e29fd2de358ddc19a52510ac24fa54`: 187/187 EditMode, 136/136 tên ca PlayMode ứng dụng trên năm nhóm cùng nguồn; backend cô lập 46/46, Java/Robolectric 7/7, PDF 7/7. Giữ riêng hai điều kiện ngoại vi: một backend thật thiếu khóa trượt trước khi tạo client, một ESP32 thiếu khóa bỏ qua; không coi đã kiểm phần cứng. Các lượt thất bại lịch sử và sửa thứ tự dọn tài nguyên fixture native vẫn có trong hồ sơ.
+
+APK `SmartGarden-v2-main-0.7.21-20261209.apk`, 0.7.21/code 28, 133.629.192 byte, SHA-256 `348f0d9e93a38ca21b4715f16969e40a966bf75abae35ac1abc9e45ec14a3156`; package/chữ ký khớp bản trước, CRC 733/733, release ARM64 và HTTP LAN giữ nguyên. Kiểm trực tiếp APK xác nhận hai Issued PNG và font PDF khớp nguồn, Activity/DEX/callback có trong gói. Đã chép tạo mới vào Builds và băm lại; 21 APK cũ giữ nguyên. Build/test đã kết thúc, không còn Unity/Gradle của lượt này. Backend mới chưa deploy; cập nhật app và thay nhãn 01/02 trước khi operator cập nhật riêng API. Không đổi model/ngưỡng, không dùng Honor/bơm thật/flash hay stage/commit/push/deploy.
+
+[Bàn giao chính, APK và tệp in](../../unity/evidence/marker-pdf-ar-20261209/README.md) · [Ảnh trước/sau AR](../../unity/evidence/marker-pdf-ar-20261209/handoff-0.7.21/images/ar-camera-before-after.png) · [Ảnh trước/sau marker](../../unity/evidence/marker-pdf-ar-20261209/handoff-0.7.21/images/markers-before-after.png) · [Kiểm định độc lập](../../unity/evidence/marker-pdf-ar-20261209/INDEPENDENT-QA.md). Tester kiểm tiếp cập nhật giữ dữ liệu, quét/in mã đúng chế độ, camera/khởi động lại, JNI/bộ chọn tệp và Chụp lá trên Honor.

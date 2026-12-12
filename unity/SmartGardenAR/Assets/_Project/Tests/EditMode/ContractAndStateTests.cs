@@ -14,6 +14,45 @@ namespace SmartGarden.Tests
 {
     public class ContractAndStateTests
     {
+        [TestCase("{\"light_raw\":558}", "558 ADC")]
+        [TestCase("{\"light_raw\":4016}", "4016 ADC")]
+        [TestCase("{\"light_raw\":0}", "0 ADC")]
+        [TestCase("{\"light_lux\":80,\"light_raw\":558}", "80 lux")]
+        [TestCase("{}", "—")]
+        public void DisplaysMeasuredLightInItsOwnUnit(string json, string expected) =>
+            Assert.That(TimeFmt.LightMetric(JsonConvert.DeserializeObject<Latest>(json)), Is.EqualTo(expected));
+
+        [TestCase(3790, "Yếu", "low_light")]
+        [TestCase(1861, "Mạnh", "high_light")]
+        [TestCase(2700, "Vừa", null)]
+        public void LightAdvisoryUsesDistinctDaytimeSamples(int adc, string label, string kind)
+        {
+            var sensor = new LightEstimate();
+            var plant = new PlantSummary { Id = "plant-01", DeviceId = "esp32-01", DeviceOnline = true };
+            var start = new DateTimeOffset(2026, 12, 12, 15, 0, 0, TimeSpan.FromHours(7));
+            void Record(int seconds, int raw)
+            {
+                plant.Latest = new Latest { LightRaw = raw, Time = start.AddSeconds(seconds) };
+                sensor.Observe(plant);
+            }
+            Record(0, adc); Record(0, adc); Record(5, adc);
+            Assert.That(sensor.Display(plant), Is.EqualTo("Đang đo"));
+            Record(10, adc);
+            Assert.That(sensor.Display(plant), Is.EqualTo(label));
+            Assert.That(sensor.Warning(plant, plant.Latest.Time)?.Kind, Is.EqualTo(kind));
+            Record(15, 4095 - adc);
+            Assert.That(sensor.Display(plant), Is.EqualTo(label), "Ignore an isolated spike");
+            Assert.That(sensor.Warning(plant, start.AddMinutes(1)), Is.Null);
+            plant.DeviceBoundAt = start.AddSeconds(16);
+            Record(20, adc);
+            Assert.That(sensor.Warning(plant, plant.Latest.Time), Is.Null);
+            Record(10800, adc); Record(10805, adc); Record(10810, adc);
+            Assert.That(sensor.Warning(plant, plant.Latest.Time), Is.Null, "Quiet after 18:00 in Vietnam");
+            plant.Latest.Light = 160;
+            sensor.Observe(plant);
+            Assert.That(sensor.Display(plant), Is.EqualTo("160 lux"));
+        }
+
         static readonly Dictionary<string, Type> Types = new Dictionary<string, Type>
         {
             ["alerts"] = typeof(List<Alert>), ["diagnosis"] = typeof(Diagnosis), ["disease_kb_entry"] = typeof(Disease),
@@ -172,5 +211,36 @@ namespace SmartGarden.Tests
         [TestCase("http://host/api/v1", false)] [TestCase("http://user:password@host", false)]
         [TestCase("http://host?key=secret", false)] [TestCase("file:///data", false)]
         public void SettingsUrlDoesNotEmbedSecretsOrWrongBase(string url, bool valid) => Assert.That(AppConfig.ValidUrl(url), Is.EqualTo(valid));
+
+        [Test]
+        public void FirebaseConfigScrubsPasswordsEvenInMockMode()
+        {
+            const string url = "sg.v2.url", key = "sg.v2.key", mock = "sg.v2.mock";
+            var before = new[] { url, key, mock }.Where(PlayerPrefs.HasKey).ToArray();
+            string oldUrl = PlayerPrefs.GetString(url), oldKey = PlayerPrefs.GetString(key);
+            int oldMock = PlayerPrefs.GetInt(mock);
+            var config = ScriptableObject.CreateInstance<AppConfig>();
+            try
+            {
+                PlayerPrefs.SetString(url, "http://test.firebaseio.com");
+                PlayerPrefs.SetString(key, "garden@example.org:sample");
+                PlayerPrefs.SetInt(mock, 1);
+                config.Load();
+                Assert.That(config.apiBaseUrl, Is.EqualTo("https://test.firebaseio.com"));
+                Assert.That(config.apiKey, Is.EqualTo("garden@example.org"));
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo("garden@example.org"));
+                config.Save(config.apiBaseUrl, "garden@example.org:other", false);
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo("garden@example.org"));
+                Assert.That(FirebaseSettings.SecureUrl("http://127.0.0.1:9000"), Is.EqualTo("http://127.0.0.1:9000"));
+            }
+            finally
+            {
+                if (before.Contains(url)) PlayerPrefs.SetString(url, oldUrl); else PlayerPrefs.DeleteKey(url);
+                if (before.Contains(key)) PlayerPrefs.SetString(key, oldKey); else PlayerPrefs.DeleteKey(key);
+                if (before.Contains(mock)) PlayerPrefs.SetInt(mock, oldMock); else PlayerPrefs.DeleteKey(mock);
+                PlayerPrefs.Save();
+                UnityEngine.Object.DestroyImmediate(config);
+            }
+        }
     }
 }

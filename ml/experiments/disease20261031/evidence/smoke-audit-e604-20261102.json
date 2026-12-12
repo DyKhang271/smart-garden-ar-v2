@@ -1,0 +1,30 @@
+{
+  "created_at_utc": "2026-11-02T11:42:53.936435+00:00",
+  "source_id": "e604fe08a0e373eae6bfd16da6c0100e3c73f4621dc604f4223af3895ddbcabd",
+  "status": "SMOKE_NOT_ACCEPTED_ACTUAL_OPTIMIZER_UPDATE_FAILED",
+  "audit_method": "stdlib zipfile/pickletools opcode inspection; no ML imports",
+  "optimizer_state_empty_in_first_checkpoint": true,
+  "saved_amp_scale": 32768.0,
+  "scheduler_last_epoch": 1,
+  "scheduler_step_count": 2,
+  "checkpoint_sha256": "537f7d73810e15b623e56b0fa6d8a2c9fb04fbd79985176d966e8028daee5240",
+  "checkpoint_bytes": 111399315,
+  "reported_optimizer_step_true_is_not_evidence": true,
+  "api_preprocess_cases": 11,
+  "api_preprocess_max_error": 0.0,
+  "onnx_dynamic_batches": [
+    1,
+    2
+  ],
+  "onnx_max_probability_error": 3.203749656677246e-07,
+  "rng_restoration_check_completed": true,
+  "failed_artifacts_preserved": true,
+  "source_fix_required": [
+    "runtime.py:161",
+    "runtime.py:190",
+    "runtime.py:205",
+    "runtime.py:264-266"
+  ],
+  "gpu_released": true,
+  "full_training_started": false
+}

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SmartGarden.Data;
+using SmartGarden.Util;
 
 namespace SmartGarden.State
 {
@@ -65,6 +66,14 @@ namespace SmartGarden.State
         public PlantSummary ByMarker(string id) => plants.Values.FirstOrDefault(p => p.MarkerId == id);
         public IReadOnlyList<Diagnosis> Diagnoses(string id) => id != null && diagnoses.TryGetValue(id, out var list) ? list : Array.Empty<Diagnosis>();
         public IReadOnlyList<Alert> Alerts(string id) => id != null && alerts.TryGetValue(id, out var list) ? list : Array.Empty<Alert>();
+        readonly LightEstimate light = new LightEstimate();
+        public string LightMetric(PlantSummary plant) => light.Display(plant);
+        public IReadOnlyList<Alert> CareAlerts(string id)
+        {
+            var current = Alerts(id);
+            var warning = IsLive || Connection == ConnectionMode.Polling ? light.Warning(Plant(id), DateTimeOffset.UtcNow) : null;
+            return warning == null ? current : current.Append(warning).ToArray();
+        }
         public Readings Readings(string id) => id != null && readings.TryGetValue(id, out var r) ? r : null;
         public CommandStatus LastCommand(string id) => commands.Values.Where(c => c.PlantId == id).OrderByDescending(c => c.RequestedAt).FirstOrDefault();
         public bool Busy(string id) => commands.Values.Any(c => c.PlantId == id && c.Action == "on" && (c.Status == "sent" || c.Status == "accepted"));
@@ -198,6 +207,7 @@ namespace SmartGarden.State
             var removed = plants.Keys.Where(id => !ids.Contains(id)).ToArray();
             foreach (var id in removed)
             {
+                light.Forget(id);
                 plants.Remove(id); readings.Remove(id); diagnoses.Remove(id); alerts.Remove(id);
                 ResetPumpState(id);
                 liveRevisions.Remove(id); alertRevisions.Remove(id);
@@ -231,6 +241,7 @@ namespace SmartGarden.State
                 }
                 p.Latest = ApplyPumpState(p.Id, p.Latest);
                 plants[p.Id] = p;
+                light.Observe(p);
             }
             // Publish only after the complete replacement; removed IDs must invalidate bound twins too.
             foreach (var id in removed) OnPlantUpdated?.Invoke(id);
@@ -327,7 +338,9 @@ namespace SmartGarden.State
                     if (NewerReading(p.Latest, r.Latest)) return;
                     liveRevisions[p.Id] = ++revision;
                     ObservePumpReading(p.Id, r.Latest);
-                    p.Latest = ApplyPumpState(p.Id, r.Latest); p.Health = r.Health; p.DeviceOnline = r.Online; OnPlantUpdated?.Invoke(p.Id); break;
+                    p.Latest = ApplyPumpState(p.Id, r.Latest); p.Health = r.Health; p.DeviceOnline = r.Online;
+                    light.Observe(p);
+                    OnPlantUpdated?.Invoke(p.Id); break;
                 case DeviceEvent d when p != null:
                     if (p.DeviceId == null || p.DeviceBoundAt != d.DeviceBoundAt || d.DeviceId != null && d.DeviceId != p.DeviceId) return;
                     liveRevisions[p.Id] = ++revision;

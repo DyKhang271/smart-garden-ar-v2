@@ -261,7 +261,7 @@ namespace SmartGarden.PlayModeTests
             InstallInactiveTracker(ar);
             var four = store.Plants.ToList();
             Call(store, "ApplyRosterResult", store.BeginRefresh(), four, false);
-            Call(ar, "BeginLeafPhoto", 2);
+            Call(ar, "BeginCapture", 2);
             Assert.That(Field<bool>(ar, "photoCapture"), Is.True);
             Assert.That(Field<string>(ar, "selectedPlantId"), Is.EqualTo("plant-03"));
             Call(store, "ApplyRosterResult", store.BeginRefresh(), null, false);

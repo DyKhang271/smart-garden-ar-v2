@@ -1,0 +1,13 @@
+{
+  "resource_owner": "disease20261031",
+  "source_id": "e604fe08a0e373eae6bfd16da6c0100e3c73f4621dc604f4223af3895ddbcabd",
+  "manager_released_resources": false,
+  "other_gpu_jobs_held": true,
+  "approved_by": "manager /root after explicit fruit owner temporary resource handoff; user authorized candidate work",
+  "allowed_actions": [],
+  "expires_at_utc": "2026-11-02T12:34:12.932133+00:00",
+  "created_at_utc": "2026-11-02T11:34:12.932133+00:00",
+  "scope": "Verify existing data; actual EXIF/API parity, optimizer/RNG/save-reconstruct, ONNX dynamic batch smoke only. No training/evaluation/test/release/service changes. Official pinned torchvision weight download allowed. Return Unity/GPU when complete or error.",
+  "revoked_at_utc": "2026-11-02T11:40:16.320769+00:00",
+  "revocation_reason": "Smoke process ended; verify-data and EXIF parity pass but optimizer/scheduler evidence requires source fix. Return exclusive Unity/GPU to fruit UI owner."
+}

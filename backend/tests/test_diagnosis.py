@@ -98,7 +98,9 @@ async def test_threshold_storage_ws(runtime, tmp_path, validate, confidence):
 
 
 @pytest.mark.parametrize(("confidence", "uncertain"), [(0.59, True), (0.60, False), (0.95, False)])
-async def test_mobile_a_respects_its_threshold_and_preserves_external_response(runtime, validate, confidence, uncertain):
+async def test_mobile_a_respects_its_threshold_and_preserves_external_response(
+    runtime, validate, confidence, uncertain
+):
     release = json.loads((ROOT / "ml/artifacts/disease-mobile-a/release.json").read_text())
     prediction = {
         "label": "tomato_early_blight",
@@ -113,7 +115,9 @@ async def test_mobile_a_respects_its_threshold_and_preserves_external_response(r
         "inference_ms": 5.0,
     }
     with pytest.raises(ValueError, match="threshold"):
-        validate_prediction({key: value for key, value in prediction.items() if key != "confidence_threshold"})
+        validate_prediction(
+            {key: value for key, value in prediction.items() if key != "confidence_threshold"}
+        )
     service = DiagnosisService(runtime, model_client(lambda _: httpx.Response(200, json=prediction)))
     try:
         result = await service.diagnose("plant-02", DATA, "image/jpeg")

@@ -35,6 +35,12 @@ namespace SmartGarden.UI
             IconGraphic.PlaceIn(visual, "RefreshIcon", IconKind.Refresh, Palette.Green);
             Label(content, "RefreshStatus", "Đang làm mới…", 0, 0, 1, 1, 39, Palette.Muted);
             Label(content, "DetailAttention", "", 0, 0, 1, 1, 42, Palette.Amber, true);
+            var chart = C<RectTransform>("ChartCard");
+            C<TMP_Text>("ChartLegend").text = "Độ ẩm đất";
+            C<TMP_Text>("TempLegend").text = "Nhiệt độ";
+            Label(chart, "RangeHeading", "Thấp nhất – cao nhất", 0, 0, 1, 1, 36, Palette.Muted, false, TextAlignmentOptions.Right);
+            Label(chart, "SoilRange", "", 0, 0, 1, 1, 54, Palette.Ink, true);
+            Label(chart, "TempRange", "", 0, 0, 1, 1, 54, Palette.Ink, true);
             var hero = C<RectTransform>("PlantHero");
             Label(hero, "PhotographedLeafNote", "Cây minh họa · màu lá từ ảnh đã chụp", 0, 0, 1, 1,
                 39, Palette.Muted, false, TextAlignmentOptions.Center).gameObject.SetActive(false);
@@ -289,17 +295,45 @@ namespace SmartGarden.UI
         float LayoutDetailChart(float y, float inner)
         {
             float u = mobileUnit, pad = 10 * u, width = inner - 2 * pad;
-            float yy = pad + PlaceDetailLabel("ChartTitle", 17, pad, pad, width) + 6 * u;
+            bool empty = nodes["ChartEmpty"].activeSelf;
+            Set("RangeHeading", !empty);
+            float title = PlaceDetailLabel("ChartTitle", 17, pad, pad, width);
+            float yy = pad + title + 6 * u;
+            if (!empty)
+            {
+                var heading = C<TMP_Text>("RangeHeading");
+                heading.fontSize = MobileText(13);
+                float space = width - C<TMP_Text>("ChartTitle").preferredWidth - 8 * u;
+                bool beside = heading.preferredWidth <= space;
+                heading.alignment = beside ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.Left;
+                if (beside) Place(heading.rectTransform, pad + width - space, pad, space, title);
+                else yy += PlaceFormLabel("RangeHeading", pad, yy, width) + 4 * u;
+            }
             float col = (width - 8 * u) / 2;
-            float left = PlaceDetailLabel("ChartLegend", 13, pad, yy, col);
-            float right = PlaceDetailLabel("TempLegend", 13, pad + col + 8 * u, yy, col);
-            yy += Mathf.Max(left, right) + 6 * u;
+            float left = PlaceDetailLabel("ChartLegend", 14, pad, yy, col);
+            float right = PlaceDetailLabel("TempLegend", 14, pad + col + 8 * u, yy, col);
+            yy += Mathf.Max(left, right) + 2 * u;
+            if (!empty)
+            {
+                float size = MobileText(20);
+                foreach (var name in new[] { "SoilRange", "TempRange" })
+                {
+                    var range = C<TMP_Text>(name);
+                    range.fontSize = size;
+                    if (range.preferredWidth > col) size *= col / range.preferredWidth;
+                }
+                C<TMP_Text>("SoilRange").fontSize = C<TMP_Text>("TempRange").fontSize = size;
+                left = PlaceFormLabel("SoilRange", pad, yy, col);
+                right = PlaceFormLabel("TempRange", pad + col + 8 * u, yy, col);
+                yy += Mathf.Max(left, right) + 4 * u;
+            }
             Place(C<RectTransform>("SoilChart"), pad, yy, col, 40 * u);
             Place(C<RectTransform>("TempChart"), pad + col + 8 * u, yy, col, 40 * u);
             Place(C<RectTransform>("ChartEmpty"), pad, yy, width, 40 * u);
             C<TMP_Text>("ChartEmpty").fontSize = MobileText(14);
             yy += 44 * u;
-            yy += PlaceDetailLabel("ChartHours", 13, pad, yy, width) + pad;
+            if (!empty) yy += PlaceDetailLabel("ChartHours", 13, pad, yy, width);
+            yy += pad;
             Place(C<RectTransform>("ChartCard"), mobileGutter, y, inner, yy);
             return yy;
         }
@@ -378,6 +412,13 @@ namespace SmartGarden.UI
             ("DetailAttention", AccessibilityRole.StaticText, null),
             ("SoilValue", AccessibilityRole.StaticText, "Độ ẩm đất"),
             ("TemperatureValue", AccessibilityRole.StaticText, "Nhiệt độ"),
+            ("AlertsText", AccessibilityRole.StaticText, null),
+            ("HumidityValue", AccessibilityRole.StaticText, "Độ ẩm không khí"),
+            ("LightValue", AccessibilityRole.StaticText, "Ánh sáng"),
+            ("ChartTitle", AccessibilityRole.StaticText, null),
+            ("SoilRange", AccessibilityRole.StaticText, "Độ ẩm đất thấp nhất đến cao nhất"),
+            ("TempRange", AccessibilityRole.StaticText, "Nhiệt độ thấp nhất đến cao nhất"),
+            ("ChartEmpty", AccessibilityRole.StaticText, null),
             ("PumpOn", AccessibilityRole.Button, "Bắt đầu tưới"),
             ("PumpOff", AccessibilityRole.Button, "Dừng bơm"),
             ("PumpStatus", AccessibilityRole.StaticText, null),

@@ -7,6 +7,7 @@ Ban đầu tháo nguồn bơm, dùng LED + điện trở330–1000Ω ở GPIO26 
 |---|---|---|
 | Cảm biến đất điện dung v1.2 | GPIO34, VCC3.3V, GND | ADC1 (32–39); ADC2 xung đột WiFi. Không đưa5V vào ADC |
 | SHT31 | SDA21/SCL22,0x44,3.3V/GND | Pull-up I2C về3.3V, Wire chung |
+| Mô-đun ánh sáng AO/DO hỗ trợ 3,3 V | AO → GPIO35, VCC → 3V3, GND chung; để trống DO | Profile `esp32dev_dht11_soil_ldr`, `light_raw` ở Serial/Firebase; app đổi ra lux ước lượng ([ADR-012](../docs/decisions/ADR-012-provisional-soil-ldr-lux.md)). [Căn cứ và cách kiểm](../docs/decisions/ADR-010-light-adc.md) |
 | BH1750 | SDA21/SCL22,0x23,3.3V/GND | Không kéo bus lên5V |
 | DHT22 dự phòng | GPIO4,VCC3.3V/GND | USE_DHT22=1, pull-up data4.7–10kΩ về3.3V |
 | MOSFET logic-level/relay opto | GPIO26 | Nguồn5V riêng cho bơm, chung GND theo driver |

@@ -19,6 +19,9 @@ namespace SmartGarden.Util
             latest != null && (now - latest.Time).TotalSeconds <= 120;
 
         public static string Metric(float? value, string unit, string format = "0.#") => value.HasValue ? value.Value.ToString(format, CultureInfo.InvariantCulture) + unit : "—";
+        public static string LightMetric(SensorValues reading) => reading?.Light != null
+            ? Metric(reading.Light, " lux", "#,0")
+            : reading?.LightRaw is int raw && raw >= 0 && raw <= 4095 ? raw + " ADC" : "—";
         // Garden card headline: soil when the pot has a probe, otherwise the air reading it does report.
         public static (string Label, string Value) CardMetric(Latest latest) =>
             latest?.Soil == null && latest?.Temperature != null

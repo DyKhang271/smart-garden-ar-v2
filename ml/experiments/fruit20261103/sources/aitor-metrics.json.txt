@@ -1,0 +1,6 @@
+{
+  "precision": "pending",
+  "recall": "pending",
+  "mAP50": "pending",
+  "mAP50_95": "pending"
+}

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
 using SmartGarden.Core;
 using SmartGarden.Net;
 using NUnit.Framework;
@@ -192,7 +191,10 @@ namespace SmartGarden.PlayModeTests
             Assert.That(backRect.rect.width, Is.EqualTo(backRect.rect.height).Within(.1f));
             Assert.That(back.GetComponentInChildren<IconGraphic>().kind, Is.EqualTo(IconKind.Back));
             AssertHit(back); AssertHit(sheetToggle);
-            foreach (var button in new[] { Get<Button[]>(runtime, "captureButtons")[0], Get<Button[]>(runtime, "fruitButtons")[0], Get<Button[]>(runtime, "photoButtons")[0] })
+            var details = scroll.content.GetComponentsInChildren<Button>(true).Single(b => b.name == "Button Chi tiết");
+            var tools = new[] { Get<Button[]>(runtime, "captureButtons")[0], Get<Button[]>(runtime, "fruitButtons")[0], details };
+            Assert.That(scroll.content.GetComponentsInChildren<Button>(true).Count(b => b.GetComponentInChildren<TMP_Text>(true).text == "Chụp lá"), Is.EqualTo(1));
+            foreach (var button in tools)
             {
                 var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, button.transform);
                 Assert.That(bounds.max.y, Is.LessThanOrEqualTo(scroll.viewport.rect.yMax + 1));
@@ -211,7 +213,7 @@ namespace SmartGarden.PlayModeTests
             model.GetComponent<RawImage>().texture=modelOutput; hud.GetComponent<RectTransform>().sizeDelta=new Vector2(1080,1600);
             uvWidth=(1080f/1600)/((float)raw.width/raw.height);photo.uvRect=new Rect((1-uvWidth)/2,0,uvWidth,1);
             yield return null; Call(runtime,"RefreshAll"); Call(runtime,"Update"); Canvas.ForceUpdateCanvases(); Capture("field-lens-healthy-1080x1600.png");
-            foreach(var button in new[]{Get<Button[]>(runtime,"captureButtons")[0],Get<Button[]>(runtime,"fruitButtons")[0],Get<Button[]>(runtime,"photoButtons")[0]})
+            foreach(var button in tools)
             {
                 var bounds=RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport,button.transform);
                 Assert.That(((RectTransform)button.transform).rect.height, Is.GreaterThanOrEqualTo(136),
@@ -281,16 +283,12 @@ namespace SmartGarden.PlayModeTests
             // Open inside the layout cooldown, as a tap can do in the frame immediately after another layout.
             var shutter = Get<GameObject>(runtime, "captureControls").GetComponentsInChildren<Button>(true).Single(b => b.name == "Button Chụp ảnh").GetComponentInChildren<TMP_Text>();
             var cameraTitle = Get<TMP_Text>(runtime, "lensModeTitle");
-            Call(runtime, "BeginLeafPhoto", 1); Call(runtime, "Update");
-            Assert.That(cameraTitle.text, Is.EqualTo("Tạo cây từ lá"));
+            Get<Button[]>(runtime, "captureButtons")[1].onClick.Invoke(); Call(runtime, "Update");
+            Assert.That(cameraTitle.text, Is.EqualTo("Chụp lá"));
             Assert.That(shutter.text, Is.EqualTo("Chụp lá"));
             Set(runtime, "captureFeedback", "Nền còn nhiều chi tiết.");
             Call(runtime, "Update");
             Assert.That(Get<TMP_Text>(runtime, "leafCaptureGuide").text, Does.Contain("Nền còn nhiều"));
-            Call(runtime, "CancelPhotoCapture");
-            Call(runtime, "BeginCapture", 1); Call(runtime, "Update");
-            Assert.That(cameraTitle.text, Is.EqualTo("Chẩn đoán lá"));
-            Assert.That(shutter.text, Is.EqualTo("Chụp lá"));
             Call(runtime, "CancelPhotoCapture");
 
             Set(runtime,"nextPanelLayout",Time.unscaledTime+10);
@@ -310,10 +308,7 @@ namespace SmartGarden.PlayModeTests
             Assert.That(edgePixels.GetPixels().Any(c=>c.r<.4f&&c.g<.4f&&c.b<.4f),Is.True,"Bright camera feeds need a dark backing beside the crop border");
             Assert.That(edgePixels.GetPixels().Any(c=>c.r>.85f&&c.g>.85f&&c.b>.85f),Is.True,"The crop border must retain a bright edge beside its backing");photo.texture=raw;
             Call(runtime,"HideCaptureOverlays");Assert.That(hud.gameObject.activeSelf,Is.False);Assert.That(stops[0].gameObject.activeInHierarchy,Is.False,"Actual ReadPixels interval hides every UI including STOP");hud.gameObject.SetActive(true);Call(runtime,"CancelPhotoCapture");
-            var repoPath=Environment.GetEnvironmentVariable("SG_TEST_PROJECT_ROOT") ??
-                Path.GetFullPath(Path.Combine(Application.dataPath,"../../.."));
-            var cached=Path.Combine(repoPath,"unity/evidence/fruit-count-20261030/modern-final-r2/fruit-photo/raw_IMG_1246.png-unity-gpu.json");
-            var reviewTexture=Photo("raw_IMG_1246.png");Set(runtime,"selectedPlantId","plant-02");Set(runtime,"selectedTarget",1);Set(runtime,"pendingFruit",new FruitPhotoSnapshot{plantId="plant-02",capturedUtc=DateTime.UtcNow.ToString("o"),png=Convert.ToBase64String(reviewTexture.EncodeToPNG()),marks=JsonConvert.DeserializeObject<List<FruitMark>>(File.ReadAllText(cached))});Set(runtime,"fruitReviewTexture",reviewTexture);Call(runtime,"ShowFruitReview");Call(runtime,"Update");yield return null;CapturePair("field-lens-fruit-review-cached-neural24-stop1.png");
+            var reviewTexture=Photo("raw_IMG_1246.png");Set(runtime,"selectedPlantId","plant-02");Set(runtime,"selectedTarget",1);Set(runtime,"pendingFruit",new FruitPhotoSnapshot{plantId="plant-02",capturedUtc=DateTime.UtcNow.ToString("o"),png=Convert.ToBase64String(reviewTexture.EncodeToPNG()),marks=ReadabilityCachedFruitMarks()});Set(runtime,"fruitReviewTexture",reviewTexture);Call(runtime,"ShowFruitReview");Call(runtime,"Update");yield return null;CapturePair("field-lens-fruit-review-cached-neural24-stop1.png");
             Assert.That(stops[0].gameObject.activeInHierarchy,Is.True);Assert.That(Get<TMP_Text>(runtime,"fruitReviewTitle").text,Does.Contain(other.Name));AssertFruitTextLayout();AssertHit(Get<Button>(runtime,"fruitConfirm"));AssertHit(stops[0]);
             AssertHit(Get<Button>(runtime, "fruitEdit"));
             var pending24=Get<FruitPhotoSnapshot>(runtime,"pendingFruit");pending24.marks=Enumerable.Range(0,512).Select(i=>new FruitMark{x=.5f,y=.5f,color=i%3,small=i%3==2}).ToList();Call(runtime,"RedrawFruitReview");AssertFruitTextLayout();CapturePair("field-lens-fruit-review-512-overlapped.png");
@@ -322,10 +317,17 @@ namespace SmartGarden.PlayModeTests
             var leafSamples=Environment.GetEnvironmentVariable("SG_TEST_LEAF_SAMPLE_DIR") ??
                 Path.GetFullPath(Path.Combine(Application.dataPath,"../../../ml/artifacts/release/samples"));
             Assert.That(leaf.LoadImage(File.ReadAllBytes(Path.Combine(leafSamples,"08_tomato_septoria_leaf_spot.jpg"))),Is.True);
-            Set(runtime,"selectedPlantId","plant-02");Set(runtime,"selectedTarget",1);Set(runtime,"captureBuffer",leaf);Call(runtime,"ProcessLeafPhoto");Call(runtime,"Update");yield return null;CapturePair("field-lens-leaf-review-stop1.png");Assert.That(stops[0].gameObject.activeInHierarchy,Is.True);
+            Call(runtime, "BeginCapture", 1);
+            Call(runtime, "PrepareLeafReview", leaf.EncodeToPNG());
+            Assert.That(Get<GameObject>(runtime, "photoReview").activeSelf, Is.True);
+            Call(runtime, "Update"); yield return null;
+            CapturePair("field-lens-leaf-review-stop1.png");
+            Assert.That(stops[0].gameObject.activeInHierarchy, Is.True);
             var editLeaf = Get<Button>(runtime, "photoReviewEdit");
             var leafRotate = Get<Button>(runtime, "photoReviewRotate");
             Assert.That(editLeaf.gameObject.activeInHierarchy, Is.True);
+            Assert.That(leafRotate.gameObject.activeInHierarchy, Is.False);
+            editLeaf.onClick.Invoke(); // Open tools on this same capture.
             Assert.That(leafRotate.gameObject.activeInHierarchy, Is.False);
             editLeaf.onClick.Invoke();
             Assert.That(leafRotate.gameObject.activeInHierarchy, Is.True);

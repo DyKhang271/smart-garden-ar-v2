@@ -1,4 +1,36 @@
-# Tạo cây 3D minh họa bằng ảnh lá
+# Chụp lá và cập nhật lá 3D
+
+## Tự cập nhật lá 3D từ bản 0.7.25 (32)
+
+Mở [APK 0.7.27 (34)](SmartGardenAR/Builds/SmartGarden-0.7.27-34.apk) trên điện thoại và chọn **Cập nhật** để giữ dữ liệu hiện có. Ứng dụng tự đọc thông tin xoay và lật của ảnh JPEG trước khi chẩn đoán ngoại tuyến.
+
+1. Vào AR, quét mã chậu và chọn **Chụp lá** ở đúng cây.
+2. Đặt trọn một lá chét giữa khung, cuống xuống, chừa khoảng trống ở cả bốn cạnh. Nền trơn và ánh sáng đều cho kết quả tốt nhất.
+3. Bấm **Chụp lá** trên camera. Ứng dụng tự tách nền, lưu lá vào đúng cây và cập nhật mô hình. Bạn không cần chấm viền hay bấm xác nhận. **Hủy** trước khi chụp sẽ giữ nguyên ảnh cũ.
+4. Xem kết quả chẩn đoán và trạng thái lá 3D. Nếu camera đã lệch khỏi chậu, quét lại mã ban đầu để thấy cây. Khi không tách hoặc lưu được lá, ảnh cũ vẫn còn. Bạn có thể đổi nền và chụp lại.
+
+Cùng một ảnh gốc được dùng để chẩn đoán ngay khi chụp. Ở chế độ Firebase, mô hình chẩn đoán chạy trên điện thoại. Ở chế độ HTTP, ứng dụng gửi ảnh đến máy chủ đã cấu hình. Lưu lá 3D trên máy vẫn hoạt động khi yêu cầu chẩn đoán thất bại.
+
+Nếu muốn xoay ảnh hoặc khôi phục một vùng nhạt, chọn **Chỉnh lá 3D** trên bảng của cây vừa chụp. Công cụ này chỉ áp dụng cho ảnh vừa chụp trong phiên hiện tại. Lưu chỉnh sửa không gửi lại yêu cầu chẩn đoán. Nút **Xóa ảnh lá** vẫn yêu cầu xác nhận.
+
+Ảnh lá cung cấp màu sắc và vân lá cho khung cây cà chua 3D có sẵn. Từ một ảnh lá, ứng dụng không suy ra chính xác hình dáng cả cây. Nền cùng màu, bóng đổ và các lá chồng nhau có thể làm sai vùng tách.
+
+## Luồng cũ từ 0.7.20 (27) — 09/12/2026
+
+Một lần **Chụp lá**, một ảnh và một lần **Xác nhận** phục vụ cả chẩn đoán và cập nhật lá 3D. Hướng dẫn cũ bên dưới được giữ để đối chiếu lịch sử; thao tác chụp riêng **Ảnh lá** đã được bỏ khỏi luồng hiện hành. Xem [bàn giao 0.7.20 và phạm vi đã kiểm](evidence/marker-leaf-20261209/README.md).
+
+1. Chọn đúng vườn/chế độ, vào AR và nhận đúng mã của cây. Nếu chưa nhận, mở **Mã chậu trong vườn**, đối chiếu tên/mã/chế độ và lưu PNG của chính cây đó. Một ảnh pot-04 của vườn khác không thay cho mã được đăng ký trong Dữ liệu mẫu.
+2. Bấm **Chụp lá**. Đặt một lá chét rõ mép, cuống xuống, nền sáng trơn; chụp một ảnh. Màn xem lại giữ tên/mã cây đã chụp. Có thể **Chụp lại**, **Hủy**, hoặc mở **Chỉnh lá 3D** để sửa ngay trên ảnh này.
+3. Bấm **Xác nhận** một lần. JPEG gốc đã xác nhận được gửi chẩn đoán; chính ảnh đó được tách lá cục bộ và lưu cho cùng cây. Luồng thành công không mở camera hay yêu cầu xác nhận lần hai.
+4. Đọc riêng hai kết quả: cập nhật lá 3D và chẩn đoán. Tách/ghi ảnh thất bại giữ nguyên ảnh lá cũ; chẩn đoán vẫn có thể trả kết quả. Mạng lỗi vẫn cho phép lưu lá 3D nếu ảnh đạt. Câu “Chưa có kết quả chẩn đoán. Kiểm tra kết nối.” không có nghĩa là lá 3D vừa lưu bị mất.
+5. **Hủy trước Xác nhận** không gửi ảnh và không thay ảnh cũ. Khi đang xử lý, không dùng phản hồi của cây/vườn trước cho cây/vườn mới. Ảnh cục bộ đã được xác nhận và lưu thành công vẫn thuộc cây ban đầu; rời màn sau đó không phải thao tác hoàn tác.
+6. Mở lại app và quét đúng mã để kiểm ảnh đã lưu. Cập nhật APK giữ nguyên package và chỗ lưu ảnh; không gỡ app hoặc xóa dữ liệu để thử cập nhật.
+
+Kiểm PC dùng Unity Windows, camera tổng hợp và HTTP loopback; chưa kiểm camera/IME/tracker Android hoặc khả năng nhận ảnh thật trên Honor. Mô hình lá là minh họa dùng khung 3D sẵn có; bộ tách cũ và mô hình/ngưỡng chẩn đoán không đổi trong lượt này. Cảnh báo về nền, lỗ/vết nhạt và kiểm mép lá vẫn áp dụng.
+
+## Tài liệu lịch sử — luồng trước 0.7.20
+
+### Tạo cây 3D minh họa bằng ảnh lá
 
 ## Cài bản cập nhật
 

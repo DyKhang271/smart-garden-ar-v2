@@ -63,6 +63,7 @@ readings = Table(
     Column("temp_c", Float),
     Column("humidity_pct", Float),
     Column("light_lux", Float),
+    Column("light_raw", Integer),
     Column("pump_on", Boolean),
 )
 

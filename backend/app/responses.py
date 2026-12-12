@@ -78,6 +78,7 @@ class Latest(Output):
     temp_c: float | None
     humidity_pct: float | None
     light_lux: float | None
+    light_raw: int | None = Field(default=None, ge=0, le=4095)
     pump_on: bool
 
 
@@ -114,6 +115,7 @@ class Point(Output):
     temp_c: float | None
     humidity_pct: float | None
     light_lux: float | None
+    light_raw: int | None = Field(default=None, ge=0, le=4095)
 
 
 class ReadingSeries(Output):

@@ -194,7 +194,6 @@ namespace SmartGarden.UI
                     SetTabSelection(ArTab, false);
                 }
                 Navigate(arPlaceholder ? "ARPanel" : NavigationState.MainPage);
-                if (!arPlaceholder && page == "Garden") await RefreshDetail();
             }
             catch (OperationCanceledException) { }
         }
@@ -202,7 +201,8 @@ namespace SmartGarden.UI
         {
             DisconnectStore(); store = app.Store;
             CancelDetailRequest();
-            ++formGeneration; markerPlant = null; rosterSignature = null; FeaturedPlantId = null; mapPage = 0; Set("PlantForm", false); Set("MarkerSheet", false);
+            ++formGeneration; rosterSignature = null; FeaturedPlantId = null; mapPage = 0;
+            Set("PlantForm", false); CloseMarkerSheet();
             CloseModal();
             store.OnPlantUpdated += PlantChanged; store.OnDeviceStatus += PlantChanged;
             store.OnPumpEvent += PumpChanged; store.OnConnectionChanged += Render;
@@ -275,6 +275,7 @@ namespace SmartGarden.UI
         public void Select(string id)
         {
             if (store?.Plant(id) == null) return;
+            if (markerPlant != null && markerPlant != id) CloseMarkerSheet();
             CloseModelViewer();
             selected = id; NavigationState.SelectedPlantId = id; Render(); OpenMainPage("Detail");
             C<ScrollRect>("Detail").verticalNormalizedPosition = 1;
@@ -297,7 +298,7 @@ namespace SmartGarden.UI
         {
             if (nodes["ModelViewer"].activeInHierarchy) return; // The full-screen model owns its Back action.
             if (nodes["Modal"].activeInHierarchy) { CloseModal(); return; }
-            if (nodes["MarkerSheet"].activeInHierarchy) { Set("MarkerSheet", false); markerPlant = null; return; }
+            if (nodes["MarkerSheet"].activeInHierarchy) { CloseMarkerSheet(); return; }
             if (nodes["PlantForm"].activeInHierarchy)
             {
                 var name = C<TMP_InputField>("PlantNameInput");
@@ -329,6 +330,7 @@ namespace SmartGarden.UI
         void Render()
         {
             if (store == null) return;
+            BlockRejectedMarkerSheet();
             RenderRoster();
             if (store.Plant(selected) == null)
             {
@@ -340,15 +342,14 @@ namespace SmartGarden.UI
                     CloseModal();
                     selected = replacement;
                     NavigationState.SelectedPlantId = selected;
-                    Set("MarkerSheet", false);
-                    markerPlant = null;
+                    CloseMarkerSheet();
                     if (page == "Detail" && selected != null) _ = LoadDetailForSelection(refreshRoster: false);
                 }
             }
             int plantCount = store.Plants.Count();
             bool synchronized = store.Roster == RosterStatus.Synchronized;
             Text("GardenCount", synchronized || plantCount > 0 ? $"{plantCount:00} cây" : "");
-            int needsAttention = store.Plants.Count(p => p.Health?.State == "warning" || p.Health?.State == "critical");
+            int needsAttention = store.Plants.Count(p => p.Health?.State == "warning" || p.Health?.State == "critical" || store.CareAlerts(p.Id).Count > 0);
             string rosterAttention = synchronized ? needsAttention > 0 ? $"{needsAttention} cây cần chú ý" : "Chưa có cây cần chú ý"
                 : plantCount > 0 ? "Danh sách đã lưu" : "";
             Text("AttentionCount", rosterAttention);
@@ -380,7 +381,7 @@ namespace SmartGarden.UI
                 bool showMetric = TimeFmt.PinMetric(plant?.Latest) != "—";
                 C<TMP_Text>("MapShape" + id).enabled = showMetric;
                 C<TMP_Text>("MapSoil" + id).enabled = showMetric;
-                C<TMP_Text>("MapShape" + id).alpha = plant != null && store.Alerts(id).Count > 0 ? .6f + .4f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2)) : 1;
+                C<TMP_Text>("MapShape" + id).alpha = plant != null && store.CareAlerts(id).Count > 0 ? .6f + .4f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2)) : 1;
                 Text("CardName" + id, name);
                 Text("CardStatus" + id, watering ? "Đang tưới" : stale ? "Số đo cũ" : HealthBadge.Label(state));
                 C<TMP_Text>("CardStatus" + id).color = watering ? Palette.Water : stale ? Palette.Amber : color;
@@ -419,20 +420,26 @@ namespace SmartGarden.UI
             Text("HealthEyebrow", Watering(p) ? "Đang tưới" : "Sức khỏe");
             Text("DiseaseCap", healthKnown && p.Health.DiseaseCapped ? "! Bị giới hạn do bệnh · cần kiểm tra lại cây" : "");
             Text("SoilValue", TimeFmt.Metric(p?.Latest?.Soil, "%")); Text("TemperatureValue", TimeFmt.Metric(p?.Latest?.Temperature, "°C"));
-            Text("HumidityValue", TimeFmt.Metric(p?.Latest?.Humidity, "%")); Text("LightValue", TimeFmt.Metric(p?.Latest?.Light, " lux", "#,0"));
+            Text("HumidityValue", TimeFmt.Metric(p?.Latest?.Humidity, "%")); Text("LightValue", store.LightMetric(p));
             foreach (string sensorValue in new[] { "SoilValue", "TemperatureValue", "HumidityValue", "LightValue" })
                 C<TMP_Text>(sensorValue).color = online && fresh ? Palette.Ink : Palette.Muted;
-            var alerts = p == null ? Array.Empty<Alert>() : store.Alerts(selected); Text("AlertsText", p == null ? "Chưa có dữ liệu cảnh báo" : alerts.Count > 0 ? "! " + string.Join(" · ", alerts.Select(a => a.Message)) : "Chưa có cảnh báo đang mở");
+            var alerts = p == null ? Array.Empty<Alert>() : store.CareAlerts(selected);
+            Text("AlertsText", p == null ? "Chưa có dữ liệu cảnh báo" : alerts.Count > 0
+                ? string.Join("\n", alerts.Select(a => "! " + a.Message)) : "Chưa có cảnh báo đang mở");
             C<Graphic>("AlertsCard").color = alerts.Count > 0 ? Palette.AmberSurface : Palette.Recessed;
             C<TMP_Text>("AlertsText").color = alerts.Count > 0 ? Palette.Amber : Palette.Muted;
             string attention = healthKnown && (p.Health.State == "critical" || p.Health.State == "warning")
                 ? HealthBadge.Label(p.Health.State) : alerts.Count > 0 ? $"{alerts.Count} cảnh báo đang mở" : "";
             Text("DetailAttention", attention);
             C<TMP_Text>("DetailAttention").color = healthKnown && p.Health.State == "critical" ? Palette.Red : Palette.Amber;
-            var series = p == null ? null : store.Readings(selected); bool hasSeries = series?.Points?.Any(r => r.Soil.HasValue || r.Temperature.HasValue) == true;
-            Set("ChartEmpty", !hasSeries);
-            C<SparklineGraphic>("SoilChart").Set(series?.Points?.Select(r => r.Soil) ?? Array.Empty<float?>());
-            C<SparklineGraphic>("TempChart").Set(series?.Points?.Select(r => r.Temperature) ?? Array.Empty<float?>());
+            var points = p == null ? null : store.Readings(selected)?.Points;
+            string soil = C<SparklineGraphic>("SoilChart").Set(points?.Select(r => r?.Soil) ?? Array.Empty<float?>(), "%");
+            string temp = C<SparklineGraphic>("TempChart").Set(points?.Select(r => r?.Temperature) ?? Array.Empty<float?>(), "°C");
+            bool empty = soil == "—" && temp == "—";
+            Text("SoilRange", empty ? "" : soil);
+            Text("TempRange", empty ? "" : temp);
+            Text("ChartHours", empty ? "" : "Mỗi điểm là trung bình 15 phút");
+            Set("ChartEmpty", empty);
             var list = p == null ? Array.Empty<Diagnosis>() : store.Diagnoses(selected);
             Set("HistoryEmpty", list.Count == 0);
             int visibleDiagnoses = Math.Min(5, list.Count);
@@ -502,7 +509,9 @@ namespace SmartGarden.UI
             Set("Loading", page != "Detail");
             try
             {
-                if (refreshRoster) await app.Refresh(ct);
+                if (app.InitialRoster is { IsCompleted: false } startup) await startup;
+                else if (refreshRoster) await app.Refresh(ct);
+                ct.ThrowIfCancellationRequested();
                 if (store == source && app.Store == source && selected == id && source.Plant(id) != null)
                     await app.LoadDetail(id, ct);
             }

@@ -13,7 +13,8 @@ namespace SmartGarden.UI
         string captureFeedback;
         int screenPot = -1;
         RectTransform screenPanelGroup, screenSafetyRoot, lensHint, lensChrome, lensCaptureGuide, markerLeader;
-        TMP_Text lensModeTitle, markerReading, sheetToggleLabel;
+        RectTransform lensHeader, lensScanSurface;
+        TMP_Text lensModeTitle, lensScanStatus, markerReading, sheetToggleLabel;
         readonly ScrollRect[] screenScrolls = new ScrollRect[MaxTrackedPlants];
         readonly RectTransform[] screenFrames = new RectTransform[MaxTrackedPlants], screenHeaders = new RectTransform[MaxTrackedPlants], screenFooters = new RectTransform[MaxTrackedPlants];
         readonly Button[] screenPotButtons = new Button[MaxTrackedPlants];
@@ -24,7 +25,9 @@ namespace SmartGarden.UI
         float previewDensity, previewFontScale, panelFontScale;
         float nextDisplayMetricsRead;
         MobileDisplayMetrics displayMetrics;
-        string panelCaptureGuideText, panelHudText;
+        string panelCaptureGuideText, panelHudText, panelScanStatus;
+        float panelActionsTop, panelContentTop;
+        bool panelHasActions;
         TMP_Text lensFeedback;
         bool panelHasFeedback;
         int panelStopMask;
@@ -87,6 +90,12 @@ namespace SmartGarden.UI
             lensFeedback.richText = false;
             lensFeedback.alignment = TextAlignmentOptions.MidlineLeft;
             lensFeedback.overflowMode = TextOverflowModes.Ellipsis;
+            lensHeader = BoardBox(safe, "Camera header", Color.clear);
+            lensBackButton.transform.SetParent(lensHeader, false);
+            lensScanSurface = BoardBox(lensHeader, "Marker status surface", LensSurface);
+            lensScanStatus = BoardLabel(lensScanSurface, "Marker scan status", "", 42);
+            lensScanStatus.alignment = TextAlignmentOptions.MidlineLeft;
+            lensScanStatus.richText = false;
             markerLeader = BoardBox(safe, "Marker callout stem", LensMint);
             sheetToggle = AddButton(safe, "Thu gọn", Vector2.zero, new Vector2(280, 144), ToggleScreenSheet);
             sheetToggle.name = "Field Lens sheet toggle";
@@ -102,7 +111,7 @@ namespace SmartGarden.UI
             sheetToggleLabel.alignment = TextAlignmentOptions.MidlineLeft;
             sheetToggleLabel.textWrappingMode = TextWrappingModes.NoWrap;
             sheetToggleIcon = IconGraphic.PlaceIn(sheetToggle.transform, "Chevron", IconKind.ChevronDown, LensMint);
-            screenPanels = true; Canvas.ForceUpdateCanvases(); LayoutScreenPanels(); UpdateScreenPanels();
+            screenPanels = true; Canvas.ForceUpdateCanvases(); UpdateScreenPanels();
         }
         void ToggleScreenSheet()
         {
@@ -137,6 +146,7 @@ namespace SmartGarden.UI
         {
             if (index < 0 || index >= MaxTrackedPlants || ScreenModalOpen) return false;
             if (!tracked[index]) { SetHud("Hướng camera vào mã trên chậu của cây."); return false; }
+            if (selectedTarget >= 0 && index != selectedTarget) InvalidateCapture();
             screenPot = index;
             sheetCollapsed = false;
             SetTrackingHint("Đã nhận mã chậu.");
@@ -146,16 +156,31 @@ namespace SmartGarden.UI
         {
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1); rect.anchoredPosition = new Vector2(x, -y); rect.sizeDelta = new Vector2(width, height);
         }
-        string CaptureModeTitle => fruitCapture ? "Đếm quả" : photoCapture ? "Tạo cây từ lá" : "Chẩn đoán lá";
+        string CaptureModeTitle => fruitCapture ? "Đếm quả" : "Chụp lá";
         string CaptureIdentity => CapturePlantName + (MarkerId(selectedTarget) is string marker ? " · " + marker : "");
         string CaptureBlockMessage => cameraProblem ?? (captureConflictingMarker == null ? null :
             "Đang thấy " + captureConflictingMarker + ". Quét lại " + MarkerId(selectedTarget) + " để chụp.");
         string CaptureGuideText => CaptureIdentity + "\n" + (CaptureBlockMessage ?? captureFeedback ??
             (fruitCapture ? "Đưa chùm quả cần đếm vào khung."
-            : photoCapture ? "Đặt một lá trên nền sáng trơn, chừa khoảng trống quanh lá."
-            : "Đưa một lá vào giữa khung."));
-        string LensFeedbackText => CaptureProcessing ?
-            CaptureIdentity + "\n" + (fruitCapture ? "Đang nhận diện quả trên máy…" : "Đang phân tích ảnh lá…") : hudStatus.text;
+            : LeafFramingHint));
+        string MarkerDisplayMode => MarkerExport.ModeName(app && app.Config && app.Config.useMock);
+
+        string IdleMarkerHint => MarkerDisplayMode +
+            " · Chưa nhận mã\nQuét đúng mã của chậu trong vườn này.";
+
+        string CameraScanStatus => MarkerDisplayMode + " · " + (cameraProblem != null ? "Camera chưa sẵn sàng" :
+            tracked.Any(found => found) ? "Đã nhận mã" : "Chưa nhận mã");
+
+        string LensFeedbackText
+        {
+            get
+            {
+                if (CaptureProcessing)
+                    return CaptureIdentity + "\n" + (fruitCapture ? "Đang nhận diện quả trên máy…" : "Đang phân tích ảnh lá…");
+                if (!hudTrackingHint) return hudStatus.text;
+                return rosterHint ?? (showingSavedRoster ? "Danh sách cây đã lưu." : null);
+            }
+        }
         void UpdateCaptureLabels()
         {
             lensModeTitle.text = CaptureModeTitle;
@@ -203,29 +228,36 @@ namespace SmartGarden.UI
             return unit * metrics.TextPixels(sp) / metrics.Density;
         }
 
-        void LayoutScreenPanels()
+        void LayoutScreenPanels(string scanStatus, bool hasActions, string feedback)
         {
             if (!screenPanelGroup) return;
             float width = Mathf.Max(1, screenPanelGroup.rect.width), height = Mathf.Max(1, screenPanelGroup.rect.height);
             float dpi = ArDensity * 160, canvasScale = Mathf.Max(.1f, hud.scaleFactor);
             float fontScale = previewFontScale > 0 ? previewFontScale : CurrentDisplayMetrics.FontScale;
-            bool hasFeedback = !hudTrackingHint;
             int stopMask = 0, activeStops = 0;
             for (int i = 0; i < MaxTrackedPlants; i++)
                 if (NeedsStop(i)) { stopMask |= 1 << i; activeStops++; }
-            bool changed = panelStopMask != stopMask || panelCaptureGuideText != CaptureGuideText || panelHudText != LensFeedbackText || panelHasFeedback != hasFeedback || panelFontScale != fontScale ||
+            bool changed = panelStopMask != stopMask || panelCaptureGuideText != CaptureGuideText || panelHudText != feedback || panelScanStatus != scanStatus || panelHasActions != hasActions || panelFontScale != fontScale ||
                 Enumerable.Range(0, MaxTrackedPlants).Any(i => anchorStatus[i] && anchorStatus[i].text != panelStatusText[i]);
             if (Time.unscaledTime < nextPanelLayout && !changed && Mathf.Abs(width-panelWidth)<.1f && Mathf.Abs(height-panelHeight)<.1f && Mathf.Abs(dpi-panelDpi)<.1f && Mathf.Abs(canvasScale-panelCanvasScale)<.01f) return;
             panelStopMask = stopMask;
             panelWidth=width; panelHeight=height; panelDpi=dpi; panelCanvasScale=canvasScale; panelFontScale=fontScale; nextPanelLayout=Time.unscaledTime+.25f;
-            panelCaptureGuideText=CaptureGuideText; panelHudText=LensFeedbackText; panelHasFeedback=hasFeedback;
+            panelCaptureGuideText = CaptureGuideText;
+            panelHudText = feedback;
+            panelScanStatus = scanStatus;
+            panelHasActions = hasActions;
+            panelHasFeedback = !string.IsNullOrEmpty(feedback);
             float unit = Mathf.Max(width/360, dpi/160/canvasScale), minimum=48*unit;
             float displayWidth=width*.90f, scale=displayWidth/1000, hit=Mathf.Max(136,minimum/scale);
-            float inset = 12 * unit, controlTop = 8 * unit, statusTop = controlTop + minimum + 5 * unit;
-            float focusWidth = 83 * unit, laneGap = 8 * unit;
+            float inset = 12 * unit, controlTop = 8 * unit, laneGap = 8 * unit;
+            float focusWidth = 83 * unit;
+            float rowHeight = LayoutCameraHeader(scanStatus, width, unit, inset, controlTop, minimum);
+            panelActionsTop = controlTop + rowHeight + laneGap;
+            panelContentTop = panelActionsTop + (hasActions ? minimum + laneGap : 0);
+            float statusTop = hasActions ? panelContentTop : panelContentTop - 3 * unit;
             float headerHeight = 144 * scale, footerHeight = (hit + 88) * scale;
             int columns = activeStops > 1 ? 2 : 1;
-            float cellWidth = (displayWidth - (columns - 1) * laneGap) / columns, rowHeight = 0;
+            float cellWidth = (displayWidth - (columns - 1) * laneGap) / columns, stopRowHeight = 0;
             for (int i = 0; i < screenFooters.Length; i++)
             {
                 if (!screenFooters[i]) continue;
@@ -235,7 +267,7 @@ namespace SmartGarden.UI
                 float footer = LayoutIrrigationFooter(i, hit, unit, scale, criticalStop, footerWidth);
                 screenFooters[i].sizeDelta = new Vector2(footerWidth, footer);
                 screenFooters[i].localScale = Vector3.one * scale;
-                if (criticalStop) rowHeight = Mathf.Max(rowHeight, footer * scale);
+                if (criticalStop) stopRowHeight = Mathf.Max(stopRowHeight, footer * scale);
             }
             int cell = 0;
             for (int i = 0; i < MaxTrackedPlants; i++)
@@ -243,16 +275,16 @@ namespace SmartGarden.UI
                 if (!screenFooters[i]) continue;
                 bool stop = (stopMask & (1 << i)) != 0;
                 float x = stop && columns > 1 ? (cell % columns - .5f) * (cellWidth + laneGap) : 0;
-                screenFooters[i].anchoredPosition = new Vector2(x, laneGap + (stop ? cell / columns : 0) * (rowHeight + laneGap));
+                screenFooters[i].anchoredPosition = new Vector2(x, laneGap + (stop ? cell / columns : 0) * (stopRowHeight + laneGap));
                 if (stop) cell++;
             }
-            safetyHeight = activeStops == 0 ? footerHeight : laneGap + ((activeStops + columns - 1) / columns) * (rowHeight + laneGap);
+            safetyHeight = activeStops == 0 ? footerHeight : laneGap + ((activeStops + columns - 1) / columns) * (stopRowHeight + laneGap);
             lensFeedback.fontSize = 14 * unit;
             float feedbackWidth = width - 2 * inset;
-            float feedbackHeight = Mathf.Clamp(Mathf.Ceil(lensFeedback.GetPreferredValues(LensFeedbackText, feedbackWidth - 16 * unit, Mathf.Infinity).y) + 12 * unit, minimum, 2 * minimum);
+            float feedbackHeight = Mathf.Clamp(Mathf.Ceil(lensFeedback.GetPreferredValues(feedback ?? "", feedbackWidth - 16 * unit, Mathf.Infinity).y) + 12 * unit, minimum, 2 * minimum);
             PanelRect(lensHint, inset, statusTop, feedbackWidth, feedbackHeight);
             PanelRect(lensFeedback.rectTransform, 8 * unit, 0, feedbackWidth - 16 * unit, feedbackHeight);
-            float sheetTop = (hasFeedback ? statusTop + feedbackHeight + laneGap : 65 * unit) + minimum + laneGap;
+            float sheetTop = (panelHasFeedback ? statusTop + feedbackHeight + laneGap : panelContentTop) + minimum + laneGap;
             float sheetHeight = Mathf.Min(height * .44f, Mathf.Max(0, height - sheetTop - safetyHeight - inset - 8 * unit));
             for (int i = 0; i < MaxTrackedPlants; i++)
             {
@@ -266,8 +298,8 @@ namespace SmartGarden.UI
                     float visibleHeight=screenScrolls[i].viewport.rect.height/scale; screenScrolls[i].verticalNormalizedPosition=1-Mathf.Clamp01(potBoards[i].DiagnosisY/Mathf.Max(1,content.rect.height-visibleHeight)); scrollToDiagnosis[i]=false;
                 }
             }
-            // Alternate markers share the top row with Back, independent of overlapping marker poses.
-            float markerButtonWidth = Mathf.Min(108 * unit, (width - 2 * inset - minimum) / (MaxTrackedPlants - 1) - laneGap);
+            // Reserve a separate row for marker choices even when their camera poses overlap.
+            float markerButtonWidth = Mathf.Min(108 * unit, (width - 2 * inset - (MaxTrackedPlants - 2) * laneGap) / (MaxTrackedPlants - 1));
             for (int i = 0; i < MaxTrackedPlants; i++)
             {
                 BoardButtonRect(screenPotButtons[i], 0, 0, markerButtonWidth, minimum);
@@ -279,9 +311,7 @@ namespace SmartGarden.UI
                 screenPotUnderlines[i].gameObject.SetActive(false);
             }
             PanelRect(lensChrome, 8 * unit, 4 * unit, width - 16 * unit, minimum + 8 * unit);
-            PanelRect((RectTransform)lensBackButton.transform, inset, controlTop, minimum, minimum);
-            LayoutLensBack(minimum, unit);
-            BoardButtonRect(screenFocusButton, width - inset - focusWidth, controlTop, focusWidth, minimum);
+            BoardButtonRect(screenFocusButton, width - inset - focusWidth, panelActionsTop, focusWidth, minimum);
             screenFocusButton.GetComponentInChildren<TMP_Text>(true).fontSize = 16 * unit;
             float titleX = inset + minimum + 9 * unit;
             lensModeTitle.fontSize = 16 * unit;
@@ -293,6 +323,7 @@ namespace SmartGarden.UI
             markerReading.color = LensMint;
             // Reflow framing/review around critical STOP; ReadPixels still hides the entire HUD.
             bool critical=activeStops>0; float reserved=critical?safetyHeight:0;
+            if (PhotoReviewOpen) LayoutLeafReviewContent();
             foreach(var modal in new[]{photoReview,fruitReview,focusView})
             {
                 var scroll=modal?modal.GetComponentInChildren<UnityEngine.UI.ScrollRect>(true):null;
@@ -341,6 +372,26 @@ namespace SmartGarden.UI
             }
         }
 
+        float LayoutCameraHeader(string status, float width, float unit, float inset, float top, float touch)
+        {
+            float padding = 8 * unit;
+            float statusX = inset + touch + 8 * unit;
+            float statusWidth = Mathf.Max(1, width - inset - statusX);
+            float textWidth = Mathf.Max(1, statusWidth - 2 * padding);
+            lensScanStatus.fontSize = ArTextSize(15, unit);
+            if (status != null && lensScanStatus.GetPreferredValues(status).x > textWidth)
+                status = status.Replace(" · ", "\n");
+            lensScanStatus.text = status ?? "";
+            float textHeight = lensScanStatus.GetPreferredValues(lensScanStatus.text, textWidth, Mathf.Infinity).y;
+            float height = Mathf.Max(touch, Mathf.Ceil(textHeight) + 8 * unit);
+            PanelRect(lensHeader, 0, top, width, height);
+            PanelRect((RectTransform)lensBackButton.transform, inset, (height - touch) * .5f, touch, touch);
+            LayoutLensBack(touch, unit);
+            PanelRect(lensScanSurface, statusX, 0, statusWidth, height);
+            PanelRect(lensScanStatus.rectTransform, padding, 0, textWidth, height);
+            return height;
+        }
+
         bool TryMarkerPoint(int index, out Vector2 point)
         {
             point = default;
@@ -364,10 +415,15 @@ namespace SmartGarden.UI
             if (!screenPanels || destroying) return;
             if (!HasScreenPlant && !ScreenModalOpen)
             {
-                screenPot = cameraProblem != null ? -1 : Array.IndexOf(tracked, true);
+                int next = cameraProblem != null ? -1 : Array.IndexOf(tracked, true);
+                if (next >= 0 && selectedTarget >= 0 && next != selectedTarget)
+                {
+                    InvalidateCapture();
+                    SetTrackingHint("Đã nhận mã chậu.");
+                }
+                screenPot = next;
                 sheetCollapsed = true;
             }
-            LayoutScreenPanels();
             bool framing = captureControls && captureControls.activeSelf;
             bool review = PhotoReviewOpen || FruitReviewOpen || (focusView && focusView.activeSelf);
             bool confirmingPump = pumpDialog && pumpDialog.activeSelf;
@@ -376,9 +432,16 @@ namespace SmartGarden.UI
             Vector2 marker = default;
             if (idle && HasScreenPlant) markerVisible = TryMarkerPoint(screenPot, out marker);
             bool expanded = markerVisible && !sheetCollapsed;
+            bool showAlternates = idle && cameraProblem == null && !expanded;
+            int alternateMask = 0;
+            if (showAlternates)
+                for (int i = 0; i < MaxTrackedPlants; i++)
+                    if (i != screenPot && TryMarkerPoint(i, out _)) alternateMask |= 1 << i;
+            string feedback = markerVisible && hudTrackingHint ? null : LensFeedbackText;
+            LayoutScreenPanels(idle ? CameraScanStatus : null, expanded || alternateMask != 0, feedback);
             float unit = Mathf.Max(panelWidth / 360, panelDpi / 160 / panelCanvasScale);
             float inset = 12 * unit, gap = 8 * unit, touch = 48 * unit;
-            float topLimit = 65 * unit;
+            float topLimit = panelContentTop;
             bool anyStop = panelStopMask != 0;
             var plant = screenPot >= 0 ? store?.Plant(LocalPlantId(screenPot)) : null;
             bool showStart = expanded && app && app.Config && app.Config.useMock;
@@ -391,7 +454,9 @@ namespace SmartGarden.UI
             markerReading.gameObject.SetActive(markerVisible && sheetCollapsed);
             markerLeader.gameObject.SetActive(markerVisible && sheetCollapsed);
             sheetToggleIcon.SetKind(sheetCollapsed ? IconKind.ChevronUp : IconKind.ChevronDown);
-            lensHint.gameObject.SetActive(CaptureProcessing || idle && (!markerVisible || !hudTrackingHint));
+            lensScanSurface.gameObject.SetActive(idle);
+            lensHint.gameObject.SetActive(CaptureProcessing || idle && panelHasFeedback);
+            lensFeedback.text = panelHudText ?? "";
             if (lensHint.gameObject.activeSelf) topLimit = -lensHint.anchoredPosition.y + lensHint.rect.height + gap;
             float bottomLimit = panelHeight - inset - (anyStop || showStart ? safetyHeight + gap : 0);
             if (markerVisible)
@@ -435,21 +500,20 @@ namespace SmartGarden.UI
             }
 
             if (idle && !markerVisible && everTracked.Any(v => v) && hudTrackingHint)
-                hudStatus.text = RosterAwareTrackingHint("Hướng camera lại vào mã trên chậu.");
-            lensFeedback.text = LensFeedbackText;
-            float selectorX = inset + touch + gap;
+                hudStatus.text = RosterAwareTrackingHint(IdleMarkerHint);
+            float selectorX = inset;
             bool safetyVisible = hud.gameObject.activeSelf && (anyStop || showStart);
             screenSafetyRoot.gameObject.SetActive(safetyVisible);
             for (int i = 0; i < MaxTrackedPlants; i++)
             {
                 bool selected = i == screenPot;
                 var alternate = screenPotButtons[i];
-                bool visibleAlternate = idle && cameraProblem == null && !expanded && !selected && TryMarkerPoint(i, out _);
+                bool visibleAlternate = (alternateMask & (1 << i)) != 0;
                 alternate.gameObject.SetActive(visibleAlternate);
                 if (visibleAlternate)
                 {
                     var rect = (RectTransform)alternate.transform;
-                    rect.anchoredPosition = new Vector2(selectorX, -gap);
+                    rect.anchoredPosition = new Vector2(selectorX, -panelActionsTop);
                     selectorX += rect.rect.width + gap;
                 }
                 bool showDetails = selected && expanded;

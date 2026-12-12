@@ -127,11 +127,12 @@ namespace SmartGarden.UI
             BuildSessionAndTargets();
             app.ServicesChanged += RebindStore;
             RebindStore();
-            SetTrackingHint("Quét mã trên chậu để xem cây.");
+            SetTrackingHint(IdleMarkerHint);
         }
 
         void RebindStore()
         {
+            InvalidateCapture();
             ClosePumpConfirmation();
             DisconnectStore();
             DisposeMarkers();
@@ -438,6 +439,7 @@ namespace SmartGarden.UI
             var plant = store?.Plant(LocalPlantId(index));
             anchorStatus[index].text = found ? (plant == null ? "Chậu chưa đăng ký: " + markerId : "Đang tải trạng thái…") : "Đang tìm chậu…";
             bool showTrackingStatus = !ScreenModalOpen && !scrollToDiagnosis[index] &&
+                (leafUpdateStatus == null || selectedTarget != index) &&
                 (!screenPanels || screenPot < 0 || screenPot == index);
             if (!found) { if (showTrackingStatus) SetTrackingHint("Mất marker " + markerId + ". Hướng camera lại vào chậu."); }
             else
@@ -522,7 +524,7 @@ namespace SmartGarden.UI
             if (plant == null)
             {
                 anchorText[index].text = "Chậu chưa đăng ký: " + marker;
-                if (tracked[index]) anchorStatus[index].text = "Chưa tải được cây của chậu này.\nBạn vẫn có thể tạo cây minh họa từ ảnh lá, lưu riêng trên máy cho " + marker + ".\nKết nối máy chủ để xem số đo và chẩn đoán.";
+                if (tracked[index]) anchorStatus[index].text = "Chưa tải được cây của chậu này.\nKết nối máy chủ để xem số đo và chụp lá.";
                 pumpButtons[index].interactable = false; captureButtons[index].interactable = false;
                 stopButtons[index].interactable = false; sourceButtons[index].interactable = false;
                 if (twins[index])
@@ -545,19 +547,18 @@ namespace SmartGarden.UI
             var command = store.LastCommand(plant.Id);
             var secondsLeft = command?.AckedAt.HasValue == true ? Mathf.Max(0, Mathf.CeilToInt((command.Duration ?? 0) - (float)(DateTimeOffset.UtcNow - command.AckedAt.Value).TotalSeconds)) : 0;
             var commandState = command == null ? "" : command.Status == "sent" ? "\nLệnh tưới: đang gửi" : command.Status == "accepted" ? "\nLệnh tưới: đã nhận" : command.Status == "done" ? "\nLệnh tưới: đã hoàn tất" : command.Status == "rejected" ? "\nLệnh tưới bị từ chối" : "";
-            var openAlert = store.Alerts(plant.Id).FirstOrDefault(alert => !alert.ResolvedAt.HasValue);
+            var openAlert = store.CareAlerts(plant.Id).FirstOrDefault(alert => !alert.ResolvedAt.HasValue);
             anchorStatus[index].text = (tracked[index] ? "Đã nhận marker" : "Đang tìm chậu…") +
                 (connected ? plant.DeviceOnline ? " · Đã kết nối" : " · Cảm biến ngoại tuyến; số liệu cũ" : " · Mất kết nối máy chủ") + "\n" +
                 "Đất " + Metric(last?.Soil, "%") + "   Nhiệt " + Metric(last?.Temperature, "°C") + "\n" +
-                "Ẩm không khí " + Metric(last?.Humidity, "%") + "   Ánh sáng " + Metric(last?.Light, " lux") + "\n" +
+                "Ẩm không khí " + Metric(last?.Humidity, "%") + "   Ánh sáng " + store.LightMetric(plant) + "\n" +
                 "Sức khỏe " + (plant.Health?.Value.HasValue == true ? (plant.Health.Value.Value * 100f).ToString("0") + "% · " + HealthBadge.Label(plant.Health.State) : "chưa rõ") +
                 "\n" + (store.PumpUncertain(plant.Id) ? "Chưa xác nhận bơm đã tắt. Có thể bấm Dừng; không tự gửi lại." : pump ? "Đang tưới · còn " + secondsLeft + " giây" : retryAfter > 0 ? "Bơm nghỉ · " + retryAfter + " giây" : diagLine) + commandState +
                 (last == null ? "" : "\nCập nhật " + TimeFmt.Vietnam(last.Time)) +
                 (openAlert == null ? "" : "\nCảnh báo: " + openAlert.Message);
             pumpButtons[index].interactable = tracked[index] && CanConfirmMockPump(plant);
             stopButtons[index].interactable = PumpBinding.From(plant) != null && NeedsStop(index) && !store.PumpPending(plant.Id, "off");
-            // Diagnosis needs the backend connection, not an online sensor/pump.
-            captureButtons[index].interactable = tracked[index] && connected && !capturing;
+            captureButtons[index].interactable = tracked[index] && !CaptureOpen && cameraProblem == null && !LeafDiagnosisPending(index);
             var twinController = twins[index] ? twins[index].GetComponent<PlantTwinController>() : null;
             if (twinController && twinController.PlantId != plant.Id) twinController.Bind(store, plant.Id);
             if (twins[index] && !capturing) twins[index].SetActive(tracked[index]);
@@ -567,25 +568,28 @@ namespace SmartGarden.UI
 
         void BeginCapture(int index)
         {
-            if (capturing || PhotoReviewOpen || FruitReviewOpen || cameraProblem != null || !tracked[index] || !targets[index]) return;
+            if (CaptureOpen || cameraProblem != null || !tracked[index] || !targets[index] || LeafDiagnosisPending(index)) return;
             var plant = store.Plant(LocalPlantId(index));
             if (plant == null) { SetHud("Chậu này chưa đăng ký."); return; }
+            CloseFocus();
             CaptureBinding(index);
-            photoCapture = fruitCapture = false;
+            photoCapture = true;
+            fruitCapture = false;
+            BindLeafCapture();
             captureFrame.gameObject.SetActive(true);
             captureControls.SetActive(true);
-            SetHud("Đưa một lá vào khung, giữ yên.");
+            SetHud(LeafFramingHint);
         }
 
         async void TakeCapture()
         {
-            if (capturing || PhotoReviewOpen || FruitReviewOpen || string.IsNullOrEmpty(selectedPlantId) || selectedTarget < 0) return;
+            if (capturing || !captureControls.activeSelf || PhotoReviewOpen || FruitReviewOpen || string.IsNullOrEmpty(selectedPlantId) || selectedTarget < 0) return;
             int attempt = captureAttempt;
             if (!OwnsCapture(attempt) || CaptureBlockMessage != null) return;
             capturing = true;
             captureFeedback = null;
             Canvas.ForceUpdateCanvases();
-            LayoutScreenPanels();
+            LayoutScreenPanels(null, false, LensFeedbackText);
             RefreshAll();
             SetHud(fruitCapture ? "Đang chụp ảnh quả…" : "Đang chụp ảnh lá…");
             var frameCorners = new Vector3[4];
@@ -594,20 +598,13 @@ namespace SmartGarden.UI
             var topRight = RectTransformUtility.WorldToScreenPoint(null, frameCorners[2]);
             var cropRect = new Rect(bottomLeft.x, bottomLeft.y, topRight.x - bottomLeft.x, topRight.y - bottomLeft.y);
             HideCaptureOverlays();
-            byte[] jpg = null;
+            bool gotFrame = false;
             try
             {
                 await CaptureCameraFrame(attempt, cropRect);
-                if (!OwnsCapture(attempt)) return;
+                if (!OwnsCapture(attempt) || CaptureBlockMessage != null) return;
                 captureBuffer.Apply(false, false);
-                jpg = photoCapture || fruitCapture ? Array.Empty<byte>() : captureBuffer.EncodeToJPG(85);
-                if (Debug.isDebugBuild && !photoCapture && !fruitCapture)
-                {
-                    var debug = Path.Combine(Application.persistentDataPath, "debug");
-                    Directory.CreateDirectory(debug);
-                    File.WriteAllBytes(Path.Combine(debug, "last.jpg"), jpg);
-                    capturePreview.texture = captureBuffer; capturePreview.gameObject.SetActive(true);
-                }
+                gotFrame = fruitCapture || LoadLeafSource(captureBuffer.EncodeToJPG(85));
             }
             catch (OperationCanceledException) { }
             catch (Exception exception)
@@ -620,25 +617,20 @@ namespace SmartGarden.UI
                 if (OwnsCapture(attempt))
                 {
                     RestoreCapturePresentation();
-                    captureControls.SetActive(true);
-                    captureFrame.gameObject.SetActive(true);
+                    captureControls.SetActive(!gotFrame || fruitCapture);
+                    captureFrame.gameObject.SetActive(!gotFrame || fruitCapture);
+                    if (!gotFrame) capturing = false;
                 }
             }
             if (!OwnsCapture(attempt)) return;
-            if (jpg == null) { capturing = false; RefreshAll(); return; }
-            if (fruitCapture)
+            if (gotFrame && fruitCapture)
             {
                 await ProcessFruitPhoto();
                 return;
             }
-            if (photoCapture)
-            {
-                capturing = false;
-                ProcessLeafPhoto();
-                RefreshAll();
-                return;
-            }
-            await Diagnose(jpg);
+            capturing = false;
+            if (gotFrame) ApplyCapturedLeaf();
+            RefreshAll();
         }
 
         // Coroutine-based end-of-frame wait wrapped for the async capture flow.
@@ -725,63 +717,75 @@ namespace SmartGarden.UI
 
         async Task Diagnose(byte[] jpg)
         {
-            var plantId = selectedPlantId;
-            var targetIndex = selectedTarget;
-            int attempt = captureAttempt;
-            if (app == null || !OwnsCapture(attempt)) return;
-            var source = store;
-            var api = app.Api;
+            var owner = leafCaptureOwner;
+            if (!OwnsLeafCapture(owner)) return;
+            if (owner.Api == null)
+            {
+                SetLeafDiagnosisStatus("Chẩn đoán chưa gửi được. Kiểm tra kết nối.");
+                return;
+            }
             var requestLifetime = CancellationTokenSource.CreateLinkedTokenSource(app.Token);
             captureLifetime = requestLifetime;
+            leafDiagnosisPending = true;
             requestLifetime.CancelAfter(TimeSpan.FromSeconds(60));
             var token = requestLifetime.Token;
             captureControls.SetActive(false);
             captureFrame.gameObject.SetActive(false);
-            SetHud("Đang phân tích ảnh lá…");
+            SetLeafDiagnosisStatus("Đang phân tích ảnh lá…");
             try
             {
-                var result = await api.Diagnose(plantId, jpg, token);
+                var result = await owner.Api.Diagnose(owner.PlantId, jpg, token);
                 token.ThrowIfCancellationRequested();
-                if (!OwnsCapture(attempt)) return;
+                if (!OwnsLeafCapture(owner)) return;
+                leafDiagnosisPending = false;
                 if (!result.Ok || result.Value == null)
                 {
                     if (result.Error?.Code == "INVALID_IMAGE")
                     {
                         string retake = string.IsNullOrWhiteSpace(result.Error.Message)
                             ? "Chụp lại một lá cà chua rõ, đủ sáng." : result.Error.Message;
-                        SetHud(retake);
+                        SetLeafDiagnosisStatus(retake);
                         return;
                     }
-                    SetHud(result.Error?.Code == "MODEL_UNAVAILABLE" ? "Dịch vụ chẩn đoán đang tạm thời không khả dụng." : "Không gửi được ảnh. Kiểm tra kết nối rồi thử lại.");
+                    SetLeafDiagnosisStatus(result.Error?.Code == "MODEL_UNAVAILABLE" ? "Dịch vụ chẩn đoán đang tạm thời không khả dụng." : "Chưa có kết quả chẩn đoán. Kiểm tra kết nối.");
                     return;
                 }
-                result.Value.PlantId = plantId;
-                source.Apply(new DiagnosisEvent { PlantId = plantId, Diagnosis = result.Value });
-                if (!OwnsCapture(attempt)) return;
-                ShowDiagnosis(targetIndex, result.Value);
+                if (!string.IsNullOrEmpty(result.Value.PlantId) && result.Value.PlantId != owner.PlantId)
+                {
+                    SetLeafDiagnosisStatus("Kết quả chẩn đoán sai cây. Hãy thử lại.");
+                    return;
+                }
+                result.Value.PlantId = owner.PlantId;
+                owner.Store.Apply(new DiagnosisEvent { PlantId = owner.PlantId, Diagnosis = result.Value });
+                if (!OwnsLeafCapture(owner)) return;
+                ShowDiagnosis(owner.Target, result.Value);
                 if (screenPanels)
                 {
-                    screenPot = targetIndex;
-                    sheetCollapsed = !tracked[targetIndex];
-                    if (sheetCollapsed) SetHud("Đã có kết quả · " + CaptureIdentity + "\nQuét lại marker để xem.");
+                    screenPot = owner.Target;
+                    sheetCollapsed = !tracked[owner.Target];
                 }
-                await app.Refresh(token);
+                SetLeafDiagnosisStatus(!tracked[owner.Target] ? "Đã có chẩn đoán. Quét lại mã chậu để xem." :
+                    result.Value.Uncertain ? "Chẩn đoán chưa chắc chắn. Hãy chụp lại lá rõ." : "Đã có kết quả chẩn đoán.");
+                try { await app.Refresh(token); }
+                catch (OperationCanceledException) { }
+                catch (Exception exception) { Debug.LogWarning("AR diagnosis refresh failed: " + exception.GetType().Name); }
             }
             catch (OperationCanceledException)
             {
-                if (OwnsCapture(attempt)) SetHud("Yêu cầu chẩn đoán đã hết giờ hoặc bị hủy.");
+                if (OwnsLeafCapture(owner)) SetLeafDiagnosisStatus("Chưa có kết quả chẩn đoán. Kiểm tra kết nối.");
             }
             catch (Exception exception)
             {
-                if (OwnsCapture(attempt)) SetHud("Không thể hoàn tất chẩn đoán. Hãy kiểm tra kết nối rồi thử lại.");
+                if (OwnsLeafCapture(owner)) SetLeafDiagnosisStatus("Chưa có kết quả chẩn đoán. Kiểm tra kết nối.");
                 Debug.LogWarning("AR diagnosis failed: " + exception.GetType().Name);
             }
             finally
             {
                 if (ReferenceEquals(captureLifetime, requestLifetime)) captureLifetime = null;
                 requestLifetime.Dispose();
-                if (OwnsCapture(attempt))
+                if (OwnsLeafCapture(owner))
                 {
+                    leafDiagnosisPending = false;
                     capturing = false;
                     captureControls.SetActive(false);
                     captureFrame.gameObject.SetActive(false);
@@ -802,7 +806,6 @@ namespace SmartGarden.UI
             diagnosisLinks[index].Bind(null);
             confidenceTracks[index].SetActive(!diagnosis.Uncertain);
             confidenceBars[index].rectTransform.anchorMax = new Vector2(Mathf.Clamp01(diagnosis.Confidence), 1);
-            captureButtons[index].GetComponentInChildren<TMP_Text>().text = diagnosis.Uncertain ? "Chụp lại" : "Chụp lá";
             diagnosisScrolls[index].GetComponent<ScrollRect>().verticalNormalizedPosition = 1;
             if (diagnosis.Uncertain)
             {
@@ -954,6 +957,7 @@ namespace SmartGarden.UI
         {
             var plant = store?.Plant(LocalPlantId(index));
             if (plant == null) { SetHud("Chậu chưa được đăng ký."); return; }
+            InvalidateCapture();
             NavigationState.SelectedPlantId = plant.Id;
             openDetails?.Invoke(plant.Id);
         }
@@ -976,7 +980,7 @@ namespace SmartGarden.UI
             if (rosterHint == hint && showingSavedRoster == savedRoster) return;
             rosterHint = hint;
             showingSavedRoster = savedRoster;
-            if (hudTrackingHint || rosterHint != null) SetTrackingHint("Quét mã trên chậu để xem cây.");
+            if (hudTrackingHint || rosterHint != null) SetTrackingHint(IdleMarkerHint);
         }
 
         string RosterAwareTrackingHint(string message) =>
@@ -1008,7 +1012,7 @@ namespace SmartGarden.UI
                 return;
             }
             cameraProblem = null;
-            SetTrackingHint("Quét mã trên chậu để xem cây.");
+            SetTrackingHint(IdleMarkerHint);
         }
 
         void ShowCameraProblem(string message)
@@ -1062,7 +1066,16 @@ namespace SmartGarden.UI
 
         void OnApplicationPause(bool paused)
         {
-            if (!paused) SetTrackingHint("Quét mã trên chậu để xem cây.");
+            if (paused)
+            {
+                if (CaptureOpen || captureLifetime != null) InvalidateCapture();
+            }
+            else SetTrackingHint(IdleMarkerHint);
+        }
+
+        void OnDisable()
+        {
+            if (CaptureOpen || captureLifetime != null) InvalidateCapture();
         }
 
         void DisconnectStore()

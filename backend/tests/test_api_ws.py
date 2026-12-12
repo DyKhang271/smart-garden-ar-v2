@@ -111,8 +111,9 @@ def test_uvicorn_ws_query_key_redaction():
     assert "[REDACTED]" in record.getMessage()
 
 async def test_diagnose_rejects_before_body_or_parser(settings, monkeypatch):
-    from app.images import MAX_BYTES
     from starlette.requests import Request
+
+    from app.images import MAX_BYTES
 
     app = create_app(settings)
     app.state.runtime = SimpleNamespace(settings=settings)
@@ -127,7 +128,10 @@ async def test_diagnose_rejects_before_body_or_parser(settings, monkeypatch):
     monkeypatch.setattr(Request, 'form', lambda *args, **kwargs: pytest.fail('unexpected multipart parse'))
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://test') as client:
         assert (await client.post(url, content=unread())).status_code == 401
-        assert (await client.post(url, headers={**key, 'Content-Length': str(MAX_BYTES * 2)}, content=unread())).status_code == 413
+        oversized = await client.post(
+            url, headers={**key, "Content-Length": str(MAX_BYTES * 2)}, content=unread()
+        )
+        assert oversized.status_code == 413
         assert (await client.post(url, headers=key, content=chunked())).status_code == 413
 
 

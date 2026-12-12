@@ -29,7 +29,17 @@ namespace SmartGarden.PlayModeTests
         GameObject Own(GameObject go) { objects.Add(go); return go; }
         static void Set(ArGardenRuntime runtime, string name, object value) => typeof(ArGardenRuntime).GetField(name, Flags).SetValue(runtime, value);
         static T Get<T>(ArGardenRuntime runtime, string name) => (T)typeof(ArGardenRuntime).GetField(name, Flags).GetValue(runtime);
-        static void Call(ArGardenRuntime runtime, string name, params object[] args) => typeof(ArGardenRuntime).GetMethod(name, Flags).Invoke(runtime, args);
+
+        static void OpenLeafReviewFixture(ArGardenRuntime runtime, int slot, Texture2D image, bool manualEdit = true)
+        {
+            Call(runtime, "CaptureBinding", slot);
+            Set(runtime, "photoCapture", true);
+            Call(runtime, "BindLeafCapture");
+            // Lossless synthetic fixture keeps the established exact pixel/mask checks.
+            Assert.That(Call(runtime, "PrepareLeafReview", image.EncodeToPNG()), Is.EqualTo(true));
+            if (manualEdit) Call(runtime, "ProcessLeafPhoto");
+        }
+        static object Call(ArGardenRuntime runtime, string name, params object[] args) => typeof(ArGardenRuntime).GetMethod(name, Flags).Invoke(runtime, args);
         Texture2D Photograph(string name = "08_tomato_septoria_leaf_spot.jpg")
         {
             var t = Own(new Texture2D(2, 2));
@@ -130,9 +140,8 @@ namespace SmartGarden.PlayModeTests
             // A previously synchronized profile remains usable offline; no automatic seed fallback.
             ArTestProfile.Bind(runtime, "plant-01");
             Call(runtime, "RefreshPlant", 0);
-            Assert.That(Get<Button[]>(runtime, "photoButtons")[0].interactable, Is.True);
-            Assert.That(Get<Button[]>(runtime, "captureButtons")[0].interactable, Is.False);
-            Call(runtime, "BeginLeafPhoto", 0);
+            Assert.That(Get<Button[]>(runtime, "captureButtons")[0].interactable, Is.True);
+            Get<Button[]>(runtime, "captureButtons")[0].onClick.Invoke();
             Assert.That(Get<string>(runtime, "selectedPlantId"), Is.EqualTo("plant-01"));
             Assert.That(Get<GameObject>(runtime, "captureControls").activeSelf, Is.True);
             Call(runtime, "CancelPhotoCapture");
@@ -287,9 +296,10 @@ namespace SmartGarden.PlayModeTests
             if (!Get<TMP_FontAsset>(runtime, "font")) Set(runtime, "font", Resources.FindObjectsOfTypeAll<TMP_FontAsset>().FirstOrDefault());
             Set(runtime, "arCamera", camera); Set(runtime, "store", new GardenStore());
             Call(runtime, "BuildHud"); objects.Add(Get<Canvas>(runtime, "hud").gameObject);
-            Set(runtime, "selectedPlantId", Id); Set(runtime, "selectedTarget", 0); ArTestProfile.Bind(runtime, Id); Set(runtime, "photoCapture", true); Set(runtime, "captureBuffer", Photograph());
+            ArTestProfile.Bind(runtime, Id);
             // Use the actual production extraction/approval screen, with an existing photographic fixture.
-            Call(runtime, "ProcessLeafPhoto"); Assert.That(Get<GameObject>(runtime, "photoReview").activeSelf, Is.True);
+            OpenLeafReviewFixture(runtime, 0, Photograph(), manualEdit: false);
+            Assert.That(Get<GameObject>(runtime, "photoReview").activeSelf, Is.True);
             var hud = Get<Canvas>(runtime, "hud"); hud.renderMode = RenderMode.ScreenSpaceCamera; hud.worldCamera = camera; hud.planeDistance = 1;
             hud.GetComponent<CanvasScaler>().enabled = false; hud.GetComponent<RectTransform>().sizeDelta = new Vector2(1080, 1920);
             foreach (var safe in hud.GetComponentsInChildren<SmartGarden.UI.SafeArea>()) { safe.enabled = false; GardenAppView.Stretch((RectTransform)safe.transform); }

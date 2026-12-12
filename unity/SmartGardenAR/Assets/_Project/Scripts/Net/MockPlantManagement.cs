@@ -16,7 +16,9 @@ namespace SmartGarden.Net
             public int Next = 3;
             public List<PlantSummary> Plants;
             public Dictionary<string, string> Requests = new Dictionary<string, string>();
-            public HashSet<string> MonochromeMarkers = new HashSet<string>();
+            // List, not HashSet: IL2CPP (Android) cannot deserialize HashSet<string> with Newtonsoft,
+            // which left 0.7.20 stuck at startup once a Mock plant had been added. Same JSON array shape.
+            public List<string> MonochromeMarkers = new List<string>();
         }
         Profiles profiles;
         string profilePath;
@@ -25,13 +27,24 @@ namespace SmartGarden.Net
             profilePath = Path.GetFullPath(path ?? Path.Combine(Application.persistentDataPath, "mock-garden-v1.json"));
             try { profiles = Json.Read<Profiles>(File.ReadAllText(profilePath)); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is Newtonsoft.Json.JsonException) { }
+            catch (Exception e)
+            {
+                // Any other failure here runs inside AppBootstrap.Awake and would block the Main scene.
+                Debug.LogWarning("Mock garden profile unreadable; using demo plants: " + e.GetType().Name);
+                profiles = null;
+                // Keep the user's plants: a later save must not silently replace the only copy.
+                try { File.Copy(profilePath, profilePath + ".unreadable", true); }
+                catch (Exception copy) when (copy is IOException || copy is UnauthorizedAccessException) { }
+            }
+            if (profiles != null && profiles.MonochromeMarkers == null) profiles.MonochromeMarkers = new List<string>();
+            if (profiles != null && profiles.Requests == null) profiles.Requests = new Dictionary<string, string>();
             if (profiles?.Plants == null) profiles = new Profiles { Plants = plants };
             else { plants.Clear(); plants.AddRange(profiles.Plants); profiles.Plants = plants; }
         }
         Profiles CopyProfiles() => new Profiles
         {
             Next = profiles.Next, Plants = new List<PlantSummary>(plants),
-            Requests = new Dictionary<string, string>(profiles.Requests), MonochromeMarkers = new HashSet<string>(profiles.MonochromeMarkers)
+            Requests = new Dictionary<string, string>(profiles.Requests), MonochromeMarkers = new List<string>(profiles.MonochromeMarkers)
         };
         bool CommitProfiles(Profiles proposed)
         {
@@ -79,7 +92,7 @@ namespace SmartGarden.Net
                 var number = proposed.Next++;
                 plant = new PlantSummary { Id = "plant-" + number.ToString("00"), MarkerId = "pot-" + number.ToString("00"), Species = "tomato", Health = new Health { State = "unknown", Components = new HealthComponents() } };
                 proposed.Plants.Add(plant); proposed.Requests[value.RequestId] = plant.Id;
-                proposed.MonochromeMarkers.Add(plant.MarkerId);
+                if (!proposed.MonochromeMarkers.Contains(plant.MarkerId)) proposed.MonochromeMarkers.Add(plant.MarkerId);
             }
             else
             {
@@ -106,14 +119,33 @@ namespace SmartGarden.Net
         public Task<ApiResult<List<AvailableDevice>>> AvailableDevices(CancellationToken ct) => Done(new List<AvailableDevice>(), ct);
         public Task<ApiResult<byte[]>> Marker(string id, bool pdf, CancellationToken ct)
         {
+            ct.ThrowIfCancellationRequested();
             var p = plants.Find(v => v.Id == id);
             if (p == null) return Task.FromResult(ApiResult<byte[]>.Fail("PLANT_NOT_FOUND", "Cây đã được xóa."));
-            if (pdf) return Task.FromResult(ApiResult<byte[]>.Fail("MOCK_PNG", "Chế độ mẫu xuất PNG. PDF có tên cây khả dụng khi kết nối máy chủ."));
-            var original = Resources.Load<Texture2D>("Markers/" + p.MarkerId);
-            if (original) return Done(original.EncodeToPNG(), ct);
-            var image = MockMarker(p.MarkerId, profiles.MonochromeMarkers.Contains(p.MarkerId));
-            var bytes = image.EncodeToPNG(); UnityEngine.Object.Destroy(image); return Done(bytes, ct);
+            var png = MarkerBytes(p);
+            if (!MarkerPng.HasSignature(png))
+                return Task.FromResult(ApiResult<byte[]>.Fail("INVALID_MARKER_PNG", "Không tải được ảnh mã chậu."));
+            if (!pdf) return Done(png, ct);
+            try { return Done(MarkerPdf.Create(png, p.Name, p.MarkerId, true), ct); }
+            catch (MarkerPdf.UnsupportedCharacterException)
+            {
+                return Task.FromResult(ApiResult<byte[]>.Fail("UNSUPPORTED_MARKER_NAME", MarkerPdf.UnsupportedNameMessage));
+            }
+            catch (Exception error) when (error is InvalidDataException || error is ArgumentException)
+            {
+                return Task.FromResult(ApiResult<byte[]>.Fail("INVALID_MARKER_PDF", "Không tạo được PDF cho mã chậu này. Hãy kiểm tra tên cây hoặc thử lại."));
+            }
         }
+        byte[] MarkerBytes(PlantSummary plant)
+        {
+            if (MarkerPng.IsMigratedSeed(plant.MarkerId)) return MarkerPng.SeedBytes(plant.MarkerId);
+            var original = Resources.Load<Texture2D>("Markers/" + plant.MarkerId);
+            if (original) return original.EncodeToPNG();
+            var image = MockMarker(plant.MarkerId, profiles.MonochromeMarkers.Contains(plant.MarkerId));
+            try { return image.EncodeToPNG(); }
+            finally { UnityEngine.Object.Destroy(image); }
+        }
+
         public static Texture2D MockMarker(string marker, bool monochrome = false)
         {
             // Mock-only texture, separated cache and clearly labeled in the UI.

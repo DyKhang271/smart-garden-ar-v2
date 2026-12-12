@@ -34,14 +34,33 @@ namespace SmartGarden.Net
         }
         public void Save(List<PlantSummary> plants) => Write("plants.json", Encoding.UTF8.GetBytes(Json.Write(plants)));
         static string MarkerName(string marker, bool pdf)
-        { if (marker == null || !Regex.IsMatch(marker, @"\Apot-[0-9]{2,}\z")) throw new ArgumentException("marker"); return marker + "-v1." + (pdf ? "pdf" : "png"); }
+        {
+            if (marker == null || !Regex.IsMatch(marker, @"\Apot-[0-9]{2,}\z")) throw new ArgumentException(nameof(marker));
+            string version = MarkerPng.IsMigratedSeed(marker) ? "-v2." : "-v1.";
+            return marker + version + (pdf ? "pdf" : "png");
+        }
         public byte[] Marker(string marker, bool pdf = false)
-        { try { return File.ReadAllBytes(Path.Combine(root, MarkerName(marker, pdf))); } catch (IOException) { return null; } }
+        {
+            try { return File.ReadAllBytes(Path.Combine(root, MarkerName(marker, pdf))); }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { return null; }
+        }
         public void SaveMarker(string marker, byte[] data, bool pdf = false) => Write(MarkerName(marker, pdf), data);
         void Write(string name, byte[] data)
         {
-            Directory.CreateDirectory(root); var path = Path.Combine(root, name); var temporary = path + ".tmp";
-            File.WriteAllBytes(temporary, data); if (File.Exists(path)) File.Delete(path); File.Move(temporary, path);
+            Directory.CreateDirectory(root);
+            var path = Path.Combine(root, name);
+            var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllBytes(temporary, data);
+                if (File.Exists(path)) File.Replace(temporary, path, null);
+                else File.Move(temporary, path);
+            }
+            finally
+            {
+                try { File.Delete(temporary); }
+                catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { }
+            }
         }
     }
 }

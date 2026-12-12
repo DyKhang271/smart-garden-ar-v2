@@ -437,8 +437,7 @@ namespace SmartGarden.PlayModeTests
 
         static List<FruitMark> ReadabilityCachedFruitMarks()
         {
-            string root = Environment.GetEnvironmentVariable("SG_TEST_PROJECT_ROOT") ?? Path.Combine(Application.dataPath, "../../..");
-            string path = Path.Combine(root, "unity/evidence/fruit-count-20261030/modern-final-r2/fruit-photo/raw_IMG_1246.png-candidates.json");
+            string path = Fixture("marks-1246.json");
             var marks = JObject.Parse(File.ReadAllText(path))["marks"].ToObject<List<FruitMark>>();
             Assert.That(marks.Count, Is.EqualTo(24));
             return marks;

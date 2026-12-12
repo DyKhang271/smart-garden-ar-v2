@@ -21,12 +21,13 @@ import httpx
 import pytest
 from PIL import Image, ImageChops, PngImagePlugin
 from sqlalchemy import event
+from unity.tools.generate_markers import render_seed
 
 from app import alerts, plant_service, pump_service
 from app.config import Settings
 from app.db import Database, iso, utcnow
 from app.main import create_app
-from app.markers import print_pdf, target_png
+from app.markers import EDGE, monochrome_target, print_pdf, target_png
 from app.mqtt_service import MqttService, ReceiptQueue
 from app.plant_service import create_plant
 from app.pump_service import PumpService
@@ -230,6 +231,63 @@ async def test_marker_pixels_persist_and_archive_keeps_history(api):
     pdf = await client.get(f"/api/v1/plants/{p['id']}/marker?format=pdf")
     assert pdf.headers["Content-Disposition"] == 'attachment; filename="pot-03.pdf"'
     assert_pdf_pixels(pdf.content, Image.open(io.BytesIO(original)))
+
+
+async def test_default_marker_reissue_keeps_binding_and_persisted_legacy_bytes(api):
+    client, _, conn = api
+    for number in (1, 2):
+        plant_id = f"plant-{number:02d}"
+        marker_id = f"pot-{number:02d}"
+        legacy = (ROOT / f"unity/test-fixtures/markers/retired/{marker_id}.png").read_bytes()
+        path = f"/api/v1/plants/{plant_id}"
+        before = (await client.get(path)).json()
+        await conn.execute("UPDATE plants SET marker_png=$2 WHERE id=$1", plant_id, legacy)
+        canonical = target_png(marker_id)
+        response = await client.get(path + "/marker")
+        assert response.status_code == 200 and response.content == canonical
+        assert response.headers["Content-Disposition"] == f'attachment; filename="{marker_id}.png"'
+        assert response.content != legacy
+        pdf = await client.get(path + "/marker?format=pdf")
+        assert pdf.status_code == 200
+        assert_pdf_pixels(pdf.content, Image.open(io.BytesIO(canonical)))
+        assert await conn.fetchval("SELECT marker_png FROM plants WHERE id=$1", plant_id) == legacy
+        after = (await client.get(path)).json()
+        assert (after["id"], after["marker_id"], after["name"], after["device_id"]) == (
+            before["id"], before["marker_id"], before["name"], before["device_id"],
+        )
+        assert after["marker_id"] == marker_id
+        await conn.execute("UPDATE plants SET marker_png=NULL WHERE id=$1", plant_id)
+        assert (await client.get(path + "/marker")).content == canonical
+
+
+def test_default_pngs_match_bundled_bytes_and_the_default_marker_renderer():
+    resources = ROOT / "unity/SmartGardenAR/Assets/_Project/Resources/Markers"
+    images = []
+    for marker_id in ("pot-01", "pot-02"):
+        png = target_png(marker_id)
+        assert (resources / "Issued" / f"{marker_id}.bytes").read_bytes() == png
+        assert (resources / f"{marker_id}.png").read_bytes() == png
+        with Image.open(io.BytesIO(png)) as image:
+            assert image.mode == "RGB" and image.size == (EDGE, EDGE)
+            assert abs(image.width / image.info["dpi"][0] * 25.4 - 80) < 0.01
+            assert {color for _, color in image.getcolors(maxcolors=2)} == {(0, 0, 0), (255, 255, 255)}
+            assert image.tobytes() == render_seed(marker_id).tobytes()
+            gray = image.convert("L")
+            strips = (
+                (0, 0, EDGE, 18),
+                (0, EDGE - 18, EDGE, EDGE),
+                (0, 0, 18, EDGE),
+                (EDGE - 18, 0, EDGE, EDGE),
+            )
+            assert all(gray.crop(strip).getextrema() == (255, 255) for strip in strips)
+            images.append(gray)
+    live_fixtures = Path(__file__).parent / "fixtures/markers/issued-v1"
+    for marker_id in ("pot-03", "pot-04"):
+        with Image.open(live_fixtures / f"{marker_id}.png") as issued:
+            assert issued.convert("RGB").tobytes() == monochrome_target(marker_id).tobytes()
+            images.append(issued.convert("L"))
+    for first, second in combinations(images, 2):
+        assert ImageChops.difference(first, second).histogram()[255] / EDGE**2 > 0.25
 
 
 async def test_legacy_marker_bytes_and_null_fallback_are_preserved(api):
@@ -866,3 +924,26 @@ async def test_alert_window_uses_receipt_not_sample_clock_or_previous_binding(ap
         stats = await alerts.window_stats(session, "esp32-01", rule, now, bound)
     assert stats == (3, 3, 25 * 60)
     assert not alerts.sustained(rule, [], stats, 30 * 60)
+
+
+async def test_light_adc_reaches_right_plant_history_and_ws_without_lux(api, validate):
+    client, rt, _ = api
+    service = MqttService(rt)
+    events = []
+    rt.hub.broadcast = events.append
+    sample = json.loads((ROOT / "docs/contracts/fixtures/telemetry.light_adc.json").read_text())
+    for i, raw in enumerate((558, 4016, 0, 4095, 5000, None)):
+        sample.update(seq=i, light_raw=raw)
+        await service.handle("sg/v1/devices/esp32-01/telemetry", json.dumps(sample).encode())
+        expected = None if raw == 5000 else raw
+        result = (await client.get("/api/v1/plants/plant-01")).json()
+        assert result["latest"]["light_raw"] == expected and result["latest"]["light_lux"] is None
+        assert result["health"]["components"]["light"] is None
+        pushed = next(e for e in reversed(events) if e["type"] == "reading")
+        assert pushed["plant_id"] == "plant-01" and pushed["latest"] == result["latest"]
+        validate("ws_event", pushed, semantic=False)
+    assert (await client.get("/api/v1/plants/plant-02")).json()["latest"] is None
+    hist = (await client.get("/api/v1/plants/plant-01/readings?bucket=raw")).json()
+    validate("readings", hist, semantic=False)
+    assert [p["light_raw"] for p in hist["points"]] == [558, 4016, 0, 4095, None, None]
+    assert all(p["light_lux"] is None for p in hist["points"])

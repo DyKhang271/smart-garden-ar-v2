@@ -77,3 +77,6 @@ infra/backup/dumps/
 /ml/experiments/*/runs/
 *.keystore
 *.jks
+
+# Downloaded dataset archive (>100MB, exceeds GitHub limit)
+ml/experiments/fruit20261103/sources/Dataset-Greenhouse_Tomato_AgRob.zip

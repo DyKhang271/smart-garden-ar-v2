@@ -36,7 +36,7 @@ Mọi route yêu cầu X-API-Key như cũ, không truyền key qua query. Lỗi4
 
 Áp dụng migration 003, 004 và 005 cho DB cũ trước API mới. Xem [ADR-008](../decisions/ADR-008-self-service-plants.md) cho định danh, tệp marker, cache và giới hạn kiểm thiết bị.
 
-Marker tạo mới dùng hai mức pixel đen và trắng. Tệp PNG đã cấp tiếp tục được phục vụ nguyên bytes theo marker ID, bao gồm ảnh màu và hai ảnh seed. Thiết bị tự động tưới hoặc dừng bơm chỉ khi `device_id` và `device_bound_at` vẫn trùng binding lúc đánh giá telemetry. Lệnh OFF thủ công tiếp tục dùng binding hiện tại. Khi đổi hoặc bỏ ghép cảm biến, cảnh báo mở được đóng tại thời điểm đổi binding. `GET /plants/{plant_id}/alerts?open=false` giữ lịch sử cảnh báo với `resolved_at`. Cảm biến mới có thể tạo lại cảnh báo cùng loại khi đủ điều kiện.
+Marker tạo mới dùng hai mức pixel đen và trắng. Tệp PNG đã cấp tiếp tục được phục vụ nguyên bytes theo marker ID. Ngoại lệ từ 09/12/2026 theo yêu cầu người dùng: hai mã mặc định `pot-01` và `pot-02` được cấp lại bằng ảnh hình học đen trắng, giữ nguyên cây và định danh. Ứng dụng mới chỉ nạp ảnh mới cho hai mã này. Máy chủ triển khai bản cập nhật sẽ phục vụ cùng ảnh mới ở cả PNG và PDF. Xem [ADR-009](../decisions/ADR-009-default-marker-reissue.md). Thiết bị tự động tưới hoặc dừng bơm chỉ khi `device_id` và `device_bound_at` vẫn trùng binding lúc đánh giá telemetry. Lệnh OFF thủ công tiếp tục dùng binding hiện tại. Khi đổi hoặc bỏ ghép cảm biến, cảnh báo mở được đóng tại thời điểm đổi binding. `GET /plants/{plant_id}/alerts?open=false` giữ lịch sử cảnh báo với `resolved_at`. Cảm biến mới có thể tạo lại cảnh báo cùng loại khi đủ điều kiện.
 
 Backend so giờ nhận telemetry với `device_bound_at` để chọn mẫu cho binding hiện tại. `latest.received_at` là trường UTC bổ sung, có thể null ở dữ liệu trước migration 004. Mẫu mới nhất ưu tiên giờ nhận nếu có. Biểu đồ và `latest.time` vẫn dùng giờ đo theo quy tắc `ts` của telemetry. Cây seed có mốc ghép null tiếp tục đọc lịch sử cũ. Với binding có mốc, mẫu thiếu giờ nhận được giữ trong DB nhưng không xuất hiện trong summary, biểu đồ hay điều kiện cảnh báo của cây.
 
@@ -72,6 +72,7 @@ Thiết bị publish ở QoS 0 vì PubSubClient chỉ hỗ trợ QoS 0 khi publi
 ```
 - `ts` là unix giây lấy từ NTP. Khi chưa đồng bộ NTP thì gửi `null`. Backend dùng giờ nhận nếu `ts` là `null` hoặc lệch quá 300 giây so với giờ server.
 - Một cảm biến lỗi thì trường tương ứng là `null`, các trường còn lại vẫn gửi bình thường.
+- `light_raw`: ADC 12 bit tùy chọn, nguyên 0–4095 hoặc `null`; module AO chưa hiệu chuẩn gửi giá trị này và `light_lux: null`. Latest/WS và lịch sử có cùng trường (bucket làm tròn trung bình ADC). Không dùng ADC thay lux trong sức khỏe/cảnh báo. Xem [ADR-010](../decisions/ADR-010-light-adc.md).
 - Giới hạn hợp lệ: `soil_moisture_pct` 0–100, `temp_c` -20–80, `humidity_pct` 0–100, `light_lux` 0–200000. Giá trị ngoài khoảng bị coi là `null`.
 
 **Status** (retained):

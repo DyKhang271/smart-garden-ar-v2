@@ -52,8 +52,15 @@ class Telemetry(Payload):
     temp_c: float | None
     humidity_pct: float | None
     light_lux: float | None
+    light_raw: int | None = None
+
     pump_on: bool
     fw: str = Field(min_length=1)
+
+    @field_validator("light_raw")
+    @classmethod
+    def valid_adc(cls, value):
+        return value if value is None or 0 <= value <= 4095 else None
 
     @field_validator("soil_moisture_pct", "temp_c", "humidity_pct", "light_lux")
     @classmethod

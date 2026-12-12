@@ -1,0 +1,33 @@
+{
+  "scenario": "E12 drying, plant-02 simulator, no pump/diagnose in window",
+  "seconds": 1920,
+  "last_diagnosis_at_start": {
+    "label": "tomato_healthy",
+    "label_vi": "Lá khỏe",
+    "confidence": 0.866428554058075,
+    "uncertain": false,
+    "created_at": "2026-10-22T06:44:39.215528Z"
+  },
+  "state_changes": [
+    {
+      "t_s": 0.1,
+      "soil": 54.90999984741211,
+      "state": "warning",
+      "value": 0.6,
+      "capped": true
+    }
+  ],
+  "alerts": [
+    {
+      "t_s": 1526.4,
+      "kind": "soil_dry",
+      "message": "Đất khô dưới 30% trong 3 bản ghi liên tiếp."
+    }
+  ],
+  "soil_first": 54.90999984741211,
+  "soil_last": 22.889999389648438,
+  "states_seen": [
+    "warning"
+  ],
+  "soil_dry_alert": true
+}

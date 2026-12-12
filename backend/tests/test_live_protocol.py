@@ -72,12 +72,15 @@ async def test_null_sensors_off_correlations_and_offline_watcher(validate):
         await asyncio.sleep(0.3)
         assert (await get_plant())["latest"]["seq"] == 104001
 
-        # Older, otherwise valid source timestamp must not overwrite latest.
+        # Migration 004 orders latest by receipt while preserving the time of measurement.
+        previous = (await get_plant())["latest"]
         sample.update(seq=104002, ts=int(time.time()) - 60)
         await publish(device, "esp32-01", "telemetry", sample)
-        await asyncio.sleep(0.3)
-        assert (await get_plant())["latest"]["seq"] == 104001
-        report["out_of_order_does_not_regress_latest"] = True
+        received = await until(get_plant, lambda p: p["latest"]["seq"] == 104002)
+        latest = received["latest"]
+        assert datetime.fromisoformat(latest["received_at"]) > datetime.fromisoformat(previous["received_at"])
+        assert datetime.fromisoformat(latest["time"]).timestamp() == sample["ts"]
+        report["latest_uses_receipt_order"] = True
 
         async def on():
             await online(device, "esp32-01")

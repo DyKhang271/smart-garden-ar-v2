@@ -1,0 +1,6 @@
+{
+  "source_id": "e604fe08a0e373eae6bfd16da6c0100e3c73f4621dc604f4223af3895ddbcabd",
+  "all_source_bytes_match_original_manifest": true,
+  "runtime_recovery": "Reconstructed by inverse of explicit D3 patch after edit began; SHA256 required to match original e604 manifest",
+  "other_source_files": "Copied unchanged exact bytes before further D3 source changes"
+}

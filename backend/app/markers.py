@@ -1,4 +1,4 @@
-"""Image targets for EasyAR. New designs never replace previously issued pixels."""
+"""Image targets for EasyAR, including the approved replacement of the two seed PNGs."""
 
 import hashlib
 import io
@@ -11,18 +11,27 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ASSETS = Path(__file__).parent / "marker_assets"
+SEED_MARKERS = frozenset(("pot-01", "pot-02"))
 EDGE = 945  # PNG physical resolution is EDGE / (80mm / 25.4).
 
 
 def target_png(marker_id, *, monochrome=True):
     if not re.fullmatch(r"pot-[0-9]{2,}", marker_id):
         raise ValueError("Invalid marker ID")
-    if marker_id in ("pot-01", "pot-02"):
+    if marker_id in SEED_MARKERS:
         return (ASSETS / (marker_id + ".png")).read_bytes()
     image = monochrome_target(marker_id) if monochrome else legacy_target(marker_id)
     result = io.BytesIO()
     image.save(result, format="PNG", dpi=(EDGE * 25.4 / 80,) * 2)
     return result.getvalue()
+
+
+def issued_target_png(marker_id, stored_png):
+    # The two defaults were explicitly reissued. Preserve every other stored
+    # PNG and leave old bytes in the database untouched for rollback.
+    if marker_id in SEED_MARKERS:
+        return target_png(marker_id)
+    return stored_png or target_png(marker_id, monochrome=False)
 
 
 def monochrome_target(marker_id):

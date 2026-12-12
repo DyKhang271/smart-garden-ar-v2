@@ -25,6 +25,7 @@ namespace SmartGarden.Core
         public IGardenApi Api { get; private set; }
         public GardenStore Store { get; private set; }
         public GardenCache Cache { get; private set; }
+        internal Task InitialRoster { get; private set; }
         public CancellationToken Token => session.Token;
         CancellationTokenSource session;
         RealtimeClient realtime;
@@ -37,15 +38,19 @@ namespace SmartGarden.Core
             ServiceLocator.App = this; DontDestroyOnLoad(gameObject);
             dispatcher = gameObject.AddComponent<MainThreadDispatcher>();
             Config = ScriptableObject.CreateInstance<AppConfig>(); Config.Load();
-            await Restart();
+            // Restart creates the store synchronously. Show cached plants while the first request runs.
+            var startup = Restart();
             if (this != null && SceneManager.GetActiveScene().name == "Bootstrap") SceneManager.LoadScene("Main");
+            await startup;
         }
         public async Task Restart()
         {
             bool starting = session == null;
             realtime?.Dispose(); session?.Cancel(); Api?.Dispose(); session?.Dispose();
             session = new CancellationTokenSource(); var ct = session.Token;
-            Cache = new GardenCache(Config.apiBaseUrl, Config.apiKey, Config.useMock);
+            bool firebase = !Config.useMock && FirebaseSettings.IsFirebaseUrl(Config.apiBaseUrl);
+            // Firebase keeps one namespace per account: the password is swapped for a refresh token after sign-in.
+            Cache = new GardenCache(Config.apiBaseUrl, firebase ? FirebaseSettings.CacheIdentity(Config.apiKey) : Config.apiKey, Config.useMock);
             if (starting) GardenPhotoPath.AssignLegacyOwner(Cache.PhotoNamespace);
             Store = new GardenStore(Cache.PhotoNamespace);
             if (!Config.useMock) Store.ReplacePlants(Cache.Plants());
@@ -55,6 +60,12 @@ namespace SmartGarden.Core
                 mock.Event += Store.Apply; mock.CommandChanged += Store.Apply;
                 Store.SetConnection(ConnectionMode.Mock); mock.Start();
             }
+            else if (firebase)
+            {
+                var store = Store; var cloud = new FirebaseGardenApi(Config.apiBaseUrl, Config.apiKey); Api = cloud;
+                cloud.Event += store.Apply; cloud.ConnectionChanged += store.ReportRealtimeConnection;
+                Store.SetConnection(ConnectionMode.Connecting); cloud.StartStream();
+            }
             else
             {
                 Api = new HttpGardenApi(Config.apiBaseUrl, Config.apiKey);
@@ -63,11 +74,19 @@ namespace SmartGarden.Core
             }
             ServicesChanged?.Invoke();
             if (!Config.useMock) _ = MonitorServiceReadiness(Api, Store, ct);
-            try { await Refresh(ct); if (!ct.IsCancellationRequested) { _ = ReconcileAlerts(Api, Store, ct); if (!Config.useMock) _ = ReconcileRoster(Api, Store, Cache, ct); } } catch (OperationCanceledException) { }
+            InitialRoster = Refresh(ct);
+            try { await InitialRoster; if (!ct.IsCancellationRequested) { _ = ReconcileAlerts(Api, Store, ct); if (!Config.useMock) _ = ReconcileRoster(Api, Store, Cache, ct); } } catch (OperationCanceledException) { }
         }
         public async Task Refresh(CancellationToken ct)
         {
             var store = Store; var api = Api; var cache = Cache; var request = store.BeginRefresh(); var result = await api.GetPlants(ct); ct.ThrowIfCancellationRequested();
+            // Only retry the read if Firebase has already established the live stream.
+            if (api is FirebaseGardenApi && store.IsLive && result.Error?.Code == "NETWORK" && Api == api)
+            {
+                Debug.LogWarning("Firebase: retrying garden read after network failure.");
+                result = await api.GetPlants(ct);
+                ct.ThrowIfCancellationRequested();
+            }
             if (Store != store || Api != api || Cache != cache) return;
             bool current = store.ApplyRosterResult(request, result.Ok ? result.Value : null, result.Error?.Code == "UNAUTHORIZED");
             if (result.Ok)
@@ -79,6 +98,7 @@ namespace SmartGarden.Core
             }
             else if (current)
             {
+                if (api is FirebaseGardenApi) Debug.LogWarning("Firebase: garden read failed (" + result.Error.Code + ").");
                 if (Config.useMock) store.SetConnection(ConnectionMode.Offline);
                 Error?.Invoke(store.Connection == ConnectionMode.Live ? "Chưa đồng bộ được khu vườn. Hãy thử lại." : result.Error.Message);
             }
@@ -167,15 +187,51 @@ namespace SmartGarden.Core
         public async Task<ApiResult<byte[]>> Marker(string id, bool pdf, CancellationToken ct)
         {
             var store = Store; var api = Api; var cache = Cache;
+            ct.ThrowIfCancellationRequested();
             var plant = store.Plant(id);
             if (plant == null) return ApiResult<byte[]>.Fail("PLANT_NOT_FOUND", "Cây đã được xóa. Hãy tải lại vườn.");
-            var saved = cache.Marker(plant.MarkerId, pdf);
-            if (saved != null && (!pdf || Store.Connection == ConnectionMode.Offline)) return ApiResult<byte[]>.Success(saved);
+            var marker = plant.MarkerId;
+            if (string.IsNullOrEmpty(marker)) return ApiResult<byte[]>.Fail("MARKER_MISSING", "Cây này chưa có mã chậu.");
+            if (MarkerPng.IsMigratedSeed(marker))
+            {
+                // The existing roster supplies the binding. The bundled revision keeps
+                // preview, print and AR consistent before a Live server can be updated.
+                if (store.Access == GardenAccess.Rejected)
+                    return ApiResult<byte[]>.Fail("UNAUTHORIZED", "Không có quyền truy cập vườn này.");
+                var seed = MarkerPng.SeedBytes(marker);
+                if (!MarkerPng.HasSignature(seed))
+                    return ApiResult<byte[]>.Fail("INVALID_MARKER_PNG", "Ảnh mã chậu không hợp lệ.");
+                if (pdf)
+                {
+                    try { return ApiResult<byte[]>.Success(MarkerPdf.Create(seed, plant.Name, marker, Config.useMock)); }
+                    catch (Exception error) when (error is System.IO.InvalidDataException || error is ArgumentException)
+                    { return ApiResult<byte[]>.Fail("INVALID_MARKER_PDF", "Không tạo được PDF cho mã chậu này."); }
+                }
+
+                var cachedSeed = cache.Marker(marker);
+                if (cachedSeed == null || !cachedSeed.SequenceEqual(seed))
+                    TrySaveMarker(cache, marker, seed, false);
+                return ApiResult<byte[]>.Success(seed);
+            }
+
+            var saved = cache.Marker(marker, pdf);
+            if (pdf ? saved != null && store.Connection == ConnectionMode.Offline : MarkerPng.IsUsable(saved))
+                return ApiResult<byte[]>.Success(saved);
             if (!(api is IPlantManagementApi management)) return ApiResult<byte[]>.Fail("UNAVAILABLE", "Chưa có dịch vụ marker.");
             var result = await management.Marker(id, pdf, ct);
-            if (Store != store || Api != api || Cache != cache || store.Plant(id)?.MarkerId != plant.MarkerId) return ApiResult<byte[]>.Fail("SOURCE_CHANGED", "Khu vườn đã đổi. Hãy mở lại marker.");
-            if (result.Ok) cache.SaveMarker(plant.MarkerId, result.Value, pdf);
+            ct.ThrowIfCancellationRequested();
+            if (Store != store || Api != api || Cache != cache || store.Plant(id)?.MarkerId != marker)
+                return ApiResult<byte[]>.Fail("SOURCE_CHANGED", "Khu vườn đã đổi. Hãy mở lại mã chậu.");
+            if (!result.Ok) return result;
+            if (!pdf && !MarkerPng.IsUsable(result.Value))
+                return ApiResult<byte[]>.Fail("INVALID_MARKER_PNG", "Ảnh mã chậu không hợp lệ. Hãy thử tải lại.");
+            TrySaveMarker(cache, marker, result.Value, pdf);
             return result;
+        }
+        static void TrySaveMarker(GardenCache cache, string marker, byte[] bytes, bool pdf)
+        {
+            try { cache.SaveMarker(marker, bytes, pdf); }
+            catch (Exception error) when (error is System.IO.IOException || error is UnauthorizedAccessException) { }
         }
         static async Task SyncMarkers(IGardenApi api, GardenStore store, GardenCache cache, CancellationToken ct)
         {
@@ -184,13 +240,17 @@ namespace SmartGarden.Core
             {
                 foreach (var p in store.Plants.ToArray())
                 {
-                    if (cache.Marker(p.MarkerId) != null) continue;
-                    var result = await management.Marker(p.Id, false, ct); ct.ThrowIfCancellationRequested();
-                    if (result.Ok) cache.SaveMarker(p.MarkerId, result.Value);
+                    string marker = p.MarkerId;
+                    if (string.IsNullOrEmpty(marker) || MarkerPng.IsMigratedSeed(marker) ||
+                        MarkerPng.HasSignature(cache.Marker(marker))) continue;
+                    var result = await management.Marker(p.Id, false, ct);
+                    ct.ThrowIfCancellationRequested();
+                    if (result.Ok && store.Plant(p.Id)?.MarkerId == marker && MarkerPng.IsUsable(result.Value))
+                        cache.SaveMarker(marker, result.Value);
                 }
             }
             catch (OperationCanceledException) { }
-            catch (System.IO.IOException) { }
+            catch (Exception error) when (error is System.IO.IOException || error is UnauthorizedAccessException) { }
         }
         // A request is sent once. Tracking only GETs status after acceptance, including uncertain HTTP outcomes.
         public async Task<ApiResult<PumpAccepted>> Pump(string id, string action, int seconds, CancellationToken ct, PumpBinding expected = null)

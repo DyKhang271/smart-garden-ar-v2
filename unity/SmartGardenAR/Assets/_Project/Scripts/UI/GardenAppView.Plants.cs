@@ -22,6 +22,8 @@ namespace SmartGarden.UI
         int formGeneration, deviceChoice, mapPage, mapPageCount;
         readonly List<string> deviceChoices = new List<string>();
         Texture2D markerTexture;
+        byte[] markerPng;
+        int markerGeneration;
         void EnsurePlantManagement()
         {
             var garden = C<RectTransform>("GardenContent");
@@ -49,7 +51,7 @@ namespace SmartGarden.UI
             sheet.sizeDelta = new Vector2(0, 1840);
             var detail = C<RectTransform>("DetailContent");
             var manage = Node(detail, "ManagePlant", 48, 3100, 984, 360);
-            Button(manage, "ViewPlantMarker", "Marker để in", 0, 0, 984, 144, Palette.Green, Color.white, 32);
+            Button(manage, "ViewPlantMarker", "Mã chậu để in", 0, 0, 984, 144, Palette.Green, Color.white, 32);
             Button(manage, "PlantActionsToggle", "Chỉnh sửa", 0, 168, 984, 144, Palette.Raised, Palette.Ink, 36);
             Button(manage, "EditPlant", "Sửa thông tin", 0, 336, 462, 144, Palette.Raised, Palette.Ink, 36);
             Button(manage, "DeletePlant", "Xóa cây", 498, 336, 486, 144, Palette.Raised, Palette.Red, 36);
@@ -62,8 +64,8 @@ namespace SmartGarden.UI
             Bind("PlantDeviceChoice", () => { if (deviceChoices.Count > 0) { deviceChoice = (deviceChoice + 1) % deviceChoices.Count; UpdateDeviceChoice(); } });
             Bind("CancelPlantForm", ClosePlantForm); Bind("PlantFormBack", ClosePlantForm);
             Bind("SavePlantForm", () => _ = SavePlantForm());
-            Bind("CloseMarkerSheet", () => { Set("MarkerSheet", false); markerPlant = null; });
-            Bind("SaveMarkerPdf", () => _ = ExportMarker(true)); Bind("SaveMarkerPng", () => _ = ExportMarker(false));
+            Bind("CloseMarkerSheet", CloseMarkerSheet);
+            Bind("SaveMarkerPdf", () => ExportMarker(true)); Bind("SaveMarkerPng", () => ExportMarker(false));
             Set("PlantForm", false); Set("MarkerSheet", false);
         }
         void ClosePlantForm()
@@ -166,50 +168,123 @@ namespace SmartGarden.UI
             catch (OperationCanceledException) { }
             finally { savingPlant = false; }
         }
+        void CloseMarkerSheet()
+        {
+            ++markerGeneration;
+            markerPlant = null;
+            markerLoading = false;
+            Set("MarkerSheet", false);
+            ClearMarkerPreview();
+        }
+
+        void ClearMarkerPreview()
+        {
+            C<UnityEngine.UI.RawImage>("MarkerImage").texture = null;
+            if (markerTexture) Destroy(markerTexture);
+            markerTexture = null;
+            markerPng = null;
+        }
+
+        bool OwnsMarkerSheet(GardenStore source, string id, string marker, int generation, bool mock) =>
+            this && app && app.Store == source && app.Config.useMock == mock && store == source &&
+            markerPlant == id && markerGeneration == generation && store.Plant(id)?.MarkerId == marker;
+
+        void SetMarkerSaveButtons(bool ready)
+        {
+            C<UnityEngine.UI.Button>("SaveMarkerPdf").interactable = ready;
+            C<UnityEngine.UI.Button>("SaveMarkerPng").interactable = ready;
+        }
+
+        bool BlockRejectedMarkerSheet()
+        {
+            if (markerPlant == null || !app || app.Config.useMock || store.Access != GardenAccess.Rejected) return false;
+            if (markerTexture || markerLoading)
+            {
+                ++markerGeneration;
+                markerLoading = false;
+                ClearMarkerPreview();
+            }
+            SetMarkerSaveButtons(false);
+            Text("MarkerSheetStatus", "Không có quyền truy cập vườn này. Hãy kiểm tra kết nối và mở lại mã chậu.");
+            return true;
+        }
+
         async Task ShowMarker(string id)
         {
-            if (markerLoading || app == null) return; var p = store.Plant(id); if (p == null) return;
+            if (app == null) return;
+            var source = store;
+            var plant = source.Plant(id);
+            if (plant == null) return;
+            var marker = plant.MarkerId;
+            int generation = ++markerGeneration;
             bool mock = app.Config.useMock;
-            markerLoading = true; markerPlant = id; Set("MarkerSheet", true); Text("MarkerSheetTitle", p.Name);
+            ClearMarkerPreview();
+            markerLoading = true;
+            markerPlant = id;
+            Set("MarkerSheet", true);
+            Text("MarkerSheetTitle", plant.Name);
             C<UnityEngine.UI.ScrollRect>("MarkerSheetScroll").verticalNormalizedPosition = 1;
-            var pdf = C<UnityEngine.UI.Button>("SaveMarkerPdf");
-            pdf.interactable = !mock;
-            Finish("SaveMarkerPdf", mock ? Palette.Recessed : Palette.Green, mock ? SurfaceFinish.Glass : SurfaceFinish.Primary, 48);
-            C<TMP_Text>("SaveMarkerPdfText").color = mock ? Palette.Muted : Palette.OnGreen;
-            Text("MarkerSheetIdentity", p.Id + " · " + p.MarkerId + (mock ? " · MẪU" : ""));
-            Text("MarkerPrintHelp", mock
-                ? "Chế độ mẫu chỉ có PNG. Kết nối máy chủ để tải PDF. Khi in PNG, đặt toàn bộ ảnh rộng 8 cm."
-                : "In PDF ở 100%, cắt theo dấu góc thành hình 8 × 8 cm. Dán phẳng, tránh bóng và nếp gấp. PNG là toàn bộ ảnh AR, không cắt riêng phần giữa.");
-            Text("MarkerSheetStatus", "Đang tải marker…"); C<UnityEngine.UI.RawImage>("MarkerImage").texture = null;
+            SetMarkerSaveButtons(false);
+            Text("MarkerSheetIdentity", (marker ?? "Chưa cấp mã") + " · " + MarkerExport.ModeName(mock));
+            Text("MarkerPrintHelp", "In PDF ở 100%, cắt theo dấu góc để được hình 8 × 8 cm. Nếu in PNG, đặt toàn bộ ảnh rộng 8 cm. Dán phẳng và quét trong đúng vườn.");
+            if (BlockRejectedMarkerSheet()) return;
+            Text("MarkerSheetStatus", "Đang tải ảnh mã chậu…");
             try
             {
                 var result = await app.Marker(id, false, lifetime.Token);
-                if (!this || markerPlant != id) return;
+                if (!OwnsMarkerSheet(source, id, marker, generation, mock) || BlockRejectedMarkerSheet()) return;
                 if (!result.Ok) { Text("MarkerSheetStatus", result.Error.Message); return; }
-                if (markerTexture) Destroy(markerTexture); markerTexture = new Texture2D(2, 2, TextureFormat.RGB24, false) { filterMode = FilterMode.Point };
-                if (!markerTexture.LoadImage(result.Value)) { Text("MarkerSheetStatus", "Ảnh marker không hợp lệ. Hãy tải lại."); return; }
+                markerTexture = MarkerPng.Decode(result.Value);
+                if (!markerTexture) { Text("MarkerSheetStatus", "Ảnh mã chậu không hợp lệ. Hãy mở lại mã chậu."); return; }
+                markerPng = result.Value;
                 C<UnityEngine.UI.RawImage>("MarkerImage").texture = markerTexture;
-                Text("MarkerSheetStatus", mock ? "Marker mô phỏng · sẵn sàng lưu PNG." : "Sẵn sàng lưu. Bạn luôn có thể tải lại từ chi tiết cây.");
+                SetMarkerSaveButtons(true);
+                Text("MarkerSheetStatus", "Sẵn sàng lưu mã " + marker + ".");
             }
             catch (OperationCanceledException) { }
-            finally { markerLoading = false; }
+            finally
+            {
+                if (OwnsMarkerSheet(source, id, marker, generation, mock)) markerLoading = false;
+            }
         }
-        async Task ExportMarker(bool pdf)
+
+        void ExportMarker(bool pdf)
         {
-            var id = markerPlant; var source = store; var p = source.Plant(id);
-            if (p == null || markerLoading || (pdf && app.Config.useMock)) return;
-            markerLoading = true; Text("MarkerSheetStatus", "Đang chuẩn bị tệp…");
+            var id = markerPlant;
+            if (id == null || BlockRejectedMarkerSheet() || markerLoading || markerPng == null || !markerTexture) return;
+            var source = store;
+            var plant = source.Plant(id);
+            var marker = plant?.MarkerId;
+            bool mock = app.Config.useMock;
+            int generation = markerGeneration;
+            if (string.IsNullOrEmpty(marker) || !OwnsMarkerSheet(source, id, marker, generation, mock)) return;
+
+            markerLoading = true;
+            SetMarkerSaveButtons(false);
+            Text("MarkerSheetTitle", plant.Name);
+            Text("MarkerSheetStatus", "Đang chọn nơi lưu tệp…");
+            void Complete(string message)
+            {
+                if (!OwnsMarkerSheet(source, id, marker, generation, mock) || BlockRejectedMarkerSheet()) return;
+                markerLoading = false;
+                SetMarkerSaveButtons(true);
+                Text("MarkerSheetStatus", message);
+            }
             try
             {
-                var result = await app.Marker(id, pdf, lifetime.Token);
-                if (!this || store != source || markerPlant != id) return;
-                if (!result.Ok) { Text("MarkerSheetStatus", result.Error.Message); return; }
+                // Compose from the same marker pixels that were accepted for the preview and tracker.
+                var bytes = pdf ? MarkerPdf.Create(markerTexture, plant.Name, marker, mock) : markerPng;
                 var exporter = app.GetComponent<MarkerExport>() ?? app.gameObject.AddComponent<MarkerExport>();
-                exporter.Save(result.Value, p.MarkerId + "." + (pdf ? "pdf" : "png"), message => { if (this && store == source && markerPlant == id) Text("MarkerSheetStatus", message); });
+                exporter.Save(bytes, MarkerExport.FileName(marker, mock, pdf), Complete);
             }
-            catch (OperationCanceledException) { }
-            catch (System.IO.IOException) { Text("MarkerSheetStatus", "Không chuẩn bị được tệp. Hãy thử lại."); }
-            finally { markerLoading = false; }
+            catch (MarkerPdf.UnsupportedCharacterException)
+            {
+                Complete(MarkerPdf.UnsupportedNameMessage);
+            }
+            catch (Exception error) when (error is System.IO.InvalidDataException || error is System.IO.IOException || error is ArgumentException)
+            {
+                Complete("Không tạo được tệp cho mã chậu này. Hãy kiểm tra tên cây hoặc thử lại.");
+            }
         }
         MapPosition NextMapPosition()
         {

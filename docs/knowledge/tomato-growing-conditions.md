@@ -1,5 +1,7 @@
 # Điều kiện sống của cà chua — tra cứu cho cảnh báo và tưới tự động
 
+> **Bản điện thoại 0.7.30** · Xem [khuyến cáo và nguồn đã kiểm tra](khuyen-cao-ca-chua.md) cho DHT11, đầu dò đất và quang trở D35. Các mốc ADC của bộ thử này chỉ biểu thị mức tương đối.
+
 Tổng hợp ngày **25/10/2026** từ tài liệu khuyến nông/đại học và báo chí trong nước năm 2026. Ngưỡng máy đọc được nằm ở [`backend/app/kb/tomato_conditions.json`](../../backend/app/kb/tomato_conditions.json); quyết định thiết kế ở [ADR-005](../decisions/ADR-005-environmental-alerts-auto-actions.md). Khi cập nhật số, sửa **cả hai file** và ghi nguồn + ngày truy cập.
 
 > Đây là ngưỡng thận trọng cho cà chua thường (không phải giống chịu nhiệt), dùng để **cảnh báo sớm**. Không thay khuyến cáo của trạm khuyến nông địa phương; giống, giai đoạn sinh trưởng và vùng trồng làm số thay đổi.

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-07 10:08:28Z" end-time="2026-12-07 10:08:37Z" duration="9,03761">
+  <test-suite type="TestSuite" id="1114" name="Mầm · Smart Garden v2" fullname="Mầm · Smart Garden v2" runstate="Runnable" testcasecount="96" result="Failed" site="Child" start-time="2026-12-07 10:08:28Z" end-time="2026-12-07 10:08:37Z" duration="9.037610" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1108" name="SmartGarden.PlayModeTests.dll" fullname="D:/Tailieuhoc/Nam_4/CNM/project/smart-garden-ar-v2/unity/SmartGardenAR/Library/ScriptAssemblies/SmartGarden.PlayModeTests.dll" runstate="Runnable" testcasecount="96" result="Failed" site="Child" start-time="2026-12-07 10:08:28Z" end-time="2026-12-07 10:08:37Z" duration="9.016069" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="28940" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1109" name="SmartGarden" fullname="SmartGarden" runstate="Runnable" testcasecount="96" result="Failed" site="Child" start-time="2026-12-07 10:08:28Z" end-time="2026-12-07 10:08:37Z" duration="9.013676" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1110" name="PlayModeTests" fullname="SmartGarden.PlayModeTests" runstate="Runnable" testcasecount="96" result="Failed" site="Child" start-time="2026-12-07 10:08:28Z" end-time="2026-12-07 10:08:37Z" duration="9.012210" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestFixture" id="1058" name="SelfServicePlantsRuntimeTests" fullname="SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests" classname="SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests" runstate="Runnable" testcasecount="26" result="Failed" site="Child" start-time="2026-12-07 10:08:28Z" end-time="2026-12-07 10:08:37Z" duration="9.008627" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-case id="1080" name="NativeRecognizesTwoMonochromeMarkerIdsFromSyntheticFrames" fullname="SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests.NativeRecognizesTwoMonochromeMarkerIdsFromSyntheticFrames" methodname="NativeRecognizesTwoMonochromeMarkerIdsFromSyntheticFrames" classname="SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests" runstate="Runnable" seed="1669329495" result="Failed" start-time="2026-12-07 10:08:28Z" end-time="2026-12-07 10:08:37Z" duration="8.977903" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <failure>
+                <message><![CDATA[  Tracked IDs for the synthetic pot-04 frame
+  Expected is <System.String[1]>, actual is <System.String[0]>
+  Values differ at index [0]
+  Missing:  < "pot-04" >]]></message>
+                <stack-trace><![CDATA[at SmartGarden.PlayModeTests.SelfServicePlantsRuntimeTests+<RecognizeSyntheticFrames>d__48.MoveNext () [0x00612] in D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\unity\SmartGardenAR\Assets\_Project\Tests\PlayMode\SelfServicePlantsRuntimeTests.cs:342
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@7a3849e09bd0\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+              </failure>
+              <output><![CDATA[TEST_EVIDENCE_DIRECTORY D:\Tailieuhoc\Nam_4\CNM\project\smart-garden-ar-v2\docs\reviews\pot04-20261207-170535\mip1
+EasyAR Sense Unity Plugin Version 4003.2.0+5332.a9f798278
+[EasyAR] EasyAR Sense CommunityFull (Windows-x86_64) Version 4.11.0.12415-960954aa1
+
+Saving results to: C:/Users/DyK/AppData/LocalLow/SmartGarden/Mầm · Smart Garden v2\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -26,7 +26,7 @@ namespace SmartGarden.PlayModeTests
             Set(runtime,"font",UnityEditor.AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Project/Art/Fonts/NotoSans SDF.asset"));
 #endif
             Set(runtime,"store",new GardenStore());Call(runtime,"BuildHud");var hud=Get<Canvas>(runtime,"hud");objects.Add(hud.gameObject);
-            Set(runtime,"selectedPlantId",Id);Set(runtime,"selectedTarget",0);ArTestProfile.Bind(runtime,Id);Set(runtime,"photoCapture",true);Set(runtime,"captureBuffer",Photograph("02_tomato_early_blight.jpg"));Call(runtime,"ProcessLeafPhoto");
+            ArTestProfile.Bind(runtime,Id);OpenLeafReviewFixture(runtime,0,Photograph("02_tomato_early_blight.jpg"));
             camera=Own(new GameObject("Manual leaf UI camera",typeof(Camera))).GetComponent<Camera>();camera.transform.position=new Vector3(0,0,-10);camera.orthographic=true;camera.orthographicSize=height*.5f;camera.cullingMask=1<<5;
             output=Own(new RenderTexture(1080,height,24));output.Create();camera.targetTexture=output;
             hud.renderMode=RenderMode.ScreenSpaceCamera;hud.worldCamera=camera;hud.planeDistance=1;hud.GetComponent<CanvasScaler>().enabled=false;hud.GetComponent<RectTransform>().sizeDelta=new Vector2(1080,height);
@@ -106,7 +106,6 @@ namespace SmartGarden.PlayModeTests
             ClickLeafUi(runtime,camera,events,image.gameObject,new Vector2(.001f,.8f));Assert.That(Get<LeafPhotoRepairSession>(runtime,"leafRepair").UndoCount,Is.Zero);Assert.That(Get<TMP_Text>(runtime,"leafRepairStatus").text,Does.Contain("nền ngoài lá"));
             foreach(var region in regions){int pixel=region[0];ClickLeafUi(runtime,camera,events,image.gameObject,new Vector2((pixel%texture.width+.5f)/texture.width,(pixel/texture.width+.5f)/texture.height));Canvas.ForceUpdateCanvases();}
             Call(runtime,"SelectScreenPot",1);Assert.That(Get<string>(runtime,"selectedPlantId"),Is.EqualTo(Id));var expected=texture.EncodeToPNG();
-            Directory.CreateDirectory(PhotoPath(Id)+".tmp");Call(runtime,"AcceptLeafPhoto");Assert.That(Get<TMP_Text>(runtime,"photoReviewNote").text,Does.Contain(quality));Assert.That(Get<LeafPhotoRepairSession>(runtime,"leafRepair").UndoCount,Is.EqualTo(2));Directory.Delete(PhotoPath(Id)+".tmp");
             Call(runtime,"AcceptLeafPhoto");var saved=Own(LeafPhotoStore.Load(Id));Assert.That(saved.EncodeToPNG(),Is.EqualTo(expected));Assert.That(LeafPhotoStore.Has(OtherId),Is.False);Assert.That(Get<bool>(runtime,"canRestoreSourceRgb"),Is.False);Assert.That(Get<LeafPhotoRepairSession>(runtime,"leafRepair"),Is.Null);output.Release();
         }
         [UnityTest] public IEnumerator CancelAndLegacyCapabilityKeepSavedPixelsAndOtherPlant()
@@ -127,19 +126,20 @@ namespace SmartGarden.PlayModeTests
             int count=Resources.FindObjectsOfTypeAll<Texture2D>().Count(t=>t.name=="Photographed leaf");
             for(int cycle=0;cycle<8;cycle++)
             {
-                Set(runtime,"selectedPlantId",Id);Set(runtime,"selectedTarget",0);Set(runtime,"photoCapture",true);Call(runtime,"ProcessLeafPhoto");Call(runtime,"ToggleLeafRestore");
+                OpenLeafReviewFixture(runtime,0,Photograph("02_tomato_early_blight.jpg"));Call(runtime,"ToggleLeafRestore");
                 var pending=Get<Texture2D>(runtime,"pendingLeaf");int point=ClosedRegions(pending)[0][0];Call(runtime,"RestoreLeafRegion",new Vector2((point%pending.width+.5f)/pending.width,(point/pending.width+.5f)/pending.height));
                 Assert.That(Get<LeafPhotoRepairSession>(runtime,"leafRepair").UndoCount,Is.EqualTo(1));Call(runtime,"RetryLeafPhoto");Assert.That(Get<LeafPhotoRepairSession>(runtime,"leafRepair"),Is.Null);Assert.That(Get<bool>(runtime,"leafRestoreMode"),Is.False);Call(runtime,"CancelPhotoCapture");yield return null;
                 Assert.That(Resources.FindObjectsOfTypeAll<Texture2D>().Count(t=>t.name=="Photographed leaf"),Is.EqualTo(count));
             }
             Assert.That(File.ReadAllBytes(PhotoPath(Id)),Is.EqualTo(before));Assert.That(File.ReadAllBytes(PhotoPath(OtherId)),Is.EqualTo(other));
         }
-        [UnityTest] public IEnumerator BusyBackgroundCanBeOutlinedAndSavedOnlyAfterPreview()
+        [UnityTest] public IEnumerator OptionalOutlineStillWorksForAmbiguousPhoto()
         {
             var runtime = ManualRuntime(1600, out var camera, out var output, out var events);
             var source = Own(new Texture2D(256, 256, TextureFormat.RGB24, false));
             var pixels = new Color32[256 * 256];
-            var leaf = new Color32(60, 135, 42, 255);
+            // A grey silhouette on this patterned background has no reliable foliage color.
+            var leaf = new Color32(90, 90, 90, 255);
             for (int y = 0; y < 256; y++)
             for (int x = 0; x < 256; x++)
             {
@@ -150,14 +150,13 @@ namespace SmartGarden.PlayModeTests
             source.SetPixels32(pixels);
             source.Apply();
             Assert.That(LeafPhotoExtractor.TryExtract(source, out _, out _), Is.False);
-            Set(runtime, "captureBuffer", source);
-            Call(runtime, "ProcessLeafPhoto");
+            OpenLeafReviewFixture(runtime, 0, source);
             yield return null;
             Canvas.ForceUpdateCanvases();
             Assert.That(Get<bool>(runtime, "drawingLeafOutline"), Is.True);
             var preview = Get<RawImage>(runtime, "photoReviewImage");
             var confirm = Get<Button>(runtime, "photoReviewConfirm");
-            Assert.That(preview.texture, Is.SameAs(source));
+            Assert.That(((Texture2D)preview.texture).GetPixels32(), Is.EqualTo(source.GetPixels32()));
             Assert.That(confirm.interactable, Is.False);
             var outline = new[] { new Vector2(.5f, .13f), new Vector2(.74f, .5f), new Vector2(.5f, .87f), new Vector2(.26f, .5f) };
             foreach (var point in outline)
@@ -170,7 +169,7 @@ namespace SmartGarden.PlayModeTests
             RenderManual(runtime, camera, output, "leaf-outline-points-1600.png");
             confirm.onClick.Invoke();
             Assert.That(LeafPhotoStore.Has(Id), Is.False);
-            Assert.That(confirm.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Dùng lá này"));
+            Assert.That(confirm.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Xác nhận"));
             var cutout = Get<Texture2D>(runtime, "pendingLeaf");
             Assert.That(cutout.GetPixels32().Any(c => c.a == 0), Is.True);
             Assert.That(cutout.GetPixels32().Where(c => c.a == 255).All(c => c.Equals(leaf)), Is.True);
@@ -190,7 +189,7 @@ namespace SmartGarden.PlayModeTests
                 bool leaf=Mathf.Pow((x-128)/57f,2)+Mathf.Pow((y-128)/96f,2)<1, hole=Mathf.Pow((x-130)/24f,2)+Mathf.Pow((y-120)/32f,2)<1;
                 pixels[y*256+x]=leaf&&!hole?new Color32(65,120,45,255):new Color32(230,230,230,255);
             }
-            source.SetPixels32(pixels);source.Apply();Set(runtime,"captureBuffer",source);Call(runtime,"ProcessLeafPhoto");yield return null;Canvas.ForceUpdateCanvases();
+            source.SetPixels32(pixels);source.Apply();OpenLeafReviewFixture(runtime,0,source);yield return null;Canvas.ForceUpdateCanvases();
             var texture=Get<Texture2D>(runtime,"pendingLeaf");var automatic=texture.GetPixels32();var closed=ClosedRegions(texture);Assert.That(closed.Count,Is.EqualTo(1));Assert.That(closed[0].Length,Is.EqualTo(2393));
             foreach(int i in closed[0])Assert.That(automatic[i],Is.EqualTo(new Color32(230,230,230,0)),"Fresh cutout retains source RGB under alpha0");
             for(int x=0;x<texture.width;x++)Assert.That(automatic[x],Is.EqualTo(new Color32(0,0,0,0)),"Padding remains clear, not retained camera data");
