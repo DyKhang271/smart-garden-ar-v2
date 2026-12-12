@@ -63,6 +63,21 @@ namespace SmartGarden.PlayModeTests
             ApiResult<HealthResponse> health = null;
             yield return Await(api.CheckHealth(ct), r => health = r);
             Assert.That(health.Ok, health.Error?.Message);
+            const string url = "http://127.0.0.1:9000";
+            string pref = FirebaseSettings.RefreshTokenPref(url, "chu@vuon.test");
+            string savedToken = PlayerPrefs.GetString(pref);
+            Assert.That(!string.IsNullOrEmpty(savedToken));
+            using (var invalid = new FirebaseGardenApi(url, "chu@vuon.test:wrong-password", Emulator, persistSession: false))
+            {
+                yield return Await(invalid.CheckHealth(ct), r => health = r);
+                Assert.That(health.Error?.Code, Is.EqualTo("UNAUTHORIZED"), "Explicit password must be checked");
+            }
+            using (var draft = new FirebaseGardenApi(url, "chu@vuon.test:secret123", Emulator, persistSession: false))
+            {
+                yield return Await(draft.CheckHealth(ct), r => health = r);
+                Assert.That(health.Ok, health.Error?.Message);
+                Assert.That(PlayerPrefs.GetString(pref) == savedToken, "Draft probe must not replace the saved session");
+            }
             api.StartStream();
             yield return Poll(() => streaming, "stream did not connect", 20);
 
@@ -85,6 +100,9 @@ namespace SmartGarden.PlayModeTests
             ApiResult<PumpAccepted> accepted = null;
             yield return Await(api.RequestPump("plant-01", "on", 3, ct, PumpBinding.From(plant)), r => accepted = r);
             Assert.That(accepted.Ok, accepted.Error?.Message);
+            ApiResult<ArchivedPlant> blocked = null;
+            yield return Await(api.ArchivePlant("plant-01", ct), r => blocked = r);
+            Assert.That(blocked.Error?.Code, Is.EqualTo("PUMP_NOT_STOPPED"));
             CommandStatus status = null;
             until = Time.realtimeSinceStartup + 30;
             while (status?.Status != "done")
@@ -165,6 +183,8 @@ namespace SmartGarden.PlayModeTests
             ApiResult<ArchivedPlant> archived = null;
             yield return Await(api.ArchivePlant("plant-03", ct), r => archived = r);
             Assert.That(archived.Ok, archived.Error?.Message);
+            yield return Await(api.ArchivePlant("plant-03", ct), r => archived = r);
+            Assert.That(archived.Ok, "Archiving twice should be idempotent");
             ApiResult<List<PlantSummary>> final = null;
             yield return Await(api.GetPlants(ct), r => final = r);
             Assert.That(final.Value.Select(p => p.Id), Is.EquivalentTo(new[] { "plant-01", "plant-02" }));

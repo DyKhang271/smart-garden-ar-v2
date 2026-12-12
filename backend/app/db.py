@@ -3,7 +3,12 @@ from pathlib import Path
 
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-MIGRATIONS = ("003_self_service_plants.sql", "004_reading_receipt.sql", "005_pump_command_binding.sql", "006_light_raw.sql")
+MIGRATIONS = (
+    "003_self_service_plants.sql",
+    "004_reading_receipt.sql",
+    "005_pump_command_binding.sql",
+    "006_light_raw.sql",
+)
 
 
 def utcnow():

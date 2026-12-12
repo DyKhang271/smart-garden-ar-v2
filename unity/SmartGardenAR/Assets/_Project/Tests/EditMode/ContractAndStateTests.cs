@@ -196,5 +196,36 @@ namespace SmartGarden.Tests
         [TestCase("http://host/api/v1", false)] [TestCase("http://user:password@host", false)]
         [TestCase("http://host?key=secret", false)] [TestCase("file:///data", false)]
         public void SettingsUrlDoesNotEmbedSecretsOrWrongBase(string url, bool valid) => Assert.That(AppConfig.ValidUrl(url), Is.EqualTo(valid));
+
+        [Test]
+        public void FirebaseConfigScrubsPasswordsEvenInMockMode()
+        {
+            const string url = "sg.v2.url", key = "sg.v2.key", mock = "sg.v2.mock";
+            var before = new[] { url, key, mock }.Where(PlayerPrefs.HasKey).ToArray();
+            string oldUrl = PlayerPrefs.GetString(url), oldKey = PlayerPrefs.GetString(key);
+            int oldMock = PlayerPrefs.GetInt(mock);
+            var config = ScriptableObject.CreateInstance<AppConfig>();
+            try
+            {
+                PlayerPrefs.SetString(url, "http://test.firebaseio.com");
+                PlayerPrefs.SetString(key, "garden@example.org:sample");
+                PlayerPrefs.SetInt(mock, 1);
+                config.Load();
+                Assert.That(config.apiBaseUrl, Is.EqualTo("https://test.firebaseio.com"));
+                Assert.That(config.apiKey, Is.EqualTo("garden@example.org"));
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo("garden@example.org"));
+                config.Save(config.apiBaseUrl, "garden@example.org:other", false);
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo("garden@example.org"));
+                Assert.That(FirebaseSettings.SecureUrl("http://127.0.0.1:9000"), Is.EqualTo("http://127.0.0.1:9000"));
+            }
+            finally
+            {
+                if (before.Contains(url)) PlayerPrefs.SetString(url, oldUrl); else PlayerPrefs.DeleteKey(url);
+                if (before.Contains(key)) PlayerPrefs.SetString(key, oldKey); else PlayerPrefs.DeleteKey(key);
+                if (before.Contains(mock)) PlayerPrefs.SetInt(mock, oldMock); else PlayerPrefs.DeleteKey(mock);
+                PlayerPrefs.Save();
+                UnityEngine.Object.DestroyImmediate(config);
+            }
+        }
     }
 }

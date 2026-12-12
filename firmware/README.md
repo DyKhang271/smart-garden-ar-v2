@@ -36,6 +36,14 @@ Scripts không upload. Xem WIRING.md/CALIBRATION.md trước khi nạp.
    firmware dừng ngay khi khởi động.
 5. Build env đúng phần cứng rồi con người tự nạp. Serial 115200 sẽ in `firebase sign-in ok` rồi `firebase ready`.
 
+### Kết nối qua điểm phát Wi-Fi 2,4 GHz
+
+Đặt tên mạng và mật khẩu trong `WIFI_SSID_1` và `WIFI_PASS_1` của `include/secrets.h`. Đặt `WIFI_PRIMARY_ONLY` bằng `1` để bo chỉ dùng mạng này. Nếu để bằng `0` hoặc không khai báo, WiFiMulti chọn mạng có sóng mạnh hơn trong hai mạng đã lưu. Cần biên dịch và nạp lại sau khi thay đổi tệp này. Giữ riêng tệp cấu hình và bản firmware đã biên dịch vì cả hai chứa thông tin đăng nhập.
+
+Nếu đã thấy `wifi up` nhưng còn lỗi `DNS Failed for identitytoolkit.googleapis.com`, kiểm tra DNS của điểm phát. Hai biến tùy chọn `WIFI_DNS_1` và `WIFI_DNS_2` trong tệp mẫu cho phép dùng máy chủ DNS IPv4 đang hoạt động trên mạng đó. Bo vẫn nhận IP và gateway qua DHCP. Nếu không khai báo DNS riêng, bo dùng DNS do mạng cấp.
+
+Kiểm tra kết nối bằng Serial 115200 và đối chiếu `seq` cùng `server_ts` tại `/devices/esp32-01/latest` sau hai lần đo. Dòng `cloud=queued` chỉ xác nhận số đo đã vào hàng đợi trên bo. Không cần bật bơm để kiểm tra kết nối.
+
 ## Đường truyền
 
 | Việc | Yêu cầu | Chu kỳ |
@@ -68,9 +76,10 @@ không cần chờ NTP trước khi kết nối. Không dùng thư viện ngoài
   trong DNS/TLS/xác thực.
 - **Lệnh lặp:** node `cmd` giữ lệnh cuối, nên mỗi 2 s đọc lại cùng `cmd_id`; dedup của `PumpController`
   bỏ qua, không chạy lại và không ack lại.
-- **Lệnh cũ:** lệnh `on` có `requested_at` lệch quá 15 s so với giờ NTP thì không chạy (app đã báo hết hạn
-  chờ sau 5 s). Lệnh đang nằm sẵn lúc khởi động mà chưa xác định được tuổi (chưa có NTP) thì bỏ qua, để
-  reset không chạy lại lệnh cũ. Lệnh `off` không bị lọc theo tuổi. Lệnh bị bỏ qua không có ack.
+- **Lệnh cũ** · Lệnh `on` có `requested_at` lệch quá 15 s so với giờ NTP sẽ bị bỏ qua.
+  Lần đọc đầu tiên sau khởi động cũng bỏ qua lệnh chưa xác định được tuổi và lệnh bật có trước
+  lúc khởi động, kể cả khi đồng hồ đã đồng bộ và lệnh chưa quá 15 s. Lệnh `off` không bị lọc
+  theo tuổi. Lệnh bị bỏ qua không có ack.
 - **Auto-stop (chuyển từ backend):** bơm đang chạy và độ ẩm đất ≥ 75 % thì tắt, ack `done` với
   `stop_reason: off_cmd`. Ngưỡng `config::AUTO_STOP_SOIL_PCT` chép từ
   `backend/app/kb/tomato_conditions.json` (`auto_stop.stop_if_soil_at_least`), sửa thì sửa cả hai.

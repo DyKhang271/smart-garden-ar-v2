@@ -268,6 +268,16 @@ void gate_ignores_command_waiting_at_boot_without_clock() {
     TEST_ASSERT_TRUE(empty.admit(poll(cmdJson(ID, "on", 5, 1000)), 0, 15));
 }
 
+void synced_reboot_does_not_replay_recent_on() {
+    CommandGate gate;
+    const auto old = poll(cmdJson(ID, "on", 5, NOW_MS - 7000));
+    TEST_ASSERT_FALSE(gate.admit(old, NOW_S, 15, 4000));
+    TEST_ASSERT_FALSE(gate.admit(old, NOW_S + 2, 15, 6000));
+    TEST_ASSERT_TRUE(gate.admit(poll(cmdJson(ID2, "off", 0, NOW_MS - 8000)), NOW_S + 2, 15, 6000));
+    CommandGate fresh;
+    TEST_ASSERT_TRUE(fresh.admit(poll(cmdJson(ID2, "on", 5, NOW_MS - 1000)), NOW_S, 15, 4000));
+}
+
 void poll_failures_and_staleness() {
     PollHealth h(config::CMD_POLL_FAIL_LIMIT);
     h.failure(); h.failure();
@@ -361,6 +371,7 @@ int main() {
     RUN_TEST(strip_command_for_parse_command);
     RUN_TEST(gate_forwards_repeats_and_drops_stale_on);
     RUN_TEST(gate_ignores_command_waiting_at_boot_without_clock);
+    RUN_TEST(synced_reboot_does_not_replay_recent_on);
     RUN_TEST(poll_failures_and_staleness);
     RUN_TEST(three_failed_polls_stop_pump_as_mqtt_lost);
     RUN_TEST(auto_stop_at_threshold);

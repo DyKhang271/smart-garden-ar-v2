@@ -34,7 +34,7 @@ def call(method, path, token=None, body=None, headers=None):
 
 
 def expect(name, response, allowed):
-    ok = response.ok == allowed
+    ok = response.ok if allowed else response.status_code in (401, 403)
     print(("PASS" if ok else "FAIL"), name, response.status_code)
     if not ok:
         failures.append(name)
@@ -64,6 +64,13 @@ def main():
     expect("device reads own cmd", call("GET", "devices/esp32-01/cmd", dev1), True)
     expect("device cannot read other cmd", call("GET", "devices/esp32-02/cmd", dev1), False)
     expect("cmd rejects duration 31", call("PUT", "devices/esp32-01/cmd", owner, dict(cmd, duration_s=31)), False)
+    off = {k: v for k, v in dict(cmd, action="off", cmd_id=str(uuid.uuid4())).items() if k != "duration_s"}
+    expect("ON needs duration", call("PUT", "devices/esp32-01/cmd", owner, dict(off, action="on")), False)
+    expect("ON needs whole seconds", call("PUT", "devices/esp32-01/cmd", owner, dict(cmd, duration_s=2.5)), False)
+    expect("ON requires current binding", call("PUT", "devices/esp32-01/cmd", owner, dict(cmd, plant_id="plant-02")), False)
+    expect("ON rejects stale request", call("PUT", "devices/esp32-01/cmd", owner, dict(cmd, requested_at=1)), False)
+    expect("OFF stays available", call("PUT", "devices/esp32-01/cmd", owner, off), True)
+    expect("OFF rejects duration", call("PUT", "devices/esp32-01/cmd", owner, dict(off, duration_s=3)), False)
     expect("cmd rejects non-v4 id", call("PUT", "devices/esp32-01/cmd", owner, dict(cmd, cmd_id="x")), False)
     ack = {"cmd_id": cmd["cmd_id"], "status": "accepted", "ts": 0}
     expect("device writes ack", call("PUT", f"devices/esp32-01/acks/{cmd['cmd_id']}", dev1, ack), True)
@@ -80,6 +87,7 @@ def main():
     expect("plants cannot be deleted", call("DELETE", "plants/plant-03", owner), False)
     expect("plant rejects unknown field", call("PUT", "plants/plant-03", owner, dict(plant, extra=1)), False)
     expect("owner archives plant", call("PATCH", "plants/plant-03", owner, {"archived": True}), True)
+    expect("stale edit cannot restore archived plant", call("PUT", "plants/plant-03", owner, plant), False)
     expect("next_plant only grows", call("PUT", "meta/next_plant", owner, 2), False)
     expect("next_plant increments", call("PUT", "meta/next_plant", owner, 4), True)
     diag = {"label": "tomato_healthy", "confidence": 0.9, "created_at": "2026-12-11T03:00:00.000Z"}

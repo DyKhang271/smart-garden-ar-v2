@@ -140,9 +140,30 @@ namespace SmartGarden.Tests
             var status = JObject.Parse("{\"online\":true,\"last_seen\":" + T0.ToUnixTimeMilliseconds() + "}");
             Assert.That(FirebaseModel.IsOnline(status, T0.AddSeconds(29)), Is.True);
             Assert.That(FirebaseModel.IsOnline(status, T0.AddSeconds(30)), Is.False);
+            Assert.That(FirebaseModel.IsOnline(status, T0.AddSeconds(-60)), Is.False);
+            Assert.That(FirebaseModel.Millis(new JValue(long.MaxValue)), Is.Null);
             status["online"] = false;
             Assert.That(FirebaseModel.IsOnline(status, T0), Is.False);
             Assert.That(FirebaseModel.IsOnline(null, T0), Is.False);
+        }
+
+        [Test]
+        public void ChangingPlantRequiresStoppedPumpEvenBeforeNextReading()
+        {
+            var device = JObject.Parse(@"{'latest':{'pump_on':false},'cmd':{'cmd_id':'c1','action':'on'}}");
+            Assert.That(FirebaseModel.PumpMayBeRunning(device), Is.True);
+            var ack = JObject.Parse(@"{'cmd_id':'c1','status':'accepted'}");
+            device["acks"] = new JObject { ["c1"] = ack };
+            Assert.That(FirebaseModel.PumpMayBeRunning(device), Is.True);
+            ack["status"] = "done";
+            Assert.That(FirebaseModel.PumpMayBeRunning(device), Is.False);
+            device["latest"]["pump_on"] = true;
+            Assert.That(FirebaseModel.PumpMayBeRunning(device), Is.True, "Offline does not mean stopped");
+            device["latest"]["pump_on"] = false;
+            ack["status"] = "rejected";
+            Assert.That(FirebaseModel.PumpMayBeRunning(device), Is.False);
+            device["cmd"]["action"] = "off";
+            Assert.That(FirebaseModel.PumpMayBeRunning(device), Is.True, "Rejected stop is not a confirmation");
         }
 
         [Test]

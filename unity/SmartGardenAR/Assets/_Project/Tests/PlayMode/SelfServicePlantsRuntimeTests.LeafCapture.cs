@@ -59,6 +59,8 @@ namespace SmartGarden.PlayModeTests
 
         IEnumerator ClickLeafCaptureAndShutter(ArGardenRuntime runtime, int slot, Texture2D image, bool render = false)
         {
+            RefreshAuditAr(runtime);
+            yield return null;
             if (Field<bool>(runtime, "sheetCollapsed")) ClickAuditAr(Field<Button>(runtime, "sheetToggle"));
             RefreshAuditAr(runtime);
             Field<ScrollRect[]>(runtime, "screenScrolls")[slot].verticalNormalizedPosition = 1;
@@ -81,19 +83,22 @@ namespace SmartGarden.PlayModeTests
             shutter.onClick.Invoke();
             Assert.That(Field<TaskCompletionSource<bool>>(runtime, "frameWait"), Is.SameAs(read), "Duplicate shutter cannot request a second frame");
 
-            // Replace only the camera producer. The shutter, JPEG codec, review, local extractor
+            // Replace only the camera producer. The shutter, JPEG codec, local extractor
             // and network branch are the product paths. No camera image or phone is used.
             Set(runtime, "captureBuffer", image);
             Assert.That(read.TrySetResult(true), Is.True);
-            var review = Field<GameObject>(runtime, "photoReview");
-            yield return AwaitUi(() => review.activeInHierarchy, "The shutter opens one confirmation");
+            yield return AwaitUi(() => Field<TaskCompletionSource<bool>>(runtime, "frameWait") == null &&
+                !Field<bool>(runtime, "capturing"), "The shutter should finish without another tap");
             RefreshAuditAr(runtime);
             yield return null;
+            Assert.That(Field<GameObject>(runtime, "photoReview").activeSelf, Is.False);
+            Assert.That(Field<bool>(runtime, "drawingLeafOutline"), Is.False);
             Assert.That(Field<GameObject>(runtime, "captureControls").activeInHierarchy, Is.False);
-            Assert.That(Field<Texture2D>(runtime, "pendingLeafImage").width, Is.EqualTo(512));
-            Assert.That(Field<Texture2D>(runtime, "pendingLeafImage").height, Is.EqualTo(512));
-            Assert.That(Field<Texture2D>(runtime, "pendingLeaf"), Is.Null, "Default flow extracts only after confirmation");
-            if (render) RenderLeafUiEvidencePair(runtime, "PC-MOCK-leaf-confirmation");
+            Assert.That(Field<Texture2D>(runtime, "pendingLeafImage"), Is.Null);
+            Assert.That(Field<Texture2D>(runtime, "pendingLeaf"), Is.Null);
+            Assert.That(Field<byte[]>(runtime, "pendingLeafJpeg"), Is.Null);
+            shutter.onClick.Invoke();
+            Assert.That(Field<TaskCompletionSource<bool>>(runtime, "frameWait"), Is.Null, "Stale shutter must not capture again");
         }
 
         void RenderLeafUiEvidencePair(ArGardenRuntime runtime, string name)
@@ -158,18 +163,7 @@ namespace SmartGarden.PlayModeTests
                     action + " must stay clear of STOP");
         }
 
-        void ConfirmLeafByPointer(ArGardenRuntime runtime)
-        {
-            var confirm = Field<Button>(runtime, "photoReviewConfirm");
-            Assert.That(confirm.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Xác nhận"));
-            ClickAuditAr(confirm);
-            confirm.onClick.Invoke(); // Even a stale callback must not repeat the confirmation.
-            Assert.That(Field<GameObject>(runtime, "photoReview").activeInHierarchy, Is.False);
-            Assert.That(Field<GameObject>(runtime, "captureControls").activeInHierarchy, Is.False);
-            Assert.That(Field<TaskCompletionSource<bool>>(runtime, "frameWait"), Is.Null);
-        }
-
-        [UnityTest] public IEnumerator LeafUiOneCaptureOneConfirmUsesSameJpegForHttpAndBoundTwin()
+        [UnityTest] public IEnumerator LeafUiShutterAutomaticallyUsesSameJpegForHttpAndBoundTwin()
         {
             string garden = NewLeafGarden();
             using var loopback = new LeafHttpFixture("success");
@@ -179,15 +173,11 @@ namespace SmartGarden.PlayModeTests
                 var runtime = LeafScenario(garden);
                 yield return null;
                 var source = SyntheticLeaf();
+                var jpeg = source.EncodeToJPG(85);
                 yield return ClickLeafCaptureAndShutter(runtime, 0, source, render: true);
-                Assert.That(loopback.CallCount, Is.Zero);
-                Assert.That(File.Exists(SavedLeaf(garden, FirstLeaf)), Is.False);
-                var jpeg = (byte[])Field<byte[]>(runtime, "pendingLeafJpeg").Clone();
-                var preview = Field<RawImage>(runtime, "photoReviewImage").texture;
-                Assert.That(preview, Is.Not.SameAs(source));
+                Assert.That(File.Exists(SavedLeaf(garden, FirstLeaf)), Is.True);
                 source.SetPixels32(Enumerable.Repeat(new Color32(33, 33, 33, 255), 512 * 512).ToArray());
                 source.Apply(); // Later camera pixels must not affect either consumer.
-                ConfirmLeafByPointer(runtime);
                 yield return AwaitUi(() => loopback.Request.IsCompleted && store.Diagnoses(FirstLeaf).Count == 1, "Missing loopback diagnosis");
                 var upload = loopback.Request.GetAwaiter().GetResult();
                 Assert.That(loopback.CallCount, Is.EqualTo(1));
@@ -213,11 +203,62 @@ namespace SmartGarden.PlayModeTests
                 RenderLeafUiEvidencePair(runtime, "PC-MOCK-leaf-diagnosis-and-local-result");
                 File.WriteAllText(TestEvidence.PathFor("self-service/PC-MOCK-leaf-fingerprints.json"), Json.Write(new
                 {
-                    camera_fixture = "synthetic 512×512; no device camera", frames_requested = 1, confirms_consumed = 1,
+                    camera_fixture = "synthetic 512×512; no device camera", frames_requested = 1, confirms_consumed = 0,
                     diagnose_posts = loopback.CallCount, routed_plant = FirstLeaf,
-                    confirmed_jpeg_sha256 = ImageHash(jpeg), multipart_jpeg_sha256 = ImageHash(upload.Jpeg),
+                    captured_jpeg_sha256 = ImageHash(jpeg), multipart_jpeg_sha256 = ImageHash(upload.Jpeg),
                     local_png_sha256 = ImageHash(png), extraction_of_multipart_jpeg_png_sha256 = ImageHash(cutout.EncodeToPNG())
                 }));
+            }
+            finally { if (Directory.Exists(LeafGardenDirectory(garden))) Directory.Delete(LeafGardenDirectory(garden), true); }
+        }
+
+        [UnityTest] public IEnumerator LeafUiBusyBackgroundAppliesImmediatelyAndOptionalEditNeverDiagnosesTwice()
+        {
+            string garden = NewLeafGarden();
+            try
+            {
+                var runtime = LeafScenario(garden);
+                var source = SyntheticLeaf();
+                var pixels = source.GetPixels32();
+                for (int y = 0; y < 512; y++)
+                for (int x = 0; x < 512; x++)
+                    if (pixels[y * 512 + x].r > 200 && (x / 24 + y / 24) % 2 == 0)
+                        pixels[y * 512 + x] = new Color32(31, 49, 80, 255);
+                source.SetPixels32(pixels);
+                source.Apply();
+                api.NextDiagnosis = Task.FromResult(ApiResult<Diagnosis>.Success(new Diagnosis
+                    { Id = "auto-leaf", PlantId = FirstLeaf, CreatedAt = DateTimeOffset.UtcNow }));
+                yield return null;
+                yield return ClickLeafCaptureAndShutter(runtime, 0, source);
+
+                var saved = Own(LeafPhotoStore.Load(FirstLeaf, garden));
+                Assert.That(saved, Is.Not.Null);
+                Assert.That(saved.width, Is.InRange(245, 278));
+                Assert.That(saved.height, Is.InRange(375, 408));
+                Assert.That(saved.GetPixels32().Count(c => c.a > 0 && c.g > c.r && c.g > c.b), Is.GreaterThan(70000));
+                Assert.That(Field<GameObject[]>(runtime, "twins")[0].GetComponent<LeafPhotoAppearance>().Active, Is.True);
+                Assert.That(api.DiagnosisRequests.Count, Is.EqualTo(1));
+                Assert.That(File.Exists(SavedLeaf(garden, SecondLeaf)), Is.False);
+                File.WriteAllBytes(TestEvidence.PathFor("self-service/patterned-source.jpg"), source.EncodeToJPG(85));
+                File.WriteAllBytes(TestEvidence.PathFor("self-service/patterned-cutout.png"), saved.EncodeToPNG());
+
+                var edit = Field<Button[]>(runtime, "editLeafButtons")[0];
+                Assert.That(edit.gameObject.activeInHierarchy, Is.True);
+                edit.onClick.Invoke();
+                Field<Button>(runtime, "photoReviewEdit").onClick.Invoke();
+                Assert.That(Field<Button>(runtime, "photoReviewRotate").gameObject.activeInHierarchy, Is.True);
+                store.HoldPump(FirstLeaf, 95, uncertain: true);
+                RefreshAuditAr(runtime);
+                Assert.That(Field<Button[]>(runtime, "stopButtons")[0].gameObject.activeInHierarchy, Is.True);
+                RenderLeafUiEvidencePair(runtime, "PC-MOCK-leaf-review-tools");
+                Field<Button>(runtime, "photoReviewRotate").onClick.Invoke();
+                var confirm = Field<Button>(runtime, "photoReviewConfirm");
+                yield return null;
+                ClickAuditAr(confirm);
+                confirm.onClick.Invoke();
+                Assert.That(api.DiagnosisRequests.Count, Is.EqualTo(1));
+                Assert.That(Field<GameObject>(runtime, "photoReview").activeSelf, Is.False);
+                Assert.That(Own(LeafPhotoStore.Load(FirstLeaf, garden)).GetPixels32(), Is.EqualTo(saved.GetPixels32().Reverse().ToArray()));
             }
             finally { if (Directory.Exists(LeafGardenDirectory(garden))) Directory.Delete(LeafGardenDirectory(garden), true); }
         }
@@ -234,7 +275,6 @@ namespace SmartGarden.PlayModeTests
                 store.SetConnection(ConnectionMode.Offline);
                 yield return null;
                 yield return ClickLeafCaptureAndShutter(runtime, 0, SyntheticLeaf());
-                ConfirmLeafByPointer(runtime);
                 var status = Field<TMP_Text>(runtime, "hudStatus");
                 yield return AwaitUi(() => status.text.Contains("Chưa có kết quả chẩn đoán. Kiểm tra kết nối."), "Expected a separate diagnosis network state");
                 Assert.That(status.text, Does.Contain("Đã cập nhật lá 3D"));
@@ -244,7 +284,6 @@ namespace SmartGarden.PlayModeTests
                 app.Api.Dispose();
                 Property(app, "Api", new HttpGardenApi(goodNetwork.Address, goodNetwork.TestKey));
                 yield return ClickLeafCaptureAndShutter(runtime, 0, SyntheticLeaf(hasLeaf: false));
-                ConfirmLeafByPointer(runtime);
                 yield return AwaitUi(() => store.Diagnoses(FirstLeaf).Any(diagnosis => diagnosis.Id == "usable-diagnosis"), "Extraction failure suppressed diagnosis");
                 Assert.That(badNetwork.CallCount, Is.EqualTo(1));
                 Assert.That(goodNetwork.CallCount, Is.EqualTo(1));
@@ -265,16 +304,12 @@ namespace SmartGarden.PlayModeTests
                 LeafPhotoStore.Save(FirstLeaf, latest, garden);
                 var prior = File.ReadAllBytes(SavedLeaf(garden, FirstLeaf));
                 yield return null;
-                yield return ClickLeafCaptureAndShutter(runtime, 0, SyntheticLeaf());
-                var edit = Field<Button>(runtime, "photoReviewEdit");
-                edit.onClick.Invoke();
-                edit.onClick.Invoke();
-                Assert.That(Field<Button>(runtime, "photoReviewRotate").gameObject.activeInHierarchy, Is.True);
+                Call(runtime, "BeginCapture", 0);
                 store.HoldPump(FirstLeaf, 95, uncertain: true);
                 RefreshAuditAr(runtime);
                 Assert.That(Field<Button[]>(runtime, "stopButtons")[0].gameObject.activeInHierarchy, Is.True);
-                RenderLeafUiEvidencePair(runtime, "PC-MOCK-leaf-review-tools");
-                var cancel = Field<GameObject>(runtime, "photoReview").GetComponentsInChildren<Button>().Single(button => button.name == "Button Hủy");
+                var cancel = Field<GameObject>(runtime, "captureControls").GetComponentsInChildren<Button>().Single(button => button.name == "Button Hủy chụp");
+                yield return null;
                 ClickAuditAr(cancel);
                 store.Apply(new CommandStatus
                 {
@@ -286,10 +321,9 @@ namespace SmartGarden.PlayModeTests
 
                 var storageResult = new Diagnosis { Id = "with-storage-error", PlantId = FirstLeaf, CreatedAt = DateTimeOffset.UtcNow };
                 api.NextDiagnosis = Task.FromResult(ApiResult<Diagnosis>.Success(storageResult));
-                yield return ClickLeafCaptureAndShutter(runtime, 0, SyntheticLeaf());
                 string blockedTemp = SavedLeaf(garden, FirstLeaf) + ".tmp";
                 Directory.CreateDirectory(blockedTemp);
-                ConfirmLeafByPointer(runtime);
+                yield return ClickLeafCaptureAndShutter(runtime, 0, SyntheticLeaf());
                 Directory.Delete(blockedTemp);
                 Assert.That(Field<TMP_Text>(runtime, "hudStatus").text, Does.Contain("chưa lưu được ảnh").And.Contain("Đã có kết quả chẩn đoán"));
                 Assert.That(File.ReadAllBytes(SavedLeaf(garden, FirstLeaf)), Is.EqualTo(prior), "Atomic rollback preserves the original bytes");
@@ -297,7 +331,6 @@ namespace SmartGarden.PlayModeTests
                 var delayedA = new TaskCompletionSource<ApiResult<Diagnosis>>();
                 api.NextDiagnosis = delayedA.Task;
                 yield return ClickLeafCaptureAndShutter(runtime, 0, SyntheticLeaf());
-                ConfirmLeafByPointer(runtime);
                 var savedA = File.ReadAllBytes(SavedLeaf(garden, FirstLeaf));
                 Assert.That(savedA, Is.Not.EqualTo(prior), "The valid local image commits before diagnosis finishes");
                 RefreshAuditAr(runtime);
@@ -319,7 +352,6 @@ namespace SmartGarden.PlayModeTests
                 Assert.That(api.DiagnosisRequests[1].cancellation.IsCancellationRequested, Is.True);
                 api.NextDiagnosis = Task.FromResult(ApiResult<Diagnosis>.Success(new Diagnosis { Id = "for-B", PlantId = SecondLeaf, CreatedAt = DateTimeOffset.UtcNow }));
                 yield return ClickLeafCaptureAndShutter(runtime, 1, SyntheticLeaf(alternate: true));
-                ConfirmLeafByPointer(runtime);
                 var savedB = File.ReadAllBytes(SavedLeaf(garden, SecondLeaf));
                 var statusB = Field<TMP_Text>(runtime, "hudStatus").text;
                 delayedA.SetResult(ApiResult<Diagnosis>.Success(new Diagnosis { Id = "late-A", PlantId = FirstLeaf }));
@@ -348,7 +380,6 @@ namespace SmartGarden.PlayModeTests
                 api.NextDiagnosis = deferred.Task;
                 yield return null;
                 yield return ClickLeafCaptureAndShutter(runtime, 0, SyntheticLeaf());
-                ConfirmLeafByPointer(runtime);
                 var fromA = File.ReadAllBytes(SavedLeaf(gardenA, FirstLeaf));
                 var outbound = api.DiagnosisRequests.Single();
                 Assert.That(outbound.plantId, Is.EqualTo(FirstLeaf));

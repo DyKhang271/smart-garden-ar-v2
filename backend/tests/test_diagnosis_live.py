@@ -19,9 +19,13 @@ RELEASE = ROOT / "ml/artifacts/release"
 
 async def test_real_model_diagnosis_and_outage(validate):
     cfg = config()
-    predictions = json.loads((RELEASE / "sample_predictions.json").read_text())
-    certain = next(p for p in predictions if p["confidence"] >= 0.6 and p["label"] != "tomato_healthy")
-    uncertain = next(p for p in predictions if p["confidence"] < 0.6)
+    # Reference outputs for the default Compose model, independent of the legacy 10-class release.
+    certain = dict(
+        image="samples/00_tomato_bacterial_spot.jpg", label="tomato_bacterial_spot", confidence=0.964844
+    )
+    uncertain = dict(
+        image="samples/02_tomato_early_blight.jpg", label="tomato_early_blight", confidence=0.485418
+    )
     report = dict(input="release sample images + synthetic MQTT esp32-01; no ESP32/relay", requests=[])
     async with (
         client(cfg) as api,
@@ -71,6 +75,7 @@ async def test_real_model_diagnosis_and_outage(validate):
                 )
                 assert response.status_code == 201, response.text
                 diagnosis = validate("diagnosis", response.json())
+                assert diagnosis["model_version"] == "mnv3s-a4-v1-20261204"
                 assert diagnosis["label"] == expected["label"]
                 assert abs(diagnosis["confidence"] - expected["confidence"]) <= 1e-3
                 assert diagnosis["uncertain"] == (expected["confidence"] < 0.6)
@@ -121,7 +126,8 @@ async def test_real_model_diagnosis_and_outage(validate):
                 )
             ).status_code == 422
 
-            # Validate all common upload errors through the live backend, before model call/rate use.
+            # Invalid images also count toward the six attempts per plant per minute.
+            # Use the other simulated plant for bad inputs so the outage check still reaches the model.
             buf = io.BytesIO()
             Image.new("RGB", (8193, 2)).save(buf, format="PNG")
             for data, media, status in (
@@ -132,7 +138,7 @@ async def test_real_model_diagnosis_and_outage(validate):
                 (buf.getvalue(), "image/png", 400),
             ):
                 result = await api.post(
-                    "/api/v1/plants/plant-01/diagnose", files={"image": ("a", data, media)}
+                    "/api/v1/plants/plant-02/diagnose", files={"image": ("a", data, media)}
                 )
                 assert result.status_code == status
                 validate("error", result.json())

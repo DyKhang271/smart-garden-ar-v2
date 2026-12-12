@@ -97,13 +97,12 @@ PolledCommand stripCommand(const char* body, size_t length);
 // Decides which polled commands reach PumpController. Repeated cmd_ids are still
 // forwarded so PumpController's dedup stays authoritative; the gate only drops
 // commands that are too old to act on:
-//  - The command already waiting at the first poll after boot is ignored when its
-//    age cannot be checked (no NTP / no requested_at): no replay after a reset.
+//  - Ignore the boot snapshot if its age is unknown or an ON predates this boot.
 //  - "on" older than maxAgeS (or further than maxAgeS in the future) is ignored.
 //  - "off" is never dropped by age.
 class CommandGate {
  public:
-    bool admit(const PolledCommand& command, uint32_t utcNowS, uint32_t maxAgeS);
+    bool admit(const PolledCommand& command, uint32_t utcNowS, uint32_t maxAgeS, uint32_t uptimeMs = UINT32_MAX);
  private:
     bool polled_ = false;
     bool haveBaseline_ = false;

@@ -162,7 +162,7 @@ namespace SmartGarden.UI
             "Đang thấy " + captureConflictingMarker + ". Quét lại " + MarkerId(selectedTarget) + " để chụp.");
         string CaptureGuideText => CaptureIdentity + "\n" + (CaptureBlockMessage ?? captureFeedback ??
             (fruitCapture ? "Đưa chùm quả cần đếm vào khung."
-            : "Đặt một lá trên nền sáng trơn, chừa khoảng trống quanh lá."));
+            : LeafFramingHint));
         string MarkerDisplayMode => MarkerExport.ModeName(app && app.Config && app.Config.useMock);
 
         string IdleMarkerHint => MarkerDisplayMode +

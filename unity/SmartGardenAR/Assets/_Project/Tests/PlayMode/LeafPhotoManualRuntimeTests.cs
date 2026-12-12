@@ -133,12 +133,13 @@ namespace SmartGarden.PlayModeTests
             }
             Assert.That(File.ReadAllBytes(PhotoPath(Id)),Is.EqualTo(before));Assert.That(File.ReadAllBytes(PhotoPath(OtherId)),Is.EqualTo(other));
         }
-        [UnityTest] public IEnumerator BusyBackgroundCanBeOutlinedAndSavedOnlyAfterPreview()
+        [UnityTest] public IEnumerator OptionalOutlineStillWorksForAmbiguousPhoto()
         {
             var runtime = ManualRuntime(1600, out var camera, out var output, out var events);
             var source = Own(new Texture2D(256, 256, TextureFormat.RGB24, false));
             var pixels = new Color32[256 * 256];
-            var leaf = new Color32(60, 135, 42, 255);
+            // A grey silhouette on this patterned background has no reliable foliage color.
+            var leaf = new Color32(90, 90, 90, 255);
             for (int y = 0; y < 256; y++)
             for (int x = 0; x < 256; x++)
             {

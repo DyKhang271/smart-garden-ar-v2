@@ -22,8 +22,8 @@ namespace SmartGarden.PlayModeTests
         [UnityTest] public IEnumerator CachedTwentyFourMarkersKeepDataAndStayInsidePhotograph()
         {
             var runtime = Runtime();
-            string path = Path.GetFullPath(Path.Combine(Environment.GetEnvironmentVariable("SG_TEST_PROJECT_ROOT") ?? Path.Combine(Application.dataPath, "../../.."), "unity/evidence/fruit-count-20261030/modern-final-r2/fruit-photo/raw_IMG_1246.png-candidates.json"));
-            var marks = JObject.Parse(File.ReadAllText(path))["marks"].ToObject<List<FruitMark>>();
+            string path = Fixture("marks-1246.json");
+            var marks = ReadabilityCachedFruitMarks();
             string before = JsonUtility.ToJson(new FruitPhotoSnapshot { marks = marks });
             var snapshot = new FruitPhotoSnapshot { plantId = Id, marks = marks };
             Set(runtime, "pendingFruit", snapshot); Set(runtime, "fruitReviewTexture", Photo("raw_IMG_1246.png")); Call(runtime, "ShowFruitReview"); Get<Button>(runtime, "fruitEdit").onClick.Invoke();

@@ -2,6 +2,11 @@
 
 Theo [ADR-011](../docs/decisions/ADR-011-firebase-rtdb.md), ESP32 và điện thoại cùng dùng Firebase Realtime Database. Hai bên không cần chung Wi-Fi. Hợp đồng dữ liệu nằm trong [firebase-rtdb.md](../docs/contracts/firebase-rtdb.md). Gói **Spark (miễn phí)** là đủ dùng.
 
+Khi cập nhật dự án đã có dữ liệu, chỉ cập nhật luật sau khi kiểm thử. Không nạp lại dữ liệu mẫu.
+Luật trong `database.rules.json` yêu cầu lệnh bật tưới dùng giờ máy chủ `{".sv":"timestamp"}`,
+thời lượng nguyên từ 1 đến 30 giây và đúng thiết bị đang gắn với cây còn hoạt động.
+Lệnh dừng không cần thời lượng. Cây đã lưu trữ không thể bị khôi phục bằng bản chỉnh sửa cũ.
+
 ## 1. Tạo dự án Firebase
 
 1. Vào [console.firebase.google.com](https://console.firebase.google.com) → **Add project**. Có thể tắt Google Analytics.

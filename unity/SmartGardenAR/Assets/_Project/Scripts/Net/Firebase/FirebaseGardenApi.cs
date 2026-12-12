@@ -36,13 +36,17 @@ namespace SmartGarden.Net
         public event Action<WsEvent> Event;
         public event Action<bool> ConnectionChanged;
 
-        public FirebaseGardenApi(string databaseUrl, string key, FirebaseSettings settings = null)
+        public FirebaseGardenApi(string databaseUrl, string key, FirebaseSettings settings = null, bool persistSession = true)
         {
             settings ??= FirebaseSettings.Bundled;
+            databaseUrl = FirebaseSettings.SecureUrl(databaseUrl);
             FirebaseSettings.TryParseCredential(key, out var email, out var password);
             string pref = FirebaseSettings.RefreshTokenPref(databaseUrl, email);
-            auth = new FirebaseAuth(settings.ApiKey, email, password, PlayerPrefs.GetString(pref, ""), settings.AuthEmulator);
-            auth.RefreshTokenChanged += token => { PlayerPrefs.SetString(pref, token); PlayerPrefs.Save(); };
+            // Only an email-only login may resume a cached session. Always check an explicit password.
+            string cached = password == null ? PlayerPrefs.GetString(pref, "") : "";
+            auth = new FirebaseAuth(settings.ApiKey, email, password, cached, settings.AuthEmulator);
+            if (persistSession)
+                auth.RefreshTokenChanged += token => { PlayerPrefs.SetString(pref, token); PlayerPrefs.Save(); };
             rest = new FirebaseRest(databaseUrl, settings.EmulatorNamespace, auth);
             stream = new FirebaseStream(rest, auth, "devices");
             stream.Changed += OnDevicesChanged;
@@ -77,6 +81,7 @@ namespace SmartGarden.Net
             if (stream.Connected && devices != null) return devices;
             var r = await rest.Get("devices", ct);
             if (!r.Ok) return null;
+            if (stream.Connected && devices != null) return devices;
             return devices = Parse(r) as JObject ?? new JObject();
         }
 
@@ -211,6 +216,8 @@ namespace SmartGarden.Net
             if (!commands.TryGetValue(id ?? "", out var entry)) return ApiResult<CommandStatus>.Fail("COMMAND_NOT_FOUND", "Không tìm thấy lệnh tưới.");
             var r = await rest.Get("devices/" + entry.Device + "/acks/" + id, t);
             if (!r.Ok) return Fail<CommandStatus>(r);
+            // An SSE event may have completed the command while the GET was in flight.
+            entry = commands[id];
             var updated = FirebaseModel.ApplyAck(entry.Command, Parse(r) as JObject, DateTimeOffset.UtcNow);
             commands[id] = (entry.Device, updated);
             // Polling and the stream can see an ack first; either one announces the change exactly once.
@@ -284,11 +291,7 @@ namespace SmartGarden.Net
             if (plant?.DeviceId == null) return null;
             var r = await rest.Get("devices/" + plant.DeviceId, ct);
             if (!r.Ok) return "NETWORK";
-            var device = Parse(r) as JObject;
-            bool online = FirebaseModel.IsOnline(device?["status"] as JObject, rest.Now);
-            bool pumping = (bool?)device?["latest"]?["pump_on"] == true;
-            // Unknown pump state on an online device with a running command is treated as not stopped.
-            return online && pumping ? "PUMP_RUNNING" : null;
+            return FirebaseModel.PumpMayBeRunning(Parse(r) as JObject) ? "PUMP_NOT_STOPPED" : null;
         }
 
         async Task<string> DeviceInUse(string device, string exceptPlant, CancellationToken ct)
@@ -300,7 +303,8 @@ namespace SmartGarden.Net
 
         static ApiResult<T> Problem<T>(string code) => code switch
         {
-            "PUMP_RUNNING" => ApiResult<T>.Fail("PUMP_RUNNING", "Bơm đang chạy. Dừng tưới trước khi đổi cảm biến hoặc xóa cây."),
+            "PUMP_NOT_STOPPED" => ApiResult<T>.Fail("PUMP_NOT_STOPPED", "Chưa xác nhận bơm đã dừng. Bấm Dừng tưới và chờ xác nhận."),
+            "CONFLICT" => ApiResult<T>.Fail("CONFLICT", "Thông tin cây đã đổi. Hãy làm mới vườn rồi thử lại."),
             "DEVICE_IN_USE" => ApiResult<T>.Fail("DEVICE_IN_USE", "Cảm biến này đang gắn với cây khác."),
             _ => ApiResult<T>.Fail("NETWORK", "Không kết nối được. Kiểm tra mạng và thử lại.")
         };
@@ -329,6 +333,7 @@ namespace SmartGarden.Net
             var map = new JObject { ["x"] = Math.Clamp(value.Map?.X ?? .5f, 0f, 1f), ["y"] = Math.Clamp(value.Map?.Y ?? .5f, 0f, 1f) };
             string nowIso = FirebaseModel.IsoString(rest.Now);
             JObject body;
+            string expectedTag = "null_etag";
             if (id == null)
             {
                 // Retrying the same request returns the plant it already created.
@@ -353,8 +358,10 @@ namespace SmartGarden.Net
             }
             else
             {
-                var r = await rest.Get("plants/" + id, t);
+                var r = await rest.Get("plants/" + id, t, etag: true);
                 if (!r.Ok) return Fail<PlantSummary>(r);
+                if (string.IsNullOrEmpty(r.ETag)) return Problem<PlantSummary>("NETWORK");
+                expectedTag = r.ETag;
                 body = Parse(r) as JObject;
                 if (body == null || (bool?)body["archived"] == true) return ApiResult<PlantSummary>.Fail("PLANT_NOT_FOUND", "Không tìm thấy cây.");
                 var current = FirebaseModel.ToPlant(id, body);
@@ -367,7 +374,8 @@ namespace SmartGarden.Net
                 }
                 body["name"] = name; body["map"] = map;
             }
-            var write = await rest.Put("plants/" + id, body.ToString(Newtonsoft.Json.Formatting.None), t);
+            var write = await rest.Put("plants/" + id, body.ToString(Newtonsoft.Json.Formatting.None), t, ifMatch: expectedTag);
+            if (write.Code == 412) return Problem<PlantSummary>("CONFLICT");
             if (!write.Ok) return Fail<PlantSummary>(write);
             var saved = FirebaseModel.ToPlant(id, body);
             plants[id] = saved;
@@ -377,11 +385,19 @@ namespace SmartGarden.Net
 
         public Task<ApiResult<ArchivedPlant>> ArchivePlant(string id, CancellationToken ct) => Guard(ct, async t =>
         {
-            var plant = await Profile(id, t);
-            if (plant == null) return ApiResult<ArchivedPlant>.Success(new ArchivedPlant { Id = id, Archived = true });
-            if (await RequireStopped(plant, t) is string running) return Problem<ArchivedPlant>(running);
-            var r = await rest.Patch("plants/" + id, "{\"archived\":true}", t);
+            var r = await rest.Get("plants/" + id, t, etag: true);
             if (!r.Ok) return Fail<ArchivedPlant>(r);
+            var body = Parse(r) as JObject;
+            var plant = FirebaseModel.ToPlant(id, body);
+            if (plant != null)
+            {
+                if (string.IsNullOrEmpty(r.ETag)) return Problem<ArchivedPlant>("NETWORK");
+                if (await RequireStopped(plant, t) is string running) return Problem<ArchivedPlant>(running);
+                body["archived"] = true;
+                var write = await rest.Put("plants/" + id, Json.Write(body), t, ifMatch: r.ETag);
+                if (write.Code == 412) return Problem<ArchivedPlant>("CONFLICT");
+                if (!write.Ok) return Fail<ArchivedPlant>(write);
+            }
             plants.Remove(id);
             return ApiResult<ArchivedPlant>.Success(new ArchivedPlant { Id = id, Archived = true });
         });

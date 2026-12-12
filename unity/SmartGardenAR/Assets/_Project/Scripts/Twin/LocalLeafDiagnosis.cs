@@ -29,7 +29,8 @@ namespace SmartGarden.Twin
                 if (!ImageConversion.LoadImage(image, jpg) || Math.Min(image.width, image.height) < 32 || Math.Max(image.width, image.height) > 4096)
                     return ApiResult<Diagnosis>.Fail("INVALID_IMAGE", "Ảnh không hợp lệ.");
                 var spec = JObject.Parse(Text("preprocess"));
-                var pixels = Prepare(image, spec["mean"].ToObject<float[]>(), spec["std"].ToObject<float[]>());
+                var layout = new JpegPixelLayout(image.width, image.height, jpg);
+                var pixels = Prepare(image, layout, spec["mean"].ToObject<float[]>(), spec["std"].ToObject<float[]>());
                 var release = JObject.Parse(Text("release"));
                 var labels = JsonConvert.DeserializeObject<string[]>(Text("labels"));
                 var kb = JsonConvert.DeserializeObject<Dictionary<string, Disease>>(Text("diseases"));
@@ -51,16 +52,24 @@ namespace SmartGarden.Twin
 
         // Match PIL's RGB bilinear stretch: wider triangular filter when shrinking,
         // byte rounding after each axis, then top-down NCHW normalisation.
-        static float[] Prepare(Texture2D image, float[] mean, float[] std)
+        static float[] Prepare(Texture2D image, JpegPixelLayout layout, float[] mean, float[] std)
         {
-            int w = image.width, h = image.height; var src = image.GetPixels32(); var tmp = new Color32[Edge*h]; var tensor = new float[3*Edge*Edge];
+            int w = layout.Width, h = layout.Height;
+            var src = image.GetPixels32();
+            var tmp = new Color32[Edge*h];
+            var tensor = new float[3*Edge*Edge];
             for (int pass=0; pass<2; pass++) {
                 int length=pass==0?w:h, lanes=pass==0?h:Edge; double scale=length/(double)Edge, radius=Math.Max(1.0,scale);
                 for (int dst=0; dst<Edge; dst++) {
                     double center=(dst+.5)*scale; int lo=Math.Max(0,(int)Math.Floor(center-radius+.5)), hi=Math.Min(length,(int)Math.Floor(center+radius+.5));
                     for (int lane=0; lane<lanes; lane++) {
                         double r=0,g=0,b=0,total=0;
-                        for (int k=lo;k<hi;k++) { double a=Math.Max(0,1-Math.Abs(k+.5-center)/radius); var c=pass==0?src[(h-1-lane)*w+k]:tmp[k*Edge+lane]; r+=a*c.r;g+=a*c.g;b+=a*c.b;total+=a; }
+                        for (int k = lo; k < hi; k++)
+                        {
+                            double a = Math.Max(0, 1 - Math.Abs(k + .5 - center) / radius);
+                            var c = pass == 0 ? src[layout.Index(k, lane)] : tmp[k * Edge + lane];
+                            r += a * c.r; g += a * c.g; b += a * c.b; total += a;
+                        }
                         var rgb=new Color32((byte)(r/total+.5),(byte)(g/total+.5),(byte)(b/total+.5),255);
                         if(pass==0)tmp[lane*Edge+dst]=rgb;
                         else {int at=dst*Edge+lane; tensor[at]=(rgb.r/255f-mean[0])/std[0];tensor[at+Edge*Edge]=(rgb.g/255f-mean[1])/std[1];tensor[at+2*Edge*Edge]=(rgb.b/255f-mean[2])/std[2];}

@@ -177,12 +177,16 @@ PolledCommand stripCommand(const char* body, size_t length) {
     return c;
 }
 
-bool CommandGate::admit(const PolledCommand& c, uint32_t utcNowS, uint32_t maxAgeS) {
+bool CommandGate::admit(const PolledCommand& c, uint32_t utcNowS, uint32_t maxAgeS, uint32_t uptimeMs) {
     const bool first = !polled_;
     polled_ = true;
     if (c.kind != Polled::Command) return false;
     const bool ageKnown = utcNowS != 0 && c.hasRequestedAt;
-    if (first && !ageKnown) { haveBaseline_ = true; baseline_ = c.cmdId; }
+    // UTC is rounded down to seconds. A fast reboot must not replay a still-fresh ON.
+    if (first && (!ageKnown || (c.isOn && c.requestedAtMs < double(utcNowS) * 1000.0 + 999 - uptimeMs))) {
+        haveBaseline_ = true;
+        baseline_ = c.cmdId;
+    }
     // The relay is off at boot, so ignoring a pre-boot OFF is also safe.
     if (haveBaseline_ && c.cmdId == baseline_) return false;
     if (!c.isOn || !ageKnown) return true;

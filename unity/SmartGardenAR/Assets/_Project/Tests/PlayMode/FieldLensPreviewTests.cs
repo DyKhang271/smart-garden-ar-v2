@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
 using SmartGarden.Core;
 using SmartGarden.Net;
 using NUnit.Framework;
@@ -309,10 +308,7 @@ namespace SmartGarden.PlayModeTests
             Assert.That(edgePixels.GetPixels().Any(c=>c.r<.4f&&c.g<.4f&&c.b<.4f),Is.True,"Bright camera feeds need a dark backing beside the crop border");
             Assert.That(edgePixels.GetPixels().Any(c=>c.r>.85f&&c.g>.85f&&c.b>.85f),Is.True,"The crop border must retain a bright edge beside its backing");photo.texture=raw;
             Call(runtime,"HideCaptureOverlays");Assert.That(hud.gameObject.activeSelf,Is.False);Assert.That(stops[0].gameObject.activeInHierarchy,Is.False,"Actual ReadPixels interval hides every UI including STOP");hud.gameObject.SetActive(true);Call(runtime,"CancelPhotoCapture");
-            var repoPath=Environment.GetEnvironmentVariable("SG_TEST_PROJECT_ROOT") ??
-                Path.GetFullPath(Path.Combine(Application.dataPath,"../../.."));
-            var cached=Path.Combine(repoPath,"unity/evidence/fruit-count-20261030/modern-final-r2/fruit-photo/raw_IMG_1246.png-unity-gpu.json");
-            var reviewTexture=Photo("raw_IMG_1246.png");Set(runtime,"selectedPlantId","plant-02");Set(runtime,"selectedTarget",1);Set(runtime,"pendingFruit",new FruitPhotoSnapshot{plantId="plant-02",capturedUtc=DateTime.UtcNow.ToString("o"),png=Convert.ToBase64String(reviewTexture.EncodeToPNG()),marks=JsonConvert.DeserializeObject<List<FruitMark>>(File.ReadAllText(cached))});Set(runtime,"fruitReviewTexture",reviewTexture);Call(runtime,"ShowFruitReview");Call(runtime,"Update");yield return null;CapturePair("field-lens-fruit-review-cached-neural24-stop1.png");
+            var reviewTexture=Photo("raw_IMG_1246.png");Set(runtime,"selectedPlantId","plant-02");Set(runtime,"selectedTarget",1);Set(runtime,"pendingFruit",new FruitPhotoSnapshot{plantId="plant-02",capturedUtc=DateTime.UtcNow.ToString("o"),png=Convert.ToBase64String(reviewTexture.EncodeToPNG()),marks=ReadabilityCachedFruitMarks()});Set(runtime,"fruitReviewTexture",reviewTexture);Call(runtime,"ShowFruitReview");Call(runtime,"Update");yield return null;CapturePair("field-lens-fruit-review-cached-neural24-stop1.png");
             Assert.That(stops[0].gameObject.activeInHierarchy,Is.True);Assert.That(Get<TMP_Text>(runtime,"fruitReviewTitle").text,Does.Contain(other.Name));AssertFruitTextLayout();AssertHit(Get<Button>(runtime,"fruitConfirm"));AssertHit(stops[0]);
             AssertHit(Get<Button>(runtime, "fruitEdit"));
             var pending24=Get<FruitPhotoSnapshot>(runtime,"pendingFruit");pending24.marks=Enumerable.Range(0,512).Select(i=>new FruitMark{x=.5f,y=.5f,color=i%3,small=i%3==2}).ToList();Call(runtime,"RedrawFruitReview");AssertFruitTextLayout();CapturePair("field-lens-fruit-review-512-overlapped.png");

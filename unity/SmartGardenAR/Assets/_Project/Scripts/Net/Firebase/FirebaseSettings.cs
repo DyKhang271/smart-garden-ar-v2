@@ -46,6 +46,11 @@ namespace SmartGarden.Net
             return !string.IsNullOrEmpty(settings.EmulatorNamespace) && uri.IsLoopback && uri.Port == 9000;
         }
 
+        // Called only for Firebase. The local emulator uses plain HTTP.
+        public static string SecureUrl(string url) =>
+            url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !new Uri(url).IsLoopback
+                ? "https://" + url.Substring(7) : url;
+
         // "email:password" -> (email, password); a bare email (already signed in) -> (email, null).
         public static bool TryParseCredential(string key, out string email, out string password)
         {

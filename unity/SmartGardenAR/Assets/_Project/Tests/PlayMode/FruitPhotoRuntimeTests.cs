@@ -32,9 +32,9 @@ namespace SmartGarden.PlayModeTests
         static void Set(ArGardenRuntime r, string name, object value) => typeof(ArGardenRuntime).GetField(name, Flags).SetValue(r, value);
         static T Get<T>(ArGardenRuntime r, string name) => (T)typeof(ArGardenRuntime).GetField(name, Flags).GetValue(r);
         static void Call(ArGardenRuntime r, string name, params object[] args) => typeof(ArGardenRuntime).GetMethod(name, Flags).Invoke(r, args);
-        string Fixture(string file) => Path.GetFullPath(Path.Combine(
+        static string Fixture(string file) => Path.GetFullPath(Path.Combine(
             Environment.GetEnvironmentVariable("SG_TEST_PROJECT_ROOT") ?? Path.Combine(Application.dataPath, "../../.."),
-            "unity/evidence/fruit-count-20261030/fixtures/laboro", file));
+            "unity/test-fixtures/fruit", file));
         Texture2D Photo(string file = "raw_IMG_1066.png")
         {
             var raw = Asset(new Texture2D(2, 2)); Assert.That(raw.LoadImage(File.ReadAllBytes(Fixture(file))), Is.True);

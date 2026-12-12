@@ -578,12 +578,12 @@ namespace SmartGarden.UI
             BindLeafCapture();
             captureFrame.gameObject.SetActive(true);
             captureControls.SetActive(true);
-            SetHud("Đặt một lá trên nền sáng trơn, chừa khoảng trống quanh lá.");
+            SetHud(LeafFramingHint);
         }
 
         async void TakeCapture()
         {
-            if (capturing || PhotoReviewOpen || FruitReviewOpen || string.IsNullOrEmpty(selectedPlantId) || selectedTarget < 0) return;
+            if (capturing || !captureControls.activeSelf || PhotoReviewOpen || FruitReviewOpen || string.IsNullOrEmpty(selectedPlantId) || selectedTarget < 0) return;
             int attempt = captureAttempt;
             if (!OwnsCapture(attempt) || CaptureBlockMessage != null) return;
             capturing = true;
@@ -602,9 +602,9 @@ namespace SmartGarden.UI
             try
             {
                 await CaptureCameraFrame(attempt, cropRect);
-                if (!OwnsCapture(attempt)) return;
+                if (!OwnsCapture(attempt) || CaptureBlockMessage != null) return;
                 captureBuffer.Apply(false, false);
-                gotFrame = fruitCapture || PrepareLeafReview(captureBuffer.EncodeToJPG(85));
+                gotFrame = fruitCapture || LoadLeafSource(captureBuffer.EncodeToJPG(85));
             }
             catch (OperationCanceledException) { }
             catch (Exception exception)
@@ -617,8 +617,9 @@ namespace SmartGarden.UI
                 if (OwnsCapture(attempt))
                 {
                     RestoreCapturePresentation();
-                    captureControls.SetActive(!PhotoReviewOpen);
-                    captureFrame.gameObject.SetActive(!PhotoReviewOpen);
+                    captureControls.SetActive(!gotFrame || fruitCapture);
+                    captureFrame.gameObject.SetActive(!gotFrame || fruitCapture);
+                    if (!gotFrame) capturing = false;
                 }
             }
             if (!OwnsCapture(attempt)) return;
@@ -628,6 +629,7 @@ namespace SmartGarden.UI
                 return;
             }
             capturing = false;
+            if (gotFrame) ApplyCapturedLeaf();
             RefreshAll();
         }
 

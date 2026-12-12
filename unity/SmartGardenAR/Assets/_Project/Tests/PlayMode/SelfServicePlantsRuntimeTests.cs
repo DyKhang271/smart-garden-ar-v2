@@ -287,7 +287,7 @@ namespace SmartGarden.PlayModeTests
                 bool seed = id == "pot-01" || id == "pot-02";
                 var path = seed ? $"Assets/_Project/Resources/Markers/{id}.png" :
                     id == "pot-05" || id == "pot-06" ? $"Assets/_Project/Tests/PlayMode/{id}.png" : // backend.app.markers.target_png, Pillow 13.0.0
-                    monochrome ? $"../../docs/reviews/evidence/selfserve-plants-20261107-backend/{id}.png" : "../evidence/selfserve-plants-20261106/native-pot-03.png";
+                    monochrome ? $"../../docs/reviews/evidence/selfserve-plants-20261107-backend/{id}.png" : "../test-fixtures/markers/pot-03-color.png";
                 var png = issuedPng[id] = supplied != null ? supplied[id] : File.ReadAllBytes(Path.GetFullPath(path));
                 // Simulate the as-yet-unupdated Live API for the two seed IDs.
                 api.MarkersByPlant[plant.Id] = retired != null && supplied == null && seed
@@ -887,7 +887,7 @@ namespace SmartGarden.PlayModeTests
             const string mockName = "Cà chua đỏ bên hiên";
             const string liveName = "Cà chua vườn kết nối";
             const string third = "plant-03";
-            var honorPng = File.ReadAllBytes(Path.GetFullPath("../evidence/honor-0720-test/pot-03-honor-mock.png"));
+            var honorPng = File.ReadAllBytes(Path.GetFullPath("../test-fixtures/markers/pot-03-honor-mock.png"));
             store.Plant(third).Name = mockName;
             api.MarkersByPlant[third] = honorPng;
             var exporter = app.gameObject.AddComponent<MarkerExport>();

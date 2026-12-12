@@ -13,9 +13,13 @@ namespace SmartGarden.Net
     {
         public const double OnlineWindowSeconds = 30; // device writes status every 5 s
 
-        public static DateTimeOffset? Millis(JToken value) =>
-            value != null && (value.Type == JTokenType.Integer || value.Type == JTokenType.Float)
-                ? DateTimeOffset.FromUnixTimeMilliseconds((long)(double)value) : (DateTimeOffset?)null;
+        public static DateTimeOffset? Millis(JToken value)
+        {
+            if (value == null || (value.Type != JTokenType.Integer && value.Type != JTokenType.Float)) return null;
+            double ms = (double)value;
+            return ms >= 0 && ms <= DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()
+                ? DateTimeOffset.FromUnixTimeMilliseconds((long)ms) : (DateTimeOffset?)null;
+        }
 
         public static DateTimeOffset? Iso(JToken value)
         {
@@ -56,7 +60,22 @@ namespace SmartGarden.Net
         public static bool IsOnline(JObject status, DateTimeOffset serverNow)
         {
             var seen = Millis(status?["last_seen"]);
-            return seen != null && (bool?)status["online"] != false && (serverNow - seen.Value).TotalSeconds < OnlineWindowSeconds;
+            // HTTP Date is rounded to seconds. A small negative age is normal.
+            return seen != null && status["online"]?.Type == JTokenType.Boolean && (bool)status["online"] &&
+                (serverNow - seen.Value).TotalSeconds is >= -5 and < OnlineWindowSeconds;
+        }
+
+        public static bool PumpMayBeRunning(JObject device)
+        {
+            if (device?["latest"] is JObject latest &&
+                (latest["pump_on"]?.Type != JTokenType.Boolean || (bool)latest["pump_on"])) return true;
+            if (!(device?["cmd"] is JObject cmd)) return false;
+            // A new command can arrive before the next telemetry sample. Offline is not proof of a stop.
+            var id = (string)cmd["cmd_id"];
+            var ack = id == null ? null : (device["acks"] as JObject)?[id] as JObject;
+            if (ack == null || (string)ack["cmd_id"] != id) return true;
+            return (string)ack["status"] != "done" &&
+                !((string)cmd["action"] == "on" && (string)ack["status"] == "rejected");
         }
 
         public static PlantSummary ToPlant(string id, JObject plant)
@@ -101,7 +120,8 @@ namespace SmartGarden.Net
             var copy = Json.Clone(command);
             string status = (string)ack?["status"];
             if (status == null || (string)ack["cmd_id"] != command.CommandId) return copy;
-            if (Rank(status) < Rank(copy.Status)) return copy; // Late "accepted" never regresses a terminal state.
+            if (Rank(status) == 0 || Rank(status) < Rank(copy.Status) ||
+                copy.Status == "done" || copy.Status == "rejected" || (copy.Status == "timeout" && status != "done")) return copy;
             copy.Status = status;
             if (status == "accepted" || status == "done") copy.AckedAt ??= receivedAt;
             if (status == "done") { copy.DoneAt ??= receivedAt; copy.RanSeconds = (int?)ack["ran_s"]; copy.StopReason = (string)ack["stop_reason"]; }

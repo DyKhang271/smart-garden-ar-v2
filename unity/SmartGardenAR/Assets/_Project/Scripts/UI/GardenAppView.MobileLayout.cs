@@ -637,6 +637,7 @@ namespace SmartGarden.UI
             Set("SaveSettings", connectionSettingsExpanded);
             Set("TestHealth", connectionSettingsExpanded);
             var result = C<TMP_Text>("SettingsResult"); result.fontSize = MobileText(15);
+            result.alignment = TextAlignmentOptions.Center;
             bool hasResult = !string.IsNullOrEmpty(result.text);
             Set("SettingsResult", hasResult);
             if (!connectionSettingsExpanded)

@@ -80,12 +80,16 @@ def install(app, limiter):
             request = Request(scope, receive)
             path = scope["path"].rstrip("/")
             protected = path.startswith("/api/v1/") and request.method in {"POST", "PUT", "PATCH"}
-            authorized = protected and valid(request.headers.get("X-API-Key"), scope["app"].state.runtime.settings)
+            authorized = protected and valid(
+                request.headers.get("X-API-Key"), scope["app"].state.runtime.settings
+            )
             pump = authorized and PUMP.fullmatch(path)
             ip = request.client.host if request.client else "unknown"
 
             async def reject(status, code, message, **extra):
-                response = JSONResponse({"error": dict(code=code, message=message, **extra)}, status_code=status)
+                response = JSONResponse(
+                    {"error": dict(code=code, message=message, **extra)}, status_code=status
+                )
                 await response(scope, receive, send)
 
             def quota():

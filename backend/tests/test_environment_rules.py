@@ -4,8 +4,18 @@ from pathlib import Path
 
 import pytest
 
-from app.alerts import (ACTIONS, KINDS, MESSAGES, RULES, decide, in_window, stop_decision, sustained,
-                        triggered_now, water_decision)
+from app.alerts import (
+    ACTIONS,
+    KINDS,
+    MESSAGES,
+    RULES,
+    decide,
+    in_window,
+    stop_decision,
+    sustained,
+    triggered_now,
+    water_decision,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 RULE = {r["kind"]: r for r in RULES}
@@ -45,7 +55,8 @@ def test_cold_needs_thirty_minutes():
 def test_night_heat_only_at_night():
     window = 120 * 60
     assert held("night_heat", dict(temp_c=26), 23, stats=(720, 720, window)) is True
-    assert held("night_heat", dict(temp_c=26), 14, stats=(720, 720, window)) is None  # daytime: heat rule's job
+    # The daytime heat rule handles this case.
+    assert held("night_heat", dict(temp_c=26), 14, stats=(720, 720, window)) is None
     assert held("night_heat", dict(temp_c=21), 14) is False
     assert in_window("night", 5) and not in_window("night", 6) and in_window("night", 18)
 
@@ -55,7 +66,8 @@ def test_blight_risk_needs_ten_hours_in_temperature_band():
     humid = dict(humidity_pct=95, temp_c=20)
     assert held("blight_risk", humid, 2, stats=(3600, 3500, window)) is True
     assert held("blight_risk", humid, 2, stats=(1200, 1200, window / 3)) is None  # only ~3 h so far
-    assert held("blight_risk", dict(humidity_pct=95, temp_c=30), 2, stats=(3600, 3600, window)) is None  # too warm
+    # Too warm for the blight risk rule.
+    assert held("blight_risk", dict(humidity_pct=95, temp_c=30), 2, stats=(3600, 3600, window)) is None
     assert held("blight_risk", dict(humidity_pct=84, temp_c=20), 2) is False
     assert not triggered_now(RULE["blight_risk"], dict(humidity_pct=95, temp_c=None), 2)
 
@@ -66,7 +78,8 @@ def test_humid_dry_air_soil_wet_low_light():
     assert held("soil_wet", dict(soil_moisture_pct=90), 9, stats=(180, 180, 1800)) is True
     assert held("soil_wet", dict(soil_moisture_pct=70), 9) is False
     assert held("low_light", dict(light_lux=2000), 11, stats=(1080, 1080, 10800)) is True
-    assert held("low_light", dict(light_lux=2000), 20, stats=(1080, 1080, 10800)) is None  # night is dark anyway
+    # Low light is expected at night.
+    assert held("low_light", dict(light_lux=2000), 20, stats=(1080, 1080, 10800)) is None
     assert held("low_light", dict(light_lux=None), 11) is None  # no BH1750 on the bench kit
 
 

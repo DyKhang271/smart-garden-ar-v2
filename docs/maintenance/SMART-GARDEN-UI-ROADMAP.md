@@ -1,5 +1,31 @@
 # Lộ trình nâng cấp UI Smart Garden trên điện thoại
 
+## 12/12/2026 · Mở vườn khi đang chờ mạng
+
+Màn hình chính dùng dữ liệu có sẵn trong lúc tải danh sách cây. Bài `MainOpensWhileFirstRosterIsStillPending` xác nhận tab Cài đặt hoạt động khi máy chủ chưa trả lời và danh sách được đồng bộ sau đó. Kiểm tra tài khoản thử không thay phiên đăng nhập đã lưu.
+
+[Kết quả dọc 1080 × 1920](../../unity/evidence/recheck-0727/portrait/results.xml) · [Ảnh chụp lá, lưu PDF và kết nối](../../unity/evidence/recheck-0727/check-portrait.jpg) · [Chụp khung hình trong Editor có đồ họa](../../unity/evidence/recheck-0727/frame/results.xml). Cần kiểm tra khởi động nguội, bàn phím và camera trên Android thật.
+
+## 12/12/2026 · Rút gọn kết quả kiểm tra kết nối · 0.7.27 (34)
+
+Trong **Chỉnh kết nối**, nút kiểm tra hiển thị **Đang kiểm tra…** khi chờ máy chủ. Kết quả chỉ hiện một thông báo căn giữa. Khóa sai chỉ báo **Khóa bị từ chối**. Với Firebase trong hộp thoại Android, người dùng thấy **Lưu để xác thực Firebase** khi dữ liệu mẫu đã tắt và có thông tin tài khoản. Ứng dụng xác thực khi áp dụng cấu hình. Kiểm tra bản nháp vẫn giữ cấu hình và vườn hiện tại.
+
+[6/6 PlayMode](../../unity/evidence/connection-copy-20261212/play/results.xml) · [13 kiểm tra Java về nhận dạng địa chỉ Firebase và phản hồi HTTP](../../unity/evidence/connection-copy-20261212/native-checks.log). Ảnh Unity Editor ở 1080 × 1920 gồm [thành công](../../unity/evidence/connection-copy-20261212/play/mobile-foundation/settings-check-success.png), [khóa bị từ chối](../../unity/evidence/connection-copy-20261212/play/mobile-foundation/settings-check-rejected.png) và [dịch vụ hạn chế](../../unity/evidence/connection-copy-20261212/play/mobile-foundation/settings-draft-degraded-authenticated-empty-1080x1920.png). Cả ba kết quả đều vừa một dòng ở kích thước này. Chưa cài APK lên điện thoại. Bước tiếp theo là kiểm tra hộp thoại Android với bàn phím mở và cỡ chữ lớn trên Honor.
+
+[APK 0.7.27 (34)](../../unity/SmartGardenAR/Builds/SmartGarden-0.7.27-34.apk) · [Kiểm tra chữ ký và 768 mục trong gói](../../unity/evidence/connection-copy-20261212/apk-check.json) · [Đối chiếu nội dung Android](../../unity/evidence/connection-copy-20261212/android-copy.json). Bản này dùng cùng chứng thư với 0.7.26.
+
+## 12/12/2026 · Tự cập nhật lá 3D khi chụp · 0.7.25 (32)
+
+[APK cập nhật](../../unity/SmartGardenAR/Builds/SmartGarden-0.7.25-32.apk) · [Kết quả kiểm gói](../../unity/evidence/auto-leaf-20261212/apk-check.json). Bản phát hành ARM64 có 140.487.330 byte, SHA-256 `17f3b4cbfd4b6def1895963b284781584e4d1477eb9bf8f9dce72ff37831ef75`. Unity báo 0 lỗi, chữ ký và tên gói khớp bản 0.7.24, kiểm CRC đạt 768/768. Chưa cài lên điện thoại.
+
+Sau khi chọn đúng chậu và bấm **Chụp lá** trên camera, ứng dụng tự tách nền và áp ảnh lá lên khung cây cà chua. Không có bước xác nhận hoặc vẽ viền bắt buộc. Chẩn đoán dùng cùng JPEG gốc. Chỉnh ảnh chỉ mở khi người dùng chọn **Chỉnh lá 3D** sau đó và không lặp lại chẩn đoán. Nếu không tách hoặc ghi được ảnh, cây vẫn giữ lá cũ. [Hướng dẫn chụp](../../unity/LEAF-PHOTO-GUIDE.md).
+
+Kiểm trên PC với Unity 6000.6.0f1 đạt [24/24 EditMode](../../unity/evidence/auto-leaf-20261212/edit-release/results.xml) và [41/41 PlayMode](../../unity/evidence/auto-leaf-20261212/play-release/results.xml) trong nhóm kiểm liên quan. Nhóm EditMode không gồm ca cần tệp riêng `leaf-user-21oct.jpg` đang thiếu. Hai lượt PlayMode đầu chạy ở 640 × 480 bị lỗi thao tác. Lượt kiểm cuối dùng `SmartGarden.Editor.InteractivePreview.ConfigurePortrait` để đặt Game View 1080 × 1920. Với camera mô phỏng và máy chủ thử nghiệm cục bộ, [dấu băm ảnh](../../unity/evidence/auto-leaf-20261212/play-release/self-service/PC-MOCK-leaf-fingerprints.json) xác nhận một lần chụp, không bước xác nhận, một yêu cầu chẩn đoán và cùng nội dung ảnh dùng cho cây.
+
+Bộ tách nền tạo được ảnh lá từ [18/20 ảnh mẫu](../../unity/evidence/auto-leaf-20261212/play-release/leaf-matrix/audit.json), gồm 7 ảnh tách theo màu và 4 ảnh có cảnh báo vùng tối. Hai ảnh còn lại có nền phức tạp hoặc bóng đổ. Đây là số ảnh tạo được vùng tách, chưa đo độ khớp viền hay độ chính xác chẩn đoán bệnh. Bước thử trên Honor là chụp lá ngoài vườn, quét lại đúng chậu rồi mở lại ứng dụng để kiểm tra lưu ảnh.
+
+[Khung chụp](../../unity/evidence/auto-leaf-20261212/play-release/self-service/PC-MOCK-leaf-framing.png) · [Thông báo sau khi chụp ở 320 dp](../../unity/evidence/auto-leaf-20261212/play-release/self-service/PC-MOCK-leaf-diagnosis-and-local-result-320dp.png) · [Cây minh họa dùng ảnh mẫu](../../unity/evidence/auto-leaf-20261212/play-release/leaf-photo/PlantTwin_LOD.png)
+
 **Cập nhật 09/12/2026:** đã bàn giao bản chính **0.7.20 (27)**, sửa đường lấy mã đúng vườn và gộp Chụp lá/chẩn đoán/lá 3D. [APK, PNG và kết quả PC](../../unity/evidence/marker-leaf-20261209/README.md). Tester tiếp tục nghiệm thu Honor. Các cập nhật trước đây được giữ bên dưới để đối chiếu lịch sử.
 
 **Cập nhật QA 08/12/2026:** mốc APK hiện tại là 0.7.18 (25). Source đã sửa Vườn/AR phân biệt chưa đồng bộ với vườn rỗng, kiểm trên PC; model/ngưỡng bệnh lá giữ nguyên và lỗi ngoài phạm vi còn mở. Đây là bàn giao mã, chưa build APK mới hoặc nghiệm thu Honor. Xem [hồ sơ QA 0.7.18](../reviews/evidence/qa-0718-20261208/README.md); các mốc giao diện và ảnh lịch sử dưới đây được giữ để đối chiếu.

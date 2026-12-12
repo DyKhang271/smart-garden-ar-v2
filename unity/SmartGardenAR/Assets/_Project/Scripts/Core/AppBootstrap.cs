@@ -37,8 +37,10 @@ namespace SmartGarden.Core
             ServiceLocator.App = this; DontDestroyOnLoad(gameObject);
             dispatcher = gameObject.AddComponent<MainThreadDispatcher>();
             Config = ScriptableObject.CreateInstance<AppConfig>(); Config.Load();
-            await Restart();
+            // Restart creates the store synchronously. Show cached plants while the first request runs.
+            var startup = Restart();
             if (this != null && SceneManager.GetActiveScene().name == "Bootstrap") SceneManager.LoadScene("Main");
+            await startup;
         }
         public async Task Restart()
         {

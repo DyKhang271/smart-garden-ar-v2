@@ -139,6 +139,7 @@ namespace SmartGarden.UI
             PanelRect(separator, 48, 0, -96, 2); separator.anchorMax = Vector2.one;
             separator.GetComponent<SurfaceGraphic>().radius = 0;
             resetPhotoButtons[index].transform.SetParent(board.Leaf, false); photoNotes[index].transform.SetParent(board.Leaf, false);
+            editLeafButtons[index] = AddButton(board.Leaf, "Chỉnh lá 3D", Vector2.zero, new Vector2(440, 144), () => EditCapturedLeaf(index));
             fruitNotes[index].transform.SetParent(board.Fruit, false);
             foreach (var button in root.GetComponentsInChildren<Button>(true).Concat(footer.GetComponentsInChildren<Button>(true))) ModernButton(button, button == captureButtons[index], button == stopButtons[index]);
             ToolButton(captureButtons[index], IconKind.Leaf, "Chụp lá", true);
@@ -245,13 +246,20 @@ namespace SmartGarden.UI
             // Secondary photo metadata and notices follow the tools, never displace their entry points.
             void PhotoRow(RectTransform row, TMP_Text note, Button action, bool showAction)
             {
+                var edit = editLeafButtons[index];
+                bool canEdit = CanEditLeaf(index);
+                edit.gameObject.SetActive(canEdit);
                 note.fontSize = 35; note.color = LensSecondary; note.overflowMode = TextOverflowModes.Overflow;
-                float noteWidth = showAction ? 610 : 904;
+                float noteWidth = showAction && !canEdit ? 610 : 904;
                 float noteHeight = Mathf.Max(64, Mathf.Ceil(note.GetPreferredValues(note.text, noteWidth, Mathf.Infinity).y));
-                float rowHeight = Mathf.Max(noteHeight + 8, showAction ? hit : 64);
+                float rowHeight = canEdit ? noteHeight + 24 + hit : Mathf.Max(noteHeight + 8, showAction ? hit : 64);
                 PanelRect(row, 48, y, 904, rowHeight);
                 PanelRect(note.rectTransform, 0, 8, noteWidth, noteHeight);
-                BoardButtonRect(action, 648, 0, 256, hit); action.GetComponentInChildren<TMP_Text>(true).fontSize = 36; action.gameObject.SetActive(showAction); y += rowHeight + 24;
+                if (canEdit) BoardButtonRect(edit, 0, noteHeight + 24, showAction ? 440 : 904, hit);
+                BoardButtonRect(action, canEdit ? 464 : 648, canEdit ? noteHeight + 24 : 0, canEdit ? 440 : 256, hit);
+                action.GetComponentInChildren<TMP_Text>(true).fontSize = 36;
+                action.gameObject.SetActive(showAction);
+                y += rowHeight + 24;
             }
             bool showLeafInfo = boardHasLeaf[index] || LeafPhotoOutcomeNote(index) != null;
             board.Leaf.gameObject.SetActive(showLeafInfo);

@@ -13,6 +13,7 @@ using SmartGarden.Core;
 using SmartGarden.Data;
 using SmartGarden.Net;
 using SmartGarden.State;
+using SmartGarden.UI;
 using SmartGarden.Util;
 using TMPro;
 using UnityEngine;
@@ -31,6 +32,38 @@ namespace SmartGarden.PlayModeTests
             {
                 Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline), message);
                 yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MainOpensWhileFirstRosterIsStillPending()
+        {
+            using var server = new SettingsHttpFixture();
+            var pending = server.DelayRoster();
+            const string url = "sg.v2.url", key = "sg.v2.key";
+            bool hadUrl = PlayerPrefs.HasKey(url), hadKey = PlayerPrefs.HasKey(key);
+            string oldUrl = PlayerPrefs.GetString(url), oldKey = PlayerPrefs.GetString(key);
+            try
+            {
+                app.Config.Save(server.Address, server.TestKey, false);
+                UnityEngine.Object.Destroy(app.gameObject);
+                yield return null;
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Bootstrap");
+                yield return AwaitUi(() => (app = ServiceLocator.App) && server.RosterCalls > 0, "No initial roster request");
+                yield return AwaitUi(() => (view = UnityEngine.Object.FindAnyObjectByType<GardenAppView>()) && view.State != null,
+                    "Main should not block on network");
+                Assert.That(server.RosterCalls, Is.EqualTo(1));
+                Assert.That(Node<Button>("TabSettings").isActiveAndEnabled);
+                pending.SetResult(true);
+                yield return AwaitUi(() => app.Store.Roster == RosterStatus.Synchronized, "Initial roster never reached Main");
+            }
+            finally
+            {
+                pending.TrySetResult(true);
+                if (hadUrl) PlayerPrefs.SetString(url, oldUrl); else PlayerPrefs.DeleteKey(url);
+                if (hadKey) PlayerPrefs.SetString(key, oldKey); else PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.SetInt("sg.v2.mock", 1);
+                PlayerPrefs.Save();
             }
         }
 
@@ -80,7 +113,7 @@ namespace SmartGarden.PlayModeTests
             address.text = server.Address + "/invalid";
             key.text = "";
             SettingsAction("TestHealth");
-            Assert.That(result.text, Does.Contain("địa chỉ http"));
+            Assert.That(result.text, Is.EqualTo("Nhập địa chỉ máy chủ hợp lệ"));
             address.text = server.Address + "/";
             SettingsAction("TestHealth");
             Assert.That(result.text, Does.Contain("Nhập khóa"));
@@ -90,15 +123,18 @@ namespace SmartGarden.PlayModeTests
             key.text = "rejected-" + Guid.NewGuid().ToString("N");
             SettingsAction("TestHealth");
             yield return AwaitUi(() => result.text.Contains("bị từ chối"), "HTTP health succeeded and the garden rejected the draft key.");
-            Assert.That(result.text, Does.Contain("Máy chủ sẵn sàng"));
+            Assert.That(result.text, Is.EqualTo("Khóa bị từ chối"));
+            Assert.That(result.color, Is.EqualTo(Palette.Red));
+            MobileCapture("settings-check-rejected");
             Assert.That(server.HealthCalls, Is.EqualTo(1));
             Assert.That(server.RosterCalls, Is.EqualTo(1));
 
             server.DegradedHealth = true;
             key.text = " " + server.TestKey + " ";
             SettingsAction("TestHealth");
-            yield return AwaitUi(() => result.text.Contains("Khóa truy cập hợp lệ"), "An empty authenticated roster is a valid response.");
-            Assert.That(result.text, Does.Contain("Máy chủ đang gặp sự cố").And.Not.Contain("sẵn sàng"));
+            yield return AwaitUi(() => result.text.Contains("Khóa hợp lệ"), "An empty authenticated roster is a valid response.");
+            Assert.That(result.text, Is.EqualTo("Khóa hợp lệ · Dịch vụ hạn chế"));
+            Assert.That(result.color, Is.EqualTo(Palette.Amber));
             Assert.That(server.HealthCalls, Is.EqualTo(2));
             Assert.That(server.RosterCalls, Is.EqualTo(2));
             Assert.That(server.HealthWithKey, Is.Zero);
@@ -116,6 +152,9 @@ namespace SmartGarden.PlayModeTests
             var oldProbe = server.DelayHealth();
             SettingsAction("TestHealth");
             yield return AwaitUi(() => server.HealthCalls == 4, "The old request reached the health endpoint.");
+            Assert.That(Node<TMP_Text>("TestHealthText").text, Is.EqualTo("Đang kiểm tra…"));
+            Assert.That(result.text, Is.Empty);
+            Assert.That(Node<Button>("TestHealth").interactable, Is.False);
             Node<ScrollRect>("Settings").verticalNormalizedPosition = 1;
             ClickVisible("EditConnection");
             yield return null;
@@ -125,7 +164,11 @@ namespace SmartGarden.PlayModeTests
             ClickVisible("EditConnection");
             yield return null;
             SettingsAction("TestHealth");
-            yield return AwaitUi(() => result.text.Contains("Khóa truy cập hợp lệ"), "The reopened editor owns its own test result.");
+            yield return AwaitUi(() => result.text == "Kết nối thành công", "The reopened editor owns its own test result.");
+            Assert.That(Node<TMP_Text>("TestHealthText").text, Is.EqualTo("Kiểm tra kết nối"));
+            Assert.That(result.color, Is.EqualTo(Palette.Green));
+            AssertSettingsResultVisible();
+            MobileCapture("settings-check-success");
             Assert.That(server.RosterCalls, Is.EqualTo(4), "The canceled test never authenticated the stale draft.");
 
             Assert.That(app.Store, Is.SameAs(originalStore));

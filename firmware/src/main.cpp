@@ -23,6 +23,7 @@
 #endif
 #include <WiFi.h>
 #include <WiFiMulti.h>
+#include <esp_netif.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <Wire.h>
@@ -42,6 +43,22 @@
 
 using namespace garden;
 static WiFiMulti wifi;
+#ifdef WIFI_DNS_1
+// Apply after DHCP on every reconnect. Leave the IP, gateway and TLS validation unchanged.
+static void setStationDns(esp_netif_dns_type_t slot, const char* address) {
+    esp_netif_t* station = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
+    esp_netif_dns_info_t dns{};
+    IPAddress ip;
+    if (!station || !ip.fromString(address)) {
+        Serial.println("[W] invalid station DNS configuration");
+        return;
+    }
+    dns.ip.type = ESP_IPADDR_TYPE_V4;
+    dns.ip.u_addr.ip4.addr = static_cast<uint32_t>(ip);
+    if (esp_netif_set_dns_info(station, slot, &dns) != ESP_OK)
+        Serial.println("[W] unable to set station DNS");
+}
+#endif
 // Separate TLS sessions: the database connection stays alive across token refreshes, and the
 // auth session is closed right after each call so two sessions rarely hold heap at once.
 static WiFiClientSecure dbTls, authTls;
@@ -206,7 +223,7 @@ static void pollCommand() {
     }
     const fb::PolledCommand polled = fb::stripCommand(body.c_str(), body.length());
     if (polled.kind == fb::Polled::Malformed) Serial.println("[W] cmd node is not a JSON object; ignored");
-    if (!commandGate.admit(polled, utcNow(), config::CMD_MAX_AGE_S)) {
+    if (!commandGate.admit(polled, utcNow(), config::CMD_MAX_AGE_S, millis())) {
         if (polled.kind == fb::Polled::Command && polled.cmdId != lastIgnoredCmd) {
             lastIgnoredCmd = polled.cmdId;
             Serial.printf("[I] cmd %s not run: older than %lus or waiting since before boot\n",
@@ -386,7 +403,10 @@ void setup() {
         abort();
     }
     WiFi.mode(WIFI_STA);
-    wifi.addAP(WIFI_SSID_1, WIFI_PASS_1); wifi.addAP(WIFI_SSID_2, WIFI_PASS_2);
+    wifi.addAP(WIFI_SSID_1, WIFI_PASS_1);
+#if !defined(WIFI_PRIMARY_ONLY) || !WIFI_PRIMARY_ONLY
+    wifi.addAP(WIFI_SSID_2, WIFI_PASS_2);
+#endif
     // Google Trust Services roots only; handshake and socket waits are bounded (seconds API).
     dbTls.setCACert(FIREBASE_CA_PEM); dbTls.setHandshakeTimeout(config::TLS_HANDSHAKE_S);
     authTls.setCACert(FIREBASE_CA_PEM); authTls.setHandshakeTimeout(config::TLS_HANDSHAKE_S);
@@ -396,7 +416,6 @@ void setup() {
     latestPath = fb::devicePath(DEVICE_ID, "latest");
     statusPath = fb::devicePath(DEVICE_ID, "status");
     historyPath = fb::historyPath(DEVICE_ID);
-    configTime(0, 0, "pool.ntp.org", "time.google.com");
     Wire.begin(config::SDA_PIN, config::SCL_PIN); Wire.setTimeOut(25);
     analogReadResolution(12); analogSetPinAttenuation(config::SOIL_PIN, ADC_11db);
 #ifdef LIGHT_ADC_PIN
@@ -432,6 +451,13 @@ void loop() {
         wifiBackoff = WIFI_ASSOC_WAIT_MS;
         if (!wifiWasUp) {
             wifiWasUp = true;
+#ifdef WIFI_DNS_1
+            setStationDns(ESP_NETIF_DNS_MAIN, WIFI_DNS_1);
+#ifdef WIFI_DNS_2
+            setStationDns(ESP_NETIF_DNS_BACKUP, WIFI_DNS_2);
+#endif
+#endif
+            configTime(0, 0, "pool.ntp.org", "time.google.com");
             Serial.printf("[I] wifi up ip=%s rssi=%d\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
         }
         cloudStep(now);
