@@ -44,6 +44,29 @@ void device_identity_and_paths() {
     TEST_ASSERT_EQUAL_STRING("/history/esp32-01.json", historyPath("esp32-01").c_str());
 }
 
+void channel_paths_use_one_board_identity() {
+    TEST_ASSERT_EQUAL(1, config::CHANNEL_COUNT);
+    const int soils[] = {34, 32, 33}, relays[] = {26, 25, 27};
+    TEST_ASSERT_EQUAL_INT_ARRAY(soils, config::SOIL_PINS, 3);
+    TEST_ASSERT_EQUAL_INT_ARRAY(relays, config::RELAY_PINS, 3);
+    TEST_ASSERT_EQUAL_STRING("esp32-123", channelDeviceId("esp32-123", 1).c_str());
+    const char* ids[] = {"esp32-07", "esp32-07-ch2", "esp32-07-ch3"};
+    for (size_t i = 0; i < 3; ++i) {
+        const std::string id = channelDeviceId("esp32-07", i + 1);
+        TEST_ASSERT_EQUAL_STRING(ids[i], id.c_str());
+        const std::string prefix = std::string("/devices/") + ids[i];
+        for (const char* leaf : {"cmd", "latest", "status"})
+            TEST_ASSERT_TRUE(devicePath(id.c_str(), leaf) == prefix + "/" + leaf + ".json");
+        TEST_ASSERT_TRUE(ackPath(id.c_str(), ID) == prefix + "/acks/" + ID + ".json");
+        TEST_ASSERT_TRUE(historyPath(id.c_str()) == std::string("/history/") + ids[i] + ".json");
+    }
+    for (const char* invalid : {"esp32-07-ch1", "esp32-07-ch2", "esp32-07-ch3", "esp32-07-ch4", "esp32-07/"})
+        TEST_ASSERT_TRUE(channelDeviceId(invalid, 1).empty());
+    TEST_ASSERT_TRUE(channelDeviceId(nullptr, 1).empty());
+    TEST_ASSERT_TRUE(channelDeviceId("esp32-07", 0).empty());
+    TEST_ASSERT_TRUE(channelDeviceId("esp32-07", 4).empty());
+}
+
 void urls_and_auth_bodies() {
     const char* base = "https://demo-default-rtdb.asia-southeast1.firebasedatabase.app";
     TEST_ASSERT_EQUAL_STRING("https://demo-default-rtdb.asia-southeast1.firebasedatabase.app/devices/esp32-01/cmd.json?auth=a.b-c_d",
@@ -280,20 +303,28 @@ void synced_reboot_does_not_replay_recent_on() {
 
 void poll_failures_and_staleness() {
     PollHealth h(config::CMD_POLL_FAIL_LIMIT);
+    TEST_ASSERT_FALSE(h.ready(0, 10000));
     h.failure(); h.failure();
     TEST_ASSERT_FALSE(h.lost());
-    h.success();
+    TEST_ASSERT_TRUE(h.success(0));
     h.failure(); h.failure();
     TEST_ASSERT_FALSE(h.lost());
+    TEST_ASSERT_TRUE(h.ready(4000, 10000));
     h.failure();
     TEST_ASSERT_TRUE(h.lost());
+    TEST_ASSERT_FALSE(h.ready(6000, 10000));
     for (int i = 0; i < 100; ++i) h.failure();
     TEST_ASSERT_EQUAL_UINT32(3, h.failures());
-    h.success();
+    TEST_ASSERT_TRUE(h.success(10000));
     TEST_ASSERT_FALSE(h.lost());
-    TEST_ASSERT_FALSE(cloudStale(19999, 10000, 10000));
-    TEST_ASSERT_TRUE(cloudStale(20000, 10000, 10000));
-    TEST_ASSERT_FALSE(cloudStale(100, 0xFFFFF000u, 10000));  // rollover
+    TEST_ASSERT_TRUE(h.ready(19999, 10000));
+    TEST_ASSERT_FALSE(h.ready(20000, 10000));
+    h.success(0xFFFFF000u);
+    TEST_ASSERT_TRUE(h.ready(100, 10000));  // rollover
+    h.disconnect();
+    TEST_ASSERT_FALSE(h.ready(101, 10000));
+    TEST_ASSERT_TRUE(h.success(102));
+    TEST_ASSERT_FALSE(h.success(103));
 }
 
 void three_failed_polls_stop_pump_as_mqtt_lost() {
@@ -313,6 +344,54 @@ void three_failed_polls_stop_pump_as_mqtt_lost() {
     TEST_ASSERT_FALSE(p.isOn());
     TEST_ASSERT_EQUAL_STRING("mqtt_lost", p.frontAck()->stopReason);
     TEST_ASSERT_EQUAL_UINT32(6, p.frontAck()->ranSeconds);
+}
+
+void channels_isolate_boot_dedup_stop_and_acks() {
+    CommandGate gates[3];
+    PumpController pumps[3];
+    const auto on = poll(cmdJson(ID, "on", 30, NOW_MS));
+    const Command start = parseCommand(on.stripped.data(), on.stripped.size());
+    // Even if two paths carry the same UUID, each has its own first snapshot and FIFO.
+    TEST_ASSERT_FALSE(gates[0].admit(on, 0, 15));
+    for (int i : {1, 2}) {
+        TEST_ASSERT_FALSE(gates[i].admit(poll("null"), 0, 15));
+        TEST_ASSERT_TRUE(gates[i].admit(on, NOW_S, 15));
+        pumps[i].handleCommand(start, 100, NOW_S);
+        pumps[i].handleCommand(start, 110, NOW_S);
+        TEST_ASSERT_TRUE(pumps[i].isOn());
+        TEST_ASSERT_EQUAL(1, pumps[i].pendingAcks());
+    }
+    TEST_ASSERT_FALSE(gates[0].admit(on, NOW_S, 15));
+    TEST_ASSERT_EQUAL(0, pumps[0].pendingAcks());
+    const auto off = poll(cmdJson(ID2, "off", 0, NOW_MS - 60000));
+    TEST_ASSERT_TRUE(gates[1].admit(off, NOW_S, 15));
+    pumps[1].handleCommand(parseCommand(off.stripped.data(), off.stripped.size()), 1100, NOW_S + 1);
+    TEST_ASSERT_FALSE(pumps[1].isOn());
+    TEST_ASSERT_EQUAL(3, pumps[1].pendingAcks());
+    TEST_ASSERT_EQUAL_STRING("accepted", pumps[1].frontAck()->status);
+    pumps[1].confirmAck();
+    TEST_ASSERT_EQUAL_STRING(ID, pumps[1].frontAck()->id);
+    TEST_ASSERT_EQUAL_STRING("off_cmd", pumps[1].frontAck()->stopReason);
+    pumps[1].confirmAck();
+    TEST_ASSERT_EQUAL_STRING(ID2, pumps[1].frontAck()->id);
+    TEST_ASSERT_TRUE(pumps[2].isOn());
+    TEST_ASSERT_EQUAL_STRING("accepted", pumps[2].frontAck()->status);
+    pumps[2].tick(30100, NOW_S + 30);
+    pumps[2].confirmAck();
+    TEST_ASSERT_EQUAL_STRING("completed", pumps[2].frontAck()->stopReason);
+}
+
+void sibling_poll_cannot_keep_another_channel_alive() {
+    PollHealth healthy, failed, stalled;
+    healthy.success(0); failed.success(0); stalled.success(0);
+    for (uint32_t i = 1; i <= 3; ++i) {
+        failed.failure();
+        healthy.success(i * config::CMD_POLL_INTERVAL_MS);
+    }
+    TEST_ASSERT_FALSE(failed.ready(6000, config::CLOUD_STALE_MS));
+    TEST_ASSERT_TRUE(stalled.ready(6000, config::CLOUD_STALE_MS));
+    TEST_ASSERT_FALSE(stalled.ready(10000, config::CLOUD_STALE_MS));
+    TEST_ASSERT_TRUE(healthy.ready(10000, config::CLOUD_STALE_MS));
 }
 
 void auto_stop_at_threshold() {
@@ -362,6 +441,7 @@ void repeated_polls_do_not_restart_or_reack() {
 int main() {
     UNITY_BEGIN();
     RUN_TEST(device_identity_and_paths);
+    RUN_TEST(channel_paths_use_one_board_identity);
     RUN_TEST(urls_and_auth_bodies);
     RUN_TEST(parse_sign_in_and_refresh_responses);
     RUN_TEST(session_refresh_schedule);
@@ -374,6 +454,8 @@ int main() {
     RUN_TEST(synced_reboot_does_not_replay_recent_on);
     RUN_TEST(poll_failures_and_staleness);
     RUN_TEST(three_failed_polls_stop_pump_as_mqtt_lost);
+    RUN_TEST(channels_isolate_boot_dedup_stop_and_acks);
+    RUN_TEST(sibling_poll_cannot_keep_another_channel_alive);
     RUN_TEST(auto_stop_at_threshold);
     RUN_TEST(repeated_polls_do_not_restart_or_reack);
     return UNITY_END();

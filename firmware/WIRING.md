@@ -1,20 +1,31 @@
-# Đấu nối — khi có ESP32 và được người dùng cho phép
+# Nối ESP32 với 1–3 chậu
 
-Hiện chưa có ESP32. Không cần điện thoại để kiểm firmware qua USB.
-Ban đầu tháo nguồn bơm, dùng LED + điện trở330–1000Ω ở GPIO26 để đo tín hiệu.
+Ngắt nguồn trước khi đấu dây. Bộ đang dùng thử đèn LED thay bơm. Mỗi đèn cần điện trở nối tiếp riêng. Không nối trực tiếp bơm vào ESP32.
+
+| Kênh | Đầu đo đất AO | Tín hiệu tưới | Mã trong Firebase |
+|---|---|---|---|
+| 1 · Cà chua 1 | D34 | D26 | `esp32-01` |
+| 2 · lắp thêm | D32 | D25 | `esp32-01-ch2` |
+| 3 · lắp thêm | D33 | D27 | `esp32-01-ch3` |
+
+- Các mô-đun đo dùng được 3,3 V nối VCC vào 3V3 và GND chung. Để trống DO. Không đưa tín hiệu 5 V vào GPIO.
+- DHT11 ba chân dùng chung có OUT ở D4. Mô-đun ánh sáng dùng chung có AO ở D35. Cắm theo nhãn trên mô-đun vì thứ tự chân tùy mẫu.
+- Thử đèn mức cao bằng dây từ chân tưới qua điện trở 220–330 Ω đến chân dài LED, chân ngắn về GND. Không dùng điện trở trần để thay mạch điều khiển bơm.
+- Ghi số lên đầu dây và chậu. Chỉ [nạp đúng số kênh đã lắp](README.md). Chân ADC hở vẫn có thể cho số ngẫu nhiên. Đối chiếu từng đầu đo và từng LED trước khi dùng nước.
+
+## Linh kiện thay thế
 
 | Linh kiện | Chân ESP32 | Ghi chú |
 |---|---|---|
 | Cảm biến đất điện dung v1.2 | GPIO34, VCC3.3V, GND | ADC1 (32–39); ADC2 xung đột WiFi. Không đưa5V vào ADC |
 | SHT31 | SDA21/SCL22,0x44,3.3V/GND | Pull-up I2C về3.3V, Wire chung |
-| Mô-đun ánh sáng AO/DO hỗ trợ 3,3 V | AO → GPIO35, VCC → 3V3, GND chung; để trống DO | Profile `esp32dev_dht11_soil_ldr`, `light_raw` ở Serial/Firebase; app đổi ra lux ước lượng ([ADR-012](../docs/decisions/ADR-012-provisional-soil-ldr-lux.md)). [Căn cứ và cách kiểm](../docs/decisions/ADR-010-light-adc.md) |
+| Mô-đun ánh sáng AO/DO hỗ trợ 3,3 V | AO → GPIO35, VCC → 3V3, GND chung. Để trống DO. | Profile `esp32dev_dht11_soil_ldr` gửi `light_raw` qua Serial và Firebase. Với `esp32-01`, app hiển thị mức Yếu, Vừa hoặc Mạnh theo [ngưỡng ADC](../docs/knowledge/khuyen-cao-ca-chua.md). |
 | BH1750 | SDA21/SCL22,0x23,3.3V/GND | Không kéo bus lên5V |
 | DHT22 dự phòng | GPIO4,VCC3.3V/GND | USE_DHT22=1, pull-up data4.7–10kΩ về3.3V |
 | MOSFET logic-level/relay opto | GPIO26 | Nguồn5V riêng cho bơm, chung GND theo driver |
 
-Bộ thử hiện tại 22/10/2026 (ESP32 CH340/COM9): chỉ có DHT11 ở GPIO4, chưa có cảm biến đất,
-BH1750, relay/bơm. Build `pio run -e esp32dev_dht11` (DHT_MODEL=DHT11, HAS_SOIL=0 → soil null,
-light null do BH1750 không có). DHT11 chỉ đo 0–50°C/20–90%RH, sai số lớn hơn DHT22.
+Nếu chỉ có DHT11, dùng `esp32dev_dht11` để bỏ qua chân đất chưa nối.
+Nếu có DHT11, đầu đo đất và ánh sáng, dùng `esp32dev_dht11_soil_ldr` cho một chậu.
 
 Ưu tiên MOSFET logic-level có Rds(on) bảo đảm ở gate3.3V, gate resistor100–220Ω,
 pulldown10kΩ. Không nối bơm trực tiếp GPIO/3V3/USB ESP32.

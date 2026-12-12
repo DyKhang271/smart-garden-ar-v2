@@ -57,23 +57,34 @@ namespace SmartGarden.Net
             return result;
         }
 
-        public static bool IsOnline(JObject status, DateTimeOffset serverNow)
+        static bool Fresh(JToken timestamp, DateTimeOffset serverNow) =>
+            Millis(timestamp) is DateTimeOffset seen && (serverNow - seen).TotalSeconds is >= -5 and < OnlineWindowSeconds;
+
+        public static bool IsOnline(JObject status, DateTimeOffset serverNow) =>
+            status?["online"]?.Type == JTokenType.Boolean && (bool)status["online"] && Fresh(status["last_seen"], serverNow);
+
+        public static string PairingIssue(JObject device, DateTimeOffset serverNow)
         {
-            var seen = Millis(status?["last_seen"]);
-            // HTTP Date is rounded to seconds. A small negative age is normal.
-            return seen != null && status["online"]?.Type == JTokenType.Boolean && (bool)status["online"] &&
-                (serverNow - seen.Value).TotalSeconds is >= -5 and < OnlineWindowSeconds;
+            if (device == null) return "DEVICE_NOT_FOUND";
+            if (!IsOnline(device["status"] as JObject, serverNow)) return "DEVICE_OFFLINE";
+            // ADC zero is a measurement. A fresh sample is not proof the analog probe is wired.
+            if (!(device["latest"] is JObject latest) || !Fresh(latest["server_ts"], serverNow) ||
+                latest["soil_raw"]?.Type != JTokenType.Integer || (double)latest["soil_raw"] is < 0 or > 4095)
+                return "NO_SOIL_SIGNAL";
+            return PumpMayBeRunning(device) ? "PUMP_NOT_STOPPED" : null;
         }
 
         public static bool PumpMayBeRunning(JObject device)
         {
             if (device?["latest"] is JObject latest &&
                 (latest["pump_on"]?.Type != JTokenType.Boolean || (bool)latest["pump_on"])) return true;
-            if (!(device?["cmd"] is JObject cmd)) return false;
+            if (device?["cmd"] == null || device["cmd"].Type == JTokenType.Null) return false;
+            if (!(device["cmd"] is JObject cmd) || cmd["cmd_id"]?.Type != JTokenType.String) return true;
             // A new command can arrive before the next telemetry sample. Offline is not proof of a stop.
             var id = (string)cmd["cmd_id"];
             var ack = id == null ? null : (device["acks"] as JObject)?[id] as JObject;
-            if (ack == null || (string)ack["cmd_id"] != id) return true;
+            if (ack?["cmd_id"]?.Type != JTokenType.String || (string)ack["cmd_id"] != id ||
+                ack["status"]?.Type != JTokenType.String || cmd["action"]?.Type != JTokenType.String) return true;
             return (string)ack["status"] != "done" &&
                 !((string)cmd["action"] == "on" && (string)ack["status"] == "rejected");
         }

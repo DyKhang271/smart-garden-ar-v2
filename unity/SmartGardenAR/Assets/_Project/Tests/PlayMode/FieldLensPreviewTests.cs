@@ -156,11 +156,17 @@ namespace SmartGarden.PlayModeTests
             var spatialTwin = Get<GameObject[]>(runtime, "twins")[0].transform;
             var scale = spatialTwin.lossyScale;
             var pose = spatialTwin.localPosition;
+            var initialYaw = spatialTwin.localRotation;
+            float started = Time.time;
+            yield return new WaitForSeconds(.25f);
+            var yaw = spatialTwin.localRotation;
+            Assert.That(Quaternion.Angle(initialYaw, yaw), Is.EqualTo((Time.time - started) * 12f).Within(.2f));
             var initialCamera = ar.transform.position;
             markerTransform.rotation = Quaternion.Euler(0, 65, 10);
             ar.transform.position += Vector3.back * .2f;
             Call(runtime, "Update");
-            Assert.That(Quaternion.Angle(spatialTwin.rotation, markerTransform.rotation), Is.LessThan(.1f));
+            Assert.That(Vector3.Angle(spatialTwin.up, markerTransform.up), Is.LessThan(.1f));
+            Assert.That(Quaternion.Angle(spatialTwin.rotation, markerTransform.rotation * yaw), Is.LessThan(.1f));
             Assert.That(Vector3.Distance(spatialTwin.localPosition, pose), Is.LessThan(.0001f));
             Assert.That(Vector3.Distance(spatialTwin.lossyScale, scale), Is.LessThan(.0001f));
             markerTransform.rotation = Quaternion.identity;

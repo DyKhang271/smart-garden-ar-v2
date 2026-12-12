@@ -50,10 +50,11 @@ namespace SmartGarden.UI
             Input(name, "PlantNameInput", "Ví dụ: Cà chua ban công", 0, 0, 984, Palette.MobileTouchHeight, false);
             Label(name, "PlantNameHelp", "Từ 1 đến 80 ký tự", 0, 0, 984, 1, 36, Palette.Muted);
             var device = Box(content, "PlantFormDeviceGroup", 0, 0, 984, 1, Palette.Surface, 60);
-            Label(device, "PlantDeviceLabel", "Cảm biến", 0, 0, 984, 1, 48, Palette.Ink, true);
-            var choice = Button(device, "PlantDeviceChoice", "Chưa ghép cảm biến", 0, 0, 984, Palette.MobileTouchHeight, Palette.Recessed, Palette.Ink, 42);
-            Label(choice, "PlantDeviceArrow", "›", 0, 0, 36, 72, 52, Palette.Green, true, TextAlignmentOptions.Center);
-            Label(device, "PlantDeviceHelp", "Cây chưa ghép vẫn dùng ảnh và AR. Cần cảm biến để xem số đo và tưới.", 0, 0, 984, 1, 42, Palette.Muted);
+            Label(device, "PlantDeviceLabel", "Đã lắp cảm biến đất?", 0, 0, 984, 1, 48, Palette.Ink, true);
+            Button(device, "PlantDeviceChoice", "Tìm cảm biến", 0, 0, 984, Palette.MobileTouchHeight, Palette.Recessed, Palette.Ink, 42);
+            Button(device, "PlantDeviceSkip", "Ghép sau", 0, 0, 984, Palette.MobileTouchHeight, Palette.Raised, Palette.Ink, 42);
+            Label(device, "PlantDeviceHelp", "", 0, 0, 984, 1, 42, Palette.Muted);
+            Node(device, "PlantDeviceResults", 0, 0, 984, 1);
             var error = Box(content, "PlantFormErrorGroup", 0, 0, 984, 1, Palette.DangerSurface, 42);
             Label(error, "PlantFormError", "", 0, 0, 984, 1, 42, Palette.Red);
             var footer = Box(overlay, "PlantFormActions", 0, 0, 1080, Palette.MobileActionHeight, Palette.Chrome, 0);
@@ -120,6 +121,7 @@ namespace SmartGarden.UI
             var settingsNetwork = Box(settings, "SettingsNetwork", 48, 300, 984, 550, Palette.Surface, 52);
             settingsNetwork.GetComponent<SurfaceGraphic>().raycastTarget = false;
             Button(settings, "EditConnection", "Chỉnh kết nối", 48, 0, 984, 144, Palette.Raised, Palette.Ink, 38);
+            Button(settings, "SetupWifi", "Đổi Wi-Fi ESP32", 48, 0, 984, 144, Palette.Raised, Palette.Ink, 38);
             foreach (string name in new[] { "URLLabel", "URLInput", "URLHelp", "KeyLabel", "KeyInput", "KeyHelp" })
                 C<RectTransform>(name).SetParent(settingsNetwork, false);
             settingsScroll = C<UnityEngine.UI.ScrollRect>("Settings");
@@ -162,6 +164,7 @@ namespace SmartGarden.UI
             foreach (string choice in ThemeChoices)
                 Icon(C<RectTransform>(choice), choice + "Check", 0, 0, 0, 0, IconKind.Check, Palette.OnGreen);
             Collect();
+            Bind("SetupWifi", OpenGardenWifi);
 #if UNITY_ANDROID && !UNITY_EDITOR
             Bind("EditConnection", OpenConnectionEditor);
 #else
@@ -634,6 +637,7 @@ namespace SmartGarden.UI
             editLabel.fontSize = MobileText(16);
             SizeButtonText("EditConnection");
             Set("SettingsNetwork", connectionSettingsExpanded);
+            Set("SetupWifi", !connectionSettingsExpanded);
             Set("SaveSettings", connectionSettingsExpanded);
             Set("TestHealth", connectionSettingsExpanded);
             var result = C<TMP_Text>("SettingsResult"); result.fontSize = MobileText(15);
@@ -643,6 +647,7 @@ namespace SmartGarden.UI
             if (!connectionSettingsExpanded)
             {
                 float bottom = connectionTop + mobileTouchHeight + 12 * u;
+                bottom += PlaceDetailButton("SetupWifi", mobileGutter, bottom, inner) + 12 * u;
                 if (hasResult) bottom += PlaceFormLabel("SettingsResult", mobileGutter, bottom, inner);
                 C<RectTransform>("SettingsContent").sizeDelta = new Vector2(0, bottom + 16 * u);
                 return;
@@ -726,7 +731,7 @@ namespace SmartGarden.UI
             foreach (var name in new[] { "PlantFormNote", "PlantDeviceHelp", "PlantFormError" }) C<TMP_Text>(name).fontSize = MobileText(15);
             foreach (var name in new[] { "PlantNameLabel", "PlantDeviceLabel" }) C<TMP_Text>(name).fontSize = MobileText(16);
             C<TMP_Text>("PlantNameHelp").fontSize = MobileText(14);
-            foreach (var name in new[] { "CancelPlantFormText", "SavePlantFormText", "PlantDeviceChoiceText" }) C<TMP_Text>(name).fontSize = MobileText(16);
+            foreach (var name in new[] { "CancelPlantFormText", "SavePlantFormText", "PlantDeviceChoiceText", "PlantDeviceSkipText" }) C<TMP_Text>(name).fontSize = MobileText(16);
             float contextX = pad + 29 * mobileUnit, contextWidth = Mathf.Max(1, width - contextX - pad);
             Place(C<RectTransform>("PlantFormContextIcon"), pad, pad, 20 * mobileUnit, 20 * mobileUnit);
             float noteHeight = PlaceFormLabel("PlantFormNote", contextX, pad, contextWidth);
@@ -736,14 +741,25 @@ namespace SmartGarden.UI
             y += mobileTouchHeight + fieldGap;
             SetFormGroupHeight("PlantFormNameGroup", y + PlaceFormLabel("PlantNameHelp", pad, y, fieldWidth) + pad);
             y = pad + PlaceFormLabel("PlantDeviceLabel", pad, pad, fieldWidth) + fieldGap;
-            Place(C<RectTransform>("PlantDeviceChoice"), pad, y, fieldWidth, mobileTouchHeight);
-            var choiceText = C<TMP_Text>("PlantDeviceChoiceText");
-            choiceText.alignment = TextAlignmentOptions.MidlineLeft;
-            Place(choiceText.rectTransform, 8 * mobileUnit, 0, fieldWidth - 30 * mobileUnit, mobileTouchHeight);
-            var arrow = C<TMP_Text>("PlantDeviceArrow"); arrow.fontSize = 20 * mobileUnit;
-            Place(arrow.rectTransform, fieldWidth - 24 * mobileUnit, 0, 18 * mobileUnit, mobileTouchHeight);
-            y += mobileTouchHeight + fieldGap;
-            SetFormGroupHeight("PlantFormDeviceGroup", y + PlaceFormLabel("PlantDeviceHelp", pad, y, fieldWidth) + pad);
+            bool skip = nodes["PlantDeviceSkip"].activeSelf;
+            float skipWidth = Mathf.Max(ButtonLabelWidth("PlantDeviceSkip"), fieldWidth * .4f);
+            float choiceWidth = fieldWidth - skipWidth - fieldGap;
+            if (skip && choiceWidth >= Mathf.Max(mobileTouchHeight, ButtonLabelWidth("PlantDeviceChoice")))
+                y += Mathf.Max(PlaceDetailButton("PlantDeviceChoice", pad, y, choiceWidth),
+                    PlaceDetailButton("PlantDeviceSkip", pad + choiceWidth + fieldGap, y, skipWidth));
+            else
+            {
+                y += PlaceDetailButton("PlantDeviceChoice", pad, y, fieldWidth);
+                if (skip) y += fieldGap + PlaceDetailButton("PlantDeviceSkip", pad, y + fieldGap, fieldWidth);
+            }
+            if (nodes["PlantDeviceHelp"].activeSelf)
+                y += fieldGap + PlaceFormLabel("PlantDeviceHelp", pad, y + fieldGap, fieldWidth);
+            var results = C<RectTransform>("PlantDeviceResults");
+            float rows = 0;
+            foreach (RectTransform row in results)
+                rows += fieldGap + PlaceDetailButton(row.name, 0, rows + fieldGap, fieldWidth);
+            Place(results, pad, y, fieldWidth, rows);
+            SetFormGroupHeight("PlantFormDeviceGroup", y + rows + pad);
             SetFormGroupHeight("PlantFormErrorGroup", 2 * pad + PlaceFormLabel("PlantFormError", pad, pad, fieldWidth));
             PlaceInputArea("PlantNameInput");
             UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(content);

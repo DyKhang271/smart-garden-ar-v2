@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
@@ -28,7 +29,8 @@ namespace SmartGarden.Net
         readonly Dictionary<string, SortedDictionary<long, Reading>> history = new Dictionary<string, SortedDictionary<long, Reading>>();
         readonly Dictionary<string, long> historyFrom = new Dictionary<string, long>();
         readonly Dictionary<string, DiagnosisSummary> lastDiagnosis = new Dictionary<string, DiagnosisSummary>();
-        readonly HashSet<string> diagnosisLoaded = new HashSet<string>();
+        readonly Dictionary<string, DiagnosisSummary> lastDisease = new Dictionary<string, DiagnosisSummary>();
+        readonly Dictionary<string, DateTimeOffset> diagnosisChecked = new Dictionary<string, DateTimeOffset>();
         Dictionary<string, Disease> diseases;
         AlertProfile alertProfile;
         JObject devices; // Snapshot of /devices kept current by the stream.
@@ -97,42 +99,46 @@ namespace SmartGarden.Net
             plant.DeviceOnline = plant.DeviceId != null && FirebaseModel.IsOnline(device?["status"] as JObject, now);
             lastDiagnosis.TryGetValue(plant.Id, out var diagnosis);
             plant.LastDiagnosis = diagnosis;
-            plant.Health = HealthIndex.Compute(plant.Latest, now, diagnosis, plant.DeviceOnline);
+            lastDisease.TryGetValue(plant.Id, out var disease);
+            // A failed history read cannot establish that this plant is healthy.
+            bool known = diagnosisChecked.ContainsKey(plant.Id) || HealthIndex.CapsHealth(disease, now);
+            plant.Health = HealthIndex.Compute(plant.Latest, now, disease, plant.DeviceOnline && known);
             return plant;
         }
 
-        async Task LoadLastDiagnosis(string plantId, CancellationToken ct)
+        void RememberDiagnosis(string id, DiagnosisSummary result, DateTimeOffset now)
         {
-            if (diagnosisLoaded.Contains(plantId)) return;
-            var r = await rest.Get("diagnoses/" + plantId, ct, FirebaseRest.Query(("orderBy", "\"created_at\""), ("limitToLast", "1")));
-            if (!r.Ok) return;
-            diagnosisLoaded.Add(plantId);
-            var latest = (Parse(r) as JObject)?.Properties().Select(p => p.Value.ToObject<Diagnosis>(Newtonsoft.Json.JsonSerializer.Create(Json.Settings))).OrderByDescending(d => d.CreatedAt).FirstOrDefault();
-            if (latest != null) lastDiagnosis[plantId] = latest;
+            if (!lastDiagnosis.TryGetValue(id, out var last) || result.CreatedAt > last.CreatedAt)
+                lastDiagnosis[id] = result;
+            if (HealthIndex.CapsHealth(result, now) &&
+                (!lastDisease.TryGetValue(id, out var disease) || result.CreatedAt > disease.CreatedAt))
+                lastDisease[id] = result;
         }
 
-        async Task<Dictionary<string, PlantSummary>> LoadPlants(CancellationToken ct)
+        async Task<RestResponse> LoadPlants(CancellationToken ct)
         {
             var r = await rest.Get("plants", ct);
-            if (!r.Ok) return null;
+            if (!r.Ok) return r;
             var map = new Dictionary<string, PlantSummary>();
             foreach (var p in (Parse(r) as JObject)?.Properties() ?? Enumerable.Empty<JProperty>())
                 if (FirebaseModel.ToPlant(p.Name, p.Value as JObject) is PlantSummary plant) map[p.Name] = plant;
             plants.Clear(); foreach (var pair in map) plants[pair.Key] = pair.Value;
-            return map;
+            return r;
         }
 
         // ---------- IGardenApi ----------
         public Task<ApiResult<List<PlantSummary>>> GetPlants(CancellationToken ct) => Guard(ct, async t =>
         {
-            var r = await rest.Get("plants", t);
+            var r = await LoadPlants(t);
             if (!r.Ok) return Fail<List<PlantSummary>>(r);
-            plants.Clear();
-            foreach (var p in (Parse(r) as JObject)?.Properties() ?? Enumerable.Empty<JProperty>())
-                if (FirebaseModel.ToPlant(p.Name, p.Value as JObject) is PlantSummary plant) plants[p.Name] = plant;
             var snapshot = await Devices(t);
             if (snapshot == null) return ApiResult<List<PlantSummary>>.Fail("NETWORK", "Không tải được trạng thái cảm biến.");
-            foreach (var id in plants.Keys.ToArray()) await LoadLastDiagnosis(id, t);
+            // Other phones can diagnose the same plant. The device stream does not carry diagnoses.
+            var expired = plants.Keys.Where(id => !diagnosisChecked.TryGetValue(id, out var at) ||
+                rest.Now - at >= TimeSpan.FromSeconds(30)).ToArray();
+            var results = await Task.WhenAll(expired.Select(id => GetDiagnoses(id, t)));
+            for (int i = 0; i < results.Length; i++)
+                if (!results[i].Ok) diagnosisChecked.Remove(expired[i]);
             var now = rest.Now;
             return ApiResult<List<PlantSummary>>.Success(plants.Values.OrderBy(p => p.Id).Select(p => Compose(p, Device(p.DeviceId), now)).ToList());
         });
@@ -193,14 +199,20 @@ namespace SmartGarden.Net
             if (plant.DeviceId == null) return ApiResult<PumpAccepted>.Fail("DEVICE_OFFLINE", "Cây chưa ghép cảm biến.");
             if (action == "on" && expected != null && !expected.Matches(plant))
                 return ApiResult<PumpAccepted>.Fail("PLANT_CHANGED", "Cảm biến của cây đã đổi. Hãy mở lại xác nhận tưới.");
-            var status = await rest.Get("devices/" + plant.DeviceId + "/status", t);
-            if (!status.Ok) return Fail<PumpAccepted>(status);
-            if (!FirebaseModel.IsOnline(Parse(status) as JObject, rest.Now))
-                return ApiResult<PumpAccepted>.Fail("DEVICE_OFFLINE", "Thiết bị đang ngoại tuyến.");
+            // A stale heartbeat must never block a stop. ON needs a live, correctly bound channel.
+            if (action == "on")
+            {
+                var status = await rest.Get("devices/" + plant.DeviceId + "/status", t);
+                if (!status.Ok) return Fail<PumpAccepted>(status);
+                if (!FirebaseModel.IsOnline(Parse(status) as JObject, rest.Now))
+                    return Problem<PumpAccepted>("DEVICE_OFFLINE");
+            }
             string cmdId = Guid.NewGuid().ToString("D");
             var body = new JObject { ["cmd_id"] = cmdId, ["action"] = action, ["plant_id"] = id, ["requested_at"] = new JObject { [".sv"] = "timestamp" } };
             if (action == "on") body["duration_s"] = duration ?? 0;
             var put = await rest.Put("devices/" + plant.DeviceId + "/cmd", body.ToString(Newtonsoft.Json.Formatting.None), t);
+            if (action == "on" && (put.Code is 401 or 403) && await CheckNewChannel(plant.DeviceId, id, t) is string issue)
+                return Problem<PumpAccepted>(issue);
             if (!put.Ok) return Fail<PumpAccepted>(put);
             var binding = PumpBinding.From(plant);
             commands[cmdId] = (plant.DeviceId, new CommandStatus
@@ -230,23 +242,37 @@ namespace SmartGarden.Net
             var result = await LocalLeafDiagnosis.Diagnose(id, jpg, t);
             if (!result.Ok) return result;
             var diagnosis = result.Value;
+            diagnosis.CreatedAt = rest.Now;
+            RememberDiagnosis(id, diagnosis, diagnosis.CreatedAt);
+            Event?.Invoke(new DiagnosisEvent { Type = "diagnosis", PlantId = id, Diagnosis = diagnosis });
             var post = await rest.Post("diagnoses/" + id, Json.Write(diagnosis), t);
             // The diagnosis ran on the phone; a failed upload only loses the cloud history entry.
             if (!post.Ok) Debug.LogWarning("Firebase: không lưu được lịch sử chẩn đoán (" + post.Code + ").");
-            lastDiagnosis[id] = diagnosis;
-            Event?.Invoke(new DiagnosisEvent { Type = "diagnosis", PlantId = id, Diagnosis = diagnosis });
             return result;
         });
+
+        static List<Diagnosis> DiagnosisRows(RestResponse response) =>
+            ((Parse(response) as JObject)?.Properties() ?? Enumerable.Empty<JProperty>())
+                .Select(p => p.Value.ToObject<Diagnosis>(Newtonsoft.Json.JsonSerializer.Create(Json.Settings))).Where(d => d != null)
+                .OrderByDescending(d => d.CreatedAt).ToList();
 
         public Task<ApiResult<List<Diagnosis>>> GetDiagnoses(string id, CancellationToken ct) => Guard(ct, async t =>
         {
             var r = await rest.Get("diagnoses/" + id, t, FirebaseRest.Query(("orderBy", "\"created_at\""), ("limitToLast", "5")));
             if (!r.Ok) return Fail<List<Diagnosis>>(r);
-            var list = ((Parse(r) as JObject)?.Properties() ?? Enumerable.Empty<JProperty>())
-                .Select(p => p.Value.ToObject<Diagnosis>(Newtonsoft.Json.JsonSerializer.Create(Json.Settings))).Where(d => d != null)
-                .OrderByDescending(d => d.CreatedAt).ToList();
-            if (list.Count > 0) lastDiagnosis[id] = list[0];
-            diagnosisLoaded.Add(id);
+            var list = DiagnosisRows(r);
+            var now = rest.Now;
+            foreach (var result in list) RememberDiagnosis(id, result, now);
+            // The five visible results may hide an earlier confirmed disease in the same day.
+            if (list.Count == 5 && list[4].CreatedAt >= now.AddDays(-1) &&
+                (!lastDisease.TryGetValue(id, out var known) || !HealthIndex.CapsHealth(known, now)))
+            {
+                string start = FirebaseModel.IsoString(now.AddDays(-1)).Substring(0, 19);
+                var day = await rest.Get("diagnoses/" + id, t, FirebaseRest.Query(("orderBy", "\"created_at\""), ("startAt", Json.Write(start))));
+                if (!day.Ok) return Fail<List<Diagnosis>>(day);
+                foreach (var result in DiagnosisRows(day)) RememberDiagnosis(id, result, now);
+            }
+            diagnosisChecked[id] = now;
             return ApiResult<List<Diagnosis>>.Success(list);
         });
 
@@ -294,18 +320,43 @@ namespace SmartGarden.Net
             return FirebaseModel.PumpMayBeRunning(Parse(r) as JObject) ? "PUMP_NOT_STOPPED" : null;
         }
 
-        async Task<string> DeviceInUse(string device, string exceptPlant, CancellationToken ct)
+        async Task<string> CheckNewChannel(string device, string exceptPlant, CancellationToken ct)
         {
             if (device == null) return null;
-            if (await LoadPlants(ct) == null) return "NETWORK";
-            return plants.Values.Any(p => p.DeviceId == device && p.Id != exceptPlant) ? "DEVICE_IN_USE" : null;
+            var binding = await rest.Get("bindings/" + device, ct);
+            if (!binding.Ok) return "NETWORK";
+            var owner = Parse(binding);
+            if (owner.Type != JTokenType.Null && (owner.Type != JTokenType.String || (string)owner != exceptPlant))
+                return "DEVICE_IN_USE";
+            var response = await rest.Get("devices/" + device, ct);
+            return response.Ok ? FirebaseModel.PairingIssue(Parse(response) as JObject, rest.Now) : "NETWORK";
+        }
+
+        // A single multi-location PATCH commits the profile and its exclusive device slot.
+        // RTDB does not support If-Match on PATCH, so the rules compare the profile revision.
+        async Task<string> WritePlant(string id, JObject body, PlantSummary previous, CancellationToken ct)
+        {
+            string device = (bool?)body["archived"] == true ? null : (string)body["device_id"];
+            string old = previous?.DeviceId;
+            body["revision"] = previous == null ? 1 : ((long?)body["revision"] ?? 1) + 1;
+            var patch = new JObject { ["plants/" + id] = body };
+            if (old != null && old != device) patch["bindings/" + old] = null;
+            if (device != null) patch["bindings/" + device] = id;
+            var write = await rest.Patch("", Json.Write(patch), ct);
+            if (write.Ok) return null;
+            if (write.Code is not (401 or 403 or 412)) return "NETWORK";
+            if (old != device && await RequireStopped(previous, ct) is string running) return running;
+            return await CheckNewChannel(device, id, ct) ?? "CONFLICT";
         }
 
         static ApiResult<T> Problem<T>(string code) => code switch
         {
             "PUMP_NOT_STOPPED" => ApiResult<T>.Fail("PUMP_NOT_STOPPED", "Chưa xác nhận bơm đã dừng. Bấm Dừng tưới và chờ xác nhận."),
             "CONFLICT" => ApiResult<T>.Fail("CONFLICT", "Thông tin cây đã đổi. Hãy làm mới vườn rồi thử lại."),
-            "DEVICE_IN_USE" => ApiResult<T>.Fail("DEVICE_IN_USE", "Cảm biến này đang gắn với cây khác."),
+            "DEVICE_IN_USE" => ApiResult<T>.Fail(code, "Kênh này đã ghép với cây khác. Hãy quét lại."),
+            "DEVICE_NOT_FOUND" => ApiResult<T>.Fail(code, "Không tìm thấy ESP32 trong vườn."),
+            "DEVICE_OFFLINE" => ApiResult<T>.Fail(code, "Mạch đang ngoại tuyến. Kiểm tra nguồn và Wi-Fi."),
+            "NO_SOIL_SIGNAL" => ApiResult<T>.Fail(code, "Chưa có số đo đất mới. Kiểm tra dây cảm biến."),
             _ => ApiResult<T>.Fail("NETWORK", "Không kết nối được. Kiểm tra mạng và thử lại.")
         };
 
@@ -328,12 +379,15 @@ namespace SmartGarden.Net
         public Task<ApiResult<PlantSummary>> SavePlant(string id, PlantEdit value, CancellationToken ct) => Guard(ct, async t =>
         {
             string name = value?.Name?.Trim();
-            if (string.IsNullOrEmpty(name) || name.Length > 60) return ApiResult<PlantSummary>.Fail("VALIDATION", "Tên cây cần từ 1 đến 60 ký tự.");
+            if (string.IsNullOrEmpty(name) || name.Length > 80 || name.Any(char.IsControl))
+                return ApiResult<PlantSummary>.Fail("VALIDATION", "Tên cây cần từ 1 đến 80 ký tự.");
             string device = string.IsNullOrEmpty(value.DeviceId) ? null : value.DeviceId;
+            if (device != null && !AvailableDevice.ChannelId.IsMatch(device) || id != null && !Regex.IsMatch(id, @"\Aplant-[0-9]{2,}\z"))
+                return ApiResult<PlantSummary>.Fail("VALIDATION", "Mã cây hoặc cảm biến không hợp lệ.");
             var map = new JObject { ["x"] = Math.Clamp(value.Map?.X ?? .5f, 0f, 1f), ["y"] = Math.Clamp(value.Map?.Y ?? .5f, 0f, 1f) };
             string nowIso = FirebaseModel.IsoString(rest.Now);
             JObject body;
-            string expectedTag = "null_etag";
+            PlantSummary current = null;
             if (id == null)
             {
                 // Retrying the same request returns the plant it already created.
@@ -343,8 +397,8 @@ namespace SmartGarden.Net
                     if (value.RequestId != null && (string)p.Value["request_id"] == value.RequestId)
                         return (bool?)p.Value["archived"] == true
                             ? ApiResult<PlantSummary>.Fail("PLANT_ARCHIVED", "Cây này đã bị xóa.")
-                            : ApiResult<PlantSummary>.Success(Compose(FirebaseModel.ToPlant(p.Name, p.Value as JObject), Device(device), rest.Now));
-                if (await DeviceInUse(device, null, t) is string busy) return Problem<PlantSummary>(busy);
+                            : ApiResult<PlantSummary>.Success(Compose(FirebaseModel.ToPlant(p.Name, p.Value as JObject), Device((string)p.Value["device_id"]), rest.Now));
+                if (await CheckNewChannel(device, null, t) is string busy) return Problem<PlantSummary>(busy);
                 var number = await AllocateNumber(t);
                 if (!number.Ok) return ApiResult<PlantSummary>.Fail(number.Error.Code, number.Error.Message);
                 id = $"plant-{number.Value:00}";
@@ -358,25 +412,29 @@ namespace SmartGarden.Net
             }
             else
             {
-                var r = await rest.Get("plants/" + id, t, etag: true);
+                var r = await rest.Get("plants/" + id, t);
                 if (!r.Ok) return Fail<PlantSummary>(r);
-                if (string.IsNullOrEmpty(r.ETag)) return Problem<PlantSummary>("NETWORK");
-                expectedTag = r.ETag;
                 body = Parse(r) as JObject;
                 if (body == null || (bool?)body["archived"] == true) return ApiResult<PlantSummary>.Fail("PLANT_NOT_FOUND", "Không tìm thấy cây.");
-                var current = FirebaseModel.ToPlant(id, body);
+                current = FirebaseModel.ToPlant(id, body);
+                if (value.Original != null && (value.Original.DeviceId != current.DeviceId ||
+                    value.Original.DeviceBoundAt != current.DeviceBoundAt))
+                    return Problem<PlantSummary>("CONFLICT");
                 if (current.DeviceId != device)
                 {
                     if (await RequireStopped(current, t) is string running) return Problem<PlantSummary>(running);
-                    if (await DeviceInUse(device, id, t) is string busy) return Problem<PlantSummary>(busy);
-                    if (device != null) { body["device_id"] = device; body["device_bound_at"] = nowIso; }
-                    else { body.Remove("device_id"); body.Remove("device_bound_at"); }
+                    if (await CheckNewChannel(device, id, t) is string busy) return Problem<PlantSummary>(busy);
+                    if (device != null) body["device_id"] = device;
+                    else body.Remove("device_id");
+                    // HTTP Date has second precision. Rapid edits must still advance the binding token.
+                    var at = rest.Now;
+                    if (current.DeviceBoundAt is DateTimeOffset prior && at < prior.AddMilliseconds(1))
+                        at = prior.AddMilliseconds(1);
+                    body["device_bound_at"] = FirebaseModel.IsoString(at);
                 }
                 body["name"] = name; body["map"] = map;
             }
-            var write = await rest.Put("plants/" + id, body.ToString(Newtonsoft.Json.Formatting.None), t, ifMatch: expectedTag);
-            if (write.Code == 412) return Problem<PlantSummary>("CONFLICT");
-            if (!write.Ok) return Fail<PlantSummary>(write);
+            if (await WritePlant(id, body, current, t) is string error) return Problem<PlantSummary>(error);
             var saved = FirebaseModel.ToPlant(id, body);
             plants[id] = saved;
             await Devices(t);
@@ -385,18 +443,17 @@ namespace SmartGarden.Net
 
         public Task<ApiResult<ArchivedPlant>> ArchivePlant(string id, CancellationToken ct) => Guard(ct, async t =>
         {
-            var r = await rest.Get("plants/" + id, t, etag: true);
+            if (!Regex.IsMatch(id ?? "", @"\Aplant-[0-9]{2,}\z"))
+                return ApiResult<ArchivedPlant>.Fail("VALIDATION", "Mã cây không hợp lệ.");
+            var r = await rest.Get("plants/" + id, t);
             if (!r.Ok) return Fail<ArchivedPlant>(r);
             var body = Parse(r) as JObject;
             var plant = FirebaseModel.ToPlant(id, body);
             if (plant != null)
             {
-                if (string.IsNullOrEmpty(r.ETag)) return Problem<ArchivedPlant>("NETWORK");
                 if (await RequireStopped(plant, t) is string running) return Problem<ArchivedPlant>(running);
                 body["archived"] = true;
-                var write = await rest.Put("plants/" + id, Json.Write(body), t, ifMatch: r.ETag);
-                if (write.Code == 412) return Problem<ArchivedPlant>("CONFLICT");
-                if (!write.Ok) return Fail<ArchivedPlant>(write);
+                if (await WritePlant(id, body, plant, t) is string error) return Problem<ArchivedPlant>(error);
             }
             plants.Remove(id);
             return ApiResult<ArchivedPlant>.Success(new ArchivedPlant { Id = id, Archived = true });
@@ -404,11 +461,39 @@ namespace SmartGarden.Net
 
         public Task<ApiResult<List<AvailableDevice>>> AvailableDevices(CancellationToken ct) => Guard(ct, async t =>
         {
-            var snapshot = await Devices(t);
-            if (snapshot == null || await LoadPlants(t) == null) return ApiResult<List<AvailableDevice>>.Fail("NETWORK", "Không tải được danh sách cảm biến.");
-            var bound = new HashSet<string>(plants.Values.Where(p => p.DeviceId != null).Select(p => p.DeviceId));
-            return ApiResult<List<AvailableDevice>>.Success(snapshot.Properties().Select(p => p.Name).Where(d => !bound.Contains(d))
-                .OrderBy(d => d).Select(d => new AvailableDevice { Id = d }).ToList());
+            // A user-initiated scan must check the server even if an old SSE snapshot exists.
+            var response = await rest.Get("devices", t);
+            if (!response.Ok) return Fail<List<AvailableDevice>>(response);
+            var snapshot = Parse(response) as JObject;
+            if (snapshot == null || !snapshot.HasValues) return Problem<List<AvailableDevice>>("DEVICE_NOT_FOUND");
+            var bindings = await rest.Get("bindings", t);
+            if (!bindings.Ok) return Fail<List<AvailableDevice>>(bindings);
+            var bound = Parse(bindings) as JObject;
+            var ready = new List<AvailableDevice>();
+            string issue = null;
+            bool found = false;
+            var now = rest.Now;
+            foreach (var entry in snapshot.Properties().OrderBy(p => p.Name, StringComparer.Ordinal))
+            {
+                if (!AvailableDevice.ChannelId.IsMatch(entry.Name)) continue;
+                found = true;
+                if (bound?[entry.Name] != null) continue;
+                var problem = FirebaseModel.PairingIssue(entry.Value as JObject, now);
+                if (problem != null)
+                {
+                    if (issue == null || issue == "DEVICE_OFFLINE" || problem == "PUMP_NOT_STOPPED") issue = problem;
+                    continue;
+                }
+                var latest = entry.Value["latest"];
+                var pct = latest["soil_moisture_pct"];
+                ready.Add(new AvailableDevice
+                {
+                    Id = entry.Name, SoilRaw = (int)latest["soil_raw"],
+                    Soil = pct?.Type is JTokenType.Float or JTokenType.Integer && (double)pct is >= 0 and <= 100 ? (float?)pct : null
+                });
+            }
+            if (!found) return Problem<List<AvailableDevice>>("DEVICE_NOT_FOUND");
+            return ready.Count == 0 && issue != null ? Problem<List<AvailableDevice>>(issue) : ApiResult<List<AvailableDevice>>.Success(ready);
         });
 
         public Task<ApiResult<byte[]>> Marker(string id, bool pdf, CancellationToken ct) => Guard(ct, async t =>

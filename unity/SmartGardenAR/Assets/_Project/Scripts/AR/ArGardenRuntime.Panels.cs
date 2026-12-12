@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using SmartGarden.Twin;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -139,7 +140,16 @@ namespace SmartGarden.UI
                 var canvas = anchors[index].GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.overrideSorting = false;
                 anchors[index].transform.SetParent(viewport, false); var content = anchors[index].GetComponent<RectTransform>(); content.anchorMin = content.anchorMax = content.pivot = new Vector2(.5f, 1); content.anchoredPosition = Vector2.zero;
                 var scroll = scrollObject.GetComponent<UnityEngine.UI.ScrollRect>(); scroll.viewport = viewport; scroll.content = content; scroll.horizontal = false; scroll.vertical = true; scroll.movementType = UnityEngine.UI.ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 45; screenScrolls[index] = scroll;
-                if (twinDragHandles[index]) twinDragHandles[index].gameObject.SetActive(false);
+                if (twinDragHandles[index])
+                {
+                    var handle = twinDragHandles[index];
+                    handle.gameObject.SetActive(false);
+                    // Anchor the pot once. Rebuilding the sheet must not reset its yaw.
+                    var twin = twins[index].transform;
+                    twin.localScale = handle.BaseModelScale;
+                    twin.SetLocalPositionAndRotation(-handle.FootInMeters, Quaternion.identity);
+                    twin.GetComponent<PlantTwinController>().AutoRotate = true;
+                }
                 BuildModernBoard(index);
         }
         bool SelectScreenPot(int index)
@@ -536,15 +546,7 @@ namespace SmartGarden.UI
                     }
                 }
                 if (!twins[i] || !arCamera) continue;
-                bool showTree = idle && cameraProblem == null && TryMarkerPoint(i, out _);
-                twins[i].SetActive(showTree);
-                if (!showTree) continue;
-                // Metric content inherits EasyAR's filtered target pose. The model keeps
-                // its dimensions in metres so moving the phone changes perspective naturally.
-                var handle = twinDragHandles[i];
-                twins[i].transform.localScale = handle.BaseModelScale;
-                twins[i].transform.localRotation = Quaternion.identity;
-                twins[i].transform.localPosition = -handle.FootInMeters;
+                twins[i].SetActive(idle && cameraProblem == null && TryMarkerPoint(i, out _));
             }
             screenFocusButton.gameObject.SetActive(expanded);
             lensBackButton.gameObject.SetActive(idle || CaptureProcessing);

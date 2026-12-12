@@ -240,6 +240,7 @@ namespace SmartGarden.State
                     if (old.LastDiagnosis != null && (p.LastDiagnosis == null || old.LastDiagnosis.CreatedAt > p.LastDiagnosis.CreatedAt)) p.LastDiagnosis = old.LastDiagnosis;
                 }
                 p.Latest = ApplyPumpState(p.Id, p.Latest);
+                ApplyKnownDisease(p);
                 plants[p.Id] = p;
                 light.Observe(p);
             }
@@ -262,6 +263,15 @@ namespace SmartGarden.State
                 .GroupBy(d => d.Id).Select(group => group.First()).Take(5).ToList();
             var latest = diagnoses[id].FirstOrDefault(); var plant = Plant(id);
             if (latest != null && plant != null && (plant.LastDiagnosis == null || latest.CreatedAt > plant.LastDiagnosis.CreatedAt)) plant.LastDiagnosis = latest;
+            ApplyKnownDisease(plant);
+        }
+        // A local diagnosis and an older roster response can arrive before the next sensor sample.
+        void ApplyKnownDisease(PlantSummary plant)
+        {
+            if (plant?.Health == null || plant.Health.DiseaseCapped) return;
+            var now = DateTimeOffset.UtcNow;
+            if (HealthIndex.CapsHealth(plant.LastDiagnosis, now) || Diagnoses(plant.Id).Any(d => HealthIndex.CapsHealth(d, now)))
+                HealthIndex.ApplyDiseaseCap(plant.Health);
         }
         public void SetAlerts(string id, List<Alert> warnings, RefreshStamp request)
         {
@@ -339,6 +349,7 @@ namespace SmartGarden.State
                     liveRevisions[p.Id] = ++revision;
                     ObservePumpReading(p.Id, r.Latest);
                     p.Latest = ApplyPumpState(p.Id, r.Latest); p.Health = r.Health; p.DeviceOnline = r.Online;
+                    ApplyKnownDisease(p);
                     light.Observe(p);
                     OnPlantUpdated?.Invoke(p.Id); break;
                 case DeviceEvent d when p != null:

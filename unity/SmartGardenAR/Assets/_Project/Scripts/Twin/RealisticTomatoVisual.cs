@@ -19,12 +19,13 @@ namespace SmartGarden.Twin
         [SerializeField] int leafletCount;
         [SerializeField] TomatoFruitSlot[] fruitSlots;
         [SerializeField] Material[] fruitSurfaces;
-        readonly Dictionary<Texture2D, Texture2D> fitted = new Dictionary<Texture2D, Texture2D>();
+        Texture2D fitted;
+        readonly List<(MeshFilter filter, Mesh original, Mesh copy)> shaped = new();
 
         public Transform Growth => growth;
         public Transform[] Branches => branches;
         public int LeafletCount => leafletCount;
-        public bool HasPhoto => fitted.Count != 0;
+        public bool HasPhoto => fitted != null;
         internal TomatoFruitSlot[] FruitSlots => fruitSlots;
         internal Material[] FruitSurfaces => fruitSurfaces;
 
@@ -40,29 +41,40 @@ namespace SmartGarden.Twin
         internal void ApplyPhoto(Texture2D photo)
         {
             ClearPhoto();
-            foreach (var renderer in GetComponentsInChildren<MeshRenderer>())
-            foreach (var material in renderer.sharedMaterials)
+            var fit = new LeafPhotoFit(photo);
+            fitted = fit.ToAtlas();
+            if (fit.FullFrame) return;
+            foreach (var branch in branches)
             {
-                if (!material.HasProperty("_HasPhoto") || material.mainTexture is not Texture2D outline ||
-                    fitted.ContainsKey(outline)) continue;
-                fitted.Add(outline, LeafPhotoFit.ToOutline(photo, outline));
+                var filter = branch.GetComponent<MeshFilter>();
+                var copy = Instantiate(filter.sharedMesh);
+                shaped.Add((filter, filter.sharedMesh, copy));
+                fit.Shape(copy, .025f - branch.localPosition.y);
+                filter.sharedMesh = copy;
             }
         }
 
         internal void ClearPhoto()
         {
-            foreach (var texture in fitted.Values) Destroy(texture);
-            fitted.Clear();
+            foreach (var (filter, original, copy) in shaped)
+            {
+                if (filter && filter.sharedMesh == copy) filter.sharedMesh = original;
+                if (copy) Destroy(copy);
+            }
+            shaped.Clear();
+            if (fitted) Destroy(fitted);
+            fitted = null;
         }
 
         internal void WriteLeafProperties(MaterialPropertyBlock block, Texture2D outline, Color tint, float fade, int lesions)
         {
-            bool photographed = outline && fitted.TryGetValue(outline, out _);
+            bool photographed = outline && fitted;
             block.SetColor("_BaseColor", photographed ? Color.white : tint);
             block.SetFloat("_Grey", photographed ? 0 : fade);
             block.SetFloat("_Lesions", photographed ? 0 : lesions);
             block.SetFloat("_HasPhoto", photographed ? 1 : 0);
-            if (photographed) block.SetTexture("_PhotoMap", fitted[outline]);
+            block.SetFloat("_PhotoOutline", photographed && shaped.Count > 0 ? 1 : 0);
+            if (photographed) block.SetTexture("_PhotoMap", fitted);
         }
 
         void OnDestroy() => ClearPhoto();

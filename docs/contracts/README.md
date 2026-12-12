@@ -2,6 +2,8 @@
 
 # Hợp đồng giao tiếp — Smart Garden AR (v1.1)
 
+Chế độ Firebase của Android và ESP32 dùng [hợp đồng RTDB v2.1](firebase-rtdb.md). Mã kênh bổ sung và quy tắc ghép chỉ áp dụng cho chế độ đó. Các mục MQTT và HTTP dưới đây giữ định dạng cũ.
+
 ## Làm rõ v1.1 (ADR-003, Task 04)
 
 - Online mà không có thành phần health khả dụng trả `value: null`, `state: unknown`; không đồng nghĩa offline.

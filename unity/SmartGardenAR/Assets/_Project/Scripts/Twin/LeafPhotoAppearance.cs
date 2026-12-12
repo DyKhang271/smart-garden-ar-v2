@@ -56,7 +56,8 @@ namespace SmartGarden.Twin
                 throw new InvalidOperationException("Invalid V3 leaf layout");
             material = new Material(template) { name = "Photo leaf instance" }; material.SetTexture("_BaseMap", texture);
             hidden = new Material(template) { name = "Photo leaf hidden instance" }; hidden.SetFloat("_Visible", 0);
-            mesh = CreateMesh((float)texture.width / texture.height);
+            var fit = new LeafPhotoFit(texture);
+            mesh = CreateMesh(fit.Aspect);
             foreach (var slot in slots)
             {
                 var parent = GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == slot.parent);
@@ -65,7 +66,7 @@ namespace SmartGarden.Twin
                 go.layer = parent.gameObject.layer; go.transform.SetParent(parent, false);
                 go.transform.localPosition = slot.origin;
                 go.transform.localRotation = Quaternion.LookRotation(slot.normal, slot.axis);
-                go.transform.localScale = Vector3.one * slot.length;
+                go.transform.localScale = Vector3.one * (slot.length * fit.Scale);
                 go.GetComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = material;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;

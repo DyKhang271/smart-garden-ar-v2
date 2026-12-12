@@ -1,8 +1,8 @@
-# Smart Garden AR v2 · 0.7.32
+# Smart Garden AR v2 · 0.7.38
 
 Ứng dụng Android giúp quản lý vườn cà chua, xem số đo cảm biến, quét mã chậu bằng AR, chụp lá để nhận diện bệnh và đếm quả trong ảnh.
 
-Nhánh `main` chứa mã nguồn và mô hình của bản Android **0.7.32 (39)**. ESP32 gửi số đo đến Firebase Realtime Database. Điện thoại đọc số đo, gửi lệnh tưới và chạy mô hình chẩn đoán lá, đếm quả. Điện thoại và mạch có thể dùng hai mạng khác nhau. Laptop có thể tắt khi dùng Firebase.
+Phiên bản Android **0.7.38 (45)** dùng Firebase Realtime Database để nhận số đo từ ESP32 và gửi lệnh tưới. Điện thoại chạy mô hình chẩn đoán lá và đếm quả. Điện thoại và mạch có thể dùng hai mạng khác nhau. Laptop có thể tắt khi dùng Firebase.
 
 [Thiết lập Firebase](firebase/README.md) · [Nối dây ESP32](firmware/WIRING.md) · [Mã chậu](unity/MARKERS.md) · [Nguồn khuyến cáo chăm sóc](docs/knowledge/khuyen-cao-ca-chua.md)
 
@@ -26,7 +26,7 @@ Khi tải đủ, `required_missing` và `missing_or_invalid_models` đều là `
 2. Trước khi mở dự án, đặt EasyAR Sense Unity Plugin `4003.2.0+5332.a9f798278` sao cho có tệp `unity/SmartGardenAR/Packages/com.easyar.sense/package.json`.
 3. Đặt giấy phép EasyAR hợp lệ cho `com.smartgarden.ar.v2` tại `../resources/private/easyar-license-v2.txt`, tính từ gốc kho mã. [Hướng dẫn tệp riêng](docs/transfer/PRIVATE-FILES.md)
 4. Nếu dùng vườn riêng, [cấu hình Firebase](firebase/README.md) trước khi build. Có thể dùng dữ liệu mẫu để xem giao diện và thử AR.
-5. Mở `unity/SmartGardenAR`, chọn **SmartGarden → Build Current Android Release**. Tệp tạo ra là `unity/SmartGardenAR/Builds/SmartGarden-0.7.32-39.apk`.
+5. Mở `unity/SmartGardenAR`, chọn **SmartGarden → Build Current Android Release**. Tệp tạo ra là `unity/SmartGardenAR/Builds/SmartGarden-0.7.38-45.apk`.
 
 ## Dùng thử trên điện thoại
 
@@ -38,10 +38,26 @@ Khi tải đủ, `required_missing` và `missing_or_invalid_models` đều là `
 | Bạn muốn làm gì? | Nơi thực hiện |
 | --- | --- |
 | Xem số đo và tưới | Vào **Vườn**, chọn **Xem cây** rồi cuộn đến thẻ **Tưới nước**. |
+| Xem quanh cây | Cây tự xoay một vòng trong 30 giây ở màn hình Cây và AR. Mở **Xem 3D** hoặc **Xem cây** trong AR để kéo và thu phóng. Sau thao tác, cây tạm dừng 3 giây. |
 | Xem **24 giờ qua** | Xem khoảng thấp nhất đến cao nhất của độ ẩm đất và nhiệt độ. Mỗi điểm là trung bình 15 phút. |
 | Nhận diện bệnh lá | Chọn chậu trong **AR** rồi bấm **Chụp lá**. Khi dùng Firebase, ứng dụng phân tích ảnh trên điện thoại. |
 | Đếm quả trong một ảnh | Chọn **Đếm quả**, chụp chùm quả, kiểm tra các dấu rồi xác nhận. Model chạy trên điện thoại. |
-| Dùng ảnh lá cho cây 3D | Cũng từ lần chụp đó, ứng dụng tự tách nền và cập nhật lá trên cây mẫu. Chỉ dùng **Chỉnh lá 3D** khi muốn sửa thêm. [Hướng dẫn ảnh lá](unity/LEAF-PHOTO-GUIDE.md) |
+| Dùng ảnh lá cho cây 3D | Ứng dụng tự tách nền, đổi đường viền và kích thước tương đối theo lá trong khung ảnh. Nếu tách thất bại, ứng dụng giữ lá cũ. [Hướng dẫn ảnh lá](unity/LEAF-PHOTO-GUIDE.md) |
+
+## Thêm cây và ghép mạch
+
+Một ESP32 quản lý tối đa **3 chậu** trong chế độ Firebase. Mỗi chậu cần đầu đo đất và ngõ tưới riêng. Nhiệt độ, độ ẩm không khí và ánh sáng dùng chung. Bản 1 kênh giữ nguyên Cà chua 1. Khi lắp thêm đầu đo, [nối đúng chân](firmware/WIRING.md) rồi [nạp bản 2 hoặc 3 kênh](firmware/README.md).
+
+1. Vào **Vườn → Thêm cây**, nhập tên. Chọn **Ghép sau** nếu chỉ cần mã chậu, AR, chụp lá và đếm quả.
+2. Đã lắp đầu đo thì chọn **Tìm cảm biến**. App kiểm tra các kênh đang gửi dữ liệu lên Firebase của vườn. Đối chiếu nhãn dây và số đo. Ví dụ, chậu thứ hai trên mạch 01 dùng **ESP32 01 · Kênh 2**.
+3. Chọn kênh và bấm **Lưu cây**. Chờ một số đo mới rồi kiểm tra tên cây và kênh khi xác nhận tưới. Nếu không thấy kênh, kiểm tra nguồn, Wi-Fi, dây tín hiệu và bản firmware rồi bấm **Quét lại**.
+4. Muốn ghép sau hoặc chuyển kênh, vào **Xem cây → Chỉnh sửa → Sửa thông tin**. Chờ bơm dừng, chọn **Bỏ ghép** rồi **Lưu cây** ở cây cũ trước khi ghép cho cây mới.
+
+## Đổi Wi-Fi của ESP32 bằng điện thoại
+
+1. Dùng firmware 1.1.0, đứng gần mạch và dừng tưới. Vào **Cài đặt → Đổi Wi-Fi ESP32**. Bật Bluetooth.
+2. Nhấn và thả **EN**, chờ nửa giây, giữ **BOOT** khoảng 2 giây rồi thả. Mạch mở Bluetooth trong 3 phút. Lần đầu, đọc mã riêng 32 ký tự qua USB ở 115200 baud, giữ kín để dùng lại.
+3. Bấm **Tìm thiết bị**, cấp quyền khi máy hỏi, chọn đúng ESP32. Nhập mã riêng, tên Wi-Fi 2,4 GHz và mật khẩu. Gửi và chờ mạch tự khởi động lại. Mạng cũ có thể đã mất. [Cách kiểm tra và khôi phục](firmware/README.md).
 
 ## Kết nối với ESP32 đang dùng Firebase
 

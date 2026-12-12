@@ -23,8 +23,8 @@ namespace SmartGarden.Tests
             Assert.That(TimeFmt.LightMetric(JsonConvert.DeserializeObject<Latest>(json)), Is.EqualTo(expected));
 
         [TestCase(3790, "Yếu", "low_light")]
-        [TestCase(1861, "Mạnh", "high_light")]
-        [TestCase(2700, "Vừa", null)]
+        [TestCase(1399, "Mạnh", "high_light")]
+        [TestCase(1400, "Vừa", null)]
         public void LightAdvisoryUsesDistinctDaytimeSamples(int adc, string label, string kind)
         {
             var sensor = new LightEstimate();

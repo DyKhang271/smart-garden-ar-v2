@@ -7,88 +7,32 @@ namespace SmartGarden.Twin
     // Local color segmentation for the 3D texture. Diagnosis always uses the untouched JPEG.
     public static class LeafPhotoExtractor
     {
-        public const int MaxOutlinePoints = 48;
+        internal const int CaptureEdge = 512;
         const int CropPadding = 3;
-
-        // User-drawn outline, in bottom-up normalized photo coordinates.
-        public static bool TryCutOutline(Texture2D source, IReadOnlyList<Vector2> points, out Texture2D cutout)
-        {
-            cutout = null;
-            if (!source || source.width < 128 || source.height < 128 || source.width > 1024 || source.height > 1024 ||
-                points == null || points.Count < 3 || points.Count > MaxOutlinePoints) return false;
-
-            var minimum = Vector2.one;
-            var maximum = Vector2.zero;
-            foreach (var point in points)
-            {
-                if (!(point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1)) return false;
-                minimum = Vector2.Min(minimum, point);
-                maximum = Vector2.Max(maximum, point);
-            }
-            int left = Mathf.FloorToInt(minimum.x * source.width);
-            int bottom = Mathf.FloorToInt(minimum.y * source.height);
-            int width = Mathf.CeilToInt(maximum.x * source.width) - left;
-            int height = Mathf.CeilToInt(maximum.y * source.height) - bottom;
-            if (width < 16 || height < 16) return false;
-
-            const int padding = 3;
-            int outputWidth = Math.Min(1024, width + 2 * padding);
-            int outputHeight = Math.Min(1024, height + 2 * padding);
-            int insetX = (outputWidth - width) / 2, insetY = (outputHeight - height) / 2;
-            var sourcePixels = source.GetPixels32();
-            var result = new Color32[outputWidth * outputHeight];
-            var intersections = new List<float>(points.Count);
-            int kept = 0;
-            for (int y = 0; y < height; y++)
-            {
-                float sampleY = (bottom + y + .5f) / source.height;
-                intersections.Clear();
-                for (int i = 0; i < points.Count; i++)
-                {
-                    var p = points[i];
-                    var q = points[(i + 1) % points.Count];
-                    if ((p.y > sampleY) == (q.y > sampleY)) continue;
-                    intersections.Add(Mathf.LerpUnclamped(p.x, q.x, (sampleY - p.y) / (q.y - p.y)) * source.width - left);
-                }
-                intersections.Sort();
-                for (int i = 1; i < intersections.Count; i += 2)
-                {
-                    int start = Mathf.Clamp(Mathf.CeilToInt(intersections[i - 1] - .5f), 0, width);
-                    int end = Mathf.Clamp(Mathf.CeilToInt(intersections[i] - .5f), 0, width);
-                    for (int x = start; x < end; x++)
-                    {
-                        var color = sourcePixels[(bottom + y) * source.width + left + x];
-                        color.a = 255;
-                        result[(y + insetY) * outputWidth + x + insetX] = color;
-                        kept++;
-                    }
-                }
-            }
-            if (kept < Math.Max(128, source.width * source.height / 100)) return false;
-            cutout = new Texture2D(outputWidth, outputHeight, TextureFormat.RGBA32, false, false)
-                { name = "Photographed leaf outline", wrapMode = TextureWrapMode.Clamp };
-            cutout.SetPixels32(result);
-            cutout.Apply(false, false);
-            return true;
-        }
 
         public static bool TryExtract(Texture2D source, out Texture2D cutout, out string message)
         {
             cutout = null;
-            message = "Đặt một lá nguyên vẹn trên nền trơn sáng, cuống hướng xuống; chụp lại.";
+            message = "Chụp lại một lá rõ nét ở giữa khung.";
             if (!source || source.width < 128 || source.height < 128 || source.width > 1024 || source.height > 1024) return false;
             int w = source.width, h = source.height;
             var pixels = source.GetPixels32();
-            if (TryPlainBackground(pixels, w, h, out cutout, ref message, out bool tryFoliage)) return true;
-            if (!tryFoliage || !TryFoliage(pixels, w, h, out cutout)) return false;
-            message = "Đã tự tách lá theo màu. Vùng gần màu nền có thể bị tách nhầm.";
+            if (TryPlainBackground(pixels, w, h, out cutout, ref message, out bool shadow)) return true;
+            if (TryFoliage(pixels, w, h, false, shadow, out cutout))
+            {
+                message = "Đã tự tách nền từ ảnh lá.";
+                return true;
+            }
+            // A close-up may include leaf colors along the border, or a cast shadow on paper.
+            if (!TryFoliage(pixels, w, h, true, true, out cutout)) return false;
+            message = "Đã tách lá chụp gần. Chừa viền quanh lá để thấy rõ dáng lá.";
             return true;
         }
 
-        static bool TryPlainBackground(Color32[] pixels, int w, int h, out Texture2D cutout, ref string message, out bool tryFoliage)
+        static bool TryPlainBackground(Color32[] pixels, int w, int h, out Texture2D cutout, ref string message, out bool shadow)
         {
             cutout = null;
-            tryFoliage = true;
+            shadow = false;
             var border = new List<Color32>();
             var positions = new List<Vector2>();
             for (int y = 0; y < h; y += 3)
@@ -125,7 +69,7 @@ namespace SmartGarden.Twin
             }
             var queue = new int[mask.Length];
             if (!TryDominantLeaf(mask, w, h, queue, foliageOnly: false, out var best, out var bounds)) return false;
-            tryFoliage = false; // Never trim an ambiguous grey leaf edge just to pass the shadow check.
+            shadow = true; // On fallback require texture, not just a flat colored patch.
             // Auto-save must not replace a plant's texture with an unrelated high-contrast object.
             // Keep brown, yellow and damaged leaves eligible without filtering individual spots.
             int plantPixels = 0;
@@ -174,13 +118,13 @@ namespace SmartGarden.Twin
             cutout = Crop(pixels, w, keep, bounds);
             message = weakEdge > best.Count * .05f
                 ? "Có vùng tối/gần màu nền: kiểm kỹ bóng đổ, lỗ và vết nhạt nếu cần."
-                : "Lá 3D dùng ảnh vừa chụp. Vùng gần màu nền có thể bị tách nhầm.";
+                : "Đã tự tách nền từ ảnh lá.";
             return true;
         }
 
         // On textured backgrounds a single color plane cannot represent the border.
         // Look for a distinct green/yellow blade near the middle of the framing guide.
-        static bool TryFoliage(Color32[] pixels, int w, int h, out Texture2D cutout)
+        static bool TryFoliage(Color32[] pixels, int w, int h, bool closeUp, bool requireTexture, out Texture2D cutout)
         {
             cutout = null;
             int Bin(Color32 c) => (c.r >> 4) * 256 + (c.g >> 4) * 16 + (c.b >> 4);
@@ -198,22 +142,58 @@ namespace SmartGarden.Twin
             for (int i = 0; i < pixels.Length; i++)
             {
                 var c = pixels[i];
-                // Accept olive/yellow edges and dark greens, suppress grey shadows and sky.
-                mask[i] = c.g >= 24 && c.g - c.b >= 7 && c.r - c.g <= (c.g - c.b) / 2
-                    && border[Bin(c)] * 500 < samples;
+                // Green veins and brown/yellow patches can form a single blade even at its edge.
+                int blueGap = c.g - c.b;
+                bool green = c.g - c.r >= 6 && blueGap >= 4;
+                bool warm = blueGap >= (c.g < 120 ? 7 : 12) && c.r - c.g <= 2 * blueGap;
+                mask[i] = c.g >= 22 && (green || warm) && (closeUp || border[Bin(c)] * 500 < samples);
             }
             var queue = new int[pixels.Length];
-            if (!TryDominantLeaf(mask, w, h, queue, foliageOnly: true, out var best, out var bounds)) return false;
+            if (!TryDominantLeaf(mask, w, h, queue, foliageOnly: true, out var best, out var bounds, closeUp)) return false;
             int center = 0, strong = 0;
+            long sum = 0, squares = 0;
             Array.Clear(mask, 0, mask.Length);
             foreach (int i in best)
             {
                 mask[i] = true;
                 var c = pixels[i];
-                if (c.g - c.b >= 18 && c.g - c.r >= 6) strong++;
+                sum += c.g;
+                squares += c.g * c.g;
+                if (c.g - c.b >= 16 && (c.g - c.r >= 6 || c.g - c.b >= 32 && c.r <= c.g + 8)) strong++;
                 if (Math.Abs(i % w - w / 2) < w / 10 && Math.Abs(i / w - h / 2) < h / 10) center++;
             }
             if (strong < best.Count * .15f || center < pixels.Length * .012f) return false;
+            if (requireTexture)
+            {
+                double mean = (double)sum / best.Count;
+                double variance = (double)squares / best.Count - mean * mean;
+                if (variance < 100 || closeUp && center < pixels.Length * .016f) return false;
+            }
+
+            // Dark necrotic tissue may connect to the exterior through a narrow gap.
+            // Only bridge dark pixels flanked by leaf on both axes, away from border colors.
+            int gap = Math.Min(bounds.width, bounds.height) / 7;
+            int pending = 0;
+            for (int y = bounds.yMin + 1; y < bounds.yMax - 1; y++)
+            for (int x = bounds.xMin + 1; x < bounds.xMax - 1; x++)
+            {
+                int i = y * w + x;
+                if (mask[i] || pixels[i].g > 110 || border[Bin(pixels[i])] * 500 >= samples) continue;
+                bool Near(int step, int limit)
+                {
+                    limit = Math.Min(gap, limit);
+                    for (int n = 1; n <= limit; n++)
+                        if (mask[i + n * step]) return true;
+                    return false;
+                }
+                if (!Near(-1, x) || !Near(1, w - x - 1)) continue;
+                bool above = Near(w, h - y - 1), below = Near(-w, y);
+                bool interior = Math.Abs(x - bounds.center.x) < bounds.width * .28f &&
+                                Math.Abs(y - bounds.center.y) < bounds.height * .28f;
+                if (above && below || interior && (above || below))
+                    queue[pending++] = i;
+            }
+            for (int j = 0; j < pending; j++) mask[queue[j]] = true;
 
             // Keep enclosed veins and discolored tissue in their original colors. A large
             // opening or a region matching the surrounding background stays transparent.
@@ -224,9 +204,14 @@ namespace SmartGarden.Twin
                 int count = Flood(mask, start, w, h, queue, seen);
                 if (start == 0 || count > best.Count / 6) continue;
                 int background = 0;
+                bool exterior = false;
                 for (int j = 0; j < count; j++)
-                    if (border[Bin(pixels[queue[j]])] * 500 >= samples) background++;
-                if (background * 2 > count && count > pixels.Length / 4096) continue;
+                {
+                    int i = queue[j];
+                    if (i < w || i >= pixels.Length - w || i % w == 0 || i % w == w - 1) { exterior = true; break; }
+                    if (border[Bin(pixels[i])] * 500 >= samples) background++;
+                }
+                if (exterior || background * 2 > count && count > pixels.Length / 4096) continue;
                 for (int j = 0; j < count; j++) mask[queue[j]] = true;
             }
             cutout = Crop(pixels, w, mask, bounds);
@@ -256,7 +241,7 @@ namespace SmartGarden.Twin
         }
 
         static bool TryDominantLeaf(bool[] mask, int w, int h, int[] queue, bool foliageOnly,
-            out List<int> best, out RectInt bounds)
+            out List<int> best, out RectInt bounds, bool closeUp = false)
         {
             best = new List<int>();
             bounds = default;
@@ -272,14 +257,18 @@ namespace SmartGarden.Twin
                 for (int j = 0; j < count; j++) best.Add(queue[j]);
             }
             float minimumShare = foliageOnly ? .62f : .88f;
-            if (best.Count < mask.Length * .08f || best.Count > mask.Length * .70f || best.Count < foreground * minimumShare) return false;
+            if (best.Count < mask.Length * .035f || (!closeUp && best.Count > mask.Length * .70f) ||
+                best.Count < foreground * minimumShare) return false;
             int left = w, right = 0, bottom = h, top = 0;
             foreach (int i in best) { left = Math.Min(left, i % w); right = Math.Max(right, i % w); bottom = Math.Min(bottom, i / w); top = Math.Max(top, i / w); }
             bounds = new RectInt(left, bottom, right - left + 1, top - bottom + 1);
+            if (best.Count < mask.Length * .08f &&
+                (Math.Abs(left + right - w) > w * .35f || Math.Abs(top + bottom - h) > h * .35f ||
+                 Math.Max(bounds.width, bounds.height) < Math.Min(w, h) * .25f)) return false;
             if (Math.Max(bounds.width, bounds.height) + 2 * CropPadding > 1024) return false;
             // Keep a margin on the plain-background pass: shadows can extend into
             // the border used to estimate its color. Only the foliage pass can go closer.
-            float margin = foliageOnly ? 1f / 128 : .025f;
+            float margin = closeUp ? 0 : foliageOnly ? 1f / 128 : .025f;
             if (left < w * margin || right > w * (1 - margin) || top > h * (1 - margin)) return false;
             // A close-up may include the whole blade but run out of room for its petiole.
             if (bottom < h * margin)
@@ -294,6 +283,8 @@ namespace SmartGarden.Twin
                 if (bounds.height < bounds.width || stemRight - stemLeft + 1 > bounds.width * .15f) return false;
             }
             float ratio = (float)bounds.height / bounds.width, solidity = (float)best.Count / (bounds.width * bounds.height);
+            // For a frame filled by one textured leaf, LeafPhotoFit supplies the 3D blade outline.
+            if (closeUp && best.Count >= mask.Length * .8f) return true;
             return ratio >= 1f / 4.5f && ratio <= 4.5f && solidity >= .25f && solidity <= .9f;
         }
 
@@ -309,7 +300,7 @@ namespace SmartGarden.Twin
             {
                 int i = (y + bounds.y) * w + x + bounds.x;
                 // Background-colored enclosed regions above the micro-repair bound stay transparent.
-                // A pale lesion matching the background is inherently ambiguous; inspect the preview.
+                // A pale lesion matching the background is inherently ambiguous.
                 // Retain source RGB even at alpha0 so an explicit user-selected closed region can
                 // be restored without inventing colors. Padding outside this crop remains clear.
                 var c = pixels[i]; c.a = keep[i] ? (byte)255 : (byte)0;

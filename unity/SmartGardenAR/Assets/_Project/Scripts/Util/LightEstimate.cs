@@ -7,7 +7,7 @@ namespace SmartGarden.Util
     // Other devices keep raw ADC until they have their own reference measurements.
     public sealed class LightEstimate
     {
-        const int Dim = 3600, Bright = 1900, Hysteresis = 200;
+        const int Moderate = 1400, Dim = 3600, DimHysteresis = 200;
         string plantId;
         DateTimeOffset? bound;
         DateTimeOffset last;
@@ -48,13 +48,13 @@ namespace SmartGarden.Util
             {
                 int low = Math.Min(raw, Math.Min(previous, newest)), high = Math.Max(raw, Math.Max(previous, newest));
                 int median = raw + previous + newest - low - high;
-                bool dim = median >= Dim || level == "Yếu" && median >= Dim - Hysteresis;
-                bool bright = median <= Bright || level == "Mạnh" && median <= Bright + Hysteresis;
+                bool dim = median >= Dim || level == "Yếu" && median >= Dim - DimHysteresis;
+                bool bright = median < Moderate;
                 level = dim ? "Yếu" : bright ? "Mạnh" : "Vừa";
                 string kind = dim ? "low_light" : bright ? "high_light" : null;
                 if (kind == null || warning?.Kind != kind) warning = null;
                 if (kind != null && warning == null && Day(last) &&
-                    (dim ? low >= Dim : high <= Bright))
+                    (dim ? low >= Dim : high < Moderate))
                 {
                     warning = new Alert { PlantId = p.Id, CreatedAt = last, Kind = kind,
                         Message = dim ? "Ánh sáng yếu. Kiểm tra xem cây có đủ 6 giờ nắng mỗi ngày."

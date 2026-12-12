@@ -37,6 +37,7 @@
 #include <cstring>
 #include <string>
 #include "FirebaseLink.h"
+#include "GardenWifi.h"
 #include "PayloadCodec.h"
 #include "SoilConverter.h"
 #include "firebase_ca.h"
@@ -67,23 +68,28 @@ static Adafruit_SHT31 sht;
 static BH1750 light;
 static DHT dht(config::DHT_PIN, DHT_MODEL);
 static bool shtReady = false, lightReady = false;
+static void writeRelay(bool on, void* pin) {
+    digitalWrite(*static_cast<int*>(pin), (on != bool(RELAY_ACTIVE_LOW)) ? HIGH : LOW);
+}
+struct Channel {
+    int relayPin, soilPin;
+    // Only pump and pollHealth are shared with the safety task, both protected by pumpMutex.
+    PumpController pump{writeRelay, &relayPin};
+    fb::PollHealth pollHealth{config::CMD_POLL_FAIL_LIMIT};
+    fb::CommandGate commandGate;
+    fb::Backoff ackRetry{500, 4000};
+    std::string id, cmdPath, latestPath, statusPath, historyPath;
+    std::string lastIgnoredCmd, pendingLatest, pendingStatus, pendingHistory;
+    uint32_t lastPoll = 0, lastHistoryOk = 0;
+    bool historySent = false, faultReported = false, ackBlocked = false;
+};
+static std::array<Channel, config::CHANNEL_COUNT> channels;
 static SemaphoreHandle_t pumpMutex;
-// Written by loop(), read by the safety task.
-static std::atomic<bool> cloudReady{false};
-static std::atomic<uint32_t> lastPollOkMs{0};
 static std::atomic<uint32_t> loopBeatMs{0};
-static std::atomic<bool> faultReported{false};
 static fb::Session session(config::TOKEN_REFRESH_MARGIN_S);
 static fb::Backoff authRetry(config::AUTH_RETRY_MIN_MS, config::AUTH_RETRY_MAX_MS);
-static fb::Backoff ackRetry(500, 4000);
-static fb::PollHealth pollHealth(config::CMD_POLL_FAIL_LIMIT);
-static fb::CommandGate commandGate;
-static std::string cmdPath, latestPath, statusPath, historyPath;
-static std::string pendingLatest, pendingStatus, pendingHistory;
-static std::string lastIgnoredCmd;
 static uint32_t lastTelemetry = 0, lastSensorRetry = 0, sequence = 0;
-static uint32_t lastPoll = 0, lastHistoryOk = 0, lastSoilCheck = 0;
-static bool historySent = false;
+static uint32_t lastSoilCheck = 0;
 constexpr uint32_t WIFI_ASSOC_WAIT_MS = 10000;
 static uint32_t lastWifiTry = 0, wifiBackoff = WIFI_ASSOC_WAIT_MS;
 static bool wifiTried = false;
@@ -92,35 +98,23 @@ static uint32_t utcNow() {
     const time_t t = time(nullptr);
     return t >= 1700000000 ? static_cast<uint32_t>(t) : 0;
 }
-static void writeRelay(bool on, void*) {
-    digitalWrite(config::RELAY_PIN, (on != bool(RELAY_ACTIVE_LOW)) ? HIGH : LOW);
-}
-static PumpController pump(writeRelay);
 static void beat() { loopBeatMs.store(millis()); }
-static bool cloudLost() {
-    // Read the timestamp before millis() so a concurrent update can never look like a wrap.
-    const uint32_t okAt = lastPollOkMs.load();
-    const uint32_t now = millis();
-    return !cloudReady.load() || fb::cloudStale(now, okAt, config::CLOUD_STALE_MS);
-}
-static void stopIfLost() {
-    const bool wifiLost = WiFi.status() != WL_CONNECTED;
-    if (wifiLost || cloudLost()) {
-        xSemaphoreTake(pumpMutex, portMAX_DELAY);
+static void checkPumps(bool wifiLost, bool tick = false) {
+    xSemaphoreTake(pumpMutex, portMAX_DELAY);
+    const uint32_t ts = utcNow();
+    for (auto& ch : channels) {
+        if (wifiLost) ch.pollHealth.disconnect();
         // stop_reason stays "mqtt_lost" (v1 enum) for a lost Firebase link, per contract.
-        pump.onConnectionLost(millis(), utcNow(), wifiLost);
-        xSemaphoreGive(pumpMutex);
+        if (!ch.pollHealth.ready(millis(), config::CLOUD_STALE_MS))
+            ch.pump.onConnectionLost(millis(), ts, wifiLost);
+        if (tick) ch.pump.tick(millis(), ts);
     }
+    xSemaphoreGive(pumpMutex);
 }
 static void safetyTask(void*) {
     ESP_ERROR_CHECK(esp_task_wdt_add(nullptr));
-    bool reported = false;
     for (;;) {
-        stopIfLost();
-        xSemaphoreTake(pumpMutex, portMAX_DELAY);
-        pump.tick(millis(), utcNow());
-        if (pump.safetyFault() && !reported) { faultReported.store(true); reported = true; }
-        xSemaphoreGive(pumpMutex);
+        checkPumps(WiFi.status() != WL_CONNECTED, true);
         // loop() blocks in bounded DNS/TLS/HTTP calls, so it is supervised here instead of being a
         // 10 s watchdog subscriber: a stalled loop stops the feeding and the chip resets.
         const uint32_t beatAt = loopBeatMs.load();
@@ -201,97 +195,117 @@ static void authenticate() {
                   code < 0 ? HTTPClient::errorToString(code).c_str() : "http",
                   static_cast<unsigned long>(authRetry.delayMs()), code == 200 ? "" : response.c_str());
 }
-static void pollCommand() {
+static void pollCommand(Channel& ch) {
     String body;
-    const int code = dbRequest("GET", cmdPath, "", false, &body);
-    if (code != 200) {
-        pollHealth.failure();
-        Serial.printf("[W] cmd poll failed code=%d (%s) failures=%lu\n", code,
-                      code < 0 ? HTTPClient::errorToString(code).c_str() : "http",
-                      static_cast<unsigned long>(pollHealth.failures()));
-        if (pollHealth.lost() && cloudReady.exchange(false))
-            Serial.println("[W] firebase lost: 3 failed polls, pump stopped if running");
-        stopIfLost();
+    const int code = dbRequest("GET", ch.cmdPath, "", false, &body);
+    const auto polled = code == 200 ? fb::stripCommand(body.c_str(), body.length()) : fb::PolledCommand{};
+    if (polled.kind == fb::Polled::Malformed) {
+        xSemaphoreTake(pumpMutex, portMAX_DELAY);
+        ch.pollHealth.failure();
+        const auto failures = ch.pollHealth.failures();
+        xSemaphoreGive(pumpMutex);
+        checkPumps(WiFi.status() != WL_CONNECTED);
+        Serial.printf("[W] cmd poll failed code=%d (%s) failures=%lu device=%s\n", code,
+                      code < 0 ? HTTPClient::errorToString(code).c_str() : code == 200 ? "malformed" : "http",
+                      static_cast<unsigned long>(failures), ch.id.c_str());
         return;
     }
-    pollHealth.success();
-    lastPollOkMs.store(millis());  // before cloudReady, so the safety task never sees ready + old stamp
-    if (!cloudReady.exchange(true)) {
-        // Publish a reading right away so the app shows real data at (re)connect.
-        lastTelemetry = millis() - config::TELEMETRY_INTERVAL_S * 1000;
-        Serial.printf("[I] firebase ready ntp=%d free_heap=%u\n", utcNow() != 0, ESP.getFreeHeap());
+    xSemaphoreTake(pumpMutex, portMAX_DELAY);
+    const bool reconnected = ch.pollHealth.success(millis());
+    xSemaphoreGive(pumpMutex);
+    if (reconnected) {
+        // A single sampling pass publishes all channels at (re)connect.
+        if (&ch == &channels.front()) lastTelemetry = millis() - config::TELEMETRY_INTERVAL_S * 1000;
+        Serial.printf("[I] firebase ready ntp=%d free_heap=%u device=%s\n", utcNow() != 0, ESP.getFreeHeap(), ch.id.c_str());
     }
-    const fb::PolledCommand polled = fb::stripCommand(body.c_str(), body.length());
-    if (polled.kind == fb::Polled::Malformed) Serial.println("[W] cmd node is not a JSON object; ignored");
-    if (!commandGate.admit(polled, utcNow(), config::CMD_MAX_AGE_S, millis())) {
-        if (polled.kind == fb::Polled::Command && polled.cmdId != lastIgnoredCmd) {
-            lastIgnoredCmd = polled.cmdId;
-            Serial.printf("[I] cmd %s not run: older than %lus or waiting since before boot\n",
-                          polled.cmdId.c_str(), static_cast<unsigned long>(config::CMD_MAX_AGE_S));
+    if (!ch.commandGate.admit(polled, utcNow(), config::CMD_MAX_AGE_S, millis())) {
+        if (polled.kind == fb::Polled::Command && polled.cmdId != ch.lastIgnoredCmd) {
+            ch.lastIgnoredCmd = polled.cmdId;
+            Serial.printf("[I] cmd %s not run: older than %lus or waiting since before boot device=%s\n",
+                          polled.cmdId.c_str(), static_cast<unsigned long>(config::CMD_MAX_AGE_S), ch.id.c_str());
         }
         return;
     }
     const Command cmd = parseCommand(polled.stripped.data(), polled.stripped.size());
+    const bool wifiLost = WiFi.status() != WL_CONNECTED;
     xSemaphoreTake(pumpMutex, portMAX_DELAY);
     // Repeats of the same cmd_id are dropped by PumpController's dedup (no restart, no re-ack).
-    if (cloudReady.load() && WiFi.status() == WL_CONNECTED)
-        pump.handleCommand(cmd, millis(), utcNow());
-    else pump.onConnectionLost(millis(), utcNow(), WiFi.status() != WL_CONNECTED);
+    if (!wifiLost && ch.pollHealth.ready(millis(), config::CLOUD_STALE_MS))
+        ch.pump.handleCommand(cmd, millis(), utcNow());
+    else ch.pump.onConnectionLost(millis(), utcNow(), wifiLost);
     xSemaphoreGive(pumpMutex);
 }
-static bool hasPendingAck() {
-    xSemaphoreTake(pumpMutex, portMAX_DELAY);
-    const bool pending = pump.frontAck() != nullptr;
-    xSemaphoreGive(pumpMutex);
-    return pending;
-}
-static void flushAck() {
+static bool flushAck(Channel& ch) {
     Ack ack;
     xSemaphoreTake(pumpMutex, portMAX_DELAY);
-    const Ack* front = pump.frontAck();
+    const Ack* front = ch.pump.frontAck();
     const bool haveAck = front != nullptr;
     if (haveAck) ack = *front;
     xSemaphoreGive(pumpMutex);
-    if (!haveAck) return;
+    if (!haveAck) return false;
     const std::string encoded = encodeAck(ack);
     if (encoded.empty()) {
         // Keep the real overrun evidence in RAM. Never clamp ran_s to pass schema.
-        static bool logged = false;
-        if (!logged) Serial.println("[E] safety overrun: ack outside contract retained; reset/inspection required");
-        logged = true; return;
+        Serial.printf("[E] safety overrun: ack outside contract retained; reset/inspection required device=%s\n", ch.id.c_str());
+        ch.ackBlocked = true;
+        return false;
     }
-    const int code = dbRequest("PUT", fb::ackPath(DEVICE_ID, ack.id), encoded, false);
+    const int code = dbRequest("PUT", fb::ackPath(ch.id.c_str(), ack.id), encoded, false);
     if (code == 200) {
-        ackRetry.reset();
+        ch.ackRetry.reset();
         xSemaphoreTake(pumpMutex, portMAX_DELAY);
-        pump.confirmAck();
+        ch.pump.confirmAck();
         xSemaphoreGive(pumpMutex);
     } else {
-        ackRetry.fail(millis());
-        Serial.printf("[W] ack %s write failed code=%d\n", ack.id, code);
+        ch.ackRetry.fail(millis());
+        Serial.printf("[W] ack %s write failed code=%d device=%s\n", ack.id, code, ch.id.c_str());
     }
+    return true;
 }
-// At most one blocking HTTPS call per loop pass; polling first so acks/telemetry cannot starve it.
+// At most one blocking request per pass. Rotate even on failure. Under sustained
+// overload allow one ACK after a full multi-channel poll round, before more GETs.
 static void cloudStep(uint32_t now) {
     if (session.refreshDue(now) && authRetry.ready(now)) { authenticate(); return; }
     if (!session.usable(now)) return;  // no token: polls stop, the staleness bound stops the pump
-    if (uint32_t(now - lastPoll) >= config::CMD_POLL_INTERVAL_MS) { lastPoll = now; pollCommand(); return; }
-    if (ackRetry.ready(now) && hasPendingAck()) { flushAck(); return; }
-    if (!pendingLatest.empty()) {
-        const int code = dbRequest("PUT", latestPath, pendingLatest, true);
-        if (!fb::writeSucceeded(code)) Serial.printf("[W] latest write failed code=%d\n", code);
-        pendingLatest.clear(); return;
+    static size_t nextPoll = 0, nextAck = 0, nextWrite = 0, consecutivePolls = 0;
+    auto& target = channels[nextPoll];
+    const bool due = uint32_t(now - target.lastPoll) >= config::CMD_POLL_INTERVAL_MS;
+    if (!due || (channels.size() > 1 && consecutivePolls >= channels.size())) {
+        consecutivePolls = 0;
+        for (size_t i = 0; i < channels.size(); ++i) {
+            auto& ch = channels[nextAck];
+            nextAck = (nextAck + 1) % channels.size();
+            if (!ch.ackBlocked && ch.ackRetry.ready(now) && flushAck(ch)) return;
+        }
     }
-    if (!pendingStatus.empty()) {
-        const int code = dbRequest("PATCH", statusPath, pendingStatus, true);
-        if (!fb::writeSucceeded(code)) Serial.printf("[W] status write failed code=%d\n", code);
-        pendingStatus.clear(); return;
+    if (due) {
+        target.lastPoll = now;
+        nextPoll = (nextPoll + 1) % channels.size();
+        ++consecutivePolls;
+        pollCommand(target);
+        return;
     }
-    if (!pendingHistory.empty()) {
-        const int code = dbRequest("POST", historyPath, pendingHistory, true);
-        if (fb::writeSucceeded(code)) { lastHistoryOk = millis(); historySent = true; }
-        else Serial.printf("[W] history write failed code=%d (retry with next reading)\n", code);
-        pendingHistory.clear();
+    // Rotate across leaves too: a new sample cannot push a pending status/history out of turn.
+    for (size_t i = 0; i < 3 * channels.size(); ++i) {
+        const size_t leaf = nextWrite / channels.size();
+        auto& ch = channels[nextWrite % channels.size()];
+        nextWrite = (nextWrite + 1) % (3 * channels.size());
+        if (leaf == 0 && !ch.pendingLatest.empty()) {
+            const int code = dbRequest("PUT", ch.latestPath, ch.pendingLatest, true);
+            if (!fb::writeSucceeded(code)) Serial.printf("[W] latest write failed code=%d device=%s\n", code, ch.id.c_str());
+            ch.pendingLatest.clear(); return;
+        }
+        if (leaf == 1 && !ch.pendingStatus.empty()) {
+            const int code = dbRequest("PATCH", ch.statusPath, ch.pendingStatus, true);
+            if (!fb::writeSucceeded(code)) Serial.printf("[W] status write failed code=%d device=%s\n", code, ch.id.c_str());
+            ch.pendingStatus.clear(); return;
+        }
+        if (leaf == 2 && !ch.pendingHistory.empty()) {
+            const int code = dbRequest("POST", ch.historyPath, ch.pendingHistory, true);
+            if (fb::writeSucceeded(code)) { ch.lastHistoryOk = millis(); ch.historySent = true; }
+            else Serial.printf("[W] history write failed code=%d device=%s (retry with next reading)\n", code, ch.id.c_str());
+            ch.pendingHistory.clear(); return;
+        }
     }
 }
 static void retrySensors() {
@@ -308,10 +322,10 @@ static void retrySensors() {
     }
 #endif
 }
-static float readSoil(float& raw) {
+static float readSoil(int pin, float& raw) {
 #if HAS_SOIL
     std::array<int, 16> samples{};
-    for (auto& sample : samples) sample = analogRead(config::SOIL_PIN);
+    for (auto& sample : samples) sample = analogRead(pin);
     raw = trimmedSoil(samples);
     return soilPercent(raw, config::RAW_DRY, config::RAW_WET);
 #else
@@ -320,20 +334,21 @@ static float readSoil(float& raw) {
 #endif
 }
 // Auto-stop (moved from the backend): uncalibrated/no probe gives NaN and never stops.
-static void autoStopCheck(float soilPct) {
+static bool autoStopCheck(Channel& ch, float soilPct) {
     bool stopped = false;
     xSemaphoreTake(pumpMutex, portMAX_DELAY);
-    if (fb::shouldAutoStop(pump.isOn(), soilPct, config::AUTO_STOP_SOIL_PCT)) {
-        pump.autoStop(millis(), utcNow());
+    if (fb::shouldAutoStop(ch.pump.isOn(), soilPct, config::AUTO_STOP_SOIL_PCT)) {
+        ch.pump.autoStop(millis(), utcNow());
         stopped = true;
     }
+    const bool running = ch.pump.isOn();
     xSemaphoreGive(pumpMutex);
-    if (stopped) Serial.printf("[I] auto-stop: soil_pct=%.1f >= %.0f, ack done off_cmd\n", soilPct,
-                               config::AUTO_STOP_SOIL_PCT);
+    if (stopped) Serial.printf("[I] auto-stop: soil_pct=%.1f >= %.0f, ack done off_cmd device=%s\n", soilPct,
+                               config::AUTO_STOP_SOIL_PCT, ch.id.c_str());
+    return running;
 }
 static void telemetry() {
     Telemetry t;
-    t.soil = readSoil(t.raw);
     t.temp = t.humidity = t.light = NAN;
 #if USE_DHT22
     t.temp = dht.readTemperature(); t.humidity = dht.readHumidity();
@@ -357,30 +372,38 @@ static void telemetry() {
         }
     }
 #endif
-    autoStopCheck(t.soil);
-    xSemaphoreTake(pumpMutex, portMAX_DELAY);
-    t.pumpOn = pump.isOn();
-    xSemaphoreGive(pumpMutex);
     t.ts = utcNow(); t.seq = sequence++;
     const bool queued = WiFi.status() == WL_CONNECTED && session.usable(millis());
-    if (queued) {
-        const std::string json = encodeTelemetry(t);
-        pendingLatest = fb::latestBody(json);
-        pendingStatus = fb::statusBody(encodeStatus(WiFi.localIP().toString().c_str(), WiFi.RSSI()));
-        if (!historySent || uint32_t(millis() - lastHistoryOk) >= config::HISTORY_INTERVAL_S * 1000)
-            pendingHistory = fb::historyBody(json);
-    }
+    std::string status;
+    if (queued) status = fb::statusBody(encodeStatus(WiFi.localIP().toString().c_str(), WiFi.RSSI()));
     Serial.printf("[I] telemetry seq=%lu temp_c=%.1f humidity_pct=%.1f cloud=%s\n",
                   static_cast<unsigned long>(t.seq), t.temp, t.humidity, queued ? "queued" : "not-connected");
+    for (auto& ch : channels) {
+        t.soil = readSoil(ch.soilPin, t.raw);
+        t.pumpOn = autoStopCheck(ch, t.soil);
+        if (queued) {
+            const std::string json = encodeTelemetry(t);
+            ch.pendingLatest = fb::latestBody(json);
+            ch.pendingStatus = status;
+            if (!ch.historySent || uint32_t(millis() - ch.lastHistoryOk) >= config::HISTORY_INTERVAL_S * 1000)
+                ch.pendingHistory = fb::historyBody(json);
+        }
 #if CALIBRATE && HAS_SOIL
-    if (config::RAW_DRY == -1) Serial.printf("[I] soil raw=%.2f pct=null (uncalibrated)\n", t.raw);
-    else Serial.printf("[I] soil raw=%.2f pct=%.1f dry=%d wet=%d\n", t.raw, t.soil, config::RAW_DRY, config::RAW_WET);
+        if (config::RAW_DRY == -1) Serial.printf("[I] soil raw=%.2f pct=null (uncalibrated) device=%s\n", t.raw, ch.id.c_str());
+        else Serial.printf("[I] soil raw=%.2f pct=%.1f dry=%d wet=%d device=%s\n",
+                           t.raw, t.soil, config::RAW_DRY, config::RAW_WET, ch.id.c_str());
 #endif
+    }
 }
 void setup() {
     // Set output latch before direction; external bias is still needed at reset.
-    writeRelay(false, nullptr);
-    pinMode(config::RELAY_PIN, OUTPUT);
+    for (size_t i = 0; i < channels.size(); ++i) {
+        auto& ch = channels[i];
+        ch.relayPin = config::RELAY_PINS[i];
+        ch.soilPin = config::SOIL_PINS[i];
+        writeRelay(false, &ch.relayPin);
+        pinMode(ch.relayPin, OUTPUT);
+    }
     Serial.begin(115200);
 #ifdef FIRMWARE_COMPILE_VALIDATION
     // Volatile keeps the production setup path in the compile/link validation.
@@ -390,6 +413,13 @@ void setup() {
         abort();
     }
 #endif
+    if (!fb::validDeviceId(DEVICE_ID) || fb::deviceEmail(DEVICE_ID) != DEVICE_EMAIL) {
+        Serial.println("[E] DEVICE_ID must match esp32-NN and DEVICE_EMAIL must be <DEVICE_ID>@devices.smartgarden (database rules)");
+        abort();
+    }
+    // Setup runs only on physical request at boot, with all outputs off. It restarts
+    // before cloud polling so no command can run during provisioning.
+    GardenWifi::setupIfRequested(DEVICE_ID);
     pumpMutex = xSemaphoreCreateMutex();
     if (!pumpMutex) { Serial.println("[E] pump mutex allocation failed"); abort(); }
     beat();
@@ -398,26 +428,29 @@ void setup() {
             configMAX_PRIORITIES - 2, nullptr, 1) != pdPASS) {
         Serial.println("[E] safety task creation failed"); abort();
     }
-    if (!fb::validDeviceId(DEVICE_ID) || fb::deviceEmail(DEVICE_ID) != DEVICE_EMAIL) {
-        Serial.println("[E] DEVICE_ID must match esp32-NN and DEVICE_EMAIL must be <DEVICE_ID>@devices.smartgarden (database rules)");
-        abort();
-    }
     WiFi.mode(WIFI_STA);
     wifi.addAP(WIFI_SSID_1, WIFI_PASS_1);
 #if !defined(WIFI_PRIMARY_ONLY) || !WIFI_PRIMARY_ONLY
     wifi.addAP(WIFI_SSID_2, WIFI_PASS_2);
 #endif
+    GardenWifi::addSaved(wifi);
+    beat();
     // Google Trust Services roots only; handshake and socket waits are bounded (seconds API).
     dbTls.setCACert(FIREBASE_CA_PEM); dbTls.setHandshakeTimeout(config::TLS_HANDSHAKE_S);
     authTls.setCACert(FIREBASE_CA_PEM); authTls.setHandshakeTimeout(config::TLS_HANDSHAKE_S);
     configureHttp(dbHttp, true);
     configureHttp(authHttp, false);
-    cmdPath = fb::devicePath(DEVICE_ID, "cmd");
-    latestPath = fb::devicePath(DEVICE_ID, "latest");
-    statusPath = fb::devicePath(DEVICE_ID, "status");
-    historyPath = fb::historyPath(DEVICE_ID);
     Wire.begin(config::SDA_PIN, config::SCL_PIN); Wire.setTimeOut(25);
-    analogReadResolution(12); analogSetPinAttenuation(config::SOIL_PIN, ADC_11db);
+    analogReadResolution(12);
+    for (size_t i = 0; i < channels.size(); ++i) {
+        auto& ch = channels[i];
+        ch.id = fb::channelDeviceId(DEVICE_ID, i + 1);
+        ch.cmdPath = fb::devicePath(ch.id.c_str(), "cmd");
+        ch.latestPath = fb::devicePath(ch.id.c_str(), "latest");
+        ch.statusPath = fb::devicePath(ch.id.c_str(), "status");
+        ch.historyPath = fb::historyPath(ch.id.c_str());
+        analogSetPinAttenuation(ch.soilPin, ADC_11db);
+    }
 #ifdef LIGHT_ADC_PIN
     analogSetPinAttenuation(LIGHT_ADC_PIN, ADC_11db);
 #endif
@@ -437,7 +470,7 @@ void loop() {
     beat();
     uint32_t now = millis();
     if (WiFi.status() != WL_CONNECTED) {
-        cloudReady.store(false); stopIfLost();
+        checkPumps(true);
         if (wifiWasUp) { wifiWasUp = false; dbTls.stop(); Serial.println("[W] wifi lost"); }
         // Each WiFiMulti::run() rescans and restarts association, so a retry before ~10 s aborts a
         // connection that is still in progress (E1 took 40 s with 1/2/4 s retries).
@@ -462,27 +495,29 @@ void loop() {
         }
         cloudStep(now);
     }
-    stopIfLost();
+    checkPumps(WiFi.status() != WL_CONNECTED);
     beat();
     now = millis();
     if (uint32_t(now - lastSensorRetry) >= 60000) { lastSensorRetry = now; retrySensors(); }
     if (uint32_t(now - lastSoilCheck) >= config::AUTO_STOP_CHECK_MS) {
         lastSoilCheck = now;
-        xSemaphoreTake(pumpMutex, portMAX_DELAY);
-        const bool running = pump.isOn();
-        xSemaphoreGive(pumpMutex);
-        float raw;
-        if (running) autoStopCheck(readSoil(raw));
+        for (auto& ch : channels) {
+            xSemaphoreTake(pumpMutex, portMAX_DELAY);
+            const bool running = ch.pump.isOn();
+            const bool fault = ch.pump.safetyFault();
+            const uint32_t late = ch.pump.lastOverrunMs(), ran = ch.pump.lastRunMs();
+            xSemaphoreGive(pumpMutex);
+            float raw;
+            if (running) autoStopCheck(ch, readSoil(ch.soilPin, raw));
+            if (fault && !ch.faultReported) {
+                ch.faultReported = true;
+                Serial.printf("[E] relay deadline overrun: ran_ms=%lu overrun_ms=%lu device=%s; new ON inhibited until reset\n",
+                              static_cast<unsigned long>(ran), static_cast<unsigned long>(late), ch.id.c_str());
+            }
+        }
     }
     if (uint32_t(now - lastTelemetry) >= config::TELEMETRY_INTERVAL_S * 1000) {
         lastTelemetry = now; telemetry();
-    }
-    if (faultReported.exchange(false)) {
-        xSemaphoreTake(pumpMutex, portMAX_DELAY);
-        const uint32_t late = pump.lastOverrunMs(), ran = pump.lastRunMs();
-        xSemaphoreGive(pumpMutex);
-        Serial.printf("[E] relay deadline overrun: ran_ms=%lu overrun_ms=%lu; new ON inhibited until reset\n",
-                      static_cast<unsigned long>(ran), static_cast<unsigned long>(late));
     }
     vTaskDelay(1);
 }

@@ -133,7 +133,7 @@ namespace SmartGarden.PlayModeTests
             }
             Assert.That(File.ReadAllBytes(PhotoPath(Id)),Is.EqualTo(before));Assert.That(File.ReadAllBytes(PhotoPath(OtherId)),Is.EqualTo(other));
         }
-        [UnityTest] public IEnumerator OptionalOutlineStillWorksForAmbiguousPhoto()
+        [UnityTest] public IEnumerator AmbiguousPhotoNeverOpensOutlineOrOverwritesStoredLeaf()
         {
             var runtime = ManualRuntime(1600, out var camera, out var output, out var events);
             var source = Own(new Texture2D(256, 256, TextureFormat.RGB24, false));
@@ -153,30 +153,10 @@ namespace SmartGarden.PlayModeTests
             OpenLeafReviewFixture(runtime, 0, source);
             yield return null;
             Canvas.ForceUpdateCanvases();
-            Assert.That(Get<bool>(runtime, "drawingLeafOutline"), Is.True);
-            var preview = Get<RawImage>(runtime, "photoReviewImage");
-            var confirm = Get<Button>(runtime, "photoReviewConfirm");
-            Assert.That(((Texture2D)preview.texture).GetPixels32(), Is.EqualTo(source.GetPixels32()));
-            Assert.That(confirm.interactable, Is.False);
-            var outline = new[] { new Vector2(.5f, .13f), new Vector2(.74f, .5f), new Vector2(.5f, .87f), new Vector2(.26f, .5f) };
-            foreach (var point in outline)
-            {
-                ClickLeafUi(runtime, camera, events, preview.gameObject, point);
-                yield return null;
-                Canvas.ForceUpdateCanvases();
-            }
-            Assert.That(confirm.interactable, Is.True);
-            RenderManual(runtime, camera, output, "leaf-outline-points-1600.png");
-            confirm.onClick.Invoke();
+            Assert.That(Get<GameObject>(runtime, "photoReview").activeSelf, Is.False);
+            Assert.That(Get<RawImage>(runtime, "photoReviewImage").texture, Is.Null);
+            Assert.That(Get<Texture2D>(runtime, "pendingLeaf"), Is.Null);
             Assert.That(LeafPhotoStore.Has(Id), Is.False);
-            Assert.That(confirm.GetComponentInChildren<TMP_Text>().text, Is.EqualTo("Xác nhận"));
-            var cutout = Get<Texture2D>(runtime, "pendingLeaf");
-            Assert.That(cutout.GetPixels32().Any(c => c.a == 0), Is.True);
-            Assert.That(cutout.GetPixels32().Where(c => c.a == 255).All(c => c.Equals(leaf)), Is.True);
-            yield return null;
-            RenderManual(runtime, camera, output, "leaf-outline-cutout-1600.png");
-            confirm.onClick.Invoke();
-            Assert.That(LeafPhotoStore.Has(Id), Is.True);
             Assert.That(LeafPhotoStore.Has(OtherId), Is.False);
             output.Release();
         }

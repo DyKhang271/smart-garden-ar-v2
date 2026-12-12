@@ -1,19 +1,23 @@
 # Chụp lá và cập nhật lá 3D
 
-## Tự cập nhật lá 3D từ bản 0.7.25 (32)
+## Chụp một lần trên bản 0.7.38 (45)
 
-Mở [APK 0.7.27 (34)](SmartGardenAR/Builds/SmartGarden-0.7.27-34.apk) trên điện thoại và chọn **Cập nhật** để giữ dữ liệu hiện có. Ứng dụng tự đọc thông tin xoay và lật của ảnh JPEG trước khi chẩn đoán ngoại tuyến.
+Sau khi [build Android](../README.md#build-android-từ-unity), mở `SmartGarden-0.7.38-45.apk` trên điện thoại và chọn **Cập nhật** để giữ dữ liệu hiện có.
 
 1. Vào AR, quét mã chậu và chọn **Chụp lá** ở đúng cây.
-2. Đặt trọn một lá chét giữa khung, cuống xuống, chừa khoảng trống ở cả bốn cạnh. Nền trơn và ánh sáng đều cho kết quả tốt nhất.
+2. Đặt một lá chét rõ nét giữa khung, cuống xuống. Chừa khoảng trống quanh lá nếu có thể.
 3. Bấm **Chụp lá** trên camera. Ứng dụng tự tách nền, lưu lá vào đúng cây và cập nhật mô hình. Bạn không cần chấm viền hay bấm xác nhận. **Hủy** trước khi chụp sẽ giữ nguyên ảnh cũ.
-4. Xem kết quả chẩn đoán và trạng thái lá 3D. Nếu camera đã lệch khỏi chậu, quét lại mã ban đầu để thấy cây. Khi không tách hoặc lưu được lá, ảnh cũ vẫn còn. Bạn có thể đổi nền và chụp lại.
+4. Xem gợi ý chẩn đoán và trạng thái lá 3D ngay cả khi mã chậu đã ra khỏi khung. Hướng camera về mã ban đầu để xem cây 3D tự xoay. Khi không tách hoặc lưu được lá, ảnh cũ vẫn còn. Bạn có thể đổi nền và chụp lại.
 
 Cùng một ảnh gốc được dùng để chẩn đoán ngay khi chụp. Ở chế độ Firebase, mô hình chẩn đoán chạy trên điện thoại. Ở chế độ HTTP, ứng dụng gửi ảnh đến máy chủ đã cấu hình. Lưu lá 3D trên máy vẫn hoạt động khi yêu cầu chẩn đoán thất bại.
 
-Nếu muốn xoay ảnh hoặc khôi phục một vùng nhạt, chọn **Chỉnh lá 3D** trên bảng của cây vừa chụp. Công cụ này chỉ áp dụng cho ảnh vừa chụp trong phiên hiện tại. Lưu chỉnh sửa không gửi lại yêu cầu chẩn đoán. Nút **Xóa ảnh lá** vẫn yêu cầu xác nhận.
+Nếu có bóng đổ hoặc mép lá chạm khung, ứng dụng thử nhận màu và vân lá ở giữa ảnh. Khi không xác định được vùng lá, ứng dụng vẫn chẩn đoán bằng ảnh gốc và giữ nguyên lá 3D. Không có bước vẽ viền.
 
-Ảnh lá cung cấp màu sắc và vân lá cho khung cây cà chua 3D có sẵn. Từ một ảnh lá, ứng dụng không suy ra chính xác hình dáng cả cây. Nền cùng màu, bóng đổ và các lá chồng nhau có thể làm sai vùng tách.
+Sau khi lá được lưu tự động, bạn có thể bấm **Xem ảnh lá** để xem lại, xoay hoặc khôi phục vùng nhạt. Các thao tác tùy chọn này không gửi lại yêu cầu chẩn đoán. Nút **Xóa ảnh lá** vẫn yêu cầu xác nhận.
+
+**Kích thước lá là tương đối.** Lá chiếm nhiều khung hình sẽ hiện lớn hơn. Khi so hai lá, giữ cùng khoảng cách chụp và góc máy. Ảnh đơn thiếu vật chuẩn nên ứng dụng không đo được chiều dài theo cm.
+
+Trong AR và màn hình xem cây, mỗi lá chét giữ vị trí cuống trên cành mẫu. Đường viền, tỷ lệ ngang/dọc, màu và vết bệnh lấy từ ảnh tách nền. Độ cong và cấu trúc cả cây vẫn dựa trên cây cà chua mẫu. Nếu chụp sát đến mức lá phủ kín khung, ứng dụng có thể chỉ dùng màu và vân ảnh trên dáng lá mẫu. Nền trùng màu, bóng đổ và lá chồng nhau vẫn có thể làm mất mép hoặc một phần vết bệnh.
 
 ## Luồng cũ từ 0.7.20 (27) — 09/12/2026
 

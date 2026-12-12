@@ -65,6 +65,56 @@ namespace SmartGarden.PlayModeTests
             yield return null;
         }
         static IEnumerator Await(Task task) { while (!task.IsCompleted) yield return null; if (task.IsFaulted) throw task.Exception; }
+        [UnityTest] public IEnumerator SensorPickerIgnoresCancelledScansAndPreservesExistingBinding()
+        {
+            MobileProfile(960, 1920);
+            var later = new TaskCompletionSource<ApiResult<List<AvailableDevice>>>();
+            api.NextDevices = later.Task;
+            view.OpenPlantForm(null);
+            yield return null;
+            Assert.That(api.NextDevices, Is.Not.Null, "Opening the form must not start a scan");
+            Node<TMP_InputField>("PlantNameInput").text = "Cà chua ban công";
+            ClickVisible("PlantDeviceChoice");
+            Assert.That(api.NextDevices, Is.Null);
+            Assert.That(Node<Button>("SavePlantForm").interactable, Is.False);
+            ClickVisible("PlantDeviceSkip");
+            var channels = ApiResult<List<AvailableDevice>>.Success(new List<AvailableDevice> {
+                new AvailableDevice { Id = "esp32-01-ch2", Soil = 43.5f },
+                new AvailableDevice { Id = "esp32-01-ch3", SoilRaw = 0 }
+            });
+            later.SetResult(channels);
+            yield return null;
+            Assert.That(Node<RectTransform>("PlantDeviceResults").childCount, Is.Zero);
+            Assert.That(Node<Button>("SavePlantForm").interactable, Is.True);
+            api.NextDevices = Task.FromResult(ApiResult<List<AvailableDevice>>.Fail("DEVICE_OFFLINE", "Mạch đang ngoại tuyến. Kiểm tra nguồn và Wi-Fi."));
+            ClickVisible("PlantDeviceChoice"); yield return null;
+            Assert.That(Node<TMP_Text>("PlantDeviceHelp").text, Does.Contain("ngoại tuyến"));
+            MobileCapture("sensors-offline");
+            api.NextDevices = Task.FromResult(channels);
+            ClickVisible("PlantDeviceChoice"); yield return null;
+            Assert.That(Node<TMP_Text>("PlantDeviceOption0Text").text, Does.Contain("Kênh 2"));
+            Assert.That(Node<TMP_Text>("PlantDeviceOption1Text").text, Does.EndWith("0"));
+            MobileCapture("sensors-picker");
+            ClickVisible("PlantDeviceOption0"); yield return null;
+            Assert.That(Field<AvailableDevice>(view, "chosenDevice").Id, Is.EqualTo("esp32-01-ch2"));
+            Assert.That(Node<TMP_InputField>("PlantNameInput").text, Is.EqualTo("Cà chua ban công"));
+            MobileCapture("sensors-selected");
+            ClickVisible("PlantDeviceSkip");
+            Assert.That(Field<AvailableDevice>(view, "chosenDevice"), Is.Null);
+            var plant = Plant(3); plant.DeviceId = "esp32-01";
+            Assert.That(app.ApplyPlantMutation(store, plant), Is.True);
+            view.OpenPlantForm(plant.Id); yield return null;
+            ClickVisible("PlantDeviceChoice"); yield return null;
+            ClickVisible("PlantDeviceSkip");
+            Assert.That(Field<AvailableDevice>(view, "chosenDevice").Id, Is.EqualTo(plant.DeviceId));
+            ClickVisible("PlantFormBack");
+            view.Navigate("Settings"); yield return new WaitForSecondsRealtime(.4f);
+            MobileHit("SetupWifi");
+            MobileCapture("wifi-settings");
+            ClickVisible("SetupWifi");
+            Assert.That(Node<TMP_Text>("ToastText").text, Does.Contain("Android"));
+        }
+
         [UnityTest] public IEnumerator ConfirmedMutationSurvivesFailedGetAndStaleGetArrivingLast()
         {
             var old = new TaskCompletionSource<ApiResult<List<PlantSummary>>>(); api.NextPlants = old.Task;
@@ -138,7 +188,7 @@ namespace SmartGarden.PlayModeTests
                 profile.Latest = new Latest { Time = readingTime, ReceivedAt = readingTime, PumpOn = running }; profile.DeviceOnline = device != null;
                 return profile;
             }
-            var stale = Profile("sensor-a", time);
+            var stale = Profile("esp32-01-ch2", time);
             stale.Latest.Time = readingTime.AddMinutes(-10);
             stale.Latest.ReceivedAt = stale.Latest.Time;
             Assert.That(app.ApplyPlantMutation(store, stale), Is.True);
@@ -146,12 +196,13 @@ namespace SmartGarden.PlayModeTests
             Assert.That(Node<TMP_Text>("UpdateAge").text, Does.Contain("Số đo cũ"));
             Assert.That(Node<Button>("PumpOn").interactable, Is.False);
             Assert.That(Node<Button>("PumpOff").interactable, Is.True);
-            Assert.That(app.ApplyPlantMutation(store, Profile("sensor-a", time)), Is.True);
+            Assert.That(app.ApplyPlantMutation(store, Profile("esp32-01-ch2", time)), Is.True);
             Node<Button>("PumpOn").onClick.Invoke();
             Assert.That(Node<RectTransform>("Modal").gameObject.activeSelf, Is.True);
+            Assert.That(Node<TMP_Text>("ModalText").text, Does.StartWith("ESP32 01 · Kênh 2"));
             var queuedConfirmation = Field<Action>(view, "confirmAction");
             Assert.That(app.ApplyPlantMutation(store, Profile(null, time.AddSeconds(1))), Is.True);
-            var rebound = Profile("sensor-a", time.AddSeconds(2));
+            var rebound = Profile("esp32-01-ch2", time.AddSeconds(2));
             Assert.That(app.ApplyPlantMutation(store, rebound), Is.True);
             Assert.That(Node<RectTransform>("Modal").gameObject.activeSelf, Is.False);
             Node<Button>("ModalConfirm").onClick.Invoke(); queuedConfirmation();
@@ -1255,7 +1306,13 @@ namespace SmartGarden.PlayModeTests
             public async Task<ApiResult<PlantSummary>> SavePlant(string id, PlantEdit value, CancellationToken ct)
             { Requests.Add(value.RequestId); var result = await inner.SavePlant(id, value, ct); LastSaved = result.Value; if (AmbiguousOnce) { AmbiguousOnce = false; return ApiResult<PlantSummary>.Fail("NETWORK", "Mất phản hồi"); } return result; }
             public Task<ApiResult<ArchivedPlant>> ArchivePlant(string id, CancellationToken ct) => inner.ArchivePlant(id, ct);
-            public Task<ApiResult<List<AvailableDevice>>> AvailableDevices(CancellationToken ct) => inner.AvailableDevices(ct);
+            public Task<ApiResult<List<AvailableDevice>>> NextDevices;
+            public Task<ApiResult<List<AvailableDevice>>> AvailableDevices(CancellationToken ct)
+            {
+                var response = NextDevices;
+                NextDevices = null;
+                return response ?? inner.AvailableDevices(ct);
+            }
             public Task<ApiResult<byte[]>> Marker(string id, bool pdf, CancellationToken ct) { if (pdf) ++PdfMarkerRequests; if (MarkersByPlant.TryGetValue(id, out var configured)) return Task.FromResult(ApiResult<byte[]>.Success(configured)); var next = NextMarker; NextMarker = null; if (next != null) return next; var texture = MockGardenApi.MockMarker("pot-03"); var bytes = texture.EncodeToPNG(); UnityEngine.Object.Destroy(texture); return Task.FromResult(ApiResult<byte[]>.Success(bytes)); }
             public Task<ApiResult<PlantSummary>> GetPlant(string id, CancellationToken ct) => inner.GetPlant(id, ct);
             public Task<ApiResult<Readings>> GetReadings(string id, DateTimeOffset from, DateTimeOffset to, string bucket, CancellationToken ct) => inner.GetReadings(id, from, to, bucket, ct);

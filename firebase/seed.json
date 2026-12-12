@@ -1,5 +1,6 @@
 {
   "meta": { "next_plant": 3 },
+  "bindings": { "esp32-01": "plant-01", "esp32-02": "plant-02" },
   "plants": {
     "plant-01": {
       "name": "Cà chua 1", "species": "tomato", "device_id": "esp32-01", "marker_id": "pot-01",

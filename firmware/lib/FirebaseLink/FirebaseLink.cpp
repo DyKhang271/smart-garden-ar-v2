@@ -20,6 +20,12 @@ std::string deviceEmail(const char* deviceId) {
     return std::string(deviceId ? deviceId : "") + "@devices.smartgarden";
 }
 
+std::string channelDeviceId(const char* boardId, size_t channel) {
+    if (!validDeviceId(boardId) || channel < 1 || channel > 3) return {};
+    if (channel == 1) return boardId;
+    return std::string(boardId) + (channel == 2 ? "-ch2" : "-ch3");
+}
+
 std::string urlEncode(const std::string& value) {
     static const char hex[] = "0123456789ABCDEF";
     std::string out;

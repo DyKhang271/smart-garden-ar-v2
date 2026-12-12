@@ -23,7 +23,7 @@ namespace SmartGarden.UI
     public sealed partial class ArGardenRuntime : MonoBehaviour
     {
         public const int MaxTrackedPlants = 4;
-        const int CaptureEdge = 512;
+        const int CaptureEdge = LeafPhotoExtractor.CaptureEdge;
         const float MarkerMeters = 0.08f;
         readonly ImageTargetController[] targets = new ImageTargetController[MaxTrackedPlants];
         readonly GameObject[] anchors = new GameObject[MaxTrackedPlants];
@@ -764,8 +764,8 @@ namespace SmartGarden.UI
                     screenPot = owner.Target;
                     sheetCollapsed = !tracked[owner.Target];
                 }
-                SetLeafDiagnosisStatus(!tracked[owner.Target] ? "Đã có chẩn đoán. Quét lại mã chậu để xem." :
-                    result.Value.Uncertain ? "Chẩn đoán chưa chắc chắn. Hãy chụp lại lá rõ." : "Đã có kết quả chẩn đoán.");
+                SetLeafDiagnosisStatus(result.Value.Uncertain ? "Chẩn đoán chưa chắc chắn. Hãy chụp lại lá rõ." :
+                    string.IsNullOrWhiteSpace(result.Value.LabelVi) ? "Đã có kết quả chẩn đoán." : "Gợi ý · " + result.Value.LabelVi);
                 try { await app.Refresh(token); }
                 catch (OperationCanceledException) { }
                 catch (Exception exception) { Debug.LogWarning("AR diagnosis refresh failed: " + exception.GetType().Name); }

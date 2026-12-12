@@ -1,5 +1,49 @@
 # Lộ trình nâng cấp UI Smart Garden trên điện thoại
 
+## 12/12/2026 · Dáng và kích thước lá 3D · 0.7.38 (45)
+
+Lá trên cây 3D dùng đường viền và tỷ lệ từ ảnh chụp. Kích thước phụ thuộc phần khung hình mà lá chiếm. Xem [cách chụp và giới hạn](../../unity/LEAF-PHOTO-GUIDE.md).
+
+Unity trên PC tách được vùng lá trên 30/30 ảnh mẫu, gồm hai ảnh đốm vòng và mốc sương từng bị bỏ sót. Kết quả này chỉ đếm ảnh tách được, chưa đo độ chính xác từng điểm ảnh. Cần kiểm tra camera thật trên điện thoại. Các đường dẫn APK và ảnh kiểm thử ở những mốc trước chỉ có trên máy lưu kết quả.
+
+## 12/12/2026 · Phân loại ánh sáng trong phòng · 0.7.37 (44)
+
+Cây và AR hiện **Vừa** từ 1.400 ADC trên D35. Mức **Mạnh** chỉ áp dụng khi trung vị 3 mẫu dưới 1.400 ADC. Đèn phòng trước đây có thể giữ mức Mạnh sau khi tắt đèn pin. [Phát lại số đo thật](../../unity/evidence/light-0737/d35-replay.csv) cho thấy ứng dụng bỏ cảnh báo Mạnh khi trung vị đạt 1.471 ADC. Mốc **Yếu** vẫn là 3.600 ADC. Xem [cách đọc và giới hạn](../knowledge/khuyen-cao-ca-chua.md).
+
+Đã cài đè bản 0.7.37 trên POCO F6, giữ dữ liệu. [Cà chua 1 hiện Vừa](../../unity/evidence/light-0737/poco-0737/ca-chua-1-vua.png) khi D35 báo khoảng 2.765 ADC. Giữ nguyên firmware 1.1.0 và quy tắc Firebase.
+
+## 12/12/2026 · Ghép kênh tưới và đổi Wi-Fi · 0.7.36 (43)
+
+**Thêm cây** cho chọn **Tìm cảm biến** hoặc **Ghép sau**. Danh sách có tên mạch, kênh và số đo đất. Chọn kênh rồi bấm **Lưu cây**. Khi sửa, hủy tìm vẫn giữ kênh cũ. Xác nhận tưới hiển thị kênh để phân biệt chậu cùng tên. Xem [các trạng thái trong Unity](../../unity/evidence/channels-0736/ui-first.png).
+
+Đã cài đè trên POCO F6, đối chiếu [chữ ký và mã băm](../../unity/evidence/channels-0736/apk-audit.json). [Cà chua 1 nhận số đo thật](../../unity/evidence/channels-0736/poco-0736/ca-chua-1-live.png). Khi kênh duy nhất đã ghép, app hiện [Quét lại và Ghép sau](../../unity/evidence/channels-0736/poco-0736/tim-cam-bien.png).
+
+Trong **Cài đặt → Đổi Wi-Fi ESP32**, POCO đã tìm thấy `esp32-01` sau khi chủ mạch bật chế độ BLE. Giữ nguyên mạng theo yêu cầu. Chưa thử lưu mạng thật. Đã thử ghép và tưới kênh 2 trong Firebase giả lập, chưa nối phần cứng kênh 2–3. Không kích bơm thật. Xem [hướng dẫn lắp thêm](../../firmware/WIRING.md).
+
+## 12/12/2026 · Cây cà chua tự xoay · 0.7.35 (42)
+
+Đã cài đè [APK](../../unity/SmartGardenAR/Builds/SmartGarden-0.7.35-42.apk) lên POCO F6, giữ dữ liệu. SHA-256 trên máy khớp [gói đã kiểm tra](../../unity/evidence/spin-0735/apk-audit.json). [Hai góc nhìn của Cà chua 1](../../unity/evidence/spin-0735/poco-0735/ca-chua-1.png) cho thấy cây xoay, chậu giữ vị trí, màu lá và số quả đã lưu vẫn hiển thị. Đã kiểm tra xoay trên mã AR trong Unity. Còn thử ngoài vườn với camera POCO.
+
+Màn hình Cây, Xem 3D, cây trên mã AR và cửa sổ Xem cây trong AR xoay mô hình quanh trục đứng với tốc độ 12° mỗi giây. Kéo, thu phóng hoặc đặt lại tạm dừng chuyển động trong 3 giây. Mô hình trong danh sách và bản đồ vườn đứng yên. Sau khi chụp lá, tên bệnh gợi ý hoặc thông báo chưa chắc chắn hiện ngay cả khi máy ảnh không còn thấy mã chậu.
+
+Đã kiểm tra [bốn góc cách nhau 7,5 giây](../../unity/evidence/spin-0735/four-angles.png), [vị trí cây trong AR](../../unity/evidence/spin-0735/ar-preview.png) và [kết quả khi mất rồi nhận lại mã](../../unity/evidence/spin-0735/preview.png). [Một vòng trong Unity](../../unity/evidence/spin-0735/turn/mobile-foundation/turn.txt) mất khoảng 30 giây. [52/52 PlayMode](../../unity/evidence/spin-0735/play-release/results.xml) và [241 EditMode](../../unity/evidence/spin-0735/edit-release/results.xml) đạt. Một ca EditMode bỏ qua vì thiếu ảnh riêng `leaf-user-21oct.jpg`.
+
+## 12/12/2026 · Tự cập nhật lá 3D khi chẩn đoán · 0.7.34 (41)
+
+[Ảnh gốc, lá đã tách và cây 3D](../../unity/evidence/auto-leaf-0734/chup-la-tu-dong.png) · [APK Android](../../unity/SmartGardenAR/Builds/SmartGarden-0.7.34-41.apk) · [Kiểm tra gói](../../unity/evidence/auto-leaf-0734/apk-audit.json). Unity báo 0 lỗi. APK có cùng chứng thư với bản 0.7.33, cả 768 mục đều đạt kiểm tra CRC.
+
+**Chụp lá** dùng một ảnh cho hai việc. Ứng dụng chẩn đoán bằng JPEG gốc và tự tách lá để áp màu, vân lên cây cà chua 3D đã chọn. Đã bỏ bước vẽ viền. Nếu ảnh quá sát, ứng dụng thử lấy phần lá ở giữa khung. Nếu không tách được, [lá cũ được giữ nguyên](../../unity/evidence/auto-leaf-0734/play-final/self-service/PC-MOCK-leaf-extraction-failure-320dp.png) và chẩn đoán vẫn tiếp tục. **Xem ảnh lá** chỉ là tùy chọn sau khi lưu.
+
+Unity trên PC đạt [38/38 PlayMode](../../unity/evidence/auto-leaf-0734/play-final/results.xml) và [241 EditMode](../../unity/evidence/auto-leaf-0734/edit-final/results.xml), bỏ qua một ca thiếu ảnh riêng. [Đối chiếu JPEG](../../unity/evidence/auto-leaf-0734/play-final/self-service/PC-MOCK-leaf-fingerprints.json) xác nhận một lần chụp, một lần chẩn đoán, không cần xác nhận. Đã xem [kết quả ở 320 dp](../../unity/evidence/auto-leaf-0734/leaf3/self-service/PC-auto-real-320dp.png). Cả 20 ảnh mẫu đều tạo được ảnh lá ở ba mức phóng 1×, 1,25× và 1,6×. [Ảnh thường](../../unity/evidence/auto-leaf-0734/leaf3-camera.png) còn dính bóng ở vài mép lá, [ảnh cận](../../unity/evidence/auto-leaf-0734/leaf3-zoom.png) có thể mất vùng nhạt.
+
+Trên [POCO F6](../../unity/evidence/auto-leaf-0734/poco-0734/ar-check.png), Cà chua 1 nhận `pot-01`, cập nhật lá 3D và hiện chẩn đoán sau khi chụp. Lời nhắc quét lại còn hiện dù đã nhận mã. Đã sửa phần thông báo ở 0.7.35.
+
+## 12/12/2026 · Khoảng mất tín hiệu · 0.7.33 (40)
+
+Biểu đồ 24 giờ giữ nguyên vị trí của từng khoảng 15 phút. Đường biểu diễn ngắt khi thiếu số đo, mẫu đứng riêng hiện thành chấm. Khoảng thấp nhất và cao nhất chỉ tính trên các giá trị đã đo.
+
+Đã xem [ảnh Unity ở 320 dp, chữ 130%](../../unity/evidence/fix-0733-1815/play/mobile-foundation/chart-gaps-320dp.png). Hai cột đủ chỗ cho số và đơn vị. Kiểm tra tiếp trên điện thoại sau khi ESP32 mất mạng rồi kết nối lại.
+
 ## 12/12/2026 · Khoảng số đo trong 24 giờ qua · 0.7.32 (39)
 
 Mỗi biểu đồ hiện khoảng thấp nhất đến cao nhất của các điểm trung bình 15 phút. Nếu các điểm bằng nhau sau khi làm tròn, ứng dụng chỉ hiện một số. Nếu thiếu một chỉ số, cột đó hiện dấu gạch. Khi cả hai đều trống, thẻ hiện “Chưa có dữ liệu”.

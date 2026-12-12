@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using SmartGarden.Core;
 using SmartGarden.Data;
@@ -19,8 +20,11 @@ namespace SmartGarden.UI
         string plantActionsId;
         const int MapColumns = 2, MapPageSize = MapColumns * 2;
         const int MapPinWidth = 456, MapPinHeight = 196, MapColumnStep = 480, MapRowStep = 216;
-        int formGeneration, deviceChoice, mapPage, mapPageCount;
-        readonly List<string> deviceChoices = new List<string>();
+        int formGeneration, mapPage, mapPageCount;
+        AvailableDevice originalDevice, chosenDevice;
+        DateTimeOffset? originalBoundAt;
+        CancellationTokenSource deviceScan;
+        bool choosingDevice;
         Texture2D markerTexture;
         byte[] markerPng;
         int markerGeneration;
@@ -61,7 +65,13 @@ namespace SmartGarden.UI
             Bind("AddPlant", () => OpenPlantForm(null)); Bind("EditPlant", () => OpenPlantForm(selected));
             Bind("PlantActionsToggle", () => { plantActionsExpanded = !plantActionsExpanded; Render(); });
             Bind("DeletePlant", ConfirmArchive); Bind("ViewPlantMarker", () => _ = ShowMarker(selected));
-            Bind("PlantDeviceChoice", () => { if (deviceChoices.Count > 0) { deviceChoice = (deviceChoice + 1) % deviceChoices.Count; UpdateDeviceChoice(); } });
+            Bind("PlantDeviceChoice", () => _ = ScanPlantDevices());
+            Bind("PlantDeviceSkip", () =>
+            {
+                if (savingPlant) return;
+                if (choosingDevice) SelectPlantDevice(chosenDevice, deviceScan == null);
+                else SelectPlantDevice(chosenDevice == originalDevice ? null : originalDevice, true);
+            });
             Bind("CancelPlantForm", ClosePlantForm); Bind("PlantFormBack", ClosePlantForm);
             Bind("SavePlantForm", () => _ = SavePlantForm());
             Bind("CloseMarkerSheet", CloseMarkerSheet);
@@ -71,48 +81,147 @@ namespace SmartGarden.UI
         void ClosePlantForm()
         {
             if (savingPlant) return;
+            if (choosingDevice) { SelectPlantDevice(chosenDevice); return; }
             ++formGeneration;
             C<TMP_InputField>("PlantNameInput").DeactivateInputField();
             Set("PlantForm", false);
         }
-        void UpdateDeviceChoice() => Text("PlantDeviceChoiceText", deviceChoices.Count == 0 || deviceChoices[deviceChoice] == null ? "Chưa ghép cảm biến" : deviceChoices[deviceChoice]);
-        public async void OpenPlantForm(string id)
+        public void OpenPlantForm(string id)
         {
-            if (savingPlant || app == null || !(app.Api is IPlantManagementApi management)) return;
-            editingId = id; createRequest = Guid.NewGuid().ToString(); int generation = ++formGeneration;
-            var p = store.Plant(id); deviceChoices.Clear(); deviceChoices.Add(null); if (p?.DeviceId != null) deviceChoices.Add(p.DeviceId);
-            deviceChoice = p?.DeviceId == null ? 0 : 1;
+            if (savingPlant || app == null || !(app.Api is IPlantManagementApi)) return;
+            editingId = id; createRequest = Guid.NewGuid().ToString();
+            var p = store.Plant(id);
+            originalDevice = p?.DeviceId == null ? null : new AvailableDevice { Id = p.DeviceId };
+            originalBoundAt = p?.DeviceBoundAt;
             Text("PlantFormTitle", id == null ? "Thêm cây" : "Sửa cây"); Text("PlantFormError", "");
-            Text("PlantFormNote", app.Config.useMock ? "Dữ liệu mẫu · thay đổi chỉ lưu trong vườn mô phỏng trên máy này." : id == null ? "Cây có marker riêng để in và dán lên chậu. Có thể ghép cảm biến sau." : "Marker của cây giữ nguyên khi đổi tên hoặc cảm biến.");
-            C<TMP_InputField>("PlantNameInput").text = p?.Name ?? ""; UpdateDeviceChoice(); Set("PlantForm", true);
-            C<UnityEngine.UI.ScrollRect>("PlantFormScroll").verticalNormalizedPosition = 1;
+            Text("PlantFormNote", app.Config.useMock ? "Vườn mẫu · Chỉ lưu trên máy này." : id == null ? "Mỗi cây có mã riêng để in và dán lên chậu." : "Đổi tên hay cảm biến vẫn giữ mã chậu.");
+            C<TMP_InputField>("PlantNameInput").text = p?.Name ?? "";
+            Set("PlantForm", true);
+            SelectPlantDevice(originalDevice);
             RefreshMobileLayout();
+            C<UnityEngine.UI.ScrollRect>("PlantFormScroll").verticalNormalizedPosition = 1;
+        }
+
+        bool PlantBindingUnchanged()
+        {
+            if (editingId == null) return true;
+            var p = store.Plant(editingId);
+            if (p != null && p.DeviceId == originalDevice?.Id && p.DeviceBoundAt == originalBoundAt) return true;
+            ShowPlantFormError("Thông tin ghép cảm biến đã đổi. Hãy đóng và mở lại Sửa cây.");
+            return false;
+        }
+
+        static string SoilPreview(AvailableDevice device) => device.Soil.HasValue
+            ? "Độ ẩm đất " + TimeFmt.Metric(device.Soil, "%")
+            : device.SoilRaw.HasValue ? "Số đo thô " + device.SoilRaw.Value : "Chưa có số đo độ ẩm";
+
+        void ClearDeviceScan()
+        {
+            ++formGeneration;
+            deviceScan?.Cancel();
+            deviceScan = null;
+            var results = C<RectTransform>("PlantDeviceResults");
+            if (results.childCount == 0) return;
+            foreach (var row in results.Cast<Transform>().ToArray()) RemoveGardenChild(row);
+            Collect();
+        }
+
+        void ShowDeviceChoice(string title, string help, string action, string skip)
+        {
+            Text("PlantDeviceLabel", title);
+            Text("PlantDeviceHelp", help); Set("PlantDeviceHelp", !string.IsNullOrEmpty(help));
+            Text("PlantDeviceChoiceText", action ?? "Đang tìm…");
+            C<UnityEngine.UI.Button>("PlantDeviceChoice").interactable = action != null;
+            Text("PlantDeviceSkipText", skip ?? ""); Set("PlantDeviceSkip", skip != null);
+            C<UnityEngine.UI.Button>("SavePlantForm").interactable = !choosingDevice;
+            LayoutPlantFormContent();
+            if (!choosingDevice || C<TMP_InputField>("PlantNameInput").isFocused) return;
+            var scroll = C<UnityEngine.UI.ScrollRect>("PlantFormScroll");
+            scroll.StopMovement();
+            float top = -C<RectTransform>("PlantFormDeviceGroup").anchoredPosition.y - 8 * mobileUnit;
+            float limit = Mathf.Max(0, scroll.content.rect.height - scroll.viewport.rect.height);
+            scroll.content.anchoredPosition = new Vector2(0, Mathf.Clamp(top, 0, limit));
+        }
+
+        void SelectPlantDevice(AvailableDevice device, bool skipped = false)
+        {
+            ClearDeviceScan();
+            choosingDevice = false;
+            chosenDevice = device;
+            if (device != null)
+                ShowDeviceChoice(device.DisplayName, device == originalDevice ? "Đã ghép với cây này." : SoilPreview(device) + " · Lưu cây để ghép.",
+                    "Đổi cảm biến", device == originalDevice ? "Bỏ ghép" : originalDevice == null ? "Ghép sau" : "Giữ kênh cũ");
+            else if (originalDevice != null)
+                ShowDeviceChoice("Bỏ ghép khi lưu cây", originalDevice.DisplayName, "Tìm cảm biến", "Giữ kênh cũ");
+            else if (skipped)
+                ShowDeviceChoice("Chưa ghép cảm biến", "Có thể ghép sau trong Sửa cây.", "Tìm cảm biến", null);
+            else
+                ShowDeviceChoice("Đã lắp cảm biến đất?", "Vẫn chụp lá và dùng AR khi chưa ghép.", "Tìm cảm biến", "Ghép sau");
+        }
+
+        async Task ScanPlantDevices()
+        {
+            if (savingPlant || deviceScan != null || !(app?.Api is IPlantManagementApi management) || !PlantBindingUnchanged()) return;
+            ClearDeviceScan();
+            choosingDevice = true;
+            C<TMP_InputField>("PlantNameInput").DeactivateInputField();
+            Text("PlantFormError", "");
+            ShowDeviceChoice("Cảm biến đất", "Đang kiểm tra các kênh trong vườn.", null, "Hủy tìm");
+            int generation = formGeneration;
+            var source = store; var api = app.Api;
+            bool Current() => this && app && generation == formGeneration && nodes["PlantForm"].activeSelf &&
+                store == source && app.Store == source && app.Api == api;
+            using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, app.Token);
+            deviceScan = request;
+            ApiResult<List<AvailableDevice>> devices;
             try
             {
-                var devices = await management.AvailableDevices(lifetime.Token);
-                if (!this || generation != formGeneration) return;
-                if (devices.Ok)
-                {
-                    foreach (var device in devices.Value)
-                        if (!deviceChoices.Contains(device.Id)) deviceChoices.Add(device.Id);
-                }
-                else Text("PlantFormError", "Chưa tải được cảm biến. Bạn có thể lưu cây chưa ghép, hoặc đóng và thử lại.");
+                devices = await management.AvailableDevices(request.Token);
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
+            catch (Exception) { devices = ApiResult<List<AvailableDevice>>.Fail("NETWORK", "Không tìm được cảm biến. Hãy kiểm tra mạng."); }
+            finally { if (deviceScan == request) deviceScan = null; }
+            if (!Current() || request.IsCancellationRequested) return;
+            if (!PlantBindingUnchanged()) { SelectPlantDevice(chosenDevice); return; }
+            string back = chosenDevice == null && originalDevice == null ? "Ghép sau" : "Quay lại";
+            if (devices == null || devices.Ok && (devices.Value == null || devices.Value.Any(d => string.IsNullOrWhiteSpace(d?.Id))))
+                devices = ApiResult<List<AvailableDevice>>.Fail("INVALID_RESPONSE", "Không đọc được danh sách cảm biến.");
+            if (!devices.Ok || devices.Value.Count == 0)
+            {
+                string message = !devices.Ok ? devices.Error.Message : app.Config.useMock
+                    ? "Đang dùng vườn mẫu. Hãy chuyển sang vườn thật hoặc ghép sau."
+                    : "Tất cả các kênh đã ghép với cây khác.";
+                ShowDeviceChoice("Chưa có kênh để ghép", message, "Quét lại", back);
+                return;
+            }
+            var results = C<RectTransform>("PlantDeviceResults");
+            foreach (var device in devices.Value)
+            {
+                var row = Button(results, "PlantDeviceOption" + results.childCount, device.DisplayName + "\n" + SoilPreview(device),
+                    0, 0, 984, Palette.MobileTouchHeight, Palette.Recessed, Palette.Ink, 42);
+                row.GetComponent<SurfaceGraphic>().SetFinish(SurfaceFinish.Glass, 38);
+                row.GetComponent<UnityEngine.UI.Button>().onClick.AddListener(() =>
+                {
+                    if (Current() && PlantBindingUnchanged()) SelectPlantDevice(device);
+                });
+            }
+            Collect();
+            ShowDeviceChoice("Chọn kênh cho cây", "", "Quét lại", back);
         }
         async Task SavePlantForm()
         {
-            if (savingPlant || !(app?.Api is IPlantManagementApi management)) return;
+            if (savingPlant || choosingDevice || !(app?.Api is IPlantManagementApi management) || !PlantBindingUnchanged()) return;
             var name = C<TMP_InputField>("PlantNameInput").text.Trim();
             if (name.Length < 1 || name.Length > 80 || name.Any(char.IsControl)) { ShowPlantFormError("Nhập tên cây từ 1 đến 80 ký tự."); return; }
             savingPlant = true; C<UnityEngine.UI.Button>("SavePlantForm").interactable = false; C<UnityEngine.UI.Button>("CancelPlantForm").interactable = false;
             C<UnityEngine.UI.Button>("PlantFormBack").interactable = false;
             C<TMP_InputField>("PlantNameInput").interactable = false; C<UnityEngine.UI.Button>("PlantDeviceChoice").interactable = false;
+            C<UnityEngine.UI.Button>("PlantDeviceSkip").interactable = false;
             Text("SavePlantFormText", "Đang lưu…"); Text("PlantFormError", ""); var id = editingId; var source = store; var api = app.Api;
             try
             {
                 var p = store.Plant(id);
-                var value = new PlantEdit { Name = name, DeviceId = deviceChoices[deviceChoice], Map = p?.Map ?? NextMapPosition(), RequestId = id == null ? createRequest : null };
+                var value = new PlantEdit { Name = name, DeviceId = chosenDevice?.Id, Map = p?.Map ?? NextMapPosition(), RequestId = id == null ? createRequest : null, Original = p };
                 var result = await management.SavePlant(id, value, lifetime.Token);
                 if (!this || store != source || app.Api != api) return;
                 if (!result.Ok) { ShowPlantFormError(result.Error.Message + (result.Error.Code == "NETWORK" ? " Bấm Lưu lại để kiểm tra cùng yêu cầu." : "")); return; }
@@ -135,10 +244,11 @@ namespace SmartGarden.UI
                     C<UnityEngine.UI.Button>("PlantFormBack").interactable = true;
                     C<TMP_InputField>("PlantNameInput").interactable = true;
                     C<UnityEngine.UI.Button>("PlantDeviceChoice").interactable = true;
+                    C<UnityEngine.UI.Button>("PlantDeviceSkip").interactable = true;
                 }
             }
         }
-        bool UnsafeToArchive(string id) => store.Busy(id) || store.PumpPending(id, "on") || store.PumpPending(id, "off") || store.PumpUncertain(id) || store.Plant(id)?.Latest?.PumpOn == true;
+        bool UnsafeToArchive(string id) => store.Busy(id) || store.AwaitingStop(id) || store.PumpPending(id, "on") || store.PumpPending(id, "off") || store.PumpUncertain(id) || store.Plant(id)?.Latest?.PumpOn == true;
         void ConfirmArchive()
         {
             var p = store.Plant(selected); if (p == null) return;

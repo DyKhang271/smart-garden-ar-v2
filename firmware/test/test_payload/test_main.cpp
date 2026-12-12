@@ -50,11 +50,12 @@ void telemetry_null_ranges_and_sample_export() {
     TEST_ASSERT_EQUAL(9, d.size());
 }
 void uncalibrated_soil_keeps_raw_without_reporting_drought() {
-    for (int sample : {3655, 4095}) {
+    for (int sample : {0, 3655, 4095}) {
         Telemetry t{};
         t.raw = sample;
         t.soil = soilPercent(t.raw, config::RAW_DRY, config::RAW_WET);
         JsonDocument d; deserializeJson(d, encodeTelemetry(t));
+        TEST_ASSERT_TRUE(d["soil_raw"].is<int>());
         TEST_ASSERT_EQUAL(sample, d["soil_raw"].as<int>());
         TEST_ASSERT_TRUE(d["soil_moisture_pct"].isNull() && d.size() == 9);
     }

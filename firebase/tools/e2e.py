@@ -63,12 +63,16 @@ def main():
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
-    sim_log = open(out / "sim.log", "w", encoding="utf-8")
-    sim = subprocess.Popen([sys.executable, str(HERE / "sim.py"), "--db", DB, "--api-key", "fake-api-key",
-                            "--email", "esp32-01@devices.smartgarden", "--password", "device123",
-                            "--emulator-ns", NS, "--auth-emulator", AUTH, "--telemetry-s", "2", "--history-s", "4"],
-                           stdout=sim_log, stderr=subprocess.STDOUT)
+    # One physical identity, three independent streams and pump state machines.
+    sims = []
     try:
+        for suffix in ("", "-ch2", "-ch3"):
+            with (out / f"sim{suffix}.log").open("w", encoding="utf-8") as log:
+                sims.append(subprocess.Popen([
+                    sys.executable, "-u", str(HERE / "sim.py"), "--db", DB, "--api-key", "fake-api-key",
+                    "--device", "esp32-01" + suffix, "--email", "esp32-01@devices.smartgarden", "--password", "device123",
+                    "--emulator-ns", NS, "--auth-emulator", AUTH, "--telemetry-s", "2", "--history-s", "4"
+                ], stdout=log, stderr=subprocess.STDOUT))
         env = dict(os.environ, SG_FIREBASE_E2E="1")
         results = out / "results.xml"
         code = subprocess.call([UNITY, "-batchmode", "-nographics", "-projectPath", str(REPO / "unity/SmartGardenAR"),
@@ -89,9 +93,9 @@ def main():
                     print(message.text)
         return 1 if failed or code else 0
     finally:
-        sim.terminate()
-        sim.wait(timeout=10)
-        sim_log.close()
+        for sim in sims:
+            sim.terminate()
+            sim.wait(timeout=10)
 
 
 if __name__ == "__main__":

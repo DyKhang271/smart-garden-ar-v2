@@ -81,6 +81,7 @@ namespace SmartGarden.UI
         void UpdateSettingsActions()
         {
             C<Button>("EditConnection").interactable = !savingSettings;
+            C<Button>("SetupWifi").interactable = !savingSettings;
             C<Button>("SaveSettings").interactable = !savingSettings;
             C<Button>("TestHealth").interactable = !savingSettings && settingsProbe == null;
             Text("TestHealthText", settingsProbe == null ? "Kiểm tra kết nối" : "Đang kiểm tra…");

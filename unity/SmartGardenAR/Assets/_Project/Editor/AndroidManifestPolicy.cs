@@ -24,6 +24,18 @@ namespace SmartGarden.Editor
                 foreach (var existing in root.Elements("uses-permission").Where(p => (string)p.Attribute(android + "name") == permission).ToArray()) existing.Remove();
                 root.Add(new XElement("uses-permission", new XAttribute(android + "name", permission), new XAttribute(tools + "node", "remove")));
             }
+            // Nearby devices are optional. Android 11 and older gate BLE scans on location.
+            XElement Entry(string type, string name)
+            {
+                var node = root.Elements(type).FirstOrDefault(e => (string)e.Attribute(android + "name") == name);
+                if (node == null) root.Add(node = new XElement(type, new XAttribute(android + "name", name)));
+                return node;
+            }
+            Entry("uses-feature", "android.hardware.bluetooth_le").SetAttributeValue(android + "required", "false");
+            foreach (string name in new[] { "BLUETOOTH", "BLUETOOTH_ADMIN", "ACCESS_FINE_LOCATION" })
+                Entry("uses-permission", "android.permission." + name).SetAttributeValue(android + "maxSdkVersion", "30");
+            Entry("uses-permission", "android.permission.BLUETOOTH_SCAN").SetAttributeValue(android + "usesPermissionFlags", "neverForLocation");
+            Entry("uses-permission", "android.permission.BLUETOOTH_CONNECT");
             bool cleartext = PlayerSettings.insecureHttpOption == InsecureHttpOption.AlwaysAllowed ||
                 (EditorUserBuildSettings.development && PlayerSettings.insecureHttpOption == InsecureHttpOption.DevelopmentOnly);
             root.Element("application").SetAttributeValue(android + "usesCleartextTraffic", cleartext ? "true" : "false");

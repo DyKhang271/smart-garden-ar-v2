@@ -148,6 +148,40 @@ namespace SmartGarden.Tests
         }
 
         [Test]
+        public void PairingRequiresFreshSoilAndAStoppedChannel()
+        {
+            long now = T0.ToUnixTimeMilliseconds();
+            var device = new JObject
+            {
+                ["status"] = new JObject { ["online"] = true, ["last_seen"] = now },
+                ["latest"] = new JObject { ["server_ts"] = now, ["soil_raw"] = 0, ["pump_on"] = false }
+            };
+            string Issue() => FirebaseModel.PairingIssue(device, T0);
+            Assert.That(FirebaseModel.PairingIssue(null, T0), Is.EqualTo("DEVICE_NOT_FOUND"));
+            Assert.That(Issue(), Is.Null, "ADC 0 is a reading");
+            foreach (var bad in new JToken[] { null, -1, 4096, 2.5, "0" })
+            {
+                device["latest"]["soil_raw"] = bad;
+                Assert.That(Issue(), Is.EqualTo("NO_SOIL_SIGNAL"));
+            }
+            device["latest"]["soil_raw"] = 4095;
+            Assert.That(Issue(), Is.Null);
+            device["latest"]["server_ts"] = now - 30000;
+            Assert.That(Issue(), Is.EqualTo("NO_SOIL_SIGNAL"));
+            device["latest"]["server_ts"] = now;
+            device["status"]["last_seen"] = now - 30000;
+            Assert.That(Issue(), Is.EqualTo("DEVICE_OFFLINE"));
+            device["status"]["last_seen"] = now;
+            device["cmd"] = JObject.Parse(@"{'cmd_id':'c1','action':'on'}");
+            Assert.That(Issue(), Is.EqualTo("PUMP_NOT_STOPPED"));
+            device["cmd"] = false;
+            Assert.That(Issue(), Is.EqualTo("PUMP_NOT_STOPPED"));
+            device["cmd"] = null;
+            device["latest"]["pump_on"] = true;
+            Assert.That(Issue(), Is.EqualTo("PUMP_NOT_STOPPED"));
+        }
+
+        [Test]
         public void ChangingPlantRequiresStoppedPumpEvenBeforeNextReading()
         {
             var device = JObject.Parse(@"{'latest':{'pump_on':false},'cmd':{'cmd_id':'c1','action':'on'}}");

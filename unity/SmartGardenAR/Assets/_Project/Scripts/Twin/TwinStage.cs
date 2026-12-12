@@ -74,6 +74,7 @@ namespace SmartGarden.Twin
             {
                 bool selected = twins[i].PlantId == View.SelectedPlant;
                 cameras[i].enabled = !string.IsNullOrEmpty(twins[i].PlantId) && (View.CurrentPage == "Garden" || View.CurrentPage == "Detail" && selected);
+                twins[i].AutoRotate = cameras[i].enabled && View.CurrentPage == "Detail";
                 if (selected && viewport) { viewport.texture = cameras[i].targetTexture; viewport.color = Color.white; }
             }
             if (viewportWater) viewportWater.SetModelWatering(Selected?.Target.Watering == true);
@@ -118,9 +119,16 @@ namespace SmartGarden.Twin
             rim.cullingMask = layers;
         }
 
-        public void Rotate(float delta) { if (Selected) Selected.transform.Rotate(Vector3.up, delta, Space.Self); }
+        public void Rotate(float delta)
+        {
+            var twin = Selected;
+            if (!twin) return;
+            twin.PauseRotation();
+            twin.transform.Rotate(Vector3.up, delta, Space.Self);
+        }
         public void Zoom(float delta)
         {
+            Selected?.PauseRotation();
             if (!inspecting)
             {
                 if (cameras == null) return;
@@ -137,12 +145,17 @@ namespace SmartGarden.Twin
         {
             inspecting = open;
             if (inlineInput) inlineInput.enabled = !open;
-            ResetInspection();
+            ResetInspection(pause: false);
         }
 
-        internal void ResetInspection()
+        internal void ResetInspection(bool pause = true)
         {
-            if (Selected) Selected.transform.localRotation = Quaternion.identity;
+            var twin = Selected;
+            if (twin)
+            {
+                if (pause) twin.PauseRotation();
+                twin.transform.localRotation = Quaternion.identity;
+            }
             var camera = SelectedCamera;
             if (camera) camera.orthographicSize = DefaultZoom;
         }

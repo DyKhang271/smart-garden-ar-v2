@@ -139,7 +139,7 @@ namespace SmartGarden.UI
             PanelRect(separator, 48, 0, -96, 2); separator.anchorMax = Vector2.one;
             separator.GetComponent<SurfaceGraphic>().radius = 0;
             resetPhotoButtons[index].transform.SetParent(board.Leaf, false); photoNotes[index].transform.SetParent(board.Leaf, false);
-            editLeafButtons[index] = AddButton(board.Leaf, "Chỉnh lá 3D", Vector2.zero, new Vector2(440, 144), () => EditCapturedLeaf(index));
+            editLeafButtons[index] = AddButton(board.Leaf, "Xem ảnh lá", Vector2.zero, new Vector2(440, 144), () => EditCapturedLeaf(index));
             fruitNotes[index].transform.SetParent(board.Fruit, false);
             foreach (var button in root.GetComponentsInChildren<Button>(true).Concat(footer.GetComponentsInChildren<Button>(true))) ModernButton(button, button == captureButtons[index], button == stopButtons[index]);
             ToolButton(captureButtons[index], IconKind.Leaf, "Chụp lá", true);

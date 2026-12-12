@@ -9,10 +9,11 @@ namespace garden {
 namespace fb {
 
 // ---- Identity, URLs and request bodies ----
-// Device ids accepted by the rules: ^esp32-[0-9]{2,}$
+// Physical board ids only: ^esp32-[0-9]{2,}$
 bool validDeviceId(const char* deviceId);
-// The rules grant writes only to the account "<device_id>@devices.smartgarden".
+// One board account owns its original RTDB id and optional -ch2 and -ch3 paths.
 std::string deviceEmail(const char* deviceId);
+std::string channelDeviceId(const char* boardId, size_t channel);
 std::string urlEncode(const std::string& value);
 // "/devices/<dev>/<leaf>.json"
 std::string devicePath(const char* deviceId, const char* leaf);
@@ -110,21 +111,26 @@ class CommandGate {
 };
 
 // ---- Connection health ----
-// The contract's loss rule: N consecutive failed command polls.
+// Per command path. Success on a sibling path cannot extend this deadline.
 class PollHealth {
  public:
     explicit PollHealth(uint32_t failLimit = 3) : limit_(failLimit) {}
-    void success() { failures_ = 0; }
+    bool success(uint32_t nowMs) {
+        const bool reconnected = !connected_ || lost();
+        connected_ = true; lastOkMs_ = nowMs; failures_ = 0;
+        return reconnected;
+    }
+    void disconnect() { connected_ = false; }
     void failure() { if (failures_ < limit_) ++failures_; }
     bool lost() const { return failures_ >= limit_; }
+    bool ready(uint32_t nowMs, uint32_t staleMs) const {
+        return connected_ && !lost() && uint32_t(nowMs - lastOkMs_) < staleMs;
+    }
     uint32_t failures() const { return failures_; }
  private:
-    uint32_t limit_, failures_ = 0;
+    uint32_t limit_, failures_ = 0, lastOkMs_ = 0;
+    bool connected_ = false;
 };
-// Backstop for a blocked network loop: no successful poll for limitMs.
-inline bool cloudStale(uint32_t nowMs, uint32_t lastOkMs, uint32_t limitMs) {
-    return uint32_t(nowMs - lastOkMs) >= limitMs;
-}
 
 // ---- Auto-stop (moved from the backend, ADR-011) ----
 // Pump running and a valid soil reading at/above the threshold.

@@ -17,6 +17,17 @@ namespace SmartGarden.Util
         public static double Score(double value, double lo, double hi, double margin) =>
             Math.Max(0, 1 - Math.Max(Math.Max(lo - value, value - hi), 0) / margin);
 
+        public static bool CapsHealth(DiagnosisSummary result, DateTimeOffset now) =>
+            result != null && !result.Uncertain && !string.IsNullOrEmpty(result.Label) &&
+            !result.Label.EndsWith("_healthy", StringComparison.Ordinal) &&
+            (now - result.CreatedAt).TotalSeconds is >= 0 and <= 86400;
+
+        public static void ApplyDiseaseCap(Health health)
+        {
+            health.DiseaseCapped = true;
+            if (health.Value > .6f) { health.Value = .6f; health.State = "warning"; }
+        }
+
         public static Health Compute(SensorValues latest, DateTimeOffset now, DiagnosisSummary recentDiagnosis, bool online)
         {
             int hour = now.ToOffset(Local).Hour;
@@ -32,13 +43,11 @@ namespace SmartGarden.Util
                 else components.Light = component;
                 if (component.HasValue) { sum += component.Value * weight; weights += weight; }
             }
-            bool capped = recentDiagnosis != null && !recentDiagnosis.Uncertain && recentDiagnosis.Label != null &&
-                          !recentDiagnosis.Label.EndsWith("_healthy", StringComparison.Ordinal) &&
-                          (now - recentDiagnosis.CreatedAt).TotalSeconds is var age && age >= 0 && age <= 86400;
             double? value = online && weights > 0 ? Math.Round(sum / weights, 3, MidpointRounding.ToEven) : (double?)null;
-            if (value.HasValue && capped) value = Math.Min(value.Value, .6);
             string state = value == null ? "unknown" : value >= .7 ? "healthy" : value >= .4 ? "warning" : "critical";
-            return new Health { Value = value.HasValue ? (float?)value.Value : null, State = state, Components = components, DiseaseCapped = capped };
+            var health = new Health { Value = (float?)value, State = state, Components = components };
+            if (CapsHealth(recentDiagnosis, now)) ApplyDiseaseCap(health);
+            return health;
         }
     }
 }

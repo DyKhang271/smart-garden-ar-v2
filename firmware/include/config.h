@@ -28,8 +28,13 @@ constexpr uint32_t LOOP_STALL_MS = 20000;
 // backend/app/kb/tomato_conditions.json auto_stop.stop_if_soil_at_least; keep both in sync.
 constexpr float AUTO_STOP_SOIL_PCT = 75.0f;
 constexpr uint32_t AUTO_STOP_CHECK_MS = 1000;    // soil re-read period while the pump runs
-constexpr int RELAY_PIN = 26;
-constexpr int SOIL_PIN = 34;  // ADC1; ADC2 conflicts with WiFi.
+#ifndef GARDEN_CHANNEL_COUNT
+#define GARDEN_CHANNEL_COUNT 1
+#endif
+static_assert(GARDEN_CHANNEL_COUNT >= 1 && GARDEN_CHANNEL_COUNT <= 3, "Enable 1 to 3 wired channels");
+constexpr int CHANNEL_COUNT = GARDEN_CHANNEL_COUNT;
+constexpr int RELAY_PINS[] = {26, 25, 27};
+constexpr int SOIL_PINS[] = {34, 32, 33};  // ADC1; ADC2 conflicts with WiFi.
 constexpr int SDA_PIN = 21;
 constexpr int SCL_PIN = 22;
 constexpr int DHT_PIN = 4;
@@ -45,7 +50,7 @@ constexpr int RAW_WET = SOIL_RAW_WET;
 static_assert((RAW_DRY == -1 && RAW_WET == -1) ||
               (RAW_DRY <= 4095 && RAW_WET >= 0 && RAW_DRY > RAW_WET),
               "Set both measured soil endpoints (4095 >= dry > wet >= 0), or neither");
-constexpr const char* FW = "1.0.0";
+constexpr const char* FW = "1.1.0";
 }
 #ifndef RELAY_ACTIVE_LOW
 #define RELAY_ACTIVE_LOW 0

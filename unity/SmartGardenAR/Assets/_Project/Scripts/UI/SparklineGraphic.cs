@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SmartGarden.Data;
 using SmartGarden.Util;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +11,23 @@ namespace SmartGarden.UI
     {
         public List<float?> values = new List<float?>();
         float minimum, maximum;
+
+        // Keep the two partial quarters at the edges of a rolling 24-hour window.
+        public static Reading[] DaySlots(IReadOnlyList<Reading> rows, DateTimeOffset end)
+        {
+            if (rows == null || rows.Count == 0) return Array.Empty<Reading>();
+            const long quarter = 15 * TimeSpan.TicksPerMinute;
+            var slots = new Reading[24 * 4 + 1];
+            long first = end.UtcTicks / quarter - (slots.Length - 1);
+            foreach (var row in rows)
+            {
+                if (row == null || row.Time > end) continue;
+                long index = row.Time.UtcTicks / quarter - first;
+                if (index >= 0 && index < slots.Length) slots[index] = row;
+            }
+            return slots;
+        }
+
         public string Set(IEnumerable<float?> samples, string unit)
         {
             values.Clear();

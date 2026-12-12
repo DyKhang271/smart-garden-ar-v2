@@ -55,13 +55,13 @@ Với cà chua trồng ngoài trời, Đại học Maryland khuyến nghị **í
 | Nhiệt độ | Dưới 10°C trong 30 phút, dưới 5°C ngay khi ghi nhận, trên 35°C ngay khi ghi nhận, trên 24°C ban đêm trong 2 giờ | Thời gian chờ do dự án chọn. Khung đêm tính từ 18 giờ đến trước 6 giờ, giờ Việt Nam. |
 | RH | Dưới 40% trong 1 giờ hoặc trên 85% trong 2 giờ | Đây là ngưỡng nhắc kiểm tra. Cảm biến DHT11 mất dữ liệu thì chưa thể kết luận nóng, lạnh, ẩm hoặc khô. |
 | Đất | Dưới 30% trong 3 mẫu liên tiếp hoặc trên 85% trong 30 phút | D34 dùng mốc tạm 4095 ADC khi khô và 1500 khi ướt. Mức 0% trên app vẫn cần kiểm tra đất, dây và đầu dò. Chưa đo được phần trăm nước theo thể tích. [10] |
-| Ánh sáng D35 | Từ 6 giờ đến trước 18 giờ, app nhắc khi 3 mẫu liên tiếp đều yếu (từ 3.600 ADC) hoặc mạnh (đến 1.900 ADC). | Chỉ áp dụng cho `esp32-01`. Đây là mốc tương đối để nhắc kiểm tra, chưa đo được lux hay số giờ nắng. [12] |
+| Ánh sáng D35 | Từ 6 giờ đến trước 18 giờ, app nhắc khi 3 mẫu liên tiếp đều yếu (từ 3.600 ADC) hoặc mạnh (dưới 1.400 ADC). | Chỉ áp dụng cho `esp32-01`. Đây là mốc tương đối để nhắc kiểm tra, chưa đo được lux hay số giờ nắng. [12] |
 
 Quy tắc theo thời gian cần tối thiểu 3 mẫu hợp lệ, ít nhất 90% số mẫu thỏa điều kiện và mẫu cũ nhất cách thời điểm xét ít nhất 90% độ dài khoảng xét. Quy tắc theo số mẫu và cảnh báo tức thời được xét riêng.
 
 **Ví dụ trả lời khi bảo vệ** · “Khi che cảm biến, nhóm đo được khoảng 3.790 ADC. Khi chiếu đèn, số đo giảm còn 1.638–2.021 ADC. App lấy trung vị ba mẫu gần nhất để giảm nhiễu và hiển thị ba mức Yếu, Vừa, Mạnh. Người trồng kiểm tra nắng thực tế trước khi che cây. Muốn đo lux cần đối chiếu với máy đo chuẩn.”
 
-**Cách đọc cảnh báo** · Màn hình Cây và AR dùng tín hiệu tương đối cho D35. Khi mới đo, trung vị từ 1.901 đến 3.599 ADC tương ứng mức **Vừa**. Để hạn chế nhảy mức, app giữ mức Yếu đến khi trung vị xuống dưới 3.400 ADC và giữ mức Mạnh đến khi trung vị vượt 2.100 ADC. Cảnh báo D35 ẩn khi mất kết nối hoặc mẫu đã cũ quá 30 giây. Với cảm biến đo lux trực tiếp, ứng dụng vẫn dùng quy tắc dưới 5.000 lux trong 3 giờ, xét lúc 9 giờ đến trước 15 giờ. Ánh sáng tương đối không điều khiển bơm.
+**Cách đọc cảnh báo** · Từ bản 0.7.37, màn hình Cây và AR dùng trung vị 3 mẫu D35 gần nhất. Dưới 1.400 ADC là **Mạnh**, từ 1.400 đến 3.599 ADC là **Vừa**, từ 3.600 ADC là **Yếu**. Khi tắt đèn pin, mức Mạnh kết thúc ngay khi trung vị đạt 1.400 ADC. Để hạn chế nhảy mức trong tối, app giữ mức Yếu đến khi trung vị xuống dưới 3.400 ADC. Đây là ngưỡng hiển thị đã chỉnh theo đèn phòng của bộ thử. Cảnh báo D35 ẩn khi mất kết nối hoặc mẫu đã cũ quá 30 giây. Với cảm biến đo lux trực tiếp, ứng dụng vẫn dùng quy tắc dưới 5.000 lux trong 3 giờ, xét lúc 9 giờ đến trước 15 giờ. Ánh sáng tương đối không điều khiển bơm.
 
 ### Mã nguồn đối chiếu
 

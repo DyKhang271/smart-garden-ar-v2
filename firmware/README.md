@@ -27,7 +27,7 @@ Scripts không upload. Xem WIRING.md/CALIBRATION.md trước khi nạp.
 
 1. Firebase console → Authentication → Sign-in method: bật **Email/Password**.
 2. Authentication → Users → Add user: email `esp32-01@devices.smartgarden` (đúng `<DEVICE_ID>@devices.smartgarden`,
-   luật chỉ cho tài khoản này ghi `latest`, `status`, `acks`, `history` và đọc `cmd` của `esp32-01`), mật khẩu dài ngẫu nhiên.
+   tài khoản này dùng chung cho các kênh của chính mạch), mật khẩu dài ngẫu nhiên.
 3. Realtime Database: lấy URL (dạng `https://<project>-default-rtdb.<region>.firebasedatabase.app`).
    Project settings → General: lấy **Web API key**. Luật triển khai từ `firebase/database.rules.json`.
 4. Chép `include/secrets.example.h` thành `include/secrets.h` (bị gitignore, không commit) và điền
@@ -36,9 +36,33 @@ Scripts không upload. Xem WIRING.md/CALIBRATION.md trước khi nạp.
    firmware dừng ngay khi khởi động.
 5. Build env đúng phần cứng rồi con người tự nạp. Serial 115200 sẽ in `firebase sign-in ok` rồi `firebase ready`.
 
-### Kết nối qua điểm phát Wi-Fi 2,4 GHz
+## Chọn số chậu trước khi nạp
 
-Đặt tên mạng và mật khẩu trong `WIFI_SSID_1` và `WIFI_PASS_1` của `include/secrets.h`. Đặt `WIFI_PRIMARY_ONLY` bằng `1` để bo chỉ dùng mạng này. Nếu để bằng `0` hoặc không khai báo, WiFiMulti chọn mạng có sóng mạnh hơn trong hai mạng đã lưu. Cần biên dịch và nạp lại sau khi thay đổi tệp này. Giữ riêng tệp cấu hình và bản firmware đã biên dịch vì cả hai chứa thông tin đăng nhập.
+Firmware 1.1.0 dành cho ESP32 DevKit có Bluetooth LE và flash 4 MiB. Dùng `min_spiffs.csv` để chứa cả Bluetooth và Firebase, giữ vùng NVS và hai vùng ứng dụng. Nếu mạch đang lưu tệp trong SPIFFS, sao lưu trước khi đổi phân vùng.
+
+| Đầu đo đất đã nối | Cấu hình PlatformIO | Kênh gửi lên Firebase |
+|---|---|---|
+| 1 | `esp32dev_dht11_soil_ldr` | `esp32-01` |
+| 2 | `esp32dev_dht11_soil_ldr_2ch` | Thêm `esp32-01-ch2` |
+| 3 | `esp32dev_dht11_soil_ldr_3ch` | Thêm `esp32-01-ch3` |
+
+Các bản trên dùng DHT11 và quang trở chung. Mỗi kênh có trạng thái bơm, thời gian nghỉ, hàng đợi phản hồi và lịch sử riêng. Mốc đất 4095/1500 chỉ là tạm tính. Xem [hiệu chuẩn](CALIBRATION.md) và [sơ đồ dây](WIRING.md).
+
+Lần đầu hoặc khi đổi số chậu, ngắt nguồn bơm. Từ thư mục `firmware`, dùng `pio device list` để tìm cổng CH340 rồi nạp đúng cấu hình. Ví dụ với một chậu ở COM10, chạy `pio run -e esp32dev_dht11_soil_ldr -t upload --upload-port COM10`. Số COM có thể thay đổi khi chuyển cổng USB. Khi giảm số kênh, xác nhận dừng tưới và gỡ liên kết kênh sắp bỏ trước khi nạp.
+
+## Đổi Wi-Fi từ Android
+
+1. Dừng tưới, để điện thoại gần mạch. Lần đầu, mở Serial Monitor 115200 baud trên máy riêng. Dùng `pio device monitor --port COM10 --baud 115200` với số COM thực tế.
+2. Nhấn thả EN, đợi nửa giây, giữ BOOT khoảng 2 giây rồi thả. Mạch mở cửa sổ cài đặt 3 phút, mọi ngõ tưới tắt. Giữ BOOT trước khi nhấn EN sẽ vào chế độ nạp firmware.
+3. Lần đầu, lưu kín mã 32 ký tự ở dòng `private board code`. Mỗi mạch có mã riêng. Mã không đổi khi khởi động lại, có thể đọc lại bằng bước 2. Không đăng ảnh log có mã. Các lần sau dùng mã đã lưu, không cần laptop.
+4. Vào **Cài đặt → Đổi Wi-Fi ESP32 → Tìm thiết bị**. Chọn đúng mạch, cấp quyền Bluetooth khi được hỏi. Android 8–11 cần quyền vị trí để quét BLE. Nhập mã riêng, tên mạng 2,4 GHz (1–31 byte UTF-8) và mật khẩu (8–63 byte). Dùng mạng WPA2 cá nhân.
+5. Mạch thử kết nối và nhận IP trong tối đa 18 giây trước khi lưu rồi khởi động lại. Nếu sai mật khẩu, mạng đã lưu trước đó được giữ. Khi mất kết nối Bluetooth giữa chừng, kiểm tra số đo mới trên Firebase trước khi thử lại. Nhận IP chưa đảm bảo có Internet.
+
+Nếu chưa gửi cấu hình, nhấn thả EN một lần, không giữ BOOT, để thoát cài đặt. Lần khởi động sau, mạch ưu tiên thử mạng vừa lưu trong tối đa 10 giây. Nếu không vào được, WiFiMulti thử các mạng đã biết.
+
+### Mạng dự phòng trong firmware
+
+Đặt tên mạng và mật khẩu trong `WIFI_SSID_1` và `WIFI_PASS_1` của `include/secrets.h`. Đặt `WIFI_PRIMARY_ONLY` bằng `1` để bỏ mạng thứ hai trong tệp. Mạng lưu qua Bluetooth vẫn được ưu tiên khi khởi động. Cần nạp lại nếu sửa tệp. Giữ riêng tệp cấu hình và bản firmware đã biên dịch vì cả hai chứa thông tin đăng nhập.
 
 Nếu đã thấy `wifi up` nhưng còn lỗi `DNS Failed for identitytoolkit.googleapis.com`, kiểm tra DNS của điểm phát. Hai biến tùy chọn `WIFI_DNS_1` và `WIFI_DNS_2` trong tệp mẫu cho phép dùng máy chủ DNS IPv4 đang hoạt động trên mạng đó. Bo vẫn nhận IP và gateway qua DHCP. Nếu không khai báo DNS riêng, bo dùng DNS do mạng cấp.
 
@@ -110,4 +134,4 @@ vì schema PumpAck bắt buộc integer. App tính online khi `now − last_seen
 ADC1 analogRead 12 bit/11 dB, 16 mẫu bỏ min/max; dry/wet chưa đo (xem CALIBRATION.md). I2C timeout 25 ms,
 lỗi trường nào thành null trường đó; sensor lỗi thử khởi tạo lại 60 s. SHT31 mặc định;
 USE_DHT22=1 chọn DHT22, RELAY_ACTIVE_LOW=1 chọn relay mức thấp. CALIBRATE=1 in raw mỗi 5 s.
-Samples native là tổng hợp, không phải dữ liệu thiết bị. Không OTA/BLE/deep sleep.
+Kiểm thử native dùng dữ liệu tổng hợp. BLE chỉ bật khi cấu hình Wi-Fi tại chỗ. Firmware chưa hỗ trợ OTA và deep sleep.

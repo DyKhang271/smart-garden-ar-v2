@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using SmartGarden.Net;
 using SmartGarden.State;
@@ -49,9 +48,9 @@ namespace SmartGarden.UI
             }
         }
 
-        string LeafFramingHint => "Đặt trọn một lá giữa khung, cuống xuống. " + (leafCaptureOwner?.Api is HttpGardenApi
-            ? "Chụp để cập nhật lá 3D và gửi ảnh chẩn đoán."
-            : "Chụp để tự cập nhật lá 3D và chẩn đoán.");
+        string LeafFramingHint => "Chụp trọn một lá, cuống hướng xuống. " + (leafCaptureOwner?.Api is HttpGardenApi
+            ? "Tự tạo lá 3D và gửi ảnh chẩn đoán."
+            : "Tự chẩn đoán và cập nhật lá 3D.");
         readonly Button[] resetPhotoButtons = new Button[MaxTrackedPlants];
         readonly UnityEngine.UI.Button[] editLeafButtons = new UnityEngine.UI.Button[MaxTrackedPlants];
         readonly TMP_Text[] photoNotes = new TMP_Text[MaxTrackedPlants];
@@ -59,9 +58,7 @@ namespace SmartGarden.UI
         GameObject photoReview;
         RawImage photoReviewImage;
         Button photoReviewConfirm, photoReviewCancel, photoReviewRetry, photoReviewRotate, photoReviewRestore, photoReviewUndo, photoReviewEdit, photoReviewOriginal;
-        bool reviewingLeafCutout, leafEditsExpanded, drawingLeafOutline;
-        readonly List<Vector2> leafOutline = new List<Vector2>();
-        readonly List<GameObject> leafOutlineGuides = new List<GameObject>();
+        bool reviewingLeafCutout, leafEditsExpanded;
         TMP_Text leafRepairStatus;
         LeafPhotoRepairSession leafRepair;
         bool leafRestoreMode, canRestoreSourceRgb;
@@ -123,7 +120,7 @@ namespace SmartGarden.UI
             var image = new GameObject("Isolated photographed leaf", typeof(RectTransform), typeof(RawImage), typeof(LeafPhotoTap)); image.transform.SetParent(background.transform, false);
             var ir = (RectTransform)image.transform; ir.anchorMin = ir.anchorMax = ir.pivot = new Vector2(.5f, .5f);
             photoReviewImage = image.GetComponent<RawImage>(); photoReviewImage.raycastTarget = false;
-            image.GetComponent<LeafPhotoTap>().Tapped = TapLeafPhoto;
+            image.GetComponent<LeafPhotoTap>().Tapped = RestoreLeafRegion;
             photoReviewConfirm = AddButton(card.transform, "Xác nhận", new Vector2(44, 1050), new Vector2(912, 100), AcceptLeafPhoto);
             photoReviewRetry = AddButton(card.transform, "Chụp lại", new Vector2(44, 1170), new Vector2(438, 100), RetryLeafPhoto);
             photoReviewEdit = AddButton(card.transform, "Chỉnh ảnh", new Vector2(44, 1050), new Vector2(438, 144), () =>
@@ -131,14 +128,6 @@ namespace SmartGarden.UI
                 if (!reviewingLeafCutout)
                 {
                     ProcessLeafPhoto();
-                    return;
-                }
-                if (drawingLeafOutline)
-                {
-                    if (leafOutline.Count > 0) leafOutline.RemoveAt(leafOutline.Count - 1);
-                    photoReviewNote.text = leafQualityNote;
-                    RedrawLeafOutline();
-                    LayoutLeafReviewContent();
                     return;
                 }
                 leafEditsExpanded = !leafEditsExpanded;
@@ -177,11 +166,9 @@ namespace SmartGarden.UI
             if (jpeg == null || !OwnsLeafCapture(owner)) { DisposePhotoReview(); return; }
 
             // Commit the local appearance immediately, independent of the diagnosis result.
-            pendingLeafJpeg = null;
             var status = SaveCapturedLeaf(owner);
             DisposePhotoReview();
             if (!OwnsLeafCapture(owner)) return;
-            owner.CapturedJpeg = jpeg;
             leafUpdateStatus = status;
             _ = Diagnose(jpeg);
         }
@@ -208,7 +195,7 @@ namespace SmartGarden.UI
             ClearLeafRepair();
             if (pendingLeaf) Destroy(pendingLeaf); pendingLeaf = null;
             reviewingLeafCutout = false;
-            ShowLeafReview(pendingLeafImage, "Ảnh vừa chụp. Chỉnh lá 3D chỉ thay đổi hình minh họa trên máy.", restoreSource: false);
+            ShowLeafReview(pendingLeafImage, "Ảnh gốc dùng để chẩn đoán. Lá 3D đã lưu trên máy.", restoreSource: false);
         }
 
         void ProcessLeafPhoto()
@@ -219,8 +206,9 @@ namespace SmartGarden.UI
             reviewingLeafCutout = true;
             if (!LeafPhotoExtractor.TryExtract(pendingLeafImage, out pendingLeaf, out var note))
             {
-                drawingLeafOutline = true;
-                ShowLeafReview(pendingLeafImage, "Chạm lần lượt quanh viền một lá để tách nền.", restoreSource: false);
+                photoReview.SetActive(false);
+                DisposePhotoReview();
+                SetHud("Lá 3D giữ nguyên. " + note);
                 return;
             }
             ShowLeafReview(pendingLeaf, note, restoreSource: true);
@@ -230,7 +218,7 @@ namespace SmartGarden.UI
         {
             resettingPhoto = false;
             leafEditsExpanded = false;
-            photoReviewTitle.text = (drawingLeafOutline ? "Chọn viền lá · " : reviewingLeafCutout ? "Lá 3D · " : "Xác nhận ảnh · ") + CaptureIdentity;
+            photoReviewTitle.text = (reviewingLeafCutout ? "Lá 3D · " : "Ảnh gốc · ") + CaptureIdentity;
             leafQualityNote = note;
             photoReviewNote.text = leafQualityNote;
             photoReviewImage.texture = preview;
@@ -244,8 +232,8 @@ namespace SmartGarden.UI
             photoReviewRetry.gameObject.SetActive(true);
             photoReviewRotate.gameObject.SetActive(true);
             LayoutLeafReviewContent();
-            photoReviewConfirm.GetComponentInChildren<TMP_Text>().text = drawingLeafOutline ? "Tách theo viền" : "Xác nhận";
-            photoReviewConfirm.interactable = !drawingLeafOutline || leafOutline.Count >= 3;
+            photoReviewConfirm.GetComponentInChildren<TMP_Text>().text = "Xác nhận";
+            photoReviewConfirm.interactable = true;
             ModernButton(photoReviewConfirm, true);
             photoReviewRetry.GetComponentInChildren<TMP_Text>().text = "Chụp lại";
             captureControls.SetActive(false); captureFrame.gameObject.SetActive(false);
@@ -277,9 +265,6 @@ namespace SmartGarden.UI
         void ClearLeafRepair()
         {
             leafRepair?.Clear(); leafRepair = null; canRestoreSourceRgb = false; leafRestoreMode = false;
-            drawingLeafOutline = false;
-            leafOutline.Clear();
-            ClearLeafOutlineGuides();
             if (photoReviewImage) photoReviewImage.raycastTarget = false;
             if (photoReviewRestore) photoReviewRestore.interactable = false;
             if (photoReviewUndo) photoReviewUndo.interactable = false;
@@ -292,63 +277,6 @@ namespace SmartGarden.UI
             leafRepairStatus.text = leafRestoreMode ? "Chạm vùng trong suốt kín cần khôi phục. Không tô được nền nối ra ngoài viền lá." : "Đã tắt chọn vùng. Kiểm tra ảnh trước khi dùng; thay đổi sửa tay vẫn còn.";
             LayoutLeafReviewContent();
         }
-        void TapLeafPhoto(Vector2 point)
-        {
-            if (!drawingLeafOutline)
-            {
-                RestoreLeafRegion(point);
-                return;
-            }
-            if (!OwnsLeafCapture(leafCaptureOwner) || leafOutline.Count >= LeafPhotoExtractor.MaxOutlinePoints ||
-                point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) return;
-            if (leafOutline.Count > 0 && (point - leafOutline[leafOutline.Count - 1]).sqrMagnitude < .0001f) return;
-            leafOutline.Add(point);
-            photoReviewNote.text = leafQualityNote;
-            RedrawLeafOutline();
-            LayoutLeafReviewContent();
-        }
-
-        void ClearLeafOutlineGuides()
-        {
-            foreach (var guide in leafOutlineGuides)
-            {
-                guide.SetActive(false);
-                Destroy(guide);
-            }
-            leafOutlineGuides.Clear();
-        }
-
-        void RedrawLeafOutline()
-        {
-            ClearLeafOutlineGuides();
-            Vector2 size = photoReviewImage.rectTransform.rect.size;
-            Vector2 Local(Vector2 p) => Vector2.Scale(p - Vector2.one * .5f, size);
-            Image Guide(string name, Vector2 position, Vector2 dimensions)
-            {
-                var guide = new GameObject(name, typeof(RectTransform), typeof(Image));
-                guide.transform.SetParent(photoReviewImage.transform, false);
-                guide.layer = photoReviewImage.gameObject.layer;
-                var rect = (RectTransform)guide.transform;
-                rect.anchoredPosition = position;
-                rect.sizeDelta = dimensions;
-                var image = guide.GetComponent<Image>();
-                image.color = LensMint;
-                image.raycastTarget = false;
-                leafOutlineGuides.Add(guide);
-                return image;
-            }
-            int edges = leafOutline.Count >= 3 ? leafOutline.Count : leafOutline.Count - 1;
-            for (int i = 0; i < edges; i++)
-            {
-                Vector2 start = Local(leafOutline[i]);
-                Vector2 end = Local(leafOutline[(i + 1) % leafOutline.Count]);
-                Vector2 delta = end - start;
-                var line = Guide("Leaf outline edge", (start + end) * .5f, new Vector2(delta.magnitude, 5));
-                line.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
-            }
-            foreach (var point in leafOutline) Guide("Leaf outline point", Local(point), Vector2.one * 13);
-        }
-
         void RestoreLeafRegion(Vector2 point)
         {
             if (!leafRestoreMode || !canRestoreSourceRgb || !pendingLeaf || leafRepair == null) return;
@@ -383,8 +311,7 @@ namespace SmartGarden.UI
             PanelRect((RectTransform)photoReviewImage.transform.parent, 160, imageY, 680, 680);
             float row = imageY + 704;
             photoReviewEdit.gameObject.SetActive(true);
-            photoReviewEdit.GetComponentInChildren<TMP_Text>().text = !reviewingLeafCutout ? "Chỉnh lá 3D" : drawingLeafOutline ? "Bỏ điểm cuối" : leafEditsExpanded ? "Thu gọn" : "Chỉnh ảnh";
-            photoReviewEdit.interactable = !drawingLeafOutline || leafOutline.Count > 0;
+            photoReviewEdit.GetComponentInChildren<TMP_Text>().text = !reviewingLeafCutout ? "Xem lá 3D" : leafEditsExpanded ? "Thu gọn" : "Chỉnh ảnh";
             BoardButtonRect(photoReviewEdit, 44, row, 438, hit);
             BoardButtonRect(photoReviewRetry, 518, row, 438, hit);
             row += hit + 20;
@@ -397,8 +324,7 @@ namespace SmartGarden.UI
             foreach (var button in new[] { photoReviewRotate, photoReviewRestore, photoReviewUndo })
                 button.gameObject.SetActive(leafEditsExpanded);
             leafRepairStatus.gameObject.SetActive(leafEditsExpanded);
-            photoReviewImage.raycastTarget = drawingLeafOutline || leafEditsExpanded && leafRestoreMode && canRestoreSourceRgb;
-            if (drawingLeafOutline) photoReviewConfirm.interactable = leafOutline.Count >= 3;
+            photoReviewImage.raycastTarget = leafEditsExpanded && leafRestoreMode && canRestoreSourceRgb;
             if (leafEditsExpanded)
             {
                 BoardButtonRect(photoReviewRotate, 44, row, 912, hit);
@@ -428,26 +354,12 @@ namespace SmartGarden.UI
             }
             var owner = leafCaptureOwner;
             if (!OwnsLeafCapture(owner) || pendingLeafJpeg == null) return;
-            if (drawingLeafOutline)
-            {
-                if (!LeafPhotoExtractor.TryCutOutline(pendingLeafImage, leafOutline, out pendingLeaf))
-                {
-                    photoReviewNote.text = "Viền quá nhỏ. Bỏ điểm cuối hoặc chụp lá gần hơn.";
-                    LayoutLeafReviewContent();
-                    return;
-                }
-                ClearLeafRepair();
-                ShowLeafReview(pendingLeaf, "Kiểm tra phần lá đã tách trước khi dùng.", restoreSource: false);
-                return;
-            }
-
             // An optional correction only changes the local appearance, never repeats diagnosis.
             pendingLeafJpeg = null;
             photoReview.SetActive(false);
             var status = SaveCapturedLeaf(owner);
             DisposePhotoReview();
             if (!OwnsLeafCapture(owner)) return;
-            owner.CapturedJpeg = null;
             leafUpdateStatus = status;
             SetHud(CaptureIdentity + "\n" + status);
             RefreshAll();
@@ -460,15 +372,18 @@ namespace SmartGarden.UI
                 // The extractor and the request use the same JPEG, even if the next camera frame changes.
                 if (pendingLeaf) leafOutcomeNote = leafQualityNote;
                 else if (!LeafPhotoExtractor.TryExtract(pendingLeafImage, out pendingLeaf, out leafOutcomeNote))
-                    return "Lá 3D giữ nguyên. Chụp lại một lá trên nền trơn.";
+                {
+                    return "Lá 3D giữ nguyên. " + leafOutcomeNote;
+                }
                 if (!OwnsLeafCapture(owner)) return null;
                 LeafPhotoStore.Save(owner.PlantId, pendingLeaf, owner.Garden);
+                owner.CapturedJpeg = pendingLeafJpeg;
                 return "Đã cập nhật lá 3D.";
             }
             catch (Exception e)
             {
                 Debug.LogWarning("Leaf photo storage failed: " + e.GetType().Name);
-                leafOutcomeNote = null;
+                leafOutcomeNote = "Chưa lưu được lá 3D. Kiểm tra bộ nhớ máy.";
                 return "Lá 3D giữ nguyên vì chưa lưu được ảnh.";
             }
         }

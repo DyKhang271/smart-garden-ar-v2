@@ -177,7 +177,7 @@ namespace SmartGarden.PlayModeTests
             for (int cycle = 0; cycle < 8; cycle++)
             {
                 LeafPhotoStore.Save(Id, cutout); yield return null;
-                Assert.That(Fitted(), Is.EqualTo(baseFitted + 2));
+                Assert.That(Fitted(), Is.EqualTo(baseFitted + 1), "Young and mature leaflets share one photo atlas");
                 Assert.That(Textures(), Is.EqualTo(baseTextures + 1));
                 Assert.That(twin.GetComponent<LeafPhotoAppearance>().LeafCount, Is.EqualTo(94));
             }

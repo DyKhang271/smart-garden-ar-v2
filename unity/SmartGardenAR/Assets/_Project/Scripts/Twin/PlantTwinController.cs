@@ -4,6 +4,7 @@ using SmartGarden.Core;
 using SmartGarden.Data;
 using SmartGarden.State;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace SmartGarden.Twin
 {
@@ -15,6 +16,9 @@ namespace SmartGarden.Twin
         public string PlantId = "plant-01";
         public float SmoothSeconds = 1.5f;
         public bool AutoBind = true;
+        internal bool AutoRotate { get; set; }
+        float rotateAfter;
+        internal void PauseRotation() => rotateAfter = Time.unscaledTime + 3f;
         // Optional view policy. Dashboard/default mapping remains unchanged.
         public Func<PlantSummary, DateTime, Diagnosis, TwinVisualState> PresentationMapper { get; set; }
         [SerializeField] Transform growth;
@@ -101,6 +105,8 @@ namespace SmartGarden.Twin
         }
         void Update()
         {
+            if (AutoRotate && Time.unscaledTime >= rotateAfter && Pointer.current?.press.isPressed != true)
+                transform.Rotate(0, 12f * Time.deltaTime, 0);
             if (AutoBind && app != ServiceLocator.App)
             {
                 if (app) app.ServicesChanged -= ServicesChanged;

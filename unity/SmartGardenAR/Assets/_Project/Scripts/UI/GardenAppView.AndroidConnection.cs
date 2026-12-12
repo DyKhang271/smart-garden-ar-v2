@@ -10,6 +10,23 @@ namespace SmartGarden.UI
 {
     public sealed partial class GardenAppView
     {
+        void OpenGardenWifi()
+        {
+            if (page != "Settings" || savingSettings) return;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                using var setup = new AndroidJavaClass("com.smartgarden.ar.v2.GardenWifiSetup");
+                setup.CallStatic("open", activity, Palette.IsLight);
+            }
+            catch (AndroidJavaException) { Toast("Không mở được cài đặt Wi-Fi. Hãy thử lại."); }
+#else
+            Toast("Mở ứng dụng trên điện thoại Android để đổi Wi-Fi cho ESP32.");
+#endif
+        }
+
 #if UNITY_ANDROID && !UNITY_EDITOR
         static int AndroidColor(Color32 c) => unchecked((int)(((uint)c.a << 24) | ((uint)c.r << 16) | ((uint)c.g << 8) | c.b));
 

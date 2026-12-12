@@ -92,7 +92,7 @@ namespace SmartGarden.PlayModeTests
             RefreshAuditAr(runtime);
             yield return null;
             Assert.That(Field<GameObject>(runtime, "photoReview").activeSelf, Is.False);
-            Assert.That(Field<bool>(runtime, "drawingLeafOutline"), Is.False);
+            Assert.That(Field<RawImage>(runtime, "photoReviewImage").raycastTarget, Is.False);
             Assert.That(Field<GameObject>(runtime, "captureControls").activeInHierarchy, Is.False);
             Assert.That(Field<Texture2D>(runtime, "pendingLeafImage"), Is.Null);
             Assert.That(Field<Texture2D>(runtime, "pendingLeaf"), Is.Null);
@@ -197,7 +197,7 @@ namespace SmartGarden.PlayModeTests
                 var twin = Field<GameObject[]>(runtime, "twins")[0];
                 Assert.That(twin.GetComponent<PlantTwinController>().PlantId, Is.EqualTo(FirstLeaf));
                 Assert.That(twin.GetComponent<LeafPhotoAppearance>().Active, Is.True);
-                Assert.That(Field<TMP_Text>(runtime, "hudStatus").text, Does.Contain("Đã cập nhật lá 3D").And.Contain("Đã có kết quả chẩn đoán"));
+                Assert.That(Field<TMP_Text>(runtime, "hudStatus").text, Does.Contain("Đã cập nhật lá 3D").And.Contain("Gợi ý · Kết quả thử nghiệm"));
                 RefreshAuditAr(runtime);
                 Assert.That(Field<TMP_Text[]>(runtime, "photoNotes")[0].text, Is.EqualTo(extractionNote));
                 RenderLeafUiEvidencePair(runtime, "PC-MOCK-leaf-diagnosis-and-local-result");
@@ -287,7 +287,7 @@ namespace SmartGarden.PlayModeTests
                 yield return AwaitUi(() => store.Diagnoses(FirstLeaf).Any(diagnosis => diagnosis.Id == "usable-diagnosis"), "Extraction failure suppressed diagnosis");
                 Assert.That(badNetwork.CallCount, Is.EqualTo(1));
                 Assert.That(goodNetwork.CallCount, Is.EqualTo(1));
-                Assert.That(status.text, Does.Contain("Lá 3D giữ nguyên").And.Contain("Đã có kết quả chẩn đoán"));
+                Assert.That(status.text, Does.Contain("Lá 3D giữ nguyên").And.Contain("Gợi ý · Kết quả thử nghiệm"));
                 Assert.That(File.ReadAllBytes(SavedLeaf(garden, FirstLeaf)), Is.EqualTo(prior));
                 RenderLeafUiEvidencePair(runtime, "PC-MOCK-leaf-extraction-failure");
             }

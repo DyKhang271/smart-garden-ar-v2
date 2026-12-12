@@ -6,6 +6,7 @@ Shader "SmartGarden/Tomato Foliage"
         [MainColor] _BaseColor("Foliage tint", Color) = (1,1,1,1)
         _PhotoMap("Registered leaf photo", 2D) = "white" {}
         _HasPhoto("Has leaf photo", Float) = 0
+        _PhotoOutline("Use photographed outline", Float) = 0
         _Cutoff("Cutout", Range(0,1)) = 0.45
         _Grey("Grey", Range(0,1)) = 0
         _Lesions("Lesion level", Range(0,3)) = 0
@@ -26,7 +27,7 @@ Shader "SmartGarden/Tomato Foliage"
             TEXTURE2D(_PhotoMap); SAMPLER(sampler_PhotoMap);
             CBUFFER_START(UnityPerMaterial)
             half4 _BaseColor;
-            half _HasPhoto, _Cutoff, _Grey, _Lesions;
+            half _HasPhoto, _PhotoOutline, _Cutoff, _Grey, _Lesions;
             CBUFFER_END
 
             struct Vertex { float3 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR; };
@@ -43,16 +44,22 @@ Shader "SmartGarden/Tomato Foliage"
 
             half4 Frag(Varying i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
-                half4 baseLeaf = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
-                clip(baseLeaf.a - _Cutoff);
-                half3 pigment = baseLeaf.rgb * _BaseColor.rgb;
+                half3 pigment;
                 if (_HasPhoto > 0.5)
                 {
+                    if (_PhotoOutline < 0.5)
+                        clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
                     half4 photo = SAMPLE_TEXTURE2D(_PhotoMap, sampler_PhotoMap, i.uv);
                     clip(photo.a - _Cutoff);
                     pigment = photo.rgb;
                 }
-                else if (_Lesions > 0)
+                else
+                {
+                    half4 baseLeaf = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                    clip(baseLeaf.a - _Cutoff);
+                    pigment = baseLeaf.rgb * _BaseColor.rgb;
+                }
+                if (_HasPhoto < 0.5 && _Lesions > 0)
                 {
                     // Separately driven, illustrative discoloration on the
                     // existing blade. A saved photograph takes precedence.

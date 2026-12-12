@@ -38,9 +38,20 @@ namespace SmartGarden.UI
             focusNote = AddText(card.transform, "", 26, 40, 90, 940, 150, false); focusNote.color = Color.white;
             var image = new GameObject("Large V3 plant", typeof(RectTransform), typeof(RawImage), typeof(FruitFocusDrag)); image.transform.SetParent(card.transform, false);
             focusImage = image.GetComponent<RawImage>(); var ir = focusImage.rectTransform; ir.anchorMin = ir.anchorMax = ir.pivot = new Vector2(0, 1); ir.anchoredPosition = new Vector2(120, -230); ir.sizeDelta = new Vector2(780, 1040);
-            image.GetComponent<FruitFocusDrag>().Dragged = delta => { if (focusModel) focusModel.transform.Rotate(Vector3.up, -delta.x * .5f, Space.World); };
+            image.GetComponent<FruitFocusDrag>().Dragged = delta =>
+            {
+                if (!focusModel) return;
+                focusModel.GetComponent<PlantTwinController>().PauseRotation();
+                focusModel.transform.Rotate(Vector3.up, -delta.x * .5f, Space.World);
+            };
             AddButton(card.transform, "−", new Vector2(40, 1280), new Vector2(285, 90), () => ZoomFocus(-1));
-            AddButton(card.transform, "Đặt lại", new Vector2(365, 1280), new Vector2(285, 90), () => { if (focusCamera) focusCamera.orthographicSize = .84f; if (focusModel) focusModel.transform.rotation = Quaternion.identity; });
+            AddButton(card.transform, "Đặt lại", new Vector2(365, 1280), new Vector2(285, 90), () =>
+            {
+                if (focusCamera) focusCamera.orthographicSize = .84f;
+                if (!focusModel) return;
+                focusModel.GetComponent<PlantTwinController>().PauseRotation();
+                focusModel.transform.rotation = Quaternion.identity;
+            });
             AddButton(card.transform, "+", new Vector2(690, 1280), new Vector2(285, 90), () => ZoomFocus(1));
             AddButton(card.transform, "Đổi chậu", new Vector2(40, 1395), new Vector2(450, 90), NextFocus);
             AddButton(card.transform, "Sửa số quả", new Vector2(530, 1395), new Vector2(450, 90), () => { int index = focusTarget; CloseFocus(); EditFruitPhoto(index); });
@@ -84,6 +95,7 @@ namespace SmartGarden.UI
             focusModel.transform.position = new Vector3(1000, 0, 0);
             foreach (var t in focusModel.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 29;
             var controller = focusModel.GetComponent<PlantTwinController>(); controller.AutoBind = false;
+            controller.AutoRotate = true;
             controller.Bind(store, store?.Plant(LocalPlantId(index))?.Id ?? LocalPlantId(index));
             focusImage.texture = focusTexture; focusCamera.enabled = true;
             focusView.SetActive(true); focusView.transform.SetAsLastSibling(); ResetReviewScroll(focusView); UpdateFocusView();
@@ -97,7 +109,11 @@ namespace SmartGarden.UI
             focusNote.text = (store?.Plant(LocalPlantId(focusTarget))?.Name ?? "Cây đã chọn") + (tracked[focusTarget] ? " · marker đang được nhận" : " · mất marker, đang xem ảnh minh họa đã lưu") + "\n" +
                 (fruit?.DisplaySummary ?? "Chưa đếm quả · chưa có ảnh đếm") + "\n" + (leaf && leaf.Active ? "Cây minh họa từ ảnh lá trên khung cà chua mẫu. " : "") + "Vị trí quả minh họa theo chùm trên mô hình.";
         }
-        void ZoomFocus(int direction) { if (focusCamera) focusCamera.orthographicSize = Mathf.Clamp(focusCamera.orthographicSize - direction * .1f, .36f, 1.1f); }
+        void ZoomFocus(int direction)
+        {
+            if (focusModel) focusModel.GetComponent<PlantTwinController>().PauseRotation();
+            if (focusCamera) focusCamera.orthographicSize = Mathf.Clamp(focusCamera.orthographicSize - direction * .1f, .36f, 1.1f);
+        }
         void CloseFocus() { if (focusView) focusView.SetActive(false); if (focusCamera) focusCamera.enabled = false; if (focusModel) { focusModel.SetActive(false); Destroy(focusModel); focusModel = null; } }
         void DisposeFocusView() { CloseFocus(); if (focusCameraObject) Destroy(focusCameraObject); if (focusTexture) { focusTexture.Release(); Destroy(focusTexture); } }
     }

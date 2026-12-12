@@ -2,7 +2,19 @@
 
 Theo [ADR-011](../docs/decisions/ADR-011-firebase-rtdb.md), ESP32 và điện thoại cùng dùng Firebase Realtime Database. Hai bên không cần chung Wi-Fi. Hợp đồng dữ liệu nằm trong [firebase-rtdb.md](../docs/contracts/firebase-rtdb.md). Gói **Spark (miễn phí)** là đủ dùng.
 
-Khi cập nhật dự án đã có dữ liệu, chỉ cập nhật luật sau khi kiểm thử. Không nạp lại dữ liệu mẫu.
+**Nâng từ 0.7.33–0.7.35 lên 0.7.36**
+
+1. Sao lưu luật hiện tại, `/plants` và `/bindings`. Chạy kiểm thử trên trình giả lập ở cuối trang. Chỉ phát hành luật của Realtime Database. Không nạp lại `seed.json` vào vườn đang dùng.
+2. Kênh 1 giữ mã mạch cũ. Hai kênh tùy chọn của `esp32-01` có mã `esp32-01-ch2` và `esp32-01-ch3`. Chúng dùng chung tài khoản `esp32-01@devices.smartgarden`. Không tạo tài khoản có hậu tố kênh.
+3. Nạp [firmware tương ứng](../firmware/README.md) rồi cập nhật app. Vào **Thêm cây → Tìm cảm biến**. Cần kênh chưa ghép, trạng thái và số đo đất dưới 30 giây, không có lệnh tưới chưa kết thúc. Nếu tất cả kênh đã ghép, dùng **Ghép sau**.
+
+**Vườn cũ hơn 0.7.33**
+
+Sao lưu quy tắc, `/plants` và `/bindings` trước khi nâng cấp. Tạm ngừng chỉnh cây trên các máy.
+Với mỗi cây đang hoạt động có `device_id`, tạo liên kết còn thiếu trong `/bindings`, ví dụ `"esp32-01": "plant-01"`.
+Nếu hai cây dùng cùng thiết bị hoặc liên kết cũ khác hồ sơ hiện tại, kiểm tra lại trước khi tiếp tục.
+Kiểm thử rồi cập nhật luật ở bước 3, đối chiếu lại liên kết và cập nhật tất cả điện thoại. Bỏ qua bước 4.
+
 Luật trong `database.rules.json` yêu cầu lệnh bật tưới dùng giờ máy chủ `{".sv":"timestamp"}`,
 thời lượng nguyên từ 1 đến 30 giây và đúng thiết bị đang gắn với cây còn hoạt động.
 Lệnh dừng không cần thời lượng. Cây đã lưu trữ không thể bị khôi phục bằng bản chỉnh sửa cũ.
