@@ -15,9 +15,12 @@ def main():
     missing = [p for p in required if not (ROOT / p).is_file()]
     model = ROOT / "ml/artifacts/release/model.onnx"
     valid = model.is_file() and hashlib.sha256(model.read_bytes()).hexdigest() == MODEL
-    fruit = ROOT / "unity/SmartGardenAR/Assets/_Project/Resources/FruitDetector"
+    resources = ROOT / "unity/SmartGardenAR/Assets/_Project/Resources"
+    fruit = resources / "FruitDetector"
+    leaf = resources / "LeafDiagnosis"
     disease = ROOT / "ml/artifacts/disease-mobile-a"
     models = [(disease / "model.onnx", disease / "release.json", "model_sha256"),
+              (leaf / "model.onnx", leaf / "release.json", "model_sha256"),
               (fruit / "TomatoTree.onnx", fruit / "tomato-tree-provenance.json", "sha256"),
               (fruit / "LaboroTomato.onnx", fruit / "provenance.json", "sha256")]
     damaged = [str(path.relative_to(ROOT)) for path, metadata, key in models

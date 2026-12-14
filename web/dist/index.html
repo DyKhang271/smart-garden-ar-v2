@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b271e">
+<title>Smart Garden AR | Chăm cà chua theo từng chậu</title>
+<meta name="description" content="Theo dõi độ ẩm đất, quét mã chậu, kiểm tra lá và đếm quả cà chua trên Android. Chọn bộ cảm biến cho 1–3 chậu.">
+<link rel="canonical" href="https://smart-garden-ar-vn.web.app/">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://smart-garden-ar-vn.web.app/">
+<meta property="og:title" content="Smart Garden AR | Hiểu từng chậu. Chăm đúng lúc.">
+<meta property="og:description" content="Khám phá vườn cà chua trên Android, thử đếm quả trong ảnh và xoay cây 3D.">
+<meta property="og:image" content="https://smart-garden-ar-vn.web.app/media/smart-garden-ar.jpg">
+<meta property="og:image:alt" content="Chùm cà chua trong nhà kính và các số đo minh họa">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="media/leaf.svg?v=2">
+<link rel="preload" as="font" href="media/manrope.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="media/vine.webp">
+<link rel="stylesheet" href="style.css?v=5">
+<script src="garden.js?v=5" defer></script>
+</head>
+<body id="dau">
+<svg width="0" height="0" class="symbols" aria-hidden="true"><defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13ZM8.5 15q0 3 3 3"/></symbol>
+  <symbol id="temp" viewBox="0 0 24 24"><path d="M8 13V5a3 3 0 1 1 6 0v8a5 5 0 1 1-6 0ZM11 8v9m6-11h3m-3 4h2"/><circle cx="11" cy="17" r="1.2"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M3 12h18M8 8l.8-.7M16 16l-.8.7"/></symbol>
+  <symbol id="plant" viewBox="0 0 24 24"><path d="M4 21q4-9 11-12M7 17Q-2 5 21 3q-1 21-14 14Z"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v16h18M7 14l4-5 4 3 6-7"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></symbol>
+  <symbol id="phone-icon" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+  <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3m0 14v3m-6-3v3M2 9h3m-3 6h3m14 0h3m-3-6h3M9 9h6v6H9z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8.5 6v12m7-12v12"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m7 5 11 7-11 7Z" fill="currentColor"/></symbol>
+</defs></svg>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#dau"><img src="media/leaf.svg?v=2" width="40" height="40" alt="">Smart Garden AR</a>
+    <button id="menu" aria-label="Trình đơn" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+    <nav id="nav" aria-label="Chính">
+      <a href="#dau" aria-current="location">Tổng quan</a><a href="#ung-dung">Ứng dụng</a><a href="#cay-3d">Cây 3D</a><a href="#thiet-bi">Thiết bị</a><a href="#hoi-dap">Hỏi đáp</a>
+    </nav>
+    <a class="btn outline" href="#thiet-bi">Chọn bộ thiết bị <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="headline">
+    <div class="house"></div>
+    <div class="shade"></div>
+    <div class="wrap intro">
+      <div class="copy">
+        <div class="kicker"><svg aria-hidden="true"><use href="#plant"/></svg> Vườn cà chua thông minh</div>
+        <h1 id="headline"><span>Hiểu từng chậu.</span> <span>Chăm đúng lúc.</span></h1>
+        <p>Theo dõi độ ẩm đất, kiểm tra lá và đếm quả cà chua ngay trên điện thoại Android với Smart Garden AR.</p>
+        <div class="actions">
+          <a class="btn" href="#ung-dung">Khám phá ứng dụng <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <button id="try" aria-controls="cluster" aria-pressed="false"><svg aria-hidden="true"><use href="#scan"/></svg><span>Thử đếm quả</span></button>
+        </div>
+      </div>
+      <div class="scene" id="cluster">
+        <div class="sway">
+          <img class="vine" src="media/vine.webp" alt="Chùm cà chua đang chín trên cây" width="1350" height="2025" fetchpriority="high">
+          <div class="focus" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="beam" aria-hidden="true"></div>
+          <div class="marks" aria-hidden="true">
+            <i style="--x:61%;--y:20%"></i><i style="--x:43%;--y:40%"></i><i style="--x:76%;--y:43%"></i>
+            <i style="--x:34%;--y:56%"></i><i style="--x:13%;--y:62%"></i><i style="--x:60%;--y:67%"></i>
+            <i style="--x:18%;--y:81%"></i><i style="--x:43%;--y:85%"></i>
+          </div>
+        </div>
+        <div class="sensor air">
+          <div class="reading"><svg aria-hidden="true"><use href="#temp"/></svg><span>Nhiệt độ<b>26°C</b></span></div>
+          <span class="wire"><i></i></span>
+        </div>
+        <div class="sensor soil">
+          <div class="reading"><svg aria-hidden="true"><use href="#drop"/></svg><span>Độ ẩm đất<b>65%</b></span>
+            <svg class="spark" viewBox="0 0 80 34" aria-hidden="true"><path pathLength="1" d="M1 31Q9 30 12 23T24 19T36 14T47 9T61 11T78 3"/></svg>
+          </div>
+          <span class="wire"><i></i></span>
+        </div>
+        <div id="result" role="status"></div>
+      </div>
+      <div class="base">
+        <a href="#ung-dung" class="scroll-hint"><i></i>Cuộn để khám phá</a>
+        <span>Hình ảnh và số liệu minh họa</span>
+        <button id="motion" aria-label="Tạm dừng hiệu ứng" title="Tạm dừng hiệu ứng"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+      </div>
+    </div>
+    <div class="leaves" aria-hidden="true"><i></i><i></i></div>
+  </section>
+  <section class="wrap showcase" id="ung-dung" aria-labelledby="app-title">
+    <div class="app-heading">
+      <div class="kicker"><svg aria-hidden="true"><use href="#phone-icon"/></svg> Ứng dụng Android</div>
+      <h2 id="app-title">Cả khu vườn trong tay bạn.</h2>
+    </div>
+    <div class="screens" role="group" aria-label="Màn hình ứng dụng">
+      <button class="screen" aria-pressed="true" aria-controls="app-preview">
+        <svg aria-hidden="true"><use href="#plant"/></svg>
+        <span class="title">Tổng quan khu vườn</span><span class="short">Vườn</span>
+        <span class="desc">Xem độ ẩm đất và cảnh báo để biết chậu nào cần chú ý hôm nay.</span>
+      </button>
+      <button class="screen" aria-pressed="false" aria-controls="app-preview">
+        <svg aria-hidden="true"><use href="#scan"/></svg>
+        <span class="title">Tình trạng từng cây</span><span class="short">Từng cây</span>
+        <span class="desc">Kiểm tra nhiệt độ, độ ẩm không khí, độ ẩm đất và mức sáng tương đối.</span>
+      </button>
+      <button class="screen" aria-pressed="false" aria-controls="app-preview">
+        <svg aria-hidden="true"><use href="#chart"/></svg>
+        <span class="title">Lịch sử và tưới cây</span><span class="short">Lịch sử</span>
+        <span class="desc">Xem đất khô nhanh hay chậm trong 24 giờ. Gửi lệnh tưới khi đã lắp đầu ra phù hợp.</span>
+      </button>
+    </div>
+    <figure id="app-preview">
+      <button class="device" aria-label="Phóng to màn hình ứng dụng" aria-haspopup="dialog">
+        <span class="viewport" aria-hidden="true">
+          <span class="track">
+            <img src="media/garden.webp?v=0.7.38" alt="" width="1080" height="1920" decoding="async" fetchpriority="low">
+            <span class="detail">
+              <span class="sheet">
+                <img src="media/detail.webp?v=0.7.38" alt="" width="1080" height="1920" decoding="async" fetchpriority="low">
+                <img src="media/detail-bottom.webp?v=0.7.38" alt="" width="1080" height="1920" decoding="async" fetchpriority="low">
+              </span>
+              <img class="dock" src="media/detail.webp?v=0.7.38" alt="" width="1080" height="1920" decoding="async" fetchpriority="low">
+            </span>
+          </span>
+        </span>
+      </button>
+      <div class="pager" role="group" aria-label="Chuyển màn hình">
+        <button aria-label="Màn hình trước" data-step="-1"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button aria-label="Màn hình tiếp theo" data-step="1"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <figcaption><span class="counter">1 / 3</span> Bản 0.7.38 · Dữ liệu minh họa</figcaption>
+    </figure>
+    <div class="captions" aria-hidden="true"></div>
+    <span class="sr-only" role="status"></span>
+    <dialog aria-labelledby="gallery-title">
+      <div class="lightbox">
+        <button class="close" aria-label="Đóng ảnh" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+        <span id="gallery-title" aria-live="polite"></span>
+      </div>
+    </dialog>
+  </section>
+  <section id="cay-3d" class="studio" aria-labelledby="ar-title">
+    <div class="wrap ar">
+      <div class="ar-copy">
+        <div class="kicker"><svg aria-hidden="true"><use href="#scan"/></svg> Thực tế tăng cường</div>
+        <h2 id="ar-title">Quét mã chậu,<br>xem cây 3D.</h2>
+        <p>Mở AR trên điện thoại và hướng camera vào mã chậu. Mô hình cây hiện lên ngay trên màn hình. Mỗi lần chụp lá hay đếm quả đều gắn với đúng cây.</p>
+        <div class="leaf-tip">
+          <svg aria-hidden="true"><use href="#plant"/></svg>
+          <div><strong>Chụp lá để kiểm tra với AI</strong><p>Đặt một lá rõ nét giữa khung hình, cuống hướng xuống. Ứng dụng phân tích ảnh trên điện thoại và cập nhật lá trên mô hình.</p></div>
+        </div>
+      </div>
+      <div class="turntable" role="group" aria-label="Xoay mô hình cây cà chua">
+        <div class="plinth"></div>
+        <div class="model"><img src="media/tomato-3d.webp" alt="Mô hình cây cà chua trong chậu có cảm biến" width="488" height="1000" loading="lazy"></div>
+        <button type="button" aria-label="Xoay cây sang trái"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button type="button" aria-label="Xoay cây sang phải"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <span class="hint"><svg viewBox="0 0 32 22" aria-hidden="true"><path d="M13 17C7 16 2 14 2 11c0-4 6-6 14-6s14 2 14 6c0 3-4 5-9 6m-12-5 5 5-6 3"/></svg><span>Kéo để xoay 360°</span></span>
+      </div>
+    </div>
+  </section>
+  <section id="thiet-bi" aria-labelledby="kit-title">
+    <div class="wrap kit">
+      <div class="config">
+        <div class="kicker"><svg aria-hidden="true"><use href="#chip"/></svg> Bộ cảm biến</div>
+        <h2 id="kit-title">Vườn bạn có mấy chậu?</h2>
+        <p>Một bộ điều khiển ESP32 theo dõi tối đa 3 chậu đặt gần nhau. Chọn số chậu để xem thiết bị cần chuẩn bị.</p>
+        <div class="choices" role="group" aria-label="Số chậu">
+          <button aria-pressed="true" value="1">1 chậu</button><button aria-pressed="false" value="2">2 chậu</button><button aria-pressed="false" value="3">3 chậu</button>
+        </div>
+        <label><input type="checkbox" id="water" role="switch">Điều khiển tưới riêng từng chậu</label>
+      </div>
+      <div class="kit-list" role="status" aria-atomic="true">
+        <div class="kit-top">
+          <h3>Bộ cho <span id="count">1 chậu</span></h3>
+          <div class="pots" aria-hidden="true">
+            <img src="media/young.webp" loading="lazy" width="330" height="534" alt="">
+            <img src="media/fruiting.webp" loading="lazy" width="330" height="534" alt="">
+            <img src="media/flowering.webp" loading="lazy" width="330" height="534" alt="">
+          </div>
+        </div>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#chip"/></svg>1 bộ điều khiển ESP32</li>
+          <li><svg aria-hidden="true"><use href="#temp"/></svg>1 cảm biến nhiệt độ và độ ẩm không khí DHT11 dùng chung</li>
+          <li><svg aria-hidden="true"><use href="#sun"/></svg>1 cảm biến ánh sáng dùng chung</li>
+          <li><svg aria-hidden="true"><use href="#drop"/></svg><span id="soil">1 đầu đo độ ẩm đất và 1 mã AR</span></li>
+          <li><svg aria-hidden="true"><use href="#plant"/></svg>
+            <span class="watering"><span>Tưới bằng tay, không cần lắp bơm</span><span id="pump" aria-hidden="true">1 ngõ ra điều khiển tưới</span></span>
+          </li>
+        </ul>
+        <small>Đầu ra tưới mới được thử trên một kênh bằng LED thay bơm. Bơm thật cần mạch công suất và nguồn phù hợp. Không nối bơm trực tiếp vào ESP32.</small>
+      </div>
+    </div>
+  </section>
+  <section class="wrap faq" id="hoi-dap" aria-labelledby="faq-title">
+    <h2 id="faq-title">Câu hỏi thường gặp</h2>
+    <div>
+      <details><summary>Có thể theo dõi vườn khi đi xa không?</summary><p>Có. Khi dùng Firebase, điện thoại Android và bộ điều khiển cần kết nối Internet nhưng có thể dùng hai mạng khác nhau.</p></details>
+      <details><summary>AI nhận diện được những bệnh nào trên lá?</summary><p>Ứng dụng phân biệt lá khỏe với ba bệnh trên lá cà chua gồm đốm vi khuẩn, đốm vòng và mốc sương. Ở chế độ Firebase, AI xử lý ảnh trên điện thoại. Kết quả chỉ để tham khảo. Hãy kiểm tra thêm các lá khác trước khi quyết định xử lý cây.</p></details>
+      <details><summary>Đếm quả trên cây như thế nào?</summary><p>Mở AR, quét mã chậu và chọn Đếm quả. Chụp rõ chùm cà chua, kiểm tra các dấu trên ảnh rồi xác nhận. Ứng dụng chỉ đếm được quả nhìn thấy trong ảnh. Quả bị lá che có thể bị bỏ sót.</p></details>
+      <details><summary>Vườn có hơn 3 chậu thì sao?</summary><p>Chia các chậu gần nhau thành nhóm tối đa 3 chậu. Mỗi nhóm cần một ESP32 cùng cảm biến không khí và ánh sáng riêng. Mỗi chậu vẫn cần một đầu đo đất.</p></details>
+      <details><summary>Có cần lắp bơm để xem độ ẩm đất?</summary><p>Không. Bạn có thể xem số đo và cảnh báo rồi tự tưới bằng tay.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap bar">
+    <a class="brand" href="#dau"><img src="media/leaf.svg?v=2" width="36" height="36" alt="">Smart Garden AR</a>
+    <a href="#dau">Về đầu trang <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</footer>
+</body>
+</html>
