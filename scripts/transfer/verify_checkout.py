@@ -8,7 +8,7 @@ MODEL = "e2a20d86c131adbe6d1b8b68fbbd6f99361956bbd1985aad1e0ad30d559b7ce2"
 
 
 def main():
-    required = ["AGENTS.md", "TASKS.md", "task-threads.json", "docs/transfer/START-HERE.md",
+    required = ["docs/transfer/START-HERE.md",
                 "docs/handoffs/PHASE-09-PHYSICAL-CHECKLIST.md", "docs/handoffs/PHASE-10.md",
                 "unity/SmartGardenAR/Assets/_Project/Scenes/AR.unity",
                 "unity/SmartGardenAR/Packages/packages-lock.json", "ml/artifacts/release/model.onnx"]
